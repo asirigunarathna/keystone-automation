@@ -28,7 +28,7 @@ jobs:
       TEST_ENV: ${{ inputs.env || 'dev' }}
       BRANCH: ${{ github.base_ref || github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
 
@@ -47,14 +47,14 @@ jobs:
           extra=$(ls clients | grep -vxE '_template|demo' || true)
           if [ -n "$extra" ]; then echo "Client folders on an IP branch: $extra"; exit 1; fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -73,10 +73,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: '[ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true'
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with: { name: summary, path: reports/summary.*, retention-days: 30, if-no-files-found: ignore }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: ${{ failure() }}
         with: { name: reports, path: reports/, retention-days: 7 }
