@@ -1,0 +1,10 @@
+node_modules/
+reports/
+test-results/
+playwright-report/
+.auth/
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.DS_Store

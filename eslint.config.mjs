@@ -1,0 +1,34 @@
+import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+
+const restrict = (group, message) => ({
+  'no-restricted-imports': ['error', { patterns: [{ group, message }] }],
+});
+
+export default tseslint.config(
+  { ignores: ['node_modules/**', 'reports/**', 'test-results/**', 'playwright-report/**'] },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  // Playwright fixtures require object destructuring even when unused.
+  { rules: { 'no-empty-pattern': 'off' } },
+  // Architecture boundaries (docs/adr/0001-layered-architecture.md).
+  {
+    files: ['src/core/**/*.ts'],
+    rules: restrict(
+      ['**/modules/**', '@framework', '**/clients/**'],
+      'Core must not depend on modules or clients.',
+    ),
+  },
+  {
+    files: ['src/modules/**/*.ts'],
+    rules: restrict(
+      ['@framework', '**/clients/**', '**/core/**'],
+      'Modules depend on core only, via "@core".',
+    ),
+  },
+  {
+    files: ['clients/**/*.ts'],
+    rules: restrict(['**/src/**', '@core'], 'Clients use the public API only: import from "@framework".'),
+  },
+  { files: ['scripts/**/*.mjs'], languageOptions: { globals: { process: 'readonly', console: 'readonly' } } },
+);
