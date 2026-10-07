@@ -91,4 +91,11 @@ The client repository uses the same `dev → stage → main` flow. Their team an
 
 ## Repository settings (set once on GitHub)
 
-For `main`, `stage`, `dev` and each `<client>-*` branch: require a pull request, require the `ci` check, block force-pushes and deletion. Enable "automatically delete head branches".
+Add a branch ruleset targeting `main`, `stage`, `dev`, `*-main`, `*-stage`, `*-dev`:
+
+- require a pull request and the `ci` check
+- block force-pushes and **deletion**
+
+"Automatically delete head branches" may stay on for `feat/*` clean-up only once that ruleset exists: without it, merging a `dev → stage` or `stage → main` PR deletes `dev` or `stage`.
+
+Promotion PRs go one step at a time (`dev → stage`, then `stage → main`); never open `dev → main`.

@@ -1,5 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { CORE_API_VERSION, defineModule, FrameworkError, listModules, useModule } from '../../src/core';
+import { CORE_API_VERSION, PROJECT_ROOT, defineModule, FrameworkError, listModules, useModule } from '../../src/core';
 import { moduleSettingsSchema } from '../../src/core/config/schema';
 import { isValidRange, satisfies } from '../../src/core/lifecycle/semver';
 
@@ -120,7 +122,12 @@ test.describe('module registry', () => {
   });
 
   test('built-in modules declare a compatible core API', () => {
-    for (const name of ['web', 'api']) {
+    // Every module present (all of them in the IP, the selected ones in a client export).
+    const names = fs.readdirSync(path.join(PROJECT_ROOT, 'src/modules'));
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    for (const name of names) require(path.join(PROJECT_ROOT, 'src/modules', name));
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) {
       const { coreApi } = listModules().find((m) => m.name === name) ?? {};
       expect(coreApi && satisfies(CORE_API_VERSION, coreApi), name).toBeTruthy();
     }

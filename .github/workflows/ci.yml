@@ -69,6 +69,17 @@ jobs:
             npx playwright test
           fi
 
+      # A minimal web-only export must build and pass its self-tests on its own (IP repo only).
+      - name: Client export check
+        if: hashFiles('scripts/export-client.mjs') != ''
+        run: |
+          out="$RUNNER_TEMP/export-check"
+          npm run -s new:client -- export-check
+          node scripts/export-client.mjs export-check "$out"
+          rm -rf clients/export-check
+          ln -s "$PWD/node_modules" "$out/node_modules"
+          cd "$out" && npx tsc --noEmit && npx playwright test --project=framework --reporter=dot
+
       - name: Summary
         if: ${{ !cancelled() }}
         run: '[ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true'
