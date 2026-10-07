@@ -31,7 +31,7 @@ Waste is a defect. Apply these by default; deviate only when the task requires i
 
 ## Workflow
 
-- Branch from `dev` (`feat/…`, `fix/…`); PR into `dev`. Promotion is `dev → stage → main`. See `docs/branching.md`.
+- Branch from `dev` (`feat/…`, `fix/…`); PR into `dev` with squash merge. Promotion is `dev → stage → main`, one step at a time, with merge commits; never merge a feature straight into `main`. See `docs/branching.md`.
 - Before committing: `npm run verify`.
 - One concern per commit; conventional prefix (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, `ci:`), imperative mood.
 - Tag known-flaky tests `@quarantine` with a linked issue; quarantine is excluded from gates and must be fixed or deleted within two weeks.
