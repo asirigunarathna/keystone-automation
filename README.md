@@ -81,6 +81,6 @@ AGENTS.md          Rules for contributors and coding agents
 
 Reports: `reports/summary.md` (read this first), `reports/html`, `reports/junit.xml`, traces on failure in `reports/artifacts`.
 
-Roadmap and status: [docs/roadmap.md](docs/roadmap.md) (generated from the [board](https://github.com/users/asirigunarathna/projects/1)); every piece of work has a card (`npm run board -- card …`).
+Roadmap and status: the [board](https://github.com/users/asirigunarathna/projects/1) and its readme, kept current automatically; `npm run roadmap` writes the same view to `docs/roadmap.md` locally. Every piece of work has a card (`npm run board -- card …`).
 
 Branches flow `dev → stage → main`; clients get `<client>-dev → <client>-stage → <client>-main`. See [docs/branching.md](docs/branching.md), [docs/sustainability.md](docs/sustainability.md), [docs/architecture.md](docs/architecture.md) and [docs/extending.md](docs/extending.md).
