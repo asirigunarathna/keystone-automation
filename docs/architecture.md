@@ -114,12 +114,33 @@ The framework exposes itself to agents, never the reverse; the core holds no mod
 - **Agent-assisted authoring** (optional per client): generate page objects, API payloads or test drafts into `clients/<name>` for review. Outputs never land in `src/`.
 - **Guardrails**: read-only tools by default; mutating tools (run against prod, write files) require explicit client config; every agent action is logged in the results model.
 
-## Engagement model
+## Any stack under test
 
-1. `npm run new:client -- <name>` scaffolds `clients/<name>` from `_template`.
-2. Configure environments, enable modules, choose adapters.
-3. Write client pages, schemas and tests against `@framework`.
-4. Drop in the CI template for the client's system.
-5. Core and module upgrades are pulled in by version; client folders never fork the core.
+The core is runner-agnostic config, lifecycle, results and adapters; each technology is a module. Coverage grows by adding modules, not by changing the core.
 
-Delivery options: keep clients in this repo (internal use), or publish the core as a versioned package (`@asirigunarathna/keystone-core`) and give each client its own repo that depends on it, so client repos never contain the IP source.
+| System under test                      | Module (planned unless built)                   | Basis                                   |
+| -------------------------------------- | ----------------------------------------------- | --------------------------------------- |
+| Web apps (any frontend framework)      | `web` (built), `responsive`, `render`, `visual` | Playwright                              |
+| REST / OpenAPI                         | `api` (built), `api-layers`                     | Playwright request + zod / OpenAPI      |
+| GraphQL, gRPC                          | `graphql`, `grpc`                               | Playwright request · `@grpc/grpc-js`    |
+| Event-driven (Kafka, SQS, Service Bus) | `messaging`                                     | client libraries behind one interface   |
+| Native / hybrid mobile                 | `mobile`                                        | Appium (WebdriverIO)                    |
+| Desktop (Electron, Windows)            | `desktop`                                       | Playwright Electron · WinAppDriver      |
+| Data and databases                     | `data`                                          | factories + SQL/NoSQL checks            |
+| Performance and load                   | `perf`                                          | k6                                      |
+| Accessibility, security                | `a11y`, `security`                              | axe-core · OWASP ZAP baseline           |
+| AI / LLM features of the product       | `ai-eval`                                       | golden sets, rubric scoring, guardrails |
+
+## Sustainability
+
+Lean execution is the default and ships with every export: compact agent summaries, changed-only PR runs, early stop, bounded retries, failure-only artifacts, quarantine for flaky tests. See [sustainability.md](sustainability.md).
+
+## Engagement model and delivery
+
+1. Cut `<client>-main`, `<client>-stage`, `<client>-dev` from an IP release ([branching.md](branching.md)).
+2. `npm run new:client -- <name>`; select modules and adapters in `clients/<name>/keystone.json`.
+3. Configure environments and sustainability in `client.config.ts`; write pages, schemas and tests against `@framework`.
+4. Promote `<client>-dev → <client>-stage → <client>-main`.
+5. `npm run client:export -- <name> <client-repo>` delivers core + selected modules + the client folder into the client's repository. Later IP upgrades use `--framework-only`.
+
+The client repository never receives IP history, unselected modules or other clients' work. A versioned package (`@asirigunarathna/keystone-core`) is the next step once more than a few clients run in parallel.

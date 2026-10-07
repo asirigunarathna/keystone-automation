@@ -38,21 +38,28 @@ if (api) {
   projects.push({ name: 'api', testDir: `${clientTests}/api` });
 }
 
+const lean = config.sustainability;
+const capture = { off: 'off', 'on-failure': 'retain-on-failure', always: 'on' } as const;
+const runQuarantined = process.env.RUN_QUARANTINE === 'true';
+
 export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
-  retries: isCI ? 2 : 0,
+  retries: isCI ? lean.retries : 0,
+  maxFailures: isCI ? lean.maxFailures : 0,
   workers: isCI ? 2 : undefined,
+  grepInvert: lean.skipQuarantined && !runQuarantined ? /@quarantine/ : undefined,
   outputDir: 'reports/artifacts',
   reporter: [
-    ['list'],
+    [isCI ? 'dot' : 'list'],
     ['html', { open: 'never', outputFolder: 'reports/html' }],
     ['junit', { outputFile: 'reports/junit.xml' }],
+    ['./src/adapters/reporters/agent-summary.ts'],
   ],
   use: {
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    trace: capture[lean.artifacts],
+    screenshot: lean.artifacts === 'off' ? 'off' : lean.artifacts === 'always' ? 'on' : 'only-on-failure',
+    video: lean.video ? 'retain-on-failure' : 'off',
   },
   metadata: { client: config.client, env: config.env },
   projects,

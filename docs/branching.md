@@ -1,0 +1,94 @@
+# Branching and delivery
+
+Two tracks share one rule: changes flow **dev → stage → main**, newest to most stable, and only by pull request.
+
+## Keystone IP
+
+```mermaid
+gitGraph
+  commit id: "v0.2.0" tag: "v0.2.0"
+  branch stage
+  branch dev
+  checkout dev
+  branch feat/perf-module
+  commit id: "perf module"
+  checkout dev
+  merge feat/perf-module
+  checkout stage
+  merge dev id: "RC"
+  checkout main
+  merge stage tag: "v0.3.0"
+```
+
+| Branch           | Purpose                                 | Receives PRs from   | Gate                                          |
+| ---------------- | --------------------------------------- | ------------------- | --------------------------------------------- |
+| `dev`            | integration; newest                     | `feat/*`, `fix/*`   | CI changed-specs + lint + typecheck           |
+| `stage`          | release candidate                       | `dev` only          | full `npm run verify`                         |
+| `main`           | released, stable; every merge is tagged | `stage`, `hotfix/*` | full verify + tag `vX.Y.Z`                    |
+| `feat/*` `fix/*` | one change each, from `dev`             | —                   | squash-merged into `dev`                      |
+| `hotfix/*`       | urgent fix, from `main`                 | —                   | merged to `main`, then main → `stage` → `dev` |
+
+Rules:
+
+- No direct pushes to `dev`, `stage`, `main`.
+- Promotions (`dev → stage`, `stage → main`) use a merge commit so the branches stay aligned; features are squash-merged.
+- `main` is tagged on every merge (`vX.Y.Z`, SemVer of the package; `CORE_API_VERSION` moves independently and only for core changes).
+- IP branches never contain real client folders: only `clients/_template` and `clients/demo` (CI enforces this).
+
+## Client engagements
+
+```mermaid
+gitGraph
+  commit id: "v0.3.0" tag: "v0.3.0"
+  branch acme-main
+  branch acme-stage
+  branch acme-dev
+  checkout acme-dev
+  commit id: "select modules, config"
+  commit id: "pages, tests"
+  checkout acme-stage
+  merge acme-dev
+  checkout acme-main
+  merge acme-stage id: "export → acme repo"
+```
+
+| Branch            | Created from             | Purpose                                        |
+| ----------------- | ------------------------ | ---------------------------------------------- |
+| `<client>-main`   | an IP `main` release tag | what has been delivered to the client          |
+| `<client>-stage`  | `<client>-main`          | client release candidate                       |
+| `<client>-dev`    | `<client>-main`          | client integration; feature branches land here |
+| `<client>/feat-*` | `<client>-dev`           | one change each                                |
+
+Start an engagement:
+
+```bash
+git switch main && git pull
+git switch -c acme-main && git push -u origin acme-main
+git switch -c acme-stage && git push -u origin acme-stage
+git switch -c acme-dev && git push -u origin acme-dev
+npm run new:client -- acme        # edit clients/acme/keystone.json to select modules
+```
+
+Flow: `<client>/feat-*` → `<client>-dev` → `<client>-stage` → `<client>-main`.
+
+Upgrading a client to a new IP release: merge the IP `main` tag into `<client>-dev`, then promote as usual.
+
+Improvements found during client work that belong in the IP are re-done on a `feat/*` branch from IP `dev`. Client branches are **never** merged into IP `dev`, `stage` or `main`.
+
+## Delivering into the client's repository
+
+The client's own repository (in their organisation) receives an **export**, not a git merge. A merge would carry the full IP history, every module and every other commit; the export carries only core, the modules and adapters selected in `clients/<client>/keystone.json`, and that client's folder.
+
+```bash
+git switch acme-main
+npm run client:export -- acme ../acme-test-automation              # first delivery
+npm run client:export -- acme ../acme-test-automation --framework-only   # later IP upgrades
+```
+
+Then, in the client repository: `npm ci && npm run verify`, commit, and push under your own identity. `keystone.lock.json` records the Keystone version, core API version, source commit and selected modules for traceability.
+
+The client repository uses the same `dev → stage → main` flow. Their team and their AI agents build test suites in `clients/<client>`; `src/` and `tests/core` are framework-owned and only change through `--framework-only` refreshes.
+
+## Repository settings (set once on GitHub)
+
+For `main`, `stage`, `dev` and each `<client>-*` branch: require a pull request, require the `ci` check, block force-pushes and deletion. Enable "automatically delete head branches".

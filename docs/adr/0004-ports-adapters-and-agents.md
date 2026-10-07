@@ -1,4 +1,4 @@
-# 0002 — Ports and adapters for CI, reporting and AI agents
+# 0004 — Ports and adapters for CI, reporting and AI agents
 
 - Status: proposed
 - Date: 2026-10-07

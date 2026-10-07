@@ -1,0 +1,43 @@
+# Sustainability
+
+Keystone treats waste as a defect: compute, storage, network and AI tokens spent without changing a decision. The controls below ship with the framework, so every client export inherits them.
+
+## Where waste comes from and what removes it
+
+| Waste                                 | Control (embedded)                                                                         | Where                                     |
+| ------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Agents reading HTML/JUnit/traces      | Compact `reports/summary.md` / `summary.json`: counts + first N failures, truncated errors | `src/adapters/reporters/agent-summary.ts` |
+| Agents reading the whole repo         | `AGENTS.md` read-narrowly rules; tool-level deny on heavy paths                            | `AGENTS.md`, `.claude/settings.json`      |
+| Re-running everything on every change | `test:changed` (only specs affected by the diff); PRs run changed specs only               | `package.json`, CI                        |
+| Superseded CI runs                    | `concurrency: cancel-in-progress`                                                          | CI                                        |
+| CI on docs-only changes               | `paths-ignore` for `**/*.md`, `docs/**`                                                    | CI                                        |
+| Long red runs                         | `maxFailures` (default 10) stops a broken build early                                      | `sustainability.maxFailures`              |
+| Retry storms                          | 1 retry in CI, 0 locally                                                                   | `sustainability.retries`                  |
+| Video and trace bloat                 | Trace + screenshot on failure only; video off (the trace already holds it)                 | `sustainability.artifacts`, `.video`      |
+| Artifact storage                      | Upload reports only on failure; 7-day retention; summary kept 30 days                      | CI                                        |
+| Flaky noise                           | `@quarantine` excluded from gates, fixed or deleted within two weeks                       | `sustainability.skipQuarantined`          |
+| Dependency churn                      | Monthly grouped Dependabot updates                                                         | `.github/dependabot.yml`                  |
+| Browser downloads                     | Chromium only by default; cache Playwright browsers in CI                                  | `BROWSERS`, CI                            |
+| Shipping unused capability            | Client exports contain only the modules in `keystone.json`                                 | `scripts/export-client.mjs`               |
+
+## Configuring per client
+
+All controls are in `sustainability` in `clients/<name>/client.config.ts` and can differ per environment:
+
+```ts
+defaults: {
+  sustainability: { maxFailures: 5, artifacts: 'on-failure', video: false, agentSummary: { maxFailures: 5 } },
+},
+environments: {
+  prod: { sustainability: { retries: 0 } },
+},
+```
+
+## Rules for agent integrations
+
+Any agent wired into a client's ecosystem (MCP server, CI bot, chat assistant) must:
+
+1. Take results from `summary.json`, never raw reports.
+2. Fetch a trace, screenshot or log only for a specific failure, and only on request.
+3. Be read-only by default; runs against shared or production environments need explicit client config.
+4. Never loop: one triage pass per failure per run.

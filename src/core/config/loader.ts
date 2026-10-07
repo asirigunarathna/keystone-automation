@@ -21,6 +21,17 @@ function processEnvOverrides(): Record<string, unknown> {
   return { web: Object.keys(web).length ? web : undefined, api: Object.keys(api).length ? api : undefined };
 }
 
+/** The only client folder when there is exactly one (an exported client repo), otherwise "demo". */
+function defaultClient(): string {
+  const clients = fs.existsSync(CLIENTS_DIR)
+    ? fs
+        .readdirSync(CLIENTS_DIR, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && !d.name.startsWith('_'))
+        .map((d) => d.name)
+    : [];
+  return clients.length === 1 ? clients[0]! : 'demo';
+}
+
 function loadClientConfig(clientDir: string): ClientConfig {
   const file = path.join(clientDir, 'client.config.ts');
   if (!fs.existsSync(file)) {
@@ -44,8 +55,8 @@ function loadClientConfig(clientDir: string): ClientConfig {
 export function loadConfig(): FrameworkConfig {
   if (cached) return cached;
 
-  const client = process.env.CLIENT ?? 'demo';
-  const env = process.env.TEST_ENV ?? 'dev';
+  const client = process.env.CLIENT || defaultClient();
+  const env = process.env.TEST_ENV || 'dev';
   const clientDir = path.join(CLIENTS_DIR, client);
   if (!fs.existsSync(clientDir)) {
     throw new FrameworkError(

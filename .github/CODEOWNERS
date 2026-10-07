@@ -1,0 +1,4 @@
+# The stable core and the delivery tooling need owner review.
+/src/core/           @asirigunarathna
+/scripts/            @asirigunarathna
+/.github/            @asirigunarathna

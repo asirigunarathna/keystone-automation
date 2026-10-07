@@ -16,10 +16,34 @@ export const apiSettingsSchema = z.object({
 /** Per-module switches and free-form module options. */
 export const moduleSettingsSchema = z.looseObject({ enabled: z.boolean().default(true) });
 
+/**
+ * Waste controls. Defaults are the lean profile: spend compute, storage and agent tokens
+ * only where a failure needs explaining.
+ */
+export const sustainabilitySettingsSchema = z.object({
+  /** Stop the run after this many failures (0 = never). Applied in CI only. */
+  maxFailures: z.number().int().nonnegative().default(10),
+  /** Retries per failed test in CI. Local runs never retry. */
+  retries: z.number().int().min(0).max(3).default(1),
+  /** Trace and screenshot capture. Video is opt-in: the trace already holds the same evidence. */
+  artifacts: z.enum(['off', 'on-failure', 'always']).default('on-failure'),
+  video: z.boolean().default(false),
+  /** Exclude tests tagged @quarantine (known flaky) unless RUN_QUARANTINE=true. */
+  skipQuarantined: z.boolean().default(true),
+  /** Limits for the compact summary written for agents and chat notifications. */
+  agentSummary: z
+    .object({
+      maxFailures: z.number().int().positive().default(10),
+      maxErrorChars: z.number().int().positive().default(600),
+    })
+    .default({ maxFailures: 10, maxErrorChars: 600 }),
+});
+
 export const settingsSchema = z.object({
   web: webSettingsSchema.optional(),
   api: apiSettingsSchema.optional(),
   modules: z.record(z.string(), moduleSettingsSchema).default({}),
+  sustainability: sustainabilitySettingsSchema.default(sustainabilitySettingsSchema.parse({})),
 });
 
 export const frameworkConfigSchema = settingsSchema.extend({
@@ -29,6 +53,7 @@ export const frameworkConfigSchema = settingsSchema.extend({
 
 export type FrameworkSettings = z.input<typeof settingsSchema>;
 export type FrameworkConfig = z.output<typeof frameworkConfigSchema>;
+export type SustainabilitySettings = z.output<typeof sustainabilitySettingsSchema>;
 
 export interface ClientConfig {
   /** Must match the folder name under `clients/`. */
