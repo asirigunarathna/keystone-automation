@@ -48,7 +48,7 @@ Modules never import adapters and adapters never import modules; both talk throu
 ## Core contract
 
 - **Configuration**: client defaults → client environment → process env / `.env`. Validated with zod; invalid config fails before any test runs.
-- **Module registry**: every capability declares `name`, semver `version`, `status`, `description`, and `replacedBy` when deprecated/retired. `useModule()` guards every use.
+- **Module registry**: every capability declares `name`, semver `version`, `status`, `description`, the `coreApi` range it is built against, and `replacedBy` when deprecated/retired. Registration rejects a module whose `coreApi` excludes the running core; `useModule()` guards every use and enforces the version range a client pins in config. Adding, upgrading or retiring a module never edits the core ([ADR 0007](adr/0007-module-compatibility.md)).
 - **Ports (extension points)**: typed interfaces the core owns and adapters implement — `Reporter`, `Notifier`, `SecretsProvider`, `CiContext`, `ArtifactStore`, `AgentToolset`. Adding a port is a minor change; changing one is a major change.
 - **Results model**: one normalized, versioned result schema (suite, layer, case, status, timings, metrics, artifacts). Every module emits it; every reporter and agent consumes it. This is the seam that keeps integrations independent of the test runner.
 - **Run lifecycle**: `created → running → finished`. A runner bridge (`src/runner/playwright-reporter.ts`) feeds each finished case into the run; the run calls CI, artifact-store, reporter, notifier and agent adapters at fixed points and records adapter failures as diagnostics instead of failing the run.
@@ -67,7 +67,7 @@ Contracts in code: `src/core/results` (results model), `src/core/ports` (adapter
 | deprecated   | usable; warns once per run with the replacement |
 | retired      | throws `MODULE_RETIRED` naming the replacement  |
 
-Clients can also switch a module off: `modules: { web: { enabled: false } }`. Adapters follow the same lifecycle and are switched on per client: `adapters: { 'json-results': { options: { outputFile: 'reports/run.json' } } }`.
+Clients can also switch a module off: `modules: { web: { enabled: false } }`, or pin its version: `modules: { web: { version: '^1.0.0' } }`. Adapters may declare `coreApi` too. Adapters follow the same lifecycle and are switched on per client: `adapters: { 'json-results': { options: { outputFile: 'reports/run.json' } } }`.
 
 ## Capability map
 

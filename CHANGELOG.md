@@ -13,6 +13,9 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 - Adapters `json-results` (reporter) and `github-actions` (ci), both experimental.
 - ADR 0006 (core contracts).
 - Module `web` 1.1.0, the reference module pattern: `modules.web` options owned by the module (`pageReadyBudgetMs`, `captureDomOnFailure`), `webConfig` fixture, `web.page-ready` metric from `openPage`, DOM captured as a `dom` artifact on failure, `webProjects()` contributing per-browser projects. New error codes `WEB_NOT_CONFIGURED`, `WEB_INVALID_OPTIONS`.
+- Core 1.2.0: module compatibility. Descriptors may declare `coreApi` (semver range of `CORE_API_VERSION`); registration fails with `MODULE_INCOMPATIBLE` outside it. Clients can pin a module range with `modules.<name>.version`; `useModule` fails with `MODULE_VERSION_MISMATCH` outside it.
+- Modules declare `coreApi`: `web` `^1.2.0` (uses `attachMetric`), `api` `^1.0.0`.
+- ADR 0007 (module compatibility and version pinning).
 
 ### Changed
 

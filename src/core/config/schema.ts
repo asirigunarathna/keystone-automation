@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidRange } from '../lifecycle/semver';
 import type { DeepPartial } from '../util/merge';
 
 export const webSettingsSchema = z.object({
@@ -13,8 +14,14 @@ export const apiSettingsSchema = z.object({
   headers: z.record(z.string(), z.string()).default({}),
 });
 
-/** Per-module switches and free-form module options. */
-export const moduleSettingsSchema = z.looseObject({ enabled: z.boolean().default(true) });
+/**
+ * Per-module switches and free-form module options.
+ * `version` pins the client to a semver range of the module, so an upgrade outside it fails loudly.
+ */
+export const moduleSettingsSchema = z.looseObject({
+  enabled: z.boolean().default(true),
+  version: z.string().refine(isValidRange, 'must be a semver range, e.g. ^1.0.0').optional(),
+});
 
 /** Turns an adapter on for this client and passes it options. Credentials belong in secrets, not here. */
 export const adapterSettingsSchema = z.object({

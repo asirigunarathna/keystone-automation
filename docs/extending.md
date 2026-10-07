@@ -13,16 +13,16 @@
 
 `src/modules/web` is the reference module; mobile, perf, responsive and render follow the same shape.
 
-| File          | Role                                                                                                  |
-| ------------- | ----------------------------------------------------------------------------------------------------- |
-| `module.ts`   | `defineModule({ name, version, status: 'experimental', description })` — registers with the lifecycle |
-| `settings.ts` | zod schema for `modules.<name>` options plus a resolver that throws `<NAME>_*` `FrameworkError`s      |
-| `projects.ts` | Playwright projects the module contributes, with `metadata: { module, layer }` for the results model  |
-| `fixtures.ts` | a config fixture that calls `useModule` once, then the capability fixtures built on it                |
-| `index.ts`    | the module's public surface                                                                           |
+| File          | Role                                                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `module.ts`   | `defineModule({ name, version, coreApi, status: 'experimental', description })` — registers with the lifecycle; `coreApi` is the core range it needs, e.g. `^1.2.0` |
+| `settings.ts` | zod schema for `modules.<name>` options plus a resolver that throws `<NAME>_*` `FrameworkError`s                                                                    |
+| `projects.ts` | Playwright projects the module contributes, with `metadata: { module, layer }` for the results model                                                                |
+| `fixtures.ts` | a config fixture that calls `useModule` once, then the capability fixtures built on it                                                                              |
+| `index.ts`    | the module's public surface                                                                                                                                         |
 
 1. Import only from `@core`.
-2. Own your options: parse `config.modules.<name>` with your own schema rather than widening `src/core/config/schema.ts`. Touch the core schema only for connection settings shared across modules, and only as optional fields.
+2. Own your options: parse `config.modules.<name>` with your own schema (accept the core-owned keys `enabled` and `version`) rather than widening `src/core/config/schema.ts`. Touch the core schema only for connection settings shared across modules, and only as optional fields.
 3. Report through the results model, never through Playwright directly: `attachMetric(testInfo, ...)` for measurements (name them `<module>.<metric>`), file attachments named after an `ARTIFACT_KINDS` entry for evidence (`dom`, `har`, `log`, ...). Attach by `path`; the runner bridge carries only file attachments into the results model.
 4. Keep its public API (including `test`) in its `index.ts`, and add it to `src/index.ts` (one import line plus one `export *` line, the shape `scripts/lib/compose-index.mjs` produces). Add its projects to `playwright.config.ts` behind `hasModule('<name>')`, so client exports without the module still load.
 5. Self-tests under `tests/modules/<name>` that run offline (`page.route` instead of real sites), and a demo usage in `clients/demo`. `tests/core` is copied into every client export, so module tests stay out of it.
@@ -40,6 +40,13 @@
 ## Emit metrics from a module
 
 Call `attachMetric(testInfo, { name, value, unit, budget })` inside a fixture or test; the run lifecycle lifts it into the case result, and `isOverBudget` evaluates budgets.
+
+## Upgrade a module
+
+1. Change the module's code and bump its `version` by semver: patch for fixes, minor for additions, major for breaking changes. Record it in `CHANGELOG.md`.
+2. If it now relies on newer core API, raise `coreApi` (e.g. `^1.3.0`); registration fails with `MODULE_INCOMPATIBLE` on an older core.
+3. Clients that need to stay on a line pin it: `modules: { web: { version: '^1.0.0' } }`. A module outside the pinned range fails with `MODULE_VERSION_MISMATCH` before any test runs, so a major upgrade is opted into per client, not pushed onto it.
+4. A breaking replacement under a new name follows the deprecate path below instead.
 
 ## Deprecate / retire a module
 

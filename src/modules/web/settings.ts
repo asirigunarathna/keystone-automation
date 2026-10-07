@@ -8,6 +8,8 @@ import { webModule } from './module';
  */
 export const webModuleOptionsSchema = z.strictObject({
   enabled: z.boolean().default(true),
+  /** Version pin, validated and enforced by the core registry. */
+  version: z.string().optional(),
   /** Budget for `openPage` to reach its ready indicator; recorded on the `web.page-ready` metric. */
   pageReadyBudgetMs: z.number().int().positive().optional(),
   /** Attach the page DOM to failed tests that opened a page, for triage by people and agents. */
