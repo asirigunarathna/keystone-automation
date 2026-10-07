@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-10-08
+
 ### Added
 
 - Core 1.2.0: results model (run, suite, case, step, metrics, artifacts) with `RESULTS_SCHEMA_VERSION` 1.0.0 and `attachMetric`.
@@ -21,6 +23,11 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 - Module lifecycle rules extracted to a shared `LifecycleDescriptor`; module API unchanged.
 - `playwright.config.ts` takes web projects from the web module; the runner bridge maps `dom` attachments to the `dom` artifact kind.
+
+### Fixed
+
+- Core self-tests no longer assume the IP repo layout, so client exports pass their own `verify`; the registry test loads module folders itself instead of relying on test order.
+- CI exports a web-only client and runs its typecheck and self-tests.
 
 ## [0.2.0] — 2026-10-08
 
