@@ -1,5 +1,4 @@
-/** Stable core contract. Changes here follow semver; breaking changes require an ADR. */
-export const CORE_API_VERSION = '1.0.0';
+export { CORE_API_VERSION } from './version';
 
 export { FrameworkError } from './errors';
 export { createLogger, type Logger, type LogLevel } from './logger';
@@ -11,5 +10,66 @@ export {
   type FrameworkSettings,
 } from './config/schema';
 export { loadConfig, resetConfigCache, PROJECT_ROOT, CLIENTS_DIR } from './config/loader';
+export { LIFECYCLE_STATUSES, type LifecycleDescriptor, type LifecycleStatus } from './lifecycle/descriptor';
 export { MODULE_STATUSES, type ModuleDescriptor, type ModuleStatus } from './module/contract';
 export { defineModule, useModule, listModules } from './module/registry';
+export {
+  RESULTS_SCHEMA_VERSION,
+  CASE_STATUSES,
+  RUN_STATUSES,
+  ARTIFACT_KINDS,
+  runResultSchema,
+  caseResultSchema,
+  summarize,
+  isFlaky,
+  isOverBudget,
+  type Artifact,
+  type ArtifactKind,
+  type CaseResult,
+  type CaseStatus,
+  type CiContext,
+  type Diagnostic,
+  type ErrorInfo,
+  type Metric,
+  type RunResult,
+  type RunStatus,
+  type RunSummary,
+  type StepResult,
+  type SuiteRef,
+  type SuiteResult,
+} from './results/model';
+export { attachMetric, METRIC_CONTENT_TYPE } from './results/metrics';
+export {
+  PORT_KINDS,
+  type AdapterContext,
+  type AdapterDescriptor,
+  type AdapterInfo,
+  type AgentHost,
+  type AgentToolset,
+  type ArtifactStore,
+  type CiContextProvider,
+  type Notifier,
+  type PortKind,
+  type PortMap,
+  type Reporter,
+  type RunStart,
+  type SecretsProvider,
+} from './ports/contracts';
+export {
+  defineAdapter,
+  useAdapter,
+  listAdapters,
+  resolveAdapters,
+  resolveSecrets,
+  envSecrets,
+  type ResolvedAdapter,
+} from './ports/registry';
+export {
+  RUN_PHASES,
+  Run,
+  createRun,
+  openRun,
+  type CreateRunOptions,
+  type RunAdapters,
+  type RunPhase,
+} from './run/lifecycle';

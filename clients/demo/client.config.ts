@@ -5,6 +5,7 @@ export default defineClientConfig({
   defaults: {
     web: { baseUrl: 'https://demo.playwright.dev/todomvc/' },
     api: { baseUrl: 'https://jsonplaceholder.typicode.com' },
+    adapters: { 'github-actions': {}, 'json-results': {} },
   },
   environments: {
     dev: {},

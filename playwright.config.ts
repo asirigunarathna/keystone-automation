@@ -17,7 +17,7 @@ const browsers = (process.env.BROWSERS ?? 'chromium')
   .map((b) => b.trim())
   .filter((b): b is Browser => b in BROWSER_DEVICES);
 
-const projects: Project[] = [{ name: 'framework', testDir: 'tests/core' }];
+const projects: Project[] = [{ name: 'framework', testDir: 'tests/core', metadata: { module: 'core' } }];
 
 const { web, api } = config;
 if (web) {
@@ -25,6 +25,7 @@ if (web) {
     projects.push({
       name: `web-${browser}`,
       testDir: `${clientTests}/web`,
+      metadata: { module: 'web', layer: browser },
       use: {
         ...devices[BROWSER_DEVICES[browser]],
         baseURL: web.baseUrl,
@@ -35,7 +36,7 @@ if (web) {
   }
 }
 if (api) {
-  projects.push({ name: 'api', testDir: `${clientTests}/api` });
+  projects.push({ name: 'api', testDir: `${clientTests}/api`, metadata: { module: 'api' } });
 }
 
 export default defineConfig({
@@ -48,6 +49,8 @@ export default defineConfig({
     ['list'],
     ['html', { open: 'never', outputFolder: 'reports/html' }],
     ['junit', { outputFile: 'reports/junit.xml' }],
+    // Results model → adapters enabled in client config (json-results, CI, notifiers, agents).
+    ['./src/runner/playwright-reporter.ts'],
   ],
   use: {
     trace: 'retain-on-failure',

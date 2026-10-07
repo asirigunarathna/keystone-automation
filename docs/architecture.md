@@ -51,6 +51,10 @@ Modules never import adapters and adapters never import modules; both talk throu
 - **Module registry**: every capability declares `name`, semver `version`, `status`, `description`, and `replacedBy` when deprecated/retired. `useModule()` guards every use.
 - **Ports (extension points)**: typed interfaces the core owns and adapters implement — `Reporter`, `Notifier`, `SecretsProvider`, `CiContext`, `ArtifactStore`, `AgentToolset`. Adding a port is a minor change; changing one is a major change.
 - **Results model**: one normalized, versioned result schema (suite, layer, case, status, timings, metrics, artifacts). Every module emits it; every reporter and agent consumes it. This is the seam that keeps integrations independent of the test runner.
+- **Run lifecycle**: `created → running → finished`. A runner bridge (`src/runner/playwright-reporter.ts`) feeds each finished case into the run; the run calls CI, artifact-store, reporter, notifier and agent adapters at fixed points and records adapter failures as diagnostics instead of failing the run.
+
+Contracts in code: `src/core/results` (results model), `src/core/ports` (adapter API), `src/core/run` (lifecycle), `src/core/module` (module API). See [ADR 0004](adr/0004-core-contracts.md).
+
 - **Errors**: `FrameworkError` with stable `code`s (`CONFIG_*`, `MODULE_*`, `ADAPTER_*`, `API_*`).
 - **Versioning**: `CORE_API_VERSION` follows semver. Breaking change ⇒ ADR + major bump.
 
@@ -63,7 +67,7 @@ Modules never import adapters and adapters never import modules; both talk throu
 | deprecated   | usable; warns once per run with the replacement |
 | retired      | throws `MODULE_RETIRED` naming the replacement  |
 
-Clients can also switch a module off: `modules: { web: { enabled: false } }`. Adapters follow the same lifecycle.
+Clients can also switch a module off: `modules: { web: { enabled: false } }`. Adapters follow the same lifecycle and are switched on per client: `adapters: { 'json-results': { options: { outputFile: 'reports/run.json' } } }`.
 
 ## Capability map
 

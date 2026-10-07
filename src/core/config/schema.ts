@@ -16,10 +16,18 @@ export const apiSettingsSchema = z.object({
 /** Per-module switches and free-form module options. */
 export const moduleSettingsSchema = z.looseObject({ enabled: z.boolean().default(true) });
 
+/** Turns an adapter on for this client and passes it options. Credentials belong in secrets, not here. */
+export const adapterSettingsSchema = z.object({
+  enabled: z.boolean().default(true),
+  options: z.record(z.string(), z.unknown()).default({}),
+});
+
 export const settingsSchema = z.object({
   web: webSettingsSchema.optional(),
   api: apiSettingsSchema.optional(),
   modules: z.record(z.string(), moduleSettingsSchema).default({}),
+  /** Keyed by adapter name; only listed adapters take part in a run. */
+  adapters: z.record(z.string(), adapterSettingsSchema).default({}),
 });
 
 export const frameworkConfigSchema = settingsSchema.extend({
