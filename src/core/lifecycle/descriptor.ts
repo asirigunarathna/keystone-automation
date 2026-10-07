@@ -1,5 +1,7 @@
 import { FrameworkError } from '../errors';
 import { createLogger } from '../logger';
+import { CORE_API_VERSION } from '../version';
+import { isValidRange, satisfies, SEMVER } from './semver';
 
 /**
  * Lifecycle shared by capability modules and adapters:
@@ -18,6 +20,11 @@ export interface LifecycleDescriptor {
   readonly description: string;
   /** Required when deprecated/retired: what to migrate to. */
   readonly replacedBy?: string;
+  /**
+   * Semver range of `CORE_API_VERSION` this entry is built against, e.g. `^1.1.0`.
+   * Registration fails when the running core is outside it. Omitted means unchecked.
+   */
+  readonly coreApi?: string;
 }
 
 /** Error code prefix and wording for the kind of entry being checked. */
@@ -26,12 +33,11 @@ export interface LifecycleSubject {
   label: 'Module' | 'Adapter';
 }
 
-const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const warned = new Set<string>();
 const log = createLogger('lifecycle');
 
 export function validateDescriptor(d: LifecycleDescriptor, { code, label }: LifecycleSubject): void {
-  const { name, version, status, replacedBy } = d;
+  const { name, version, status, replacedBy, coreApi } = d;
   if (!/^[a-z][a-z0-9-]*$/.test(name)) {
     throw new FrameworkError(`${label} name "${name}" must be kebab-case`, `${code}_INVALID`);
   }
@@ -43,6 +49,17 @@ export function validateDescriptor(d: LifecycleDescriptor, { code, label }: Life
   }
   if ((status === 'deprecated' || status === 'retired') && !replacedBy) {
     throw new FrameworkError(`${label} "${name}" is ${status} but declares no replacedBy`, `${code}_INVALID`);
+  }
+  if (coreApi === undefined) return;
+  if (!isValidRange(coreApi)) {
+    throw new FrameworkError(`${label} "${name}" has invalid coreApi range "${coreApi}"`, `${code}_INVALID`);
+  }
+  // Retired entries only exist to explain themselves, so they may outlive the core they were built for.
+  if (status !== 'retired' && !satisfies(CORE_API_VERSION, coreApi)) {
+    throw new FrameworkError(
+      `${label} "${name}"@${version} needs core API ${coreApi}; this core is ${CORE_API_VERSION}`,
+      `${code}_INCOMPATIBLE`,
+    );
   }
 }
 

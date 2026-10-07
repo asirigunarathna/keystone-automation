@@ -80,6 +80,9 @@ test.describe('web module', () => {
     expect(
       resolveWebConfig({ ...base, modules: { web: { enabled: true, pageReadyBudgetMs: 2_000 } } }).options,
     ).toMatchObject({ pageReadyBudgetMs: 2_000 });
+    expect(
+      resolveWebConfig({ ...base, modules: { web: { enabled: true, version: '^1.0.0' } } }).options,
+    ).toMatchObject({ version: '^1.0.0' });
     expect(codeOf(() => resolveWebConfig({ ...base, web: undefined }))).toBe('WEB_NOT_CONFIGURED');
     expect(
       codeOf(() => resolveWebConfig({ ...base, modules: { web: { enabled: true, pageReadyBudget: 1 } } })),
