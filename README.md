@@ -54,13 +54,16 @@ src/
     web/           BasePage, BaseComponent, openPage fixture
     api/           ApiClient, auth strategies, schema contracts, timings
   adapters/
-    reporters/     agent-summary: compact results for agents and notifiers
+    reporters/     agent-summary (compact results for agents), json (full results model)
+    ci/            github-actions (CI context)
+  runner/          Playwright bridge feeding the core run lifecycle and adapters
   index.ts         Public API ("@framework") — the only thing clients import
 clients/
   _template/       Scaffold for new clients
   demo/            Reference client (TodoMVC + JSONPlaceholder)
 scripts/           new-client, client:export, hooks
-tests/core/        Tests of the framework itself
+tests/core/        Tests of the framework itself (ship with every client export)
+tests/modules/     Module self-tests (IP repo only)
 docs/              Architecture, branching, sustainability, ADRs, extension guide
 AGENTS.md          Rules for contributors and coding agents
 ```

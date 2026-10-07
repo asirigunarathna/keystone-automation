@@ -118,6 +118,17 @@ The framework exposes itself to agents, never the reverse; the core holds no mod
 - **Agent-assisted authoring** (optional per client): generate page objects, API payloads or test drafts into `clients/<name>` for review. Outputs never land in `src/`.
 - **Guardrails**: read-only tools by default; mutating tools (run against prod, write files) require explicit client config; every agent action is logged in the results model.
 
+### Adapters
+
+| Adapter                 | Port     | Status       |
+| ----------------------- | -------- | ------------ |
+| reporters/agent-summary | reporter | always on    |
+| reporters/json          | reporter | experimental |
+| ci/github-actions       | ci       | experimental |
+| agents/mcp              | agent    | planned      |
+| notifiers/slack, teams  | notifier | planned      |
+| ci/azure-devops, gitlab | ci       | planned      |
+
 ## Any stack under test
 
 The core is runner-agnostic config, lifecycle, results and adapters; each technology is a module. Coverage grows by adding modules, not by changing the core.
