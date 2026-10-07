@@ -10,12 +10,22 @@
 
 ## Add a module
 
-1. Create `src/modules/<name>/` with `module.ts` (`defineModule({...status: 'experimental'})`), implementation, `fixtures.ts` (call `useModule` in fixtures) and `index.ts`.
-2. Import only from `@core`.
-3. Compose its `test` in `src/index.ts` via `mergeTests` and export its public types.
-4. Add settings to `src/core/config/schema.ts` **only** as optional fields (non-breaking).
-5. Add self-tests under `tests/core` and a demo usage in `clients/demo`.
-6. Promote to `stable` once its API is settled; record it in `CHANGELOG.md`.
+`src/modules/web` is the reference module; mobile, perf, responsive and render follow the same shape.
+
+| File          | Role                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------------------------- |
+| `module.ts`   | `defineModule({ name, version, status: 'experimental', description })` — registers with the lifecycle |
+| `settings.ts` | zod schema for `modules.<name>` options plus a resolver that throws `<NAME>_*` `FrameworkError`s      |
+| `projects.ts` | Playwright projects the module contributes, with `metadata: { module, layer }` for the results model  |
+| `fixtures.ts` | a config fixture that calls `useModule` once, then the capability fixtures built on it                |
+| `index.ts`    | the module's public surface                                                                           |
+
+1. Import only from `@core`.
+2. Own your options: parse `config.modules.<name>` with your own schema rather than widening `src/core/config/schema.ts`. Touch the core schema only for connection settings shared across modules, and only as optional fields.
+3. Report through the results model, never through Playwright directly: `attachMetric(testInfo, ...)` for measurements (name them `<module>.<metric>`), file attachments named after an `ARTIFACT_KINDS` entry for evidence (`dom`, `har`, `log`, ...). Attach by `path`; the runner bridge carries only file attachments into the results model.
+4. Add the module's projects to `playwright.config.ts` and compose its `test` in `src/index.ts` via `mergeTests`; export its public types.
+5. Self-tests under `tests/core` that run offline (`page.route` instead of real sites), and a demo usage in `clients/demo`.
+6. Promote to `stable` once its API is settled; bump `version` on every change to its surface and record it in `CHANGELOG.md`.
 
 ## Add an adapter
 

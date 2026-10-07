@@ -34,6 +34,7 @@ const KNOWN_KINDS: Partial<Record<string, ArtifactKind>> = {
   trace: 'trace',
   screenshot: 'screenshot',
   video: 'video',
+  dom: 'dom',
 };
 
 const toError = (error: TestResult['error']): ErrorInfo | undefined =>

@@ -73,7 +73,7 @@ Clients can also switch a module off: `modules: { web: { enabled: false } }`. Ad
 
 | Module     | Type           | Basis                                         | Status  |
 | ---------- | -------------- | --------------------------------------------- | ------- |
-| web        | functional     | Playwright                                    | built   |
+| web        | functional     | Playwright (reference module pattern)         | built   |
 | api        | functional     | Playwright `APIRequestContext` + zod/OpenAPI  | built   |
 | api-layers | functional     | L0 stability → L4 business, OpenAPI-driven    | planned |
 | mobile     | functional     | Appium (native) · Playwright emulation (web)  | planned |

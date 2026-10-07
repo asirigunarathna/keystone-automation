@@ -11,7 +11,15 @@ export { expect } from '@playwright/test';
 export { z } from 'zod';
 
 export * from './core';
-export { BasePage, BaseComponent, webModule, type WebFixtures, type PageConstructor } from './modules/web';
+export {
+  BasePage,
+  BaseComponent,
+  webModule,
+  PAGE_READY_METRIC,
+  type PageConstructor,
+  type WebFixtures,
+  type WebModuleOptions,
+} from './modules/web';
 export {
   ApiClient,
   apiModule,
