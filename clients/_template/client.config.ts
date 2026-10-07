@@ -5,6 +5,7 @@ export default defineClientConfig({
   defaults: {
     web: { baseUrl: 'https://example.com/' },
     // api: { baseUrl: 'https://api.example.com' },
+    adapters: { 'json-results': {} },
   },
   environments: {
     dev: {},

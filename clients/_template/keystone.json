@@ -1,4 +1,4 @@
 {
   "modules": ["web"],
-  "adapters": []
+  "adapters": ["reporters/json"]
 }

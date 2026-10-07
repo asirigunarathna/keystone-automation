@@ -1,4 +1,12 @@
 export { webModule } from './module';
 export { BasePage } from './base-page';
 export { BaseComponent } from './base-component';
-export { test, type WebFixtures, type PageConstructor } from './fixtures';
+export { test, PAGE_READY_METRIC, type WebFixtures, type PageConstructor } from './fixtures';
+export {
+  resolveWebConfig,
+  webModuleOptionsSchema,
+  type ResolvedWebConfig,
+  type WebModuleOptions,
+  type WebSettings,
+} from './settings';
+export { webProjects, WEB_BROWSERS, type WebBrowser, type WebProjectsOptions } from './projects';

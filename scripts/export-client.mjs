@@ -60,6 +60,7 @@ const SHARED = [
   'playwright.config.ts',
   'scripts/setup-hooks.mjs',
   'src/core',
+  'src/runner',
   'tests/core',
   'tsconfig.json',
 ];
@@ -77,6 +78,14 @@ for (const a of adapters)
 if (!frameworkOnly) copy(`clients/${name}`);
 
 writeFileSync(path.join(target, 'src/index.ts'), composeIndex(modules));
+// The runner bridge imports src/adapters to register them; list only the registry adapters that were copied.
+const registered = adapters.filter((a) => existsSync(path.join(root, 'src/adapters', a, 'index.ts')));
+writeFileSync(
+  path.join(target, 'src/adapters/index.ts'),
+  `/** Shared adapters selected in keystone.json. Importing this registers them. */\n${registered
+    .map((a) => `export * from './${a}';\n`)
+    .join('')}${registered.length ? '' : 'export {};\n'}`,
+);
 
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
 delete pkg.scripts['new:client'];
@@ -91,7 +100,7 @@ writeFileSync(
 );
 
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-const core = readFileSync(path.join(root, 'src/core/index.ts'), 'utf8').match(
+const core = readFileSync(path.join(root, 'src/core/version.ts'), 'utf8').match(
   /CORE_API_VERSION = '([^']+)'/,
 )?.[1];
 const lock = {

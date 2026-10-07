@@ -18,7 +18,8 @@ test.describe('configuration', () => {
     const config = loadConfig();
     expect(config.web?.baseUrl).toBe('https://override.example/');
     expect(config.web?.defaultTimeoutMs).toBe(10_000);
-    expect(config.modules).toEqual({});
+    // Module entries get schema defaults (enabled) merged with client options.
+    expect(config.modules.web).toEqual({ enabled: true, pageReadyBudgetMs: 5_000 });
   });
 
   test('fails clearly for an unknown client', () => {

@@ -11,12 +11,35 @@
 
 ## Add a module
 
-1. Create `src/modules/<name>/` with `module.ts` (`defineModule({...status: 'experimental'})`), implementation, `fixtures.ts` (call `useModule` in fixtures) and `index.ts`.
-2. Import only from `@core`.
-3. Keep its public API (including `test`) in its `index.ts`, and add it to `src/index.ts` (one import line plus one `export *` line, the shape `scripts/lib/compose-index.mjs` produces).
-4. Add settings to `src/core/config/schema.ts` **only** as optional fields (non-breaking).
-5. Add self-tests under `tests/core` and a demo usage in `clients/demo`.
-6. Promote to `stable` once its API is settled; record it in `CHANGELOG.md`.
+`src/modules/web` is the reference module; mobile, perf, responsive and render follow the same shape.
+
+| File          | Role                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------------------------- |
+| `module.ts`   | `defineModule({ name, version, status: 'experimental', description })` — registers with the lifecycle |
+| `settings.ts` | zod schema for `modules.<name>` options plus a resolver that throws `<NAME>_*` `FrameworkError`s      |
+| `projects.ts` | Playwright projects the module contributes, with `metadata: { module, layer }` for the results model  |
+| `fixtures.ts` | a config fixture that calls `useModule` once, then the capability fixtures built on it                |
+| `index.ts`    | the module's public surface                                                                           |
+
+1. Import only from `@core`.
+2. Own your options: parse `config.modules.<name>` with your own schema rather than widening `src/core/config/schema.ts`. Touch the core schema only for connection settings shared across modules, and only as optional fields.
+3. Report through the results model, never through Playwright directly: `attachMetric(testInfo, ...)` for measurements (name them `<module>.<metric>`), file attachments named after an `ARTIFACT_KINDS` entry for evidence (`dom`, `har`, `log`, ...). Attach by `path`; the runner bridge carries only file attachments into the results model.
+4. Keep its public API (including `test`) in its `index.ts`, and add it to `src/index.ts` (one import line plus one `export *` line, the shape `scripts/lib/compose-index.mjs` produces). Add its projects to `playwright.config.ts` behind `hasModule('<name>')`, so client exports without the module still load.
+5. Self-tests under `tests/modules/<name>` that run offline (`page.route` instead of real sites), and a demo usage in `clients/demo`. `tests/core` is copied into every client export, so module tests stay out of it.
+6. Promote to `stable` once its API is settled; bump `version` on every change to its surface and record it in `CHANGELOG.md`.
+
+## Add an adapter
+
+1. Pick the port: `reporter`, `notifier`, `secrets`, `ci`, `artifact-store` or `agent` (`src/core/ports/contracts.ts`).
+2. Shared: `src/adapters/<kind>/<name>/index.ts`, exported from `src/adapters/index.ts`. Client-only: `clients/<name>/adapters/`, imported from the client config.
+3. `defineAdapter({ name, kind, version, status: 'experimental', description, create: ({ options, secrets, log }) => port })`. Import only from `@core` (`@framework` for client adapters).
+4. Read credentials through `secrets.get(...)`, never from config files.
+5. Turn it on in client config: `adapters: { '<name>': { options: { ... } } }`.
+6. Add self-tests under `tests/core`. Adapters deprecate and retire like modules.
+
+## Emit metrics from a module
+
+Call `attachMetric(testInfo, { name, value, unit, budget })` inside a fixture or test; the run lifecycle lifts it into the case result, and `isOverBudget` evaluates budgets.
 
 ## Deprecate / retire a module
 

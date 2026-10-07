@@ -1,41 +1,27 @@
-import { defineConfig, devices, type Project } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { defineConfig, type Project } from '@playwright/test';
 import { loadConfig } from './src/core';
 
 const config = loadConfig();
 const clientTests = `clients/${config.client}/tests`;
 const isCI = !!process.env.CI;
 
-const BROWSER_DEVICES = {
-  chromium: 'Desktop Chrome',
-  firefox: 'Desktop Firefox',
-  webkit: 'Desktop Safari',
-} as const;
-type Browser = keyof typeof BROWSER_DEVICES;
+const browsers = (process.env.BROWSERS ?? 'chromium').split(',');
 
-const browsers = (process.env.BROWSERS ?? 'chromium')
-  .split(',')
-  .map((b) => b.trim())
-  .filter((b): b is Browser => b in BROWSER_DEVICES);
+// Client exports carry only the modules they selected, so module code is loaded only when present.
+const hasModule = (name: string): boolean => fs.existsSync(path.join(__dirname, 'src/modules', name));
 
-const projects: Project[] = [{ name: 'framework', testDir: 'tests/core' }];
+// tests/core plus module self-tests under tests/modules (absent from client exports).
+const projects: Project[] = [{ name: 'framework', testDir: 'tests', metadata: { module: 'core' } }];
 
-const { web, api } = config;
-if (web) {
-  for (const browser of browsers) {
-    projects.push({
-      name: `web-${browser}`,
-      testDir: `${clientTests}/web`,
-      use: {
-        ...devices[BROWSER_DEVICES[browser]],
-        baseURL: web.baseUrl,
-        headless: web.headless,
-        actionTimeout: web.defaultTimeoutMs,
-      },
-    });
-  }
+if (hasModule('web')) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { webProjects } = require('./src/modules/web') as typeof import('./src/modules/web');
+  projects.push(...webProjects(config, { testDir: `${clientTests}/web`, browsers }));
 }
-if (api) {
-  projects.push({ name: 'api', testDir: `${clientTests}/api` });
+if (config.api) {
+  projects.push({ name: 'api', testDir: `${clientTests}/api`, metadata: { module: 'api' } });
 }
 
 const lean = config.sustainability;
@@ -54,6 +40,8 @@ export default defineConfig({
     [isCI ? 'dot' : 'list'],
     ['html', { open: 'never', outputFolder: 'reports/html' }],
     ['junit', { outputFile: 'reports/junit.xml' }],
+    // Results model → adapters enabled in client config (json-results, CI, notifiers, agents).
+    ['./src/runner/playwright-reporter.ts'],
     ['./src/adapters/reporters/agent-summary.ts'],
   ],
   use: {
