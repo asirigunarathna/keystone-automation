@@ -1,6 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig, type Project } from '@playwright/test';
 import { loadConfig } from './src/core';
-import { webProjects } from './src/modules/web';
 
 const config = loadConfig();
 const clientTests = `clients/${config.client}/tests`;
@@ -8,30 +9,45 @@ const isCI = !!process.env.CI;
 
 const browsers = (process.env.BROWSERS ?? 'chromium').split(',');
 
-const projects: Project[] = [{ name: 'framework', testDir: 'tests/core', metadata: { module: 'core' } }];
+// Client exports carry only the modules they selected, so module code is loaded only when present.
+const hasModule = (name: string): boolean => fs.existsSync(path.join(__dirname, 'src/modules', name));
 
-projects.push(...webProjects(config, { testDir: `${clientTests}/web`, browsers }));
+// tests/core plus module self-tests under tests/modules (absent from client exports).
+const projects: Project[] = [{ name: 'framework', testDir: 'tests', metadata: { module: 'core' } }];
+
+if (hasModule('web')) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { webProjects } = require('./src/modules/web') as typeof import('./src/modules/web');
+  projects.push(...webProjects(config, { testDir: `${clientTests}/web`, browsers }));
+}
 if (config.api) {
   projects.push({ name: 'api', testDir: `${clientTests}/api`, metadata: { module: 'api' } });
 }
 
+const lean = config.sustainability;
+const capture = { off: 'off', 'on-failure': 'retain-on-failure', always: 'on' } as const;
+const runQuarantined = process.env.RUN_QUARANTINE === 'true';
+
 export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
-  retries: isCI ? 2 : 0,
+  retries: isCI ? lean.retries : 0,
+  maxFailures: isCI ? lean.maxFailures : 0,
   workers: isCI ? 2 : undefined,
+  grepInvert: lean.skipQuarantined && !runQuarantined ? /@quarantine/ : undefined,
   outputDir: 'reports/artifacts',
   reporter: [
-    ['list'],
+    [isCI ? 'dot' : 'list'],
     ['html', { open: 'never', outputFolder: 'reports/html' }],
     ['junit', { outputFile: 'reports/junit.xml' }],
     // Results model → adapters enabled in client config (json-results, CI, notifiers, agents).
     ['./src/runner/playwright-reporter.ts'],
+    ['./src/adapters/reporters/agent-summary.ts'],
   ],
   use: {
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    trace: capture[lean.artifacts],
+    screenshot: lean.artifacts === 'off' ? 'off' : lean.artifacts === 'always' ? 'on' : 'only-on-failure',
+    video: lean.video ? 'retain-on-failure' : 'off',
   },
   metadata: { client: config.client, env: config.env },
   projects,

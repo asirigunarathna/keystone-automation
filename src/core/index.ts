@@ -8,6 +8,7 @@ export {
   type ClientConfig,
   type FrameworkConfig,
   type FrameworkSettings,
+  type SustainabilitySettings,
 } from './config/schema';
 export { loadConfig, resetConfigCache, PROJECT_ROOT, CLIENTS_DIR } from './config/loader';
 export { LIFECYCLE_STATUSES, type LifecycleDescriptor, type LifecycleStatus } from './lifecycle/descriptor';

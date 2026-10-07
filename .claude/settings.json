@@ -3,5 +3,15 @@
   "attribution": {
     "commit": "",
     "pr": ""
+  },
+  "permissions": {
+    "deny": [
+      "Read(./node_modules/**)",
+      "Read(./reports/artifacts/**)",
+      "Read(./reports/html/**)",
+      "Read(./test-results/**)",
+      "Read(./playwright-report/**)",
+      "Read(./package-lock.json)"
+    ]
   }
 }

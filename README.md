@@ -53,23 +53,29 @@ src/
   modules/
     web/           BasePage, BaseComponent, openPage fixture
     api/           ApiClient, auth strategies, schema contracts, timings
+  adapters/
+    reporters/     agent-summary: compact results for agents and notifiers
   index.ts         Public API ("@framework") — the only thing clients import
 clients/
   _template/       Scaffold for new clients
   demo/            Reference client (TodoMVC + JSONPlaceholder)
+scripts/           new-client, client:export, hooks
 tests/core/        Tests of the framework itself
-docs/              Architecture, ADRs, extension guide
+docs/              Architecture, branching, sustainability, ADRs, extension guide
+AGENTS.md          Rules for contributors and coding agents
 ```
 
 ## Commands
 
-| Command                | Purpose                         |
-| ---------------------- | ------------------------------- |
-| `npm run verify`       | lint + typecheck + all tests    |
-| `npm run test:core`    | framework self-tests only       |
-| `npm run test:web/api` | one capability                  |
-| `npm run new:client`   | scaffold a client from template |
+| Command                 | Purpose                                         |
+| ----------------------- | ----------------------------------------------- |
+| `npm run verify`        | lint + typecheck + all tests                    |
+| `npm run test:core`     | framework self-tests only                       |
+| `npm run test:web/api`  | one capability                                  |
+| `npm run test:changed`  | only specs affected by the diff vs `origin/dev` |
+| `npm run new:client`    | scaffold a client from template                 |
+| `npm run client:export` | deliver a pruned harness to a client repo       |
 
-Reports: `reports/html`, `reports/junit.xml`, traces/videos on failure in `reports/artifacts`.
+Reports: `reports/summary.md` (read this first), `reports/html`, `reports/junit.xml`, traces on failure in `reports/artifacts`.
 
-See [docs/architecture.md](docs/architecture.md) and [docs/extending.md](docs/extending.md).
+Branches flow `dev → stage → main`; clients get `<client>-dev → <client>-stage → <client>-main`. See [docs/branching.md](docs/branching.md), [docs/sustainability.md](docs/sustainability.md), [docs/architecture.md](docs/architecture.md) and [docs/extending.md](docs/extending.md).

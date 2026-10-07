@@ -2,11 +2,12 @@
 
 ## Add a client
 
-1. `npm run new:client -- <name>`
-2. Set URLs per environment in `clients/<name>/client.config.ts`.
-3. Put secrets in `clients/<name>/.env.<env>` (git-ignored).
-4. Add page objects (`extends BasePage`), schemas (`z.object`) and tests (`import { test, expect } from '@framework'`).
-5. Client-specific fixtures: `export const test = base.extend({ ... })` inside the client folder — e.g. override `apiAuth` with `bearerToken(...)`.
+1. `npm run new:client -- <name>` (on the `<name>-dev` branch, see [branching.md](branching.md))
+1. Select modules and adapters in `clients/<name>/keystone.json`.
+1. Set URLs per environment in `clients/<name>/client.config.ts`.
+1. Put secrets in `clients/<name>/.env.<env>` (git-ignored).
+1. Add page objects (`extends BasePage`), schemas (`z.object`) and tests (`import { test, expect } from '@framework'`).
+1. Client-specific fixtures: `export const test = base.extend({ ... })` inside the client folder — e.g. override `apiAuth` with `bearerToken(...)`.
 
 ## Add a module
 
@@ -23,8 +24,8 @@
 1. Import only from `@core`.
 2. Own your options: parse `config.modules.<name>` with your own schema rather than widening `src/core/config/schema.ts`. Touch the core schema only for connection settings shared across modules, and only as optional fields.
 3. Report through the results model, never through Playwright directly: `attachMetric(testInfo, ...)` for measurements (name them `<module>.<metric>`), file attachments named after an `ARTIFACT_KINDS` entry for evidence (`dom`, `har`, `log`, ...). Attach by `path`; the runner bridge carries only file attachments into the results model.
-4. Add the module's projects to `playwright.config.ts` and compose its `test` in `src/index.ts` via `mergeTests`; export its public types.
-5. Self-tests under `tests/core` that run offline (`page.route` instead of real sites), and a demo usage in `clients/demo`.
+4. Keep its public API (including `test`) in its `index.ts`, and add it to `src/index.ts` (one import line plus one `export *` line, the shape `scripts/lib/compose-index.mjs` produces). Add its projects to `playwright.config.ts` behind `hasModule('<name>')`, so client exports without the module still load.
+5. Self-tests under `tests/modules/<name>` that run offline (`page.route` instead of real sites), and a demo usage in `clients/demo`. `tests/core` is copied into every client export, so module tests stay out of it.
 6. Promote to `stable` once its API is settled; bump `version` on every change to its surface and record it in `CHANGELOG.md`.
 
 ## Add an adapter

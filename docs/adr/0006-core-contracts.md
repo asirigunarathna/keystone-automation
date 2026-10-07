@@ -1,11 +1,11 @@
-# 0004 — Core contracts: results model, adapter API, run lifecycle
+# 0006 — Core contracts: results model, adapter API, run lifecycle
 
 - Status: proposed
 - Date: 2026-10-07
 
 ## Context
 
-ADR 0001 fixes the layers and ADR 0002 (ports and adapters) names the extension points, but the core only defined configuration and the module registry. Without a results model, an adapter API and a run lifecycle, every reporter, CI integration or agent would bind to Playwright directly, and the core could not stay unchanged across engagements.
+ADR 0001 fixes the layers and ADR 0004 (ports and adapters) names the extension points, but the core only defined configuration and the module registry. Without a results model, an adapter API and a run lifecycle, every reporter, CI integration or agent would bind to Playwright directly, and the core could not stay unchanged across engagements.
 
 ## Decision
 
@@ -22,4 +22,4 @@ The runner is bridged in `src/runner/playwright-reporter.ts`, the only file that
 
 - A new CI system, report sink, secrets store or agent is a new adapter; the core does not change.
 - Replacing or adding a runner (e.g. k6 for load) means another bridge that feeds the same lifecycle.
-- The results model, port interfaces and lifecycle phases are now stable contract: changing one is a major `CORE_API_VERSION` bump with an ADR; adding optional fields or ports is minor. This change is additive, so `CORE_API_VERSION` moves 1.0.0 → 1.1.0.
+- The results model, port interfaces and lifecycle phases are now stable contract: changing one is a major `CORE_API_VERSION` bump with an ADR; adding optional fields or ports is minor. This change is additive, so `CORE_API_VERSION` moves 1.1.0 → 1.2.0.

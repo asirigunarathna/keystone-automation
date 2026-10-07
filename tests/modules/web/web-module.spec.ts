@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import {
   FrameworkError,
-  useModule,
+  loadConfig,
   METRIC_CONTENT_TYPE,
+  useModule,
   type FrameworkConfig,
   type Metric,
-} from '../../src/core';
+} from '../../../src/core';
 import {
   BasePage,
   PAGE_READY_METRIC,
@@ -14,11 +15,13 @@ import {
   test,
   webModule,
   webProjects,
-} from '../../src/modules/web';
-import { captureDom } from '../../src/modules/web/fixtures';
+} from '../../../src/modules/web';
+import { captureDom } from '../../../src/modules/web/fixtures';
 
 const ORIGIN = 'http://keystone.test/';
+// Demo config for the defaults every client gets, with web settings pinned for these tests.
 const base: FrameworkConfig = {
+  ...loadConfig(),
   client: 'self-test',
   env: 'dev',
   web: { baseUrl: ORIGIN, headless: true, defaultTimeoutMs: 5_000 },

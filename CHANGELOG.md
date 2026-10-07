@@ -6,18 +6,30 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
-- Core 1.1.0: results model (run, suite, case, step, metrics, artifacts) with `RESULTS_SCHEMA_VERSION` 1.0.0 and `attachMetric`.
-- Core 1.1.0: adapter API — ports `reporter`, `notifier`, `secrets`, `ci`, `artifact-store`, `agent`; `defineAdapter`, `useAdapter`, `resolveAdapters`, `resolveSecrets`; `adapters` section in client config.
-- Core 1.1.0: run lifecycle (`createRun`, `openRun`) with adapter failure isolation as diagnostics.
+- Core 1.2.0: results model (run, suite, case, step, metrics, artifacts) with `RESULTS_SCHEMA_VERSION` 1.0.0 and `attachMetric`.
+- Core 1.2.0: adapter API — ports `reporter`, `notifier`, `secrets`, `ci`, `artifact-store`, `agent`; `defineAdapter`, `useAdapter`, `resolveAdapters`, `resolveSecrets`; `adapters` section in client config.
+- Core 1.2.0: run lifecycle (`createRun`, `openRun`) with adapter failure isolation as diagnostics.
 - Playwright bridge reporter feeding the run lifecycle; project metadata names the module per project.
 - Adapters `json-results` (reporter) and `github-actions` (ci), both experimental.
-- ADR 0004 (core contracts).
+- ADR 0006 (core contracts).
 - Module `web` 1.1.0, the reference module pattern: `modules.web` options owned by the module (`pageReadyBudgetMs`, `captureDomOnFailure`), `webConfig` fixture, `web.page-ready` metric from `openPage`, DOM captured as a `dom` artifact on failure, `webProjects()` contributing per-browser projects. New error codes `WEB_NOT_CONFIGURED`, `WEB_INVALID_OPTIONS`.
 
 ### Changed
 
 - Module lifecycle rules extracted to a shared `LifecycleDescriptor`; module API unchanged.
 - `playwright.config.ts` takes web projects from the web module; the runner bridge maps `dom` attachments to the `dom` artifact kind.
+
+## [0.2.0] — 2026-10-08
+
+### Added
+
+- Core 1.1.0: optional `sustainability` settings (lean defaults: early stop, 1 CI retry, failure-only trace/screenshot, no video, `@quarantine` exclusion, agent summary limits). Backward compatible.
+- Core: `CLIENT` defaults to the only client folder when exactly one exists (exported client repos).
+- Adapter `reporters/agent-summary`: compact `reports/summary.{md,json}` for agents, notifiers and CI step summaries.
+- Client module selection (`clients/<name>/keystone.json`) and `client:export` for pruned, standalone client deliveries with `keystone.lock.json`.
+- `test:changed` script; CI on `dev`/`stage`/`main` and `<client>-*` branches with concurrency cancel, docs-only skip, changed-only PRs, browser cache, failure-only report upload.
+- `AGENTS.md` (vendor-neutral contributor and agent rules), commit-msg attribution guard, Dependabot (monthly, grouped), CODEOWNERS, PR template.
+- Docs: branching and delivery, sustainability, ADR 0004 (ports and adapters), ADR 0005 (sustainability and client delivery).
 
 ## [0.1.0] — 2026-10-07
 
