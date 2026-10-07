@@ -93,9 +93,11 @@ The client repository uses the same `dev → stage → main` flow. Their team an
 
 Add a branch ruleset targeting `main`, `stage`, `dev`, `*-main`, `*-stage`, `*-dev`:
 
-- require a pull request and the `ci` check
+- require a pull request and the `test` check (the CI job name)
 - block force-pushes and **deletion**
 
 "Automatically delete head branches" may stay on for `feat/*` clean-up only once that ruleset exists: without it, merging a `dev → stage` or `stage → main` PR deletes `dev` or `stage`.
+
+Rulesets need GitHub Pro (or a public repo); on the free plan with a private repo the rules above are a discipline, not enforced. Already applied in repo settings: rebase merging off, squash commits use the PR title with an empty body (no pre-filled trailers), automatic head-branch deletion off.
 
 Promotion PRs go one step at a time (`dev → stage`, then `stage → main`); never open `dev → main`.
