@@ -1,0 +1,56 @@
+name: Work item
+description: Any piece of work — feature, module, refactor, research, decision, process.
+labels: []
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: One sentence on the outcome, written so it still makes sense in six months.
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - architecture
+        - module-new
+        - module-update
+        - adapter
+        - refactor
+        - design-pattern
+        - structure
+        - config
+        - research
+        - selection
+        - docs
+        - infra
+        - process
+        - test
+        - release
+    validations:
+      required: true
+  - type: dropdown
+    id: track
+    attributes:
+      label: Track
+      options:
+        - Product (capabilities)
+        - Platform (core, adapters, infra)
+        - Delivery (client engagements)
+        - Governance (rules, research, releases)
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why now, what it depends on, options considered.
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Observable exit criteria.
+    validations:
+      required: true

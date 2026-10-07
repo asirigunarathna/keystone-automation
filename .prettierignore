@@ -2,3 +2,4 @@ reports/
 test-results/
 playwright-report/
 package-lock.json
+docs/roadmap.md

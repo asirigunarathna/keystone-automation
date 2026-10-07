@@ -4,6 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Work tracking: `scripts/board.mjs` (`npm run board -- card|status`, `npm run roadmap`), generated `docs/roadmap.md`, `.github/board.json`, work-item issue template, `pr-card` check requiring PRs to reference a card.
+- `AGENTS.md`: session-start and work-tracking rules (card per work item, status on the board, proposed cards).
+
+### Changed
+
+- Client exports ship only the `ci` workflow and drop the board scripts.
+
 ## [0.3.0] — 2026-10-08
 
 ### Added
