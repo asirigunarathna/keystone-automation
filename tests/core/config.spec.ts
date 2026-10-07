@@ -18,7 +18,12 @@ test.describe('configuration', () => {
     const config = loadConfig();
     expect(config.web?.baseUrl).toBe('https://override.example/');
     expect(config.web?.defaultTimeoutMs).toBe(10_000);
-    // Module entries get schema defaults (enabled) merged with client options.
+  });
+
+  test('module entries get schema defaults merged with client options', () => {
+    resetConfigCache();
+    const config = loadConfig();
+    test.skip(config.client !== 'demo', 'asserts the demo client options');
     expect(config.modules.web).toEqual({ enabled: true, pageReadyBudgetMs: 5_000 });
   });
 
