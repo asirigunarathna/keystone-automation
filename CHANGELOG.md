@@ -6,11 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Board automation (`board-sync` workflow, `scripts/board-sync.mjs`): issue, branch, commit and PR events move card status and fill Summary, Track and type; daily drift repair; live roadmap on the board readme.
+
 - Work tracking: `scripts/board.mjs` (`npm run board -- card|status`, `npm run roadmap`), generated `docs/roadmap.md`, `.github/board.json`, work-item issue template, `pr-card` check requiring PRs to reference a card.
 - `AGENTS.md`: session-start and work-tracking rules (card per work item, status on the board, proposed cards).
 
 ### Changed
 
+- `docs/roadmap.md` is generated locally (git-ignored) instead of committed; the shared view is the board readme.
+- Board code split into `scripts/lib/board.mjs` (shared), `scripts/board.mjs` (CLI) and `scripts/board-sync.mjs` (Actions).
 - Client exports ship only the `ci` workflow and drop the board scripts.
 
 ## [0.3.0] — 2026-10-08

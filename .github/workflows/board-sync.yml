@@ -1,0 +1,40 @@
+name: board-sync
+
+# Cards follow the work: issue, branch and PR events move statuses and fill details on the board,
+# then the roadmap on the board readme is regenerated. See scripts/board-sync.mjs.
+on:
+  issues:
+    types: [opened, edited, closed, reopened]
+  pull_request:
+    types: [opened, edited, reopened, ready_for_review, converted_to_draft, closed]
+  push:
+    branches-ignore: [main, stage, dev]
+  schedule:
+    - cron: '17 5 * * *' # daily drift repair
+  workflow_dispatch:
+
+# One board writer at a time; queued, never cancelled, so no event is lost.
+concurrency:
+  group: board-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            .github/board.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v7
+        with: { node-version: 20 }
+      - run: node scripts/board-sync.mjs
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}

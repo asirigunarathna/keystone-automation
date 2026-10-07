@@ -4,12 +4,16 @@ Keystone is reusable test automation IP: one stable core, versioned capability m
 
 ## Session start and work tracking (Keystone IP repo)
 
-- **Start every session** by reading `docs/roadmap.md` (generated bird's-eye view: milestones, cards, statuses, one-line summaries). For live state: `npm run roadmap`, then read it again. Do not browse the board card by card.
-- **Every piece of work has a card**, whoever does it, created before or with the work: `npm run board -- card …` (see `scripts/board.mjs`). A card has a one-sentence summary (outcome, not activity), `type:*` and `area:*` labels, a Track, a milestone and a status.
-- **Status lives on the board only**: Not Started → In Progress → In Review → Hold → Done. Move it as work moves: `npm run board -- status <n> "<Status>"`.
-- **PRs reference their card** (`Closes #n` or `Part of #n`); CI rejects PRs without one (Dependabot excepted).
-- **Agent suggestions** are cards with the `proposed` label in the right milestone. The owner accepts by removing the label; never start a proposed card without that.
-- **Close the loop**: when work finishes, set the card to Done (merging a `Closes #n` PR into `main` closes it) and run `npm run roadmap` so `docs/roadmap.md` stays current.
+- **Start every session** with `npm run roadmap`, then read `docs/roadmap.md` (local, git-ignored): milestones, cards, statuses and one-line summaries from the live board. The same roadmap is on the board readme. Do not browse the board card by card.
+- **Every piece of work has a card**, whoever does it, created before or with the work: `npm run board -- card …` (or the Work item issue form). A card has a one-sentence summary (outcome, not activity), `type:*` and `area:*` labels, a Track, a milestone and a status.
+- **Status is automatic** (`.github/workflows/board-sync.yml`), for owner, agent, collaborative or parallel work alike:
+  - name branches `<kind>/<card>-<slug>` (e.g. `feat/68-board-automation`) or mention `#<card>` in a commit → In Progress
+  - open a PR with `Closes #<card>` (or `Part of #<card>`) → In Review; draft → In Progress
+  - merge it → Done and closed (`Part of` → back to In Progress); close unmerged → In Progress
+  - close an issue → Done; close as not planned → removed from the board; reopen → In Progress
+  - Hold is the only manual move: `npm run board -- status <n> Hold`.
+- **PRs reference their card**; the `pr-card` check rejects PRs without one (Dependabot excepted).
+- **Agent suggestions** are cards with the `proposed` label in the right milestone. The owner accepts by removing the label or by starting the work (which removes it); agents never start a proposed card on their own.
 - Board: https://github.com/users/asirigunarathna/projects/1 · IDs in `.github/board.json`.
 
 ## Authorship
