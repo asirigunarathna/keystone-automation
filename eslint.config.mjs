@@ -27,6 +27,13 @@ export default tseslint.config(
     ),
   },
   {
+    files: ['src/adapters/**/*.ts'],
+    rules: restrict(
+      ['@framework', '**/clients/**', '**/core/**', '**/modules/**'],
+      'Adapters depend on core only, via "@core".',
+    ),
+  },
+  {
     files: ['clients/**/*.ts'],
     rules: restrict(['**/src/**', '@core'], 'Clients use the public API only: import from "@framework".'),
   },

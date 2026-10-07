@@ -1,12 +1,13 @@
 {
-  "name": "automation-core",
+  "name": "keystone",
   "version": "0.1.0",
   "private": true,
-  "description": "Reusable, pluggable test automation foundation (web + API on Playwright).",
+  "description": "Keystone: one stable test automation core with pluggable modules and adapters, customized per client engagement.",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
+    "prepare": "node scripts/setup-hooks.mjs",
     "test": "playwright test",
     "test:core": "playwright test --project=framework",
     "test:web": "playwright test --project=web-*",

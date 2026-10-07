@@ -1,6 +1,23 @@
-# automation-core
+# Keystone
 
-A reusable test automation foundation: a **stable core**, **pluggable capability modules**, and **isolated client workspaces**. Built on Playwright + TypeScript. Current capabilities: **Web UI** and **API**. Designed to grow into non-functional testing (performance, accessibility, security, visual) without changing the base.
+One test automation IP for every client engagement: a **stable core**, **pluggable capability modules**, **integration adapters** and **isolated client workspaces**. Built on Playwright + TypeScript.
+
+## Goal
+
+Deliver a single, reusable test automation foundation that is customized per client without ever forking or changing its core.
+
+- **One core, never forked** — the core contract stays the same across every engagement; changes are backward compatible and versioned.
+- **Modular capabilities** — each capability is a versioned module that can be added, upgraded, deprecated and retired independently.
+- **Functional and non-functional** — web, mobile and API functional testing; performance, responsiveness and page-render timing on the same foundation.
+- **Fits any client stack** — CI, reporting, secrets and AI agents attach through adapters, so a solution is built around each client's portfolio without exposing or compromising the IP.
+
+## Context
+
+Every engagement brings different applications, environments, CI systems and, increasingly, AI tooling. Rebuilding a framework per client wastes effort and lets quality drift; customizing a shared one by editing its base breaks every other client.
+
+Keystone separates what never changes (the core contract) from what evolves (capability modules and adapters) and from what belongs to a client (`clients/<name>`). It builds on lessons from an earlier Cypress framework (OpenAPI-driven L0–L4 API layers, policy-driven CI runs, issue bundles, an MCP server for agents) while removing client-specific code from the shared layer. Playwright with TypeScript is the starting runtime for web and API; mobile and non-functional modules follow the same lifecycle.
+
+Current capabilities: **Web UI** and **API**. See [docs/architecture.md](docs/architecture.md) for the full roadmap.
 
 ## Quick start
 
