@@ -2,6 +2,16 @@
 
 Keystone is reusable test automation IP: one stable core, versioned capability modules and integration adapters, customized per client without changing the core. Goal and context: `README.md`. Architecture: `docs/architecture.md`. Branching: `docs/branching.md`. Sustainability: `docs/sustainability.md`.
 
+## Session start and work tracking (Keystone IP repo)
+
+- **Start every session** by reading `docs/roadmap.md` (generated bird's-eye view: milestones, cards, statuses, one-line summaries). For live state: `npm run roadmap`, then read it again. Do not browse the board card by card.
+- **Every piece of work has a card**, whoever does it, created before or with the work: `npm run board -- card …` (see `scripts/board.mjs`). A card has a one-sentence summary (outcome, not activity), `type:*` and `area:*` labels, a Track, a milestone and a status.
+- **Status lives on the board only**: Not Started → In Progress → In Review → Hold → Done. Move it as work moves: `npm run board -- status <n> "<Status>"`.
+- **PRs reference their card** (`Closes #n` or `Part of #n`); CI rejects PRs without one (Dependabot excepted).
+- **Agent suggestions** are cards with the `proposed` label in the right milestone. The owner accepts by removing the label; never start a proposed card without that.
+- **Close the loop**: when work finishes, set the card to Done (merging a `Closes #n` PR into `main` closes it) and run `npm run roadmap` so `docs/roadmap.md` stays current.
+- Board: https://github.com/users/asirigunarathna/projects/1 · IDs in `.github/board.json`.
+
 ## Authorship
 
 - All work is authored by the repository owner. No tool or assistant attribution anywhere: no `Co-Authored-By` trailers for tools, no "Generated with/by" lines, no tool names or links in commits, PRs, issues, comments, docs, changelogs or generated files.

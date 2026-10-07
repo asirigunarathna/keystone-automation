@@ -17,6 +17,8 @@
     "report": "playwright show-report reports/html",
     "new:client": "node scripts/new-client.mjs",
     "client:export": "node scripts/export-client.mjs",
+    "board": "node scripts/board.mjs",
+    "roadmap": "node scripts/board.mjs roadmap",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",

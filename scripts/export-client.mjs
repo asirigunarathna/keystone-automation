@@ -45,7 +45,7 @@ const SHARED = [
   '.editorconfig',
   '.env.example',
   '.githooks',
-  '.github/workflows',
+  '.github/workflows/ci.yml',
   '.github/dependabot.yml',
   '.github/pull_request_template.md',
   '.gitignore',
@@ -90,6 +90,8 @@ writeFileSync(
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
 delete pkg.scripts['new:client'];
 delete pkg.scripts['client:export'];
+delete pkg.scripts.board;
+delete pkg.scripts.roadmap;
 pkg.name = `${name}-test-automation`;
 pkg.description = `Test automation for ${name}, built on Keystone.`;
 writeFileSync(path.join(target, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
