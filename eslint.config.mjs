@@ -37,6 +37,44 @@ export default tseslint.config(
     files: ['clients/**/*.ts'],
     rules: restrict(['**/src/**', '@core'], 'Clients use the public API only: import from "@framework".'),
   },
+  // Inside a client: tests → flows → ui | api (rule AUT-001). UI tests go through flows.
+  {
+    files: ['clients/**/tests/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/src/**', '@core'],
+              message: 'Clients use the public API only: import from "@framework".',
+            },
+            { group: ['**/ui/**'], message: 'Tests call flows, never ui objects directly (AUT-001).' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['clients/**/ui/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/src/**', '@core'],
+              message: 'Clients use the public API only: import from "@framework".',
+            },
+            {
+              group: ['**/flows/**', '**/tests/**'],
+              message: 'ui objects sit below flows and tests (AUT-001).',
+            },
+          ],
+        },
+      ],
+    },
+  },
   {
     files: ['scripts/**/*.mjs'],
     languageOptions: {
