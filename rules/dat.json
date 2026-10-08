@@ -1,0 +1,82 @@
+{
+  "area": "DAT",
+  "rules": [
+    {
+      "id": "DAT-001",
+      "level": "must",
+      "title": "No real personal data",
+      "statement": "No real person's data appears in tests, fixtures, code or reports.",
+      "rationale": "Privacy law and client trust; leaks are irreversible.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "test data policy (#264)"
+        },
+        {
+          "kind": "check",
+          "ref": "PII pattern check (#264)"
+        }
+      ],
+      "sources": ["GDPR Art. 5"]
+    },
+    {
+      "id": "DAT-002",
+      "level": "must",
+      "title": "Tests create their own data",
+      "statement": "Each test creates and cleans up the data it needs through factories; seeded data is read, never relied on to be mutable.",
+      "rationale": "Shared mutable data makes tests order-dependent and flaky.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "data factories (#43)"
+        }
+      ]
+    },
+    {
+      "id": "DAT-003",
+      "level": "must",
+      "title": "Environments are declared, not assumed",
+      "statement": "Every environment's URLs, settings and known characteristics are declared in config and validated before runs.",
+      "rationale": "Hidden environment assumptions cause unexplained failures.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "config schema validation"
+        },
+        {
+          "kind": "doc",
+          "ref": "environment knowledge files (#257)"
+        }
+      ]
+    },
+    {
+      "id": "DAT-004",
+      "level": "should",
+      "title": "Dependencies are controlled",
+      "statement": "Third-party and unstable dependencies are mocked, replayed or containerized in automated runs.",
+      "rationale": "Results must depend only on the system under test.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "network control (#112), compose SUTs (#218)"
+        }
+      ]
+    },
+    {
+      "id": "DAT-005",
+      "level": "should",
+      "title": "Environments are reproducible",
+      "statement": "Systems under test for automation can start from pinned images and reset to a known state.",
+      "rationale": "Reproducible environments make failures reproducible.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "compose with pinned images (ADR 0008)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["multi-environment", "microservices"]
+      }
+    }
+  ]
+}

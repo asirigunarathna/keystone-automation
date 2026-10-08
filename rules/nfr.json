@@ -1,0 +1,107 @@
+{
+  "area": "NFR",
+  "rules": [
+    {
+      "id": "NFR-001",
+      "level": "must",
+      "title": "Performance budgets are explicit",
+      "statement": "Response time and page-render budgets are defined per critical journey and measured on every QA-gate run.",
+      "rationale": "Without budgets, regressions in speed go unnoticed until users complain.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "metrics with budgets (web/api modules)"
+        },
+        {
+          "kind": "scaffold",
+          "ref": "perf module (#24)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["performance-critical", "ui"]
+      },
+      "sources": ["Google Web Vitals"]
+    },
+    {
+      "id": "NFR-002",
+      "level": "must",
+      "title": "Accessibility is checked on every journey",
+      "statement": "Automated accessibility checks run as a lens on UI journeys; critical issues fail the gate.",
+      "rationale": "Accessibility is a legal and moral requirement; automated checks catch the common half.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "a11y lens (#28)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["accessibility-required", "ui"]
+      },
+      "sources": ["WCAG 2.2 AA"]
+    },
+    {
+      "id": "NFR-003",
+      "level": "must",
+      "title": "Security baseline per release",
+      "statement": "Each release candidate gets a dynamic security baseline and authorization tests on its API.",
+      "rationale": "Common vulnerabilities are cheap to detect and expensive to ship.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "security module (#45), BOLA/injection (#282)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["api", "ui"]
+      },
+      "sources": ["OWASP Top 10"]
+    },
+    {
+      "id": "NFR-004",
+      "level": "should",
+      "title": "Non-functional checks are lenses, not suites",
+      "statement": "Render, accessibility, responsive and visual checks run over existing journeys instead of separate suites.",
+      "rationale": "One journey, many results: no duplicated tests.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "run once, test many ways (#74)"
+        }
+      ]
+    },
+    {
+      "id": "NFR-005",
+      "level": "should",
+      "title": "Resilience is verified",
+      "statement": "Critical journeys are checked under injected latency, errors and outages of dependencies.",
+      "rationale": "Systems fail; graceful degradation must be proven.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "resilience testing (#115)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["microservices", "performance-critical"]
+      },
+      "sources": ["Release It! (Nygard)"]
+    },
+    {
+      "id": "NFR-006",
+      "level": "must",
+      "title": "Compliance checks for regulated data",
+      "statement": "Journeys handling regulated or personal data are checked for exposure, consent and audit trails.",
+      "rationale": "Regulatory failures carry fines and trust loss.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "compliance checks (#287)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["regulated", "personal-data"]
+      },
+      "sources": ["GDPR"]
+    }
+  ]
+}

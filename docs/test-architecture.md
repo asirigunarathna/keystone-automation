@@ -4,6 +4,8 @@ How Keystone and every client built on it (Acme included) design, organize and r
 
 ## Principles
 
+The principles below are the summary; the binding, machine-readable version is the [QA/QE rule base](rules.md) (`rules/*.json`), which the framework generator applies per client.
+
 1. **Generate what can be derived; write only intent.** Specs (OpenAPI, UI scans) produce the mechanical layers. People write business rules and journeys.
 2. **Write a case once; run it many ways.** One test case belongs to several suites through tags, and non-functional checks run as lenses over the same journeys.
 3. **Change in one place.** Locators live in one ui object, business actions in one flow, data in one factory, settings in one config. Nothing is copied.

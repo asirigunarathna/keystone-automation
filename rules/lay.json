@@ -1,0 +1,93 @@
+{
+  "area": "LAY",
+  "rules": [
+    {
+      "id": "LAY-001",
+      "level": "must",
+      "title": "Test at the lowest effective level",
+      "statement": "Each behaviour is tested at the cheapest level that can detect its failure; UI tests cover journeys, not logic.",
+      "rationale": "Lower levels are faster, more stable and cheaper to maintain.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "test-architecture portfolio"
+        },
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ],
+      "sources": ["Test pyramid (Cohn)"]
+    },
+    {
+      "id": "LAY-002",
+      "level": "must",
+      "title": "API layers L0–L4",
+      "statement": "APIs are tested in layers: L0 stability, L1 coverage, L2 contract (generated), L3 module rules, L4 business journeys (written).",
+      "rationale": "Generated layers absorb change; written layers carry intent.",
+      "enforcement": [
+        {
+          "kind": "lint",
+          "ref": "@layer tags (ADR 0009)"
+        },
+        {
+          "kind": "scaffold",
+          "ref": "api-layers (#22)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["api"]
+      }
+    },
+    {
+      "id": "LAY-003",
+      "level": "must",
+      "title": "Contracts come from the spec",
+      "statement": "When an OpenAPI spec exists, L0–L2 are generated from it at run time and never hand-written.",
+      "rationale": "Hand-written contract tests drift from the spec and repeat work.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "api-layers generator (#22)"
+        }
+      ],
+      "appliesWhen": {
+        "all": ["openapi"]
+      }
+    },
+    {
+      "id": "LAY-004",
+      "level": "should",
+      "title": "Contract-first between services",
+      "statement": "Services exchange contracts verified on both sides (spec-driven or consumer-driven).",
+      "rationale": "Integration breaks are caught before deployment, not after.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "contract testing (#113)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["microservices"]
+      },
+      "sources": ["Pact"]
+    },
+    {
+      "id": "LAY-005",
+      "level": "should",
+      "title": "Events are tested as contracts",
+      "statement": "Published events have schemas and are asserted by consumers in tests.",
+      "rationale": "Event-driven systems fail silently when payloads drift.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "messaging module (#48)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["events"]
+      },
+      "sources": ["AsyncAPI"]
+    }
+  ]
+}

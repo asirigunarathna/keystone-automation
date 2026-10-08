@@ -1,0 +1,74 @@
+{
+  "area": "SEC",
+  "rules": [
+    {
+      "id": "SEC-001",
+      "level": "must",
+      "title": "Secrets never in code",
+      "statement": "Credentials come from secret stores or untracked env files, never from code, config or reports.",
+      "rationale": "Leaked secrets are breaches.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "gitignore .env*, secrets provider (#32)"
+        }
+      ]
+    },
+    {
+      "id": "SEC-002",
+      "level": "must",
+      "title": "Evidence is redacted",
+      "statement": "Headers, tokens and personal data are redacted from evidence before storage.",
+      "rationale": "Test evidence travels widely; it must be safe to share.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "api module redaction"
+        }
+      ]
+    },
+    {
+      "id": "SEC-003",
+      "level": "must",
+      "title": "Production is read-only by default",
+      "statement": "Automated runs against production are read-only, rate-limited and explicitly enabled.",
+      "rationale": "Tests must never harm real users or data.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "monitor-safe tag (#286)"
+        },
+        {
+          "kind": "review",
+          "ref": "run policy"
+        }
+      ]
+    },
+    {
+      "id": "SEC-004",
+      "level": "should",
+      "title": "Supply chain is checked",
+      "statement": "Dependencies of the framework are audited and updated deliberately.",
+      "rationale": "A test framework is an attack surface too.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "supply-chain checks (#60), Dependabot"
+        }
+      ]
+    },
+    {
+      "id": "SEC-005",
+      "level": "must",
+      "title": "Least privilege for automation",
+      "statement": "Automation accounts and tokens have only the permissions their runs need.",
+      "rationale": "Over-privileged test accounts are prime targets.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "assessment and onboarding"
+        }
+      ]
+    }
+  ]
+}

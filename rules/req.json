@@ -1,0 +1,71 @@
+{
+  "area": "REQ",
+  "rules": [
+    {
+      "id": "REQ-001",
+      "level": "must",
+      "title": "Acceptance criteria are testable",
+      "statement": "Every requirement in scope has acceptance criteria with an observable outcome and an oracle.",
+      "rationale": "Untestable requirements produce untestable software and arguments.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "testability review (#283)"
+        }
+      ],
+      "sources": ["ISTQB Foundation 1.4"]
+    },
+    {
+      "id": "REQ-002",
+      "level": "must",
+      "title": "Requirements carry ids",
+      "statement": "Requirements in scope have stable ids that tests reference with @req tags.",
+      "rationale": "Traceability needs a key on both ends.",
+      "enforcement": [
+        {
+          "kind": "lint",
+          "ref": "tag taxonomy @req (ADR 0009)"
+        }
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "level": "should",
+      "title": "Testability of the system is assessed",
+      "statement": "Observability, controllability, stable test ids and environment access are scored at engagement start.",
+      "rationale": "Low testability caps automation value; fixing it early is cheaper than working around it.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "assessment testability score (#76)"
+        }
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "level": "should",
+      "title": "Ambiguity is raised, not guessed",
+      "statement": "Ambiguous or conflicting requirements are raised to the owner before tests encode an interpretation.",
+      "rationale": "Tests that guess turn ambiguity into false confidence.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "scenario review"
+        }
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "level": "must",
+      "title": "Requirement coverage is visible",
+      "statement": "Each run reports which requirements passed, failed or were not tested.",
+      "rationale": "Stakeholders decide on requirements, not on test counts.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "traceability matrix (#104)"
+        }
+      ]
+    }
+  ]
+}

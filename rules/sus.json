@@ -1,0 +1,70 @@
+{
+  "area": "SUS",
+  "rules": [
+    {
+      "id": "SUS-001",
+      "level": "must",
+      "title": "Waste is a defect",
+      "statement": "Compute, storage, network and token spend that changes no decision is treated and fixed as a defect.",
+      "rationale": "Cost compounds across clients and runs.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "docs/sustainability.md"
+        }
+      ]
+    },
+    {
+      "id": "SUS-002",
+      "level": "must",
+      "title": "Lean defaults",
+      "statement": "Evidence on failure only, bounded retries, early stop, affected-only early runs are the defaults.",
+      "rationale": "Defaults decide most behaviour; lean defaults save by default.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "sustainability config"
+        }
+      ]
+    },
+    {
+      "id": "SUS-003",
+      "level": "should",
+      "title": "Budgets are visible",
+      "statement": "CI minutes, API calls and cloud spend are tracked and capped per client.",
+      "rationale": "Limits hit by surprise stop delivery.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "usage budgets (#226)"
+        }
+      ]
+    },
+    {
+      "id": "SUS-004",
+      "level": "must",
+      "title": "Pin and prune",
+      "statement": "Tool, image and browser versions are pinned; caches and images are pruned on schedule.",
+      "rationale": "Unpinned versions break silently; unpruned storage grows silently.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "pinned images, cleanup (#262)"
+        }
+      ]
+    },
+    {
+      "id": "SUS-005",
+      "level": "should",
+      "title": "Debounce automation",
+      "statement": "Automations react to events cheaply and do heavy aggregation on a schedule.",
+      "rationale": "Event storms must not multiply cost.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "board-sync design (#216)"
+        }
+      ]
+    }
+  ]
+}

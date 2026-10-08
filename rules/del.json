@@ -1,0 +1,78 @@
+{
+  "area": "DEL",
+  "rules": [
+    {
+      "id": "DEL-001",
+      "level": "must",
+      "title": "Assess before building",
+      "statement": "Every engagement starts with a scored assessment of the client's systems, risks, tools and team.",
+      "rationale": "Building before understanding produces the wrong framework.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "assessment (#76)"
+        }
+      ]
+    },
+    {
+      "id": "DEL-002",
+      "level": "must",
+      "title": "Augment before replacing",
+      "statement": "Existing client suites are integrated and migrated gradually rather than rewritten.",
+      "rationale": "Rewrites stall delivery and lose knowledge.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "technology catalogue selection criteria"
+        },
+        {
+          "kind": "scaffold",
+          "ref": "results import (#199), migration toolkit (#73)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["legacy-suite"]
+      },
+      "sources": ["Strangler fig (Fowler)"]
+    },
+    {
+      "id": "DEL-003",
+      "level": "must",
+      "title": "Clients receive only what they selected",
+      "statement": "Deliveries contain the core, the selected modules and the client's own code, never other clients' work or IP history.",
+      "rationale": "Protects the IP and keeps client repos lean.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "client export (#16)"
+        }
+      ]
+    },
+    {
+      "id": "DEL-004",
+      "level": "must",
+      "title": "Teams can own it after handover",
+      "statement": "Every delivery includes onboarding, glossary, contributing guide and local-first runs.",
+      "rationale": "A framework only the vendor can run is a liability.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "onboarding playbook (#62)"
+        }
+      ]
+    },
+    {
+      "id": "DEL-005",
+      "level": "should",
+      "title": "Upgrades are routine",
+      "statement": "Clients receive framework upgrades through framework-only exports without touching their tests.",
+      "rationale": "Frozen frameworks rot; painful upgrades never happen.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "--framework-only export"
+        }
+      ]
+    }
+  ]
+}

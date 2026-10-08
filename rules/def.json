@@ -1,0 +1,71 @@
+{
+  "area": "DEF",
+  "rules": [
+    {
+      "id": "DEF-001",
+      "level": "must",
+      "title": "Every failure carries evidence",
+      "statement": "A failure includes expected vs actual, the step, the request/response or screenshot and a replay.",
+      "rationale": "Evidence turns minutes of reproduction into seconds of reading.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "failure evidence (api/web modules, #106)"
+        }
+      ]
+    },
+    {
+      "id": "DEF-002",
+      "level": "must",
+      "title": "Known failures are registered, not ignored",
+      "statement": "Known defects skip only the cases they break, per environment, linked to a bug, reviewed by a person.",
+      "rationale": "Red must mean new; silent skips hide regressions.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "known-failures registry (#256)"
+        }
+      ]
+    },
+    {
+      "id": "DEF-003",
+      "level": "should",
+      "title": "Failures are classified",
+      "statement": "Each failure is labelled product, test, environment, data or flaky by rules before triage.",
+      "rationale": "Correct routing halves triage time.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "failure classification (#277)"
+        }
+      ]
+    },
+    {
+      "id": "DEF-004",
+      "level": "should",
+      "title": "Defects are filed reproducibly",
+      "statement": "Filed defects include steps, environment, data, evidence bundle and requirement.",
+      "rationale": "Unreproducible defects bounce between teams.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "issue bundles (#29)"
+        }
+      ],
+      "sources": ["ISTQB Foundation 5.5"]
+    },
+    {
+      "id": "DEF-005",
+      "level": "may",
+      "title": "Recurring failures reuse known fixes",
+      "statement": "Recurring failure signatures are matched to curated fixes.",
+      "rationale": "Teams stop solving the same problem twice.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "failure knowledge base (#278)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "area": "REP",
+  "rules": [
+    {
+      "id": "REP-001",
+      "level": "must",
+      "title": "One results model",
+      "statement": "All tools report into one results model; summaries, dashboards and agents read only from it.",
+      "rationale": "One source of truth makes every report consistent.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "results model (core)"
+        }
+      ]
+    },
+    {
+      "id": "REP-002",
+      "level": "must",
+      "title": "Summaries for decisions, details on demand",
+      "statement": "Every run produces a short summary; full reports are kept only for failures.",
+      "rationale": "Decision makers need signal, not volume.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "agent summary, failure-only artifacts"
+        }
+      ]
+    },
+    {
+      "id": "REP-003",
+      "level": "should",
+      "title": "Trends over snapshots",
+      "statement": "Flaky rate, duration, budget breaches and pass rate are tracked across runs.",
+      "rationale": "Single runs mislead; trends reveal drift.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "run trends (#61), local history (#224)"
+        }
+      ]
+    },
+    {
+      "id": "REP-004",
+      "level": "must",
+      "title": "Release decisions are evidence-based",
+      "statement": "Each release gets a go, conditional or no-go verdict with the risks and evidence behind it.",
+      "rationale": "Release decisions should rest on data, not optimism.",
+      "enforcement": [
+        {
+          "kind": "gate",
+          "ref": "release quality gate (#276)"
+        }
+      ]
+    },
+    {
+      "id": "REP-005",
+      "level": "should",
+      "title": "Report in the client's tools",
+      "statement": "Results reach the client's chat, test management and dashboards through adapters.",
+      "rationale": "Quality information is used where teams already work.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "notifiers (#30), test management (#117)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "area": "TQA",
+  "rules": [
+    {
+      "id": "TQA-001",
+      "level": "must",
+      "title": "No hollow tests",
+      "statement": "Every test asserts a meaningful outcome; tautologies, empty tests and assertion-free tests fail the gate.",
+      "rationale": "Hollow tests create false confidence, whoever wrote them.",
+      "enforcement": [
+        {
+          "kind": "lint",
+          "ref": "test-quality guard (#275)"
+        }
+      ]
+    },
+    {
+      "id": "TQA-002",
+      "level": "must",
+      "title": "No focused or skipped tests merge",
+      "statement": "Focused (.only) and skipped tests without a linked card never reach dev.",
+      "rationale": "Focused tests silently shrink suites; unexplained skips hide defects.",
+      "enforcement": [
+        {
+          "kind": "lint",
+          "ref": "forbidOnly + no-skipped-test (#275)"
+        }
+      ]
+    },
+    {
+      "id": "TQA-003",
+      "level": "must",
+      "title": "Every test is tagged",
+      "statement": "Every client test carries at least one suite tag from the taxonomy.",
+      "rationale": "Untagged tests fall out of every selection.",
+      "enforcement": [
+        {
+          "kind": "lint",
+          "ref": "tag guard (ADR 0009)"
+        }
+      ]
+    },
+    {
+      "id": "TQA-004",
+      "level": "must",
+      "title": "Test code is reviewed like product code",
+      "statement": "Test changes go through pull requests with format, lint, typecheck and review.",
+      "rationale": "Test code is code; unreviewed tests rot.",
+      "enforcement": [
+        {
+          "kind": "gate",
+          "ref": "pre-push gate, PR checks"
+        }
+      ]
+    },
+    {
+      "id": "TQA-005",
+      "level": "should",
+      "title": "Names state behaviour",
+      "statement": "Test titles state the behaviour and expected outcome in domain language.",
+      "rationale": "Readable names make reports actionable for non-authors.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ]
+    }
+  ]
+}
