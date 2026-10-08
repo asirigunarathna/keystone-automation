@@ -2,6 +2,16 @@
 
 ## Add a client
 
+**Preferred: generate it from a profile.** Describe the client's needs and wants in a profile (`catalogue/profile.example.json` shows every field), then:
+
+```bash
+npm run ks -- init --profile <profile.json>
+```
+
+The generator applies the QA/QE rule base and the capability catalogue and writes `clients/<name>/`: domain folders with `.scaffold.ts` starters (not run until renamed to `.spec.ts`), `client.config.ts`, `keystone.json` and `TEST-STRATEGY.md` (applicable rules, test matrix, tools with reasons, gaps). It is deterministic and safe to re-run: hand-written files are never overwritten.
+
+Manual alternative:
+
 1. `npm run new:client -- <name>` (on the `<name>-dev` branch, see [branching.md](branching.md))
 1. Select modules and adapters in `clients/<name>/keystone.json`.
 1. Set URLs per environment in `clients/<name>/client.config.ts`.

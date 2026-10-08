@@ -1,0 +1,74 @@
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { expect, test } from '@playwright/test';
+import { PROJECT_ROOT } from '../../src/core';
+
+// The generator, rule base and catalogue are IP: present in the Keystone repo, absent in client exports.
+const script = path.join(PROJECT_ROOT, 'scripts/generate-client.mjs');
+const example = path.join(PROJECT_ROOT, 'catalogue/profile.example.json');
+test.skip(
+  !fs.existsSync(script) || !fs.existsSync(example),
+  'framework generator not present (client export)',
+);
+
+const generate = (profile: string, out: string) =>
+  spawnSync('node', [script, '--profile', profile, '--out', out], { cwd: PROJECT_ROOT, encoding: 'utf8' });
+
+test.describe('framework generator (#295)', () => {
+  let out: string;
+  test.beforeEach(() => {
+    out = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-gen-'));
+  });
+  test.afterEach(() => fs.rmSync(out, { recursive: true, force: true }));
+
+  test('turns a profile into a domain workspace, config and strategy', () => {
+    const run = generate(example, out);
+    expect(run.status, run.stderr).toBe(0);
+    const client = path.join(out, 'acme');
+    for (const f of [
+      'profile.json',
+      'keystone.json',
+      'client.config.ts',
+      'TEST-STRATEGY.md',
+      'shared/fixtures/index.ts',
+    ]) {
+      expect(fs.existsSync(path.join(client, f)), f).toBe(true);
+    }
+    expect(
+      fs.existsSync(path.join(client, 'domains/checkout/tests/web/pay-with-a-saved-card.scaffold.ts')),
+    ).toBe(true);
+    expect(JSON.parse(fs.readFileSync(path.join(client, 'keystone.json'), 'utf8')).modules).toEqual([
+      'api',
+      'web',
+    ]);
+  });
+
+  test('selects rules by profile facts and keeps the client’s existing tools', () => {
+    generate(example, out);
+    const strategy = fs.readFileSync(path.join(out, 'acme/TEST-STRATEGY.md'), 'utf8');
+    expect(strategy).toContain('**LAY-003**'); // OpenAPI present → contracts from the spec
+    expect(strategy).toContain('**AIG-001**'); // deterministic by default always applies
+    expect(strategy).not.toContain('**AIG-002**'); // AI disabled in the profile
+    expect(strategy).toMatch(/\| Load and performance \| System \| jmeter \| kept/);
+    expect(strategy).toContain('planned (#22)');
+  });
+
+  test('is idempotent and never overwrites hand-written files', () => {
+    generate(example, out);
+    const config = path.join(out, 'acme/client.config.ts');
+    fs.writeFileSync(config, '// edited by hand\n');
+    const again = generate(example, out);
+    expect(again.stdout).toContain('0 files created');
+    expect(fs.readFileSync(config, 'utf8')).toBe('// edited by hand\n');
+  });
+
+  test('rejects an invalid profile', () => {
+    const bad = path.join(out, 'bad.json');
+    fs.writeFileSync(bad, JSON.stringify({ client: 'Bad Name', summary: 'x' }));
+    const run = generate(bad, out);
+    expect(run.status).not.toBe(0);
+    expect(run.stderr).toContain('Invalid profile');
+  });
+});
