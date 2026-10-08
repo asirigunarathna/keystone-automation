@@ -37,7 +37,7 @@ if (fresh) {
 
 const sutNetwork = 'keystone-sut_default';
 const network = quiet(['network', 'inspect', sutNetwork]).status === 0 ? ['--network', sutNetwork] : [];
-const env = ['CLIENT', 'TEST_ENV', 'BROWSERS', 'WEB_BASE_URL', 'API_BASE_URL', 'LOG_LEVEL']
+const env = ['CLIENT', 'TEST_ENV', 'BROWSERS', 'WEB_BASE_URL', 'API_BASE_URL', 'LOG_LEVEL', 'RUN_TRIGGER']
   .filter((k) => process.env[k])
   .flatMap((k) => ['-e', `${k}=${process.env[k]}`]);
 

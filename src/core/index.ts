@@ -10,6 +10,16 @@ export {
   type TagPrefix,
   type TagProblem,
 } from './tags';
+export {
+  RUN_TRIGGERS,
+  RUN_TARGETS,
+  DEFAULT_RUN_POLICY,
+  resolveRunPolicy,
+  type RunPolicy,
+  type RunPolicyEntry,
+  type RunTarget,
+  type ResolvedRun,
+} from './run-policy';
 export { createLogger, type Logger, type LogLevel } from './logger';
 export { deepMerge, type DeepPartial } from './util/merge';
 export {
