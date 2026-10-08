@@ -1,9 +1,13 @@
 name: ci
 
+# Shared gates only (ADR 0010): cheap checks on PRs, full suites on stage, main and nightly.
+# Pushes to dev are merges of PRs already checked; heavy and repeated runs stay local.
 on:
   push:
-    branches: [main, stage, dev, '*-main', '*-stage', '*-dev']
+    branches: [main, stage, '*-main', '*-stage']
     paths-ignore: ['**/*.md', 'docs/**']
+  schedule:
+    - cron: '30 2 * * *' # nightly full suite on the default branch
   pull_request:
     branches: [main, stage, dev, '*-main', '*-stage', '*-dev']
     paths-ignore: ['**/*.md', 'docs/**']
@@ -74,6 +78,11 @@ jobs:
       - name: Client export check
         if: hashFiles('scripts/export-client.mjs') != ''
         run: |
+          # On PRs, only when the change can affect an export.
+          if [ "${{ github.event_name }}" = "pull_request" ] \
+            && ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(src|scripts|tests/core)/|^package'; then
+            echo "export check skipped: no src, scripts, tests/core or package changes"; exit 0
+          fi
           out="$RUNNER_TEMP/export-check"
           npm run -s new:client -- export-check
           node scripts/export-client.mjs export-check "$out"
