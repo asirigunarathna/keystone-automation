@@ -39,5 +39,5 @@ Conduit is dropped for lack of a reliable image. PetClinic's Angular UI has no p
 ## Consequences
 
 - Every release is proven on API generation, business-domain API and UI journeys before it reaches `main`.
-- Image upgrades are deliberate (Dependabot for Docker, grouped monthly), so the proving ground never changes underneath a release.
+- Image upgrades are deliberate: a version bump is its own PR, proven by a proving-ground run, so the system under test never changes underneath a release.
 - If a client's stack differs sharply (mobile, gRPC, messaging), a further system is added by ADR rather than stretching these three.
