@@ -15,6 +15,7 @@ on:
     inputs:
       client: { description: Client folder under clients/ (blank = auto), default: '' }
       env: { description: TEST_ENV, default: dev }
+      trigger: { description: Run-policy trigger (stage, nightly, main, ...), default: stage }
 
 # A newer push supersedes an in-flight run of the same ref.
 concurrency:
@@ -65,13 +66,21 @@ jobs:
           key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
 
-      # PRs run only specs affected by the diff; branch pushes run everything.
+      # The run policy (#80) selects cases per trigger; PRs also run only what the diff affects.
       - name: Test
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            npx playwright test --only-changed="origin/${{ github.base_ref }}"
+          case "${{ github.event_name }}:$BRANCH" in
+            pull_request:*) trigger=pr ;;
+            schedule:*) trigger=nightly ;;
+            workflow_dispatch:*) trigger="${{ inputs.trigger || 'stage' }}" ;;
+            *:main|*:*-main) trigger=main ;;
+            *) trigger=stage ;;
+          esac
+          echo "run trigger: $trigger"
+          if [ "$trigger" = pr ]; then
+            RUN_TRIGGER=pr npx playwright test --only-changed="origin/${{ github.base_ref }}"
           else
-            npx playwright test
+            RUN_TRIGGER=$trigger npx playwright test
           fi
 
       # A minimal web-only export must build and pass its self-tests on its own (IP repo only).

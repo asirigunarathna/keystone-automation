@@ -14,6 +14,8 @@ Everything heavy or repeated runs locally on the container runtime (OrbStack by 
 
 ## What runs where by default
 
+The run policy (core `DEFAULT_RUN_POLICY`, overridable per client in `client.config.ts` → `runPolicy`) decides which tags run per trigger: `npm run test:trigger -- <trigger> [--container]`. CI maps events to triggers (PR → `pr`, `stage` → `stage`, `main` → `main`, schedule → `nightly`).
+
 | Moment                                      | Target                | Suites                                      |
 | ------------------------------------------- | --------------------- | ------------------------------------------- |
 | Writing a test                              | `local`               | the test, then `@smoke` of its domain       |

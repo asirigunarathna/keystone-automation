@@ -17,7 +17,7 @@ done
 
 echo "pre-push: format, lint, typecheck, affected tests" >&2
 npm run -s format:check && npm run -s lint && npm run -s typecheck \
-  && npx playwright test --only-changed=origin/dev --reporter=dot || {
+  && node scripts/test-trigger.mjs pre-push --reporter=dot || {
   echo "pre-push: failed — fix locally, or KEYSTONE_SKIP_PREPUSH=\"<reason>\" git push" >&2
   exit 1
 }

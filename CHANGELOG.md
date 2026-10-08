@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Core 1.4.0: run policy (`RUN_TRIGGERS`, `RUN_TARGETS`, `DEFAULT_RUN_POLICY`, `resolveRunPolicy`, `runPolicy` in client config, error `RUN_TRIGGER_UNKNOWN`): per trigger, which tags run and on which target. `npm run test:trigger -- <trigger> [--container]`; CI and the pre-push gate select cases through it; `test:sanity`, `test:regression`, `test:e2e`.
+
 - Runtime setup checklist and troubleshooting in `docs/execution.md` (OrbStack onboarding, VM sizing, Docker Desktop remnants, amd64 images under Rosetta, memory caps, disk hygiene, Podman alternative).
 
 - Client exports run locally first: runner image, `sut` and `container` scripts, pre-push gate, `compose/sut.example.yaml` and the execution guide ship with every export; the generated README leads with local runs.

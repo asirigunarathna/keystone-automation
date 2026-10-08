@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Project } from '@playwright/test';
-import { loadConfig } from './src/core';
+import { loadConfig, resolveRunPolicy } from './src/core';
 
 const config = loadConfig();
 const clientTests = `clients/${config.client}/tests`;
@@ -27,6 +27,8 @@ if (config.api) {
 const lean = config.sustainability;
 const capture = { off: 'off', 'on-failure': 'retain-on-failure', always: 'on' } as const;
 const runQuarantined = process.env.RUN_QUARANTINE === 'true';
+// RUN_TRIGGER selects cases by the run policy (#80); without it, everything runs.
+const run = process.env.RUN_TRIGGER ? resolveRunPolicy(config.runPolicy, process.env.RUN_TRIGGER) : undefined;
 
 export default defineConfig({
   fullyParallel: true,
@@ -34,6 +36,7 @@ export default defineConfig({
   retries: isCI ? lean.retries : 0,
   maxFailures: isCI ? lean.maxFailures : 0,
   workers: isCI ? 2 : undefined,
+  grep: run?.grep,
   grepInvert: lean.skipQuarantined && !runQuarantined ? /@quarantine/ : undefined,
   outputDir: 'reports/artifacts',
   reporter: [
@@ -49,6 +52,6 @@ export default defineConfig({
     screenshot: lean.artifacts === 'off' ? 'off' : lean.artifacts === 'always' ? 'on' : 'only-on-failure',
     video: lean.video ? 'retain-on-failure' : 'off',
   },
-  metadata: { client: config.client, env: config.env },
+  metadata: { client: config.client, env: config.env, trigger: run?.trigger, target: run?.target },
   projects,
 });
