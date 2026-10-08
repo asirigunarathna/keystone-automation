@@ -9,7 +9,8 @@ How Keystone and every client built on it (Acme included) design, organize and r
 3. **Change in one place.** Locators live in one ui object, business actions in one flow, data in one factory, settings in one config. Nothing is copied.
 4. **Trace everything.** Requirement → test case → step → code → result → defect, in one results model.
 5. **Reliable by construction.** User-facing locators, auto-waiting, isolation, controlled data and network. Flaky tests are detected and quarantined, never retried into green.
-6. **Lean.** Run only what a change affects; keep evidence only for failures; give agents a summary, not reports.
+6. **Deterministic by default.** Scripts scaffold and generate, rules select and decide, people approve; AI is a supervised plug-in only when a client asks for it ([ADR 0011](adr/0011-deterministic-by-default.md)).
+7. **Lean.** Run only what a change affects; keep evidence only for failures; give agents a summary, not reports.
 
 ## Portfolio: levels, types, methods and technologies
 

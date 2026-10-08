@@ -25,6 +25,12 @@ Keystone is reusable test automation IP: one stable core, versioned capability m
 - Write code and comments in the surrounding style; no first-person or assistant wording.
 - Commit, push or open PRs only when explicitly asked.
 
+## Deterministic by default (ADR 0011)
+
+- Scaffolding and generation are scripts; selection, classification and gates are rules. Never call a model from core, modules, generators, CI or gates.
+- AI exists only as an adapter a client explicitly enables: read-only by default, budgeted, logged, personal data redacted, and everything it produces is a proposal a person approves through the normal gates.
+- Build every capability deterministically first; an AI variant is a separate, optional adapter card.
+
 ## Sustainability (token, compute and storage budget)
 
 Waste is a defect. Apply these by default; deviate only when the task requires it and say why.
