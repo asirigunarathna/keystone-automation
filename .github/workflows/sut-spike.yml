@@ -1,0 +1,57 @@
+name: sut-spike
+
+# Spike for #81 (tech task #139): can each candidate system under test start in CI within budget,
+# expose what the proving ground needs, and reset between runs? Runs only on the spike branch.
+on:
+  push:
+    branches: ['spike/81-*']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Start candidates and measure
+        run: |
+          probe() { # name image port path
+            local t0=$(date +%s)
+            docker run -d --name "$1" -p "$3:$3" "$2" >/dev/null
+            for i in $(seq 1 120); do curl -sf "http://localhost:$3$4" >/dev/null && break; sleep 1; done
+            local ok=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$3$4")
+            echo "| $1 | \`$2\` | $(( $(date +%s) - t0 ))s | $ok |" >> "$GITHUB_STEP_SUMMARY"
+          }
+          echo "## Start-up (pull + boot to first 200)" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Candidate | Image | Ready in | HTTP |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          probe petstore swaggerapi/petstore3:latest 8080 /api/v3/openapi.json
+          probe petclinic springcommunity/spring-petclinic-rest:latest 9966 /petclinic/v3/api-docs
+          probe juiceshop bkimminich/juice-shop:latest 3000 /
+
+      - name: Capabilities
+        run: |
+          {
+            echo "## Capabilities"
+            echo "- petstore OpenAPI: $(curl -s localhost:8080/api/v3/openapi.json | jq -r '"\(.openapi), \(.paths|length) paths, \([.paths[]|keys[]]|length) operations, security: \(.components.securitySchemes|keys|join(","))"')"
+            echo "- petclinic OpenAPI: $(curl -s localhost:9966/petclinic/v3/api-docs | jq -r '"\(.openapi), \(.paths|length) paths, \([.paths[]|keys[]]|length) operations, tags: \([.tags[]?.name]|join(","))"')"
+            echo "- petclinic owners: $(curl -s localhost:9966/petclinic/api/owners | jq 'length') seeded"
+            echo "- juiceshop UI title: $(curl -s localhost:3000/ | grep -o '<title>[^<]*' | sed 's/<title>//')"
+            echo "- juiceshop products API: $(curl -s 'localhost:3000/rest/products/search?q=' | jq '.data|length') products"
+            echo "- juiceshop login API: HTTP $(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:3000/rest/user/login -H 'Content-Type: application/json' -d '{"email":"admin@juice-sh.op","password":"admin123"}')"
+            echo "- juiceshop OpenAPI (b2b only): HTTP $(curl -s -o /dev/null -w '%{http_code}' localhost:3000/api-docs/)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Reset by restart
+        run: |
+          curl -s -X POST localhost:9966/petclinic/api/owners -H 'Content-Type: application/json' -d '{"firstName":"Spike","lastName":"Probe","address":"1 Test St","city":"Testville","telephone":"0123456789"}' >/dev/null
+          before=$(curl -s localhost:9966/petclinic/api/owners | jq 'length')
+          t0=$(date +%s); docker restart petclinic >/dev/null
+          for i in $(seq 1 90); do curl -sf localhost:9966/petclinic/api/owners >/dev/null && break; sleep 1; done
+          after=$(curl -s localhost:9966/petclinic/api/owners | jq 'length')
+          echo "## Reset" >> "$GITHUB_STEP_SUMMARY"
+          echo "- petclinic owners before restart: $before, after: $after, restart took $(( $(date +%s) - t0 ))s" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Footprint" >> "$GITHUB_STEP_SUMMARY"
+          docker stats --no-stream --format '- {{.Name}}: {{.MemUsage}}' >> "$GITHUB_STEP_SUMMARY"
+          docker images --format '- {{.Repository}}:{{.Tag}} {{.Size}}' >> "$GITHUB_STEP_SUMMARY"
