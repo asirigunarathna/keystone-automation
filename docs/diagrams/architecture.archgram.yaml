@@ -1,0 +1,98 @@
+archgram: 1
+title: Keystone architecture
+description: >-
+  npm test starts Playwright, which runs a client's tests. The tests import only the public API,
+  which composes the capability modules; the modules ask the stable core for configuration and
+  for permission to run. Playwright's results go through a runner bridge into the core's run
+  lifecycle, which hands them to adapters through the core's own ports; adapters and the agent
+  summary write reports that CI shows. The core imports no module, adapter or runner.
+direction: down
+nodes:
+  - id: run
+    kind: script
+    label: npm test
+    note: playwright.config.ts
+  - id: tests
+    kind: file
+    label: Client tests
+    note: imports @framework only
+    frame: client
+  - id: framework
+    kind: service
+    label: Public API
+    note: src/index.ts (@framework)
+  - id: modules
+    kind: service
+    label: Capability modules
+    note: web, api (versioned)
+    variant: multi
+    frame: capabilities
+  - id: loader
+    kind: service
+    label: Config loader
+    note: reads client.config.ts
+    frame: core
+  - id: registry
+    kind: service
+    label: Module registry
+    note: lifecycle and version pins
+    frame: core
+  - id: lifecycle
+    kind: service
+    label: Run lifecycle
+    note: results model, ports
+    frame: core
+  - id: bridge
+    kind: service
+    label: Runner bridge
+    note: only translates
+    frame: integrations
+  - id: adapters
+    kind: service
+    label: Port adapters
+    note: json reporter, GitHub CI
+    variant: multi
+    frame: integrations
+  - id: summary
+    kind: service
+    label: Agent summary
+    note: lean digest
+    frame: integrations
+  - id: reports
+    kind: generated
+    label: reports/
+    note: summary.md, results JSON
+  - id: ci
+    kind: check
+    label: CI job
+    note: ci.yml step summary
+    tech: githubactions
+frames:
+  - id: client
+    label: clients/<name>
+  - id: capabilities
+    label: src/modules
+  - id: core
+    label: src/core (stable contract)
+  - id: integrations
+    label: runner + adapters
+edges:
+  - { from: run, to: tests, label: runs }
+  - { from: tests, to: framework }
+  - { from: framework, to: modules }
+  - { from: modules, to: loader }
+  - { from: modules, to: registry, label: useModule }
+  - { from: run, to: bridge }
+  - { from: run, to: summary }
+  - { from: bridge, to: lifecycle, label: openRun }
+  - { from: lifecycle, to: adapters, label: via ports }
+  - { from: adapters, to: reports }
+  - { from: summary, to: reports }
+  - { from: reports, to: ci }
+flows:
+  - name: a test run
+    steps: [run, tests, framework, modules, [loader, registry]]
+  - name: results through the core's ports
+    steps: [run, bridge, lifecycle, adapters, reports, ci]
+  - name: the lean summary for agents and CI
+    steps: [run, summary, reports, ci]

@@ -10,6 +10,8 @@
 
 ## Layers
 
+Animated overview: [diagrams/architecture.svg](diagrams/architecture.svg) (spec: `diagrams/architecture.archgram.yaml`, rebuild with `npx archgram@0.6.1 build`).
+
 ```mermaid
 flowchart TB
   subgraph Clients["clients/&lt;name&gt; — per engagement, disposable"]
