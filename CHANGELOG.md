@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Nightly full CI suite on the default branch.
+
 - Pre-push gate (`.githooks/pre-push`): format, lint, typecheck and affected tests locally before any push; deliberate override with `KEYSTONE_SKIP_PREPUSH="<reason>"`.
 
 - Runner image (`Containerfile`, Chromium headless shell, tagged by lockfile hash) and `npm run test:container [-- --fresh]`: warm runs reuse the image and node_modules volume, `--fresh` rebuilds without cache; joins the systems-under-test network when it is up.
@@ -25,6 +27,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Changed
 
+- CI runs only the shared gates: cheap checks on PRs, full suites on `stage`, `main` and client `*-stage`/`*-main`, and nightly; pushes to `dev` no longer run CI; the export check runs on PRs only when `src`, `scripts`, `tests/core` or packages change.
 - Board-sync event runs touch only the cards they name; the roadmap readme is rebuilt every six hours and on demand, drift repair daily (GraphQL quota is shared with the owner).
 - `docs/roadmap.md` is generated locally (git-ignored) instead of committed; the shared view is the board readme.
 - Board code split into `scripts/lib/board.mjs` (shared), `scripts/board.mjs` (CLI) and `scripts/board-sync.mjs` (Actions).
