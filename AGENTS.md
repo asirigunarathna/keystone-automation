@@ -5,6 +5,7 @@ Keystone is reusable test automation IP: one stable core, versioned capability m
 ## Session start and work tracking (Keystone IP repo)
 
 - **Start every session** with `npm run roadmap`, then read `docs/roadmap.md` (local, git-ignored): milestones, cards, statuses and one-line summaries from the live board. The same roadmap is on the board readme. Do not browse the board card by card.
+- **Work policy:** [`docs/work-policy.md`](docs/work-policy.md) is binding — hierarchy workstream → card → tech task, a delivery ticket per workstream, releases under WS-R, Definition of Ready and Done. **Test architecture:** [`docs/test-architecture.md`](docs/test-architecture.md) — portfolio, suites from one set of cases, domain-based client structure, locator and anti-flakiness rules.
 - **Every piece of work has a card**, whoever does it, created before or with the work: `npm run board -- card …` (or the Work item issue form). A card has a one-sentence summary (outcome, not activity), `type:*` and `area:*` labels, a Track, a milestone and a status.
 - **Status is automatic** (`.github/workflows/board-sync.yml`), for owner, agent, collaborative or parallel work alike:
   - name branches `<kind>/<card>-<slug>` (e.g. `feat/68-board-automation`) or mention `#<card>` in a commit → In Progress

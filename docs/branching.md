@@ -2,6 +2,8 @@
 
 Two tracks share one rule: changes flow **dev → stage → main**, newest to most stable, and only by pull request.
 
+**Default branch: `dev`.** Card PRs target it, so GitHub links each PR to its cards (`Closes #n`) and closes them on merge; `main` is the release branch and carries the tags.
+
 ## Keystone IP
 
 ```mermaid
