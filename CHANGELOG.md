@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Client exports run locally first: runner image, `sut` and `container` scripts, pre-push gate, `compose/sut.example.yaml` and the execution guide ship with every export; the generated README leads with local runs.
+
 - Nightly full CI suite on the default branch.
 
 - Pre-push gate (`.githooks/pre-push`): format, lint, typecheck and affected tests locally before any push; deliberate override with `KEYSTONE_SKIP_PREPUSH="<reason>"`.
@@ -27,6 +29,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Changed
 
+- `sut` scripts read the compose file from `SUT_COMPOSE`, `compose/sut.yaml` or `compose/proving-ground.yaml`, and readiness probes from its `x-keystone-probes`.
 - CI runs only the shared gates: cheap checks on PRs, full suites on `stage`, `main` and client `*-stage`/`*-main`, and nightly; pushes to `dev` no longer run CI; the export check runs on PRs only when `src`, `scripts`, `tests/core` or packages change.
 - Board-sync event runs touch only the cards they name; the roadmap readme is rebuilt every six hours and on demand, drift repair daily (GraphQL quota is shared with the owner).
 - `docs/roadmap.md` is generated locally (git-ignored) instead of committed; the shared view is the board readme.

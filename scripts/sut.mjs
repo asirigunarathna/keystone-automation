@@ -1,26 +1,34 @@
 /**
- * Starts, checks and stops the systems under test (compose/proving-ground.yaml) with any
- * Docker-compatible runtime (ADR 0010). CONTAINER_CLI picks the CLI: docker (default; OrbStack,
- * Docker, Colima) or podman.
+ * Starts, checks and stops the systems under test with any Docker-compatible runtime (ADR 0010).
+ * CONTAINER_CLI picks the CLI: docker (default; OrbStack, Docker, Colima) or podman. The compose
+ * file is SUT_COMPOSE, else compose/sut.yaml (a client's systems), else compose/proving-ground.yaml
+ * (Keystone's). Readiness probes come from the file's `x-keystone-probes`.
  *
  *   npm run sut:up [-- --fresh]   start and wait until every system answers (--fresh: pull, recreate)
  *   npm run sut:status            which systems answer
  *   npm run sut:down              stop and remove containers and volumes
  */
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const cli = process.env.CONTAINER_CLI || 'docker';
-const file = path.join(root, 'compose/proving-ground.yaml');
+const file = [process.env.SUT_COMPOSE, 'compose/sut.yaml', 'compose/proving-ground.yaml']
+  .filter(Boolean)
+  .map((f) => path.resolve(root, f))
+  .find((f) => existsSync(f));
+if (!file) {
+  console.error('No compose file: set SUT_COMPOSE or create compose/sut.yaml (see compose/sut.example.yaml)');
+  process.exit(1);
+}
 const [command = 'status', ...flags] = process.argv.slice(2);
 
-/** Readiness probes: the first URL each system answers with 200 once it can take requests. */
-const PROBES = {
-  petstore: 'http://localhost:8080/api/v3/openapi.json',
-  petclinic: 'http://localhost:9966/petclinic/v3/api-docs',
-  juiceshop: 'http://localhost:3000/rest/products/search?q=',
-};
+/** Readiness probes from the compose file's `x-keystone-probes` (name → URL answering 200 when ready). */
+const PROBES =
+  JSON.parse(execFileSync(cli, ['compose', '-f', file, 'config', '--format', 'json'], { encoding: 'utf8' }))[
+    'x-keystone-probes'
+  ] ?? {};
 
 const compose = (...args) => execFileSync(cli, ['compose', '-f', file, ...args], { stdio: 'inherit' });
 
