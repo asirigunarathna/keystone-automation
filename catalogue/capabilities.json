@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "capabilities": [
+    {
+      "key": "web-functional",
+      "name": "Web UI functional",
+      "testTypes": ["smoke", "sanity", "feature", "regression", "e2e"],
+      "level": "UI system",
+      "defaultTool": "Playwright + TypeScript",
+      "alternatives": [
+        {
+          "tool": "cypress",
+          "when": "client already runs Cypress at scale"
+        },
+        {
+          "tool": "selenium",
+          "when": "client already runs Selenium or needs Java/C#/Python"
+        }
+      ],
+      "module": "web",
+      "status": "built",
+      "card": "#10",
+      "needsFacts": ["ui"]
+    },
+    {
+      "key": "api-functional",
+      "name": "API functional (L3, L4)",
+      "testTypes": ["smoke", "regression", "e2e"],
+      "level": "API / service",
+      "defaultTool": "Playwright request + zod",
+      "alternatives": [
+        {
+          "tool": "postman",
+          "when": "existing Postman collections"
+        },
+        {
+          "tool": "rest-assured",
+          "when": "JVM teams to keep"
+        },
+        {
+          "tool": "karate",
+          "when": "JVM BDD teams"
+        }
+      ],
+      "module": "api",
+      "status": "built",
+      "card": "#11",
+      "needsFacts": ["api"]
+    },
+    {
+      "key": "api-layers",
+      "name": "API layers L0\u2013L2 from OpenAPI",
+      "testTypes": ["stability", "coverage", "contract"],
+      "level": "Contract",
+      "defaultTool": "Generated from OpenAPI (zod/Ajv)",
+      "alternatives": [
+        {
+          "tool": "schemathesis",
+          "when": "spec fuzzing wanted"
+        },
+        {
+          "tool": "pact",
+          "when": "no spec; consumer-driven contracts"
+        }
+      ],
+      "module": "api-layers",
+      "status": "planned",
+      "card": "#22",
+      "needsFacts": ["openapi"]
+    },
+    {
+      "key": "contract",
+      "name": "Consumer-driven contracts",
+      "testTypes": ["contract"],
+      "level": "Contract",
+      "defaultTool": "Pact",
+      "alternatives": [],
+      "module": null,
+      "status": "planned",
+      "card": "#113",
+      "needsFacts": ["microservices"]
+    },
+    {
+      "key": "performance",
+      "name": "Load and performance",
+      "testTypes": ["load", "stress", "soak", "spike"],
+      "level": "System",
+      "defaultTool": "k6",
+      "alternatives": [
+        {
+          "tool": "jmeter",
+          "when": "client standard or protocol breadth"
+        },
+        {
+          "tool": "gatling",
+          "when": "very high load on JVM"
+        },
+        {
+          "tool": "locust",
+          "when": "Python teams"
+        }
+      ],
+      "module": "perf",
+      "status": "planned",
+      "card": "#24"
+    },
+    {
+      "key": "render",
+      "name": "Page rendering (Web Vitals)",
+      "testTypes": ["render"],
+      "level": "UI lens",
+      "defaultTool": "Playwright + web-vitals; Lighthouse CI",
+      "alternatives": [
+        {
+          "tool": "webpagetest",
+          "when": "deep waterfall analysis"
+        }
+      ],
+      "module": "render",
+      "status": "planned",
+      "card": "#26",
+      "needsFacts": ["ui"]
+    },
+    {
+      "key": "accessibility",
+      "name": "Accessibility",
+      "testTypes": ["accessibility"],
+      "level": "UI lens",
+      "defaultTool": "axe-core",
+      "alternatives": [
+        {
+          "tool": "pa11y",
+          "when": "existing Pa11y setup"
+        }
+      ],
+      "module": "a11y",
+      "status": "planned",
+      "card": "#28",
+      "needsFacts": ["ui"]
+    },
+    {
+      "key": "responsive",
+      "name": "Responsive layouts",
+      "testTypes": ["responsive"],
+      "level": "UI lens",
+      "defaultTool": "Playwright viewport matrix",
+      "alternatives": [],
+      "module": "responsive",
+      "status": "planned",
+      "card": "#25",
+      "needsFacts": ["ui"]
+    },
+    {
+      "key": "visual",
+      "name": "Visual regression",
+      "testTypes": ["visual"],
+      "level": "UI lens",
+      "defaultTool": "Playwright screenshots",
+      "alternatives": [
+        {
+          "tool": "applitools",
+          "when": "AI diffing at scale"
+        },
+        {
+          "tool": "percy",
+          "when": "existing Percy"
+        },
+        {
+          "tool": "chromatic",
+          "when": "Storybook component library"
+        }
+      ],
+      "module": "visual",
+      "status": "planned",
+      "card": "#44",
+      "needsFacts": ["ui"]
+    },
+    {
+      "key": "security",
+      "name": "Security (DAST, authorization, injection)",
+      "testTypes": ["security"],
+      "level": "System",
+      "defaultTool": "OWASP ZAP + spec-driven auth/injection tests",
+      "alternatives": [
+        {
+          "tool": "burp",
+          "when": "manual penetration support"
+        }
+      ],
+      "module": "security",
+      "status": "planned",
+      "card": "#45"
+    },
+    {
+      "key": "mobile",
+      "name": "Mobile native and hybrid",
+      "testTypes": ["smoke", "regression"],
+      "level": "UI system",
+      "defaultTool": "Appium 2 (WebdriverIO)",
+      "alternatives": [
+        {
+          "tool": "maestro",
+          "when": "fast authoring"
+        },
+        {
+          "tool": "detox",
+          "when": "React Native"
+        }
+      ],
+      "module": "mobile",
+      "status": "planned",
+      "card": "#27",
+      "needsFacts": ["mobile"]
+    },
+    {
+      "key": "compatibility",
+      "name": "Cross-browser and device",
+      "testTypes": ["compatibility"],
+      "level": "UI system",
+      "defaultTool": "Playwright projects",
+      "alternatives": [
+        {
+          "tool": "browserstack",
+          "when": "real devices contractual"
+        },
+        {
+          "tool": "saucelabs",
+          "when": "existing Sauce contract"
+        }
+      ],
+      "module": "web",
+      "status": "built",
+      "card": "#116",
+      "needsFacts": ["ui"]
+    },
+    {
+      "key": "localization",
+      "name": "Localization",
+      "testTypes": ["localization"],
+      "level": "UI lens",
+      "defaultTool": "Playwright locale matrix",
+      "alternatives": [],
+      "module": "i18n",
+      "status": "planned",
+      "card": "#114",
+      "needsFacts": ["ui"]
+    },
+    {
+      "key": "resilience",
+      "name": "Resilience and fault injection",
+      "testTypes": ["resilience"],
+      "level": "System",
+      "defaultTool": "Playwright route faults",
+      "alternatives": [
+        {
+          "tool": "toxiproxy",
+          "when": "faults below the browser"
+        }
+      ],
+      "module": "resilience",
+      "status": "planned",
+      "card": "#115"
+    },
+    {
+      "key": "compliance",
+      "name": "Privacy and compliance",
+      "testTypes": ["compliance"],
+      "level": "System",
+      "defaultTool": "Keystone compliance checks",
+      "alternatives": [],
+      "module": "compliance",
+      "status": "planned",
+      "card": "#287",
+      "needsFacts": ["personal-data"]
+    },
+    {
+      "key": "data",
+      "name": "Data and database validation",
+      "testTypes": ["data"],
+      "level": "Integration",
+      "defaultTool": "SQL/NoSQL clients behind a port",
+      "alternatives": [
+        {
+          "tool": "great-expectations",
+          "when": "data pipelines"
+        }
+      ],
+      "module": "data",
+      "status": "planned",
+      "card": "#118"
+    },
+    {
+      "key": "messaging",
+      "name": "Events and messaging",
+      "testTypes": ["contract", "integration"],
+      "level": "Integration",
+      "defaultTool": "kafkajs/amqplib/AWS SDK behind a port",
+      "alternatives": [
+        {
+          "tool": "asyncapi",
+          "when": "event contracts exist"
+        }
+      ],
+      "module": "messaging",
+      "status": "planned",
+      "card": "#48",
+      "needsFacts": ["events"]
+    },
+    {
+      "key": "email",
+      "name": "Email and one-time codes",
+      "testTypes": ["e2e"],
+      "level": "Integration",
+      "defaultTool": "Mailpit container + IMAP port",
+      "alternatives": [],
+      "module": "email",
+      "status": "planned",
+      "card": "#260"
+    },
+    {
+      "key": "monitoring",
+      "name": "Synthetic monitoring (shift-right)",
+      "testTypes": ["monitoring"],
+      "level": "Production",
+      "defaultTool": "Keystone journeys in monitor mode",
+      "alternatives": [],
+      "module": null,
+      "status": "planned",
+      "card": "#286"
+    }
+  ]
+}

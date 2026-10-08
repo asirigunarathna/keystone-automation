@@ -1,6 +1,7 @@
 /**
  * One command for any run (#220, ADR 0010): which client, which environment, which cases, where.
  *
+ *   npm run ks -- init --profile <profile.json>        generate a client framework (#295)
  *   npm run ks -- run [--client <name>] [--env <env>] [--trigger <t> | --suite <tag>]
  *                     [--target local|container|cloud] [--fresh] [-- <playwright args>]
  *
@@ -22,6 +23,15 @@ const fail = (msg) => {
 };
 
 const [command, ...argv] = process.argv.slice(2);
+
+// ks init --profile <file>: the profile-driven framework generator (#295).
+if (command === 'init') {
+  const r = spawnSync('node', [path.join(root, 'scripts/generate-client.mjs'), ...argv], {
+    stdio: 'inherit',
+    cwd: root,
+  });
+  process.exit(r.status ?? 1);
+}
 if (command !== 'run')
   fail(
     'Usage: npm run ks -- run [--client] [--env] [--trigger|--suite] [--target] [--fresh] [-- <playwright args>]',
