@@ -21,11 +21,11 @@ jobs:
             docker run -d --name "$1" -p "$3:$3" "$2" >/dev/null
             for i in $(seq 1 120); do curl -sf "http://localhost:$3$4" >/dev/null && break; sleep 1; done
             local ok=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$3$4")
-            echo "| $1 | \`$2\` | $(( $(date +%s) - t0 ))s | $ok |" >> "$GITHUB_STEP_SUMMARY"
+            echo "| $1 | \`$2\` | $(( $(date +%s) - t0 ))s | $ok |" | tee -a "$GITHUB_STEP_SUMMARY"
           }
-          echo "## Start-up (pull + boot to first 200)" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Candidate | Image | Ready in | HTTP |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| --- | --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Start-up (pull + boot to first 200)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "| Candidate | Image | Ready in | HTTP |" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | --- | --- |" | tee -a "$GITHUB_STEP_SUMMARY"
           probe petstore swaggerapi/petstore3:latest 8080 /api/v3/openapi.json
           probe petclinic springcommunity/spring-petclinic-rest:latest 9966 /petclinic/v3/api-docs
           probe juiceshop bkimminich/juice-shop:latest 3000 /
@@ -41,7 +41,7 @@ jobs:
             echo "- juiceshop products API: $(curl -s 'localhost:3000/rest/products/search?q=' | jq '.data|length') products"
             echo "- juiceshop login API: HTTP $(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:3000/rest/user/login -H 'Content-Type: application/json' -d '{"email":"admin@juice-sh.op","password":"admin123"}')"
             echo "- juiceshop OpenAPI (b2b only): HTTP $(curl -s -o /dev/null -w '%{http_code}' localhost:3000/api-docs/)"
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Reset by restart
         run: |
@@ -50,8 +50,8 @@ jobs:
           t0=$(date +%s); docker restart petclinic >/dev/null
           for i in $(seq 1 90); do curl -sf localhost:9966/petclinic/api/owners >/dev/null && break; sleep 1; done
           after=$(curl -s localhost:9966/petclinic/api/owners | jq 'length')
-          echo "## Reset" >> "$GITHUB_STEP_SUMMARY"
-          echo "- petclinic owners before restart: $before, after: $after, restart took $(( $(date +%s) - t0 ))s" >> "$GITHUB_STEP_SUMMARY"
-          echo "## Footprint" >> "$GITHUB_STEP_SUMMARY"
-          docker stats --no-stream --format '- {{.Name}}: {{.MemUsage}}' >> "$GITHUB_STEP_SUMMARY"
-          docker images --format '- {{.Repository}}:{{.Tag}} {{.Size}}' >> "$GITHUB_STEP_SUMMARY"
+          echo "## Reset" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "- petclinic owners before restart: $before, after: $after, restart took $(( $(date +%s) - t0 ))s" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "## Footprint" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker stats --no-stream --format '- {{.Name}}: {{.MemUsage}}' | tee -a "$GITHUB_STEP_SUMMARY"
+          docker images --format '- {{.Repository}}:{{.Tag}} {{.Size}}' | tee -a "$GITHUB_STEP_SUMMARY"
