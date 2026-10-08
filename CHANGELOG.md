@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Module `api` 1.1.0, now the same reference pattern as `web`: module-owned `modules.api` options (`requestBudgetMs`, `captureOnFailure`, `maxCapturedExchanges`, `redactHeaders`), `apiConfig` fixture, an `api.request:<METHOD> <path>` metric per request with its budget, and the last exchanges attached to failed tests with secret headers redacted and bodies bounded; offline self-tests under `tests/modules/api`. Error codes `API_NOT_CONFIGURED` (unchanged), `API_INVALID_OPTIONS`.
+
 - `npm run ks -- run`: one command for any client, environment, trigger or suite on the local, container or cloud target (cloud dispatches CI and polls over REST); shipped in client exports.
 
 - Core 1.4.0: run policy (`RUN_TRIGGERS`, `RUN_TARGETS`, `DEFAULT_RUN_POLICY`, `resolveRunPolicy`, `runPolicy` in client config, error `RUN_TRIGGER_UNKNOWN`): per trigger, which tags run and on which target. `npm run test:trigger -- <trigger> [--container]`; CI and the pre-push gate select cases through it; `test:sanity`, `test:regression`, `test:e2e`.
