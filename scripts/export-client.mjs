@@ -42,6 +42,7 @@ for (const a of adapters) {
 }
 
 const SHARED = [
+  '.dockerignore',
   '.editorconfig',
   '.env.example',
   '.githooks',
@@ -53,12 +54,18 @@ const SHARED = [
   '.prettierignore',
   '.prettierrc',
   'AGENTS.md',
+  'Containerfile',
+  'compose/sut.example.yaml',
+  'docs/adr/0010-local-first-execution.md',
+  'docs/execution.md',
   'docs/extending.md',
   'docs/sustainability.md',
   'eslint.config.mjs',
   'package-lock.json',
   'playwright.config.ts',
+  'scripts/container.mjs',
   'scripts/setup-hooks.mjs',
+  'scripts/sut.mjs',
   'src/core',
   'src/runner',
   'tests/core',
@@ -119,7 +126,9 @@ if (!existsSync(path.join(target, 'README.md'))) {
   writeFileSync(
     path.join(target, 'README.md'),
     `# ${name} test automation\n\nBuilt on Keystone ${pkg.version} (core API ${core}). Modules: ${modules.join(', ') || 'none'}.\n\n` +
-      '```bash\nnpm ci\nnpx playwright install --with-deps chromium\nnpm run verify\n```\n\n' +
+      'Runs happen locally first ([docs/execution.md](docs/execution.md)); your CI runs only the shared gates.\n\n' +
+      '```bash\nnpm ci\nnpx playwright install chromium         # native runs\nnpm run verify                          # format, lint, typecheck, tests\n' +
+      'cp compose/sut.example.yaml compose/sut.yaml   # describe your systems under test, then:\nnpm run sut:up && npm run test:container       # CI-identical run in a container\n```\n\n' +
       `Client code lives in \`clients/${name}\`. Framework code (\`src/\`, \`tests/core\`) is refreshed from Keystone; do not edit it here.\n`,
   );
 }

@@ -37,6 +37,10 @@ Keystone uses any Docker-compatible CLI (`CONTAINER_CLI`, default `docker`).
 
 On a 16 GB fanless laptop: two Playwright workers, one pod for the systems under test, one heavy run at a time; stop the runtime when idle; prune images weekly (`docker system prune -af --filter until=168h`).
 
+## Client repositories
+
+Every client export ships the same kit: `Containerfile`, `npm run test:container`, `npm run sut:up` with `compose/sut.example.yaml` to describe the client's own systems under test (copy to `compose/sut.yaml`, add `x-keystone-probes`), the pre-push gate and this guide. Verified on a fictional client: the exported suite runs in the runner container in 4 s warm.
+
 ## Budgets
 
 GitHub's API quota is shared with the owner's tools and hosted minutes are finite: poll CI over REST at 30 s or slower, keep full suites off pull requests, and prefer `container` runs for anything heavy. Usage budgets per client are planned (#226).

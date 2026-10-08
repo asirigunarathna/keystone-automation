@@ -20,3 +20,9 @@ services:
     image: bkimminich/juice-shop:v20.2.0
     ports: ['3000:3000']
     mem_limit: 384m
+
+# Readiness probes read by scripts/sut.mjs: the URL each system answers with 200 once ready.
+x-keystone-probes:
+  petstore: http://localhost:8080/api/v3/openapi.json
+  petclinic: http://localhost:9966/petclinic/v3/api-docs
+  juiceshop: http://localhost:3000/rest/products/search?q=
