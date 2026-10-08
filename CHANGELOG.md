@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Runtime setup checklist and troubleshooting in `docs/execution.md` (OrbStack onboarding, VM sizing, Docker Desktop remnants, amd64 images under Rosetta, memory caps, disk hygiene, Podman alternative).
+
 - Client exports run locally first: runner image, `sut` and `container` scripts, pre-push gate, `compose/sut.example.yaml` and the execution guide ship with every export; the generated README leads with local runs.
 
 - Nightly full CI suite on the default branch.

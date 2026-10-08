@@ -37,6 +37,21 @@ Keystone uses any Docker-compatible CLI (`CONTAINER_CLI`, default `docker`).
 
 On a 16 GB fanless laptop: two Playwright workers, one pod for the systems under test, one heavy run at a time; stop the runtime when idle; prune images weekly (`docker system prune -af --filter until=168h`).
 
+## Setup checklist and troubleshooting (macOS)
+
+| Step or symptom                                                                       | Do this                                                                                                                                 |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Install                                                                               | `brew install --cask orbstack`, open OrbStack once, choose **Docker** and approve the helper                                            |
+| Size the VM for a 16 GB laptop                                                        | `orb config set cpu 3 && orb config set memory_mib 4096`, then `orb stop` and start again                                               |
+| `docker` still points at an old Docker Desktop (`/usr/local/bin/docker → Docker.app`) | Finish OrbStack's onboarding; it replaces the link. Check with `ls -l /usr/local/bin/docker`                                            |
+| `unknown shorthand flag: 'f'` from `docker compose`                                   | The compose plugin is not linked yet: finish onboarding (`~/.docker/cli-plugins/docker-compose` must exist)                             |
+| An image is amd64-only (Petstore, PetClinic)                                          | It runs under Rosetta; declare `platform: linux/amd64` in compose so emulation is explicit; expect slower start                         |
+| A Java system is killed or restarts                                                   | Raise its `mem_limit` (PetClinic needs ~470 MiB resident; 768m set)                                                                     |
+| Disk filling up                                                                       | `docker system prune -af --filter until=168h` weekly; `docker system df` to check                                                       |
+| Laptop idle                                                                           | `orb stop` (or quit OrbStack) to release memory and battery                                                                             |
+| Testcontainers                                                                        | Works with OrbStack unchanged; with Podman set `DOCKER_HOST` to the Podman socket                                                       |
+| Podman instead                                                                        | `brew install podman && podman machine init --cpus 3 --memory 4096 --disk-size 30 && podman machine start`, then `CONTAINER_CLI=podman` |
+
 ## Client repositories
 
 Every client export ships the same kit: `Containerfile`, `npm run test:container`, `npm run sut:up` with `compose/sut.example.yaml` to describe the client's own systems under test (copy to `compose/sut.yaml`, add `x-keystone-probes`), the pre-push gate and this guide. Verified on a fictional client: the exported suite runs in the runner container in 4 s warm.
