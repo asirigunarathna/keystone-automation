@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- ADR 0011: deterministic by default; AI only as a supervised, budgeted, logged client opt-in behind adapters; principle added to `AGENTS.md` and the test architecture.
+
 - Module `api` 1.1.0, now the same reference pattern as `web`: module-owned `modules.api` options (`requestBudgetMs`, `captureOnFailure`, `maxCapturedExchanges`, `redactHeaders`), `apiConfig` fixture, an `api.request:<METHOD> <path>` metric per request with its budget, and the last exchanges attached to failed tests with secret headers redacted and bodies bounded; offline self-tests under `tests/modules/api`. Error codes `API_NOT_CONFIGURED` (unchanged), `API_INVALID_OPTIONS`.
 
 - `npm run ks -- run`: one command for any client, environment, trigger or suite on the local, container or cloud target (cloud dispatches CI and polls over REST); shipped in client exports.
