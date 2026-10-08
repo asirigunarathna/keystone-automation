@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Changed
+
+- Board-sync event runs touch only the cards they name; the roadmap readme is rebuilt every six hours and on demand, drift repair daily (GraphQL quota is shared with the owner).
+
 ### Added
 
 - ADR 0008: systems under test for the proving ground (Petstore v3, PetClinic REST, Juice Shop), chosen from a CI spike with measured start-up, capabilities, reset and footprint.

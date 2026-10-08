@@ -12,6 +12,9 @@
  *   PR closed unmerged     → referenced cards → In Progress
  *
  * Done is never moved backwards except by reopening. Starting a proposed card accepts it.
+ *
+ * Cost: event runs touch only the cards they name. The roadmap readme is rebuilt every six hours
+ * and on demand (workflow_dispatch); drift repair runs once a day.
  */
 import { readFileSync } from 'node:fs';
 import { board, cardItem, gh, publishRoadmap, setField, setStatus, STATUSES, TRACKS } from './lib/board.mjs';
@@ -20,6 +23,8 @@ const CLOSING = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)/gi;
 const PARTIAL = /\b(?:part of|refs?|relates to|towards)\s*:?\s+#(\d+)/gi;
 const MENTION = /#(\d+)/g;
 const PROMOTION_HEADS = new Set(['dev', 'stage']);
+/** The daily schedule that also repairs drift; the others only republish the roadmap. */
+const RECONCILE_SCHEDULE = '17 5 * * *';
 
 const numbers = (text, re) => [...new Set([...(text ?? '').matchAll(re)].map((m) => Number(m[1])))];
 const log = (msg) => console.log(msg);
@@ -157,7 +162,12 @@ if (!STATUSES.length) throw new Error('No statuses in .github/board.json');
 if (name === 'issues') onIssue(event);
 else if (name === 'pull_request') onPullRequest(event);
 else if (name === 'push') onPush(event);
-else if (name === 'schedule' || name === 'workflow_dispatch') reconcile();
 
-publishRoadmap();
-log('roadmap published to the board readme');
+// Event runs stay small (one or two queries per card). The full roadmap and the drift repair read
+// every item, so they run on a schedule or on demand only: the GraphQL budget is shared with the
+// owner's own tools.
+if (name === 'schedule' || name === 'workflow_dispatch') {
+  if (name === 'workflow_dispatch' || process.env.SCHEDULE === RECONCILE_SCHEDULE) reconcile();
+  publishRoadmap();
+  log('roadmap published to the board readme');
+}
