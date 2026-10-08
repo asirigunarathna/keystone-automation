@@ -7,6 +7,7 @@
 1. Set URLs per environment in `clients/<name>/client.config.ts`.
 1. Put secrets in `clients/<name>/.env.<env>` (git-ignored).
 1. Add page objects (`extends BasePage`), schemas (`z.object`) and tests (`import { test, expect } from '@framework'`).
+1. Tag every test per [ADR 0009](adr/0009-tags-suites-and-layers.md): at least one suite tag (`@smoke`, `@sanity`, `@regression`, `@e2e`, `@feature:<name>`), plus `@domain:<name>`, `@layer:L0`–`L4`, `@req:<id>`, `@tc:<id>` where they apply. Unknown or missing tags fail the test before it runs.
 1. Client-specific fixtures: `export const test = base.extend({ ... })` inside the client folder — e.g. override `apiAuth` with `bearerToken(...)`.
 
 ## Add a module

@@ -1,6 +1,15 @@
 export { CORE_API_VERSION } from './version';
 
 export { FrameworkError } from './errors';
+export {
+  SUITE_TAGS,
+  CONTROL_TAGS,
+  TAG_PREFIXES,
+  tagProblems,
+  assertValidTags,
+  type TagPrefix,
+  type TagProblem,
+} from './tags';
 export { createLogger, type Logger, type LogLevel } from './logger';
 export { deepMerge, type DeepPartial } from './util/merge';
 export {
