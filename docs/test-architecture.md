@@ -29,6 +29,69 @@ How Keystone and every client built on it (Acme included) design, organize and r
 
 Out of Keystone's scope on purpose: unit and component tests owned by client developers. Keystone reads their results through the results model when a client wants one view.
 
+## Technology catalogue
+
+Each test type has a **default** (what Keystone builds and supports first) and vetted **alternatives**, chosen per client by the criteria below and recorded in the engagement assessment (#76). Whatever the tool, results land in the one results model: natively (Playwright), through a runner bridge (Cypress, Selenium: #71–#73), or through a results import adapter (JUnit, Allure, TRX, k6, Lighthouse, ZAP, Newman).
+
+### Functional
+
+| Test type                                 | Default                                                      | Alternatives                                                                           | Choose an alternative when                                                                                                 |
+| ----------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Web UI (system, feature, regression, e2e) | Playwright + TypeScript                                      | Cypress; Selenium 4 / WebdriverIO                                                      | The client already runs it at scale, or needs a language Playwright's team does not use (Selenium covers Java, C#, Python) |
+| Gherkin / BDD layer (optional)            | — (plain test cases with steps)                              | playwright-bdd, Cucumber; Reqnroll (.NET)                                              | Business owns acceptance criteria in Gherkin or a regulator expects it                                                     |
+| Component (developer-owned)               | Out of scope; results imported                               | Playwright CT, Cypress CT, Testing Library                                             | Client wants one view of unit, component and system results                                                                |
+| API functional (L3, L4)                   | Playwright request + zod                                     | Cypress `cy.request`; Postman / Newman; REST Assured (Java); Karate (JVM)              | Existing Postman collections or JVM teams to keep                                                                          |
+| API contract (L2)                         | Generated from OpenAPI (zod / Ajv)                           | Pact (consumer-driven); Schemathesis (property-based fuzzing); Spectral (spec linting) | No OpenAPI spec (Pact), or the spec needs fuzzing and quality gates                                                        |
+| GraphQL                                   | Playwright request + schema introspection                    | graphql-codegen typed clients; Apollo tooling                                          | Typed client generation is needed                                                                                          |
+| gRPC                                      | `@grpc/grpc-js`                                              | grpcurl; ghz for load                                                                  | Polyglot teams or protocol-level load                                                                                      |
+| Messaging and events                      | Client libraries behind one port (kafkajs, amqplib, AWS SDK) | AsyncAPI-driven generation; Testcontainers brokers                                     | Event contracts exist (AsyncAPI) or brokers must be ephemeral                                                              |
+| Mobile native and hybrid                  | Appium 2 (WebdriverIO)                                       | Maestro; Detox (React Native); Espresso / XCUITest (developer-owned)                   | Speed of authoring (Maestro) or React Native depth (Detox)                                                                 |
+| Mobile web                                | Playwright device emulation                                  | Real devices through a device cloud                                                    | Real-device behaviour matters (payments, camera, sensors)                                                                  |
+| Desktop                                   | Playwright for Electron                                      | Appium Windows / WinAppDriver; FlaUI                                                   | Native Windows applications                                                                                                |
+| Data and databases                        | SQL / NoSQL clients behind a port                            | Great Expectations; dbt tests; Testcontainers                                          | Data pipelines rather than application data                                                                                |
+
+### Non-functional
+
+| Test type                              | Default                                                   | Alternatives                                                                                                     | Choose an alternative when                                                                        |
+| -------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Page rendering (lab)                   | Lighthouse CI on key pages                                | WebPageTest; sitespeed.io                                                                                        | Deep waterfall analysis or many locations                                                         |
+| Page rendering (in journey)            | Playwright + `web-vitals` (LCP, CLS, INP, TTFB) as a lens | —                                                                                                                | —                                                                                                 |
+| Page rendering (field)                 | Chrome UX Report (CrUX) where available                   | The client's RUM (Datadog, New Relic, Dynatrace)                                                                 | The client has RUM; field data beats lab data for priorities                                      |
+| Load, stress, soak, spike              | k6 (JavaScript, CI-friendly, cloud or self-hosted)        | JMeter (protocol breadth, enterprise standard); Gatling (very high load, JVM); Locust (Python); Artillery (Node) | The client standardised on JMeter or Gatling, needs protocols k6 lacks, or the team writes Python |
+| Browser-level load                     | k6 browser                                                | Playwright with a small fleet                                                                                    | Front-end performance under load matters more than throughput                                     |
+| Performance observability              | Metrics from the tool into the results model              | Grafana / Prometheus, Datadog, New Relic, Dynatrace correlation                                                  | Bottlenecks must be traced to services (APM)                                                      |
+| Accessibility                          | axe-core (`@axe-core/playwright`) as a lens               | Pa11y; Lighthouse accessibility; manual screen-reader passes (NVDA, VoiceOver)                                   | WCAG audits need manual verification beyond automated rules                                       |
+| Visual regression                      | Playwright screenshots with reviewed baselines            | Applitools Eyes; Percy; Chromatic (Storybook); BackstopJS                                                        | AI-assisted diffing at scale, or a component library in Storybook                                 |
+| Responsive                             | Playwright viewport matrix as a lens                      | Device clouds                                                                                                    | Real-device rendering differences                                                                 |
+| Cross-browser and device compatibility | Playwright projects (Chromium, Firefox, WebKit)           | BrowserStack; Sauce Labs; LambdaTest; AWS Device Farm                                                            | Real browsers, versions or devices are contractual                                                |
+| Security (dynamic)                     | OWASP ZAP baseline                                        | Nuclei; Burp Suite (manual)                                                                                      | Template-based checks or manual penetration support                                               |
+| Security (supply chain, static)        | npm audit, Dependabot, gitleaks                           | Snyk; CodeQL; Semgrep                                                                                            | Client already licenses them; developer-owned SAST                                                |
+| Localization                           | Playwright locale matrix + pseudo-localization as a lens  | i18n linting in the client's build                                                                               | Translation keys are managed in code                                                              |
+| Resilience                             | Playwright route faults (latency, errors, offline)        | Toxiproxy; Chaos Mesh; Gremlin                                                                                   | Faults must be injected below the browser (network, services, infrastructure)                     |
+| AI and LLM features                    | Golden sets with rubric scoring                           | promptfoo; DeepEval; Ragas                                                                                       | Retrieval quality (Ragas) or large evaluation suites                                              |
+
+### Supporting
+
+| Need                             | Default                                               | Alternatives                                                                |
+| -------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------- |
+| Mocks and service virtualization | Playwright routes and HAR replay                      | Prism (mock server from OpenAPI); WireMock; Mockoon; MSW                    |
+| Ephemeral dependencies           | Docker service containers in CI                       | Testcontainers                                                              |
+| Test data                        | Typed factories with Faker                            | Synthetic data generators; masked production subsets (with client approval) |
+| Reporting                        | `summary.md` / `summary.json`, Playwright HTML, JUnit | Allure; ReportPortal; Grafana dashboards                                    |
+| Test management                  | Traceability tags in code                             | Jira Xray; TestRail; Azure Test Plans; Zephyr                               |
+| CI                               | GitHub Actions                                        | Azure DevOps; GitLab CI; Jenkins; Bitbucket Pipelines; CircleCI             |
+
+### Selection criteria (recorded per engagement)
+
+1. **What the client already runs** — augment or migrate before replacing (strangler, not rewrite).
+2. **Team language and skills** — the people who will own the suite after handover.
+3. **Coverage needed** — protocols, browsers, devices, scale.
+4. **Run cost** — CI minutes, cloud fees, licence fees; lean defaults first.
+5. **Licensing and data rules** — open source vs commercial, data residency for cloud tools.
+6. **Integration** — the client's CI, reporting, test management and AI agents.
+
+A choice outside the default needs a short decision record in the client's assessment; a new default for Keystone needs an ADR.
+
 ## Suites from the same test cases
 
 A test case is written once and tagged into every suite it belongs to ([#55](https://github.com/asirigunarathna/keystone-automation/issues/55)). Suites are selections, never copies.
