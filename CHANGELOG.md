@@ -6,32 +6,22 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- ADR 0010 and `docs/execution.md`: local-first execution (local, container, cloud targets), OrbStack as the macOS default with any Docker-compatible runtime, warm and cold cache modes, and the binding rule that heavy and repeated runs stay local while GitHub Actions runs only shared gates.
 - `compose/proving-ground.yaml` (Petstore 1.0.28, PetClinic REST 4.0.2, Juice Shop v20.2.0, pinned, memory-capped) and `npm run sut:up | sut:status | sut:down` with readiness checks and `--fresh` for cold starts; any Docker-compatible runtime (`CONTAINER_CLI`).
-
-### Changed
-
-- Board-sync event runs touch only the cards they name; the roadmap readme is rebuilt every six hours and on demand, drift repair daily (GraphQL quota is shared with the owner).
-
-### Added
-
 - ADR 0008: systems under test for the proving ground (Petstore v3, PetClinic REST, Juice Shop), chosen from a CI spike with measured start-up, capabilities, reset and footprint.
-
 - Core 1.3.0: tag taxonomy (`SUITE_TAGS`, `TAG_PREFIXES`, `tagProblems`, `assertValidTags`, error `TAG_INVALID`) per ADR 0009; `@framework`'s `test` guards every client case's tags before it runs.
-
 - `format:check` (Prettier) in `npm run verify` and CI: unformatted files fail the build.
 - Technology catalogue in `docs/test-architecture.md`: default tool and alternatives per test type and level, with selection criteria recorded per engagement.
-
 - `docs/work-policy.md`: workstream → card → tech task hierarchy, delivery tickets, release tickets, Definition of Ready and Done.
 - `docs/test-architecture.md`: test portfolio, suites from one set of cases, traceability, domain-based client structure, reliable UI automation practices.
 - Board CLI: `--parent`, `--priority`, `--size`, `--blocked-by`, `--tech`; priority and size field IDs in `.github/board.json`.
-
 - Board automation (`board-sync` workflow, `scripts/board-sync.mjs`): issue, branch, commit and PR events move card status and fill Summary, Track and type; daily drift repair; live roadmap on the board readme.
-
 - Work tracking: `scripts/board.mjs` (`npm run board -- card|status`, `npm run roadmap`), generated `docs/roadmap.md`, `.github/board.json`, work-item issue template, `pr-card` check requiring PRs to reference a card.
 - `AGENTS.md`: session-start and work-tracking rules (card per work item, status on the board, proposed cards).
 
 ### Changed
 
+- Board-sync event runs touch only the cards they name; the roadmap readme is rebuilt every six hours and on demand, drift repair daily (GraphQL quota is shared with the owner).
 - `docs/roadmap.md` is generated locally (git-ignored) instead of committed; the shared view is the board readme.
 - Board code split into `scripts/lib/board.mjs` (shared), `scripts/board.mjs` (CLI) and `scripts/board-sync.mjs` (Actions).
 - Client exports ship only the `ci` workflow and drop the board scripts.
