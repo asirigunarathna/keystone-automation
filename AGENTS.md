@@ -33,6 +33,7 @@ Waste is a defect. Apply these by default; deviate only when the task requires i
 - **Results via the summary.** After a run, read `reports/summary.md` (or `summary.json`). Open the HTML report, JUnit XML or a trace only for a failure the summary cannot explain.
 - **Run the smallest scope.** One spec or `--grep` first, then `npm run test:changed`, then the full suite only before committing (`npm run verify`). Never re-run a passing suite to "double check".
 - **No speculative work.** No unrequested refactors, rewrites, extra files or broad audits. No parallel agents or sub-agents unless the user asks.
+- **API budget.** GitHub's GraphQL quota is shared with the owner. Poll CI over REST (`gh api repos/<repo>/commits/<sha>/check-runs`) at 30 s or slower; never loop `gh pr checks`; batch board writes; prefer local runs (docs/execution.md) over cloud runs.
 - **Short output.** Answer with the result, not a narration of steps. Do not echo file contents back.
 - **Generated artifacts stay small.** No committed reports, snapshots without review, or large fixtures; prefer factories over recorded data.
 

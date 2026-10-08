@@ -1,7 +1,7 @@
 name: board-sync
 
 # Cards follow the work: issue, branch and PR events move statuses and fill details on the board,
-# then the roadmap on the board readme is regenerated. See scripts/board-sync.mjs.
+# the roadmap on the board readme is rebuilt on a schedule. See scripts/board-sync.mjs.
 on:
   issues:
     types: [opened, edited, closed, reopened]
@@ -10,7 +10,8 @@ on:
   push:
     branches-ignore: [main, stage, dev]
   schedule:
-    - cron: '17 5 * * *' # daily drift repair
+    - cron: '17 5 * * *' # daily: drift repair + roadmap
+    - cron: '17 11,17,23 * * *' # roadmap refresh only
   workflow_dispatch:
 
 # One board writer at a time; queued, never cancelled, so no event is lost.
@@ -38,3 +39,4 @@ jobs:
       - run: node scripts/board-sync.mjs
         env:
           GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          SCHEDULE: ${{ github.event.schedule }}

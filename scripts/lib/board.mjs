@@ -195,7 +195,7 @@ export function renderRoadmap() {
   const lines = [
     '# Roadmap',
     '',
-    `Generated from the [Keystone board](${board.url}); updated automatically on every issue, branch and PR change.`,
+    `Generated from the [Keystone board](${board.url}). Card statuses on the board are live; this summary is rebuilt every six hours (\`npm run roadmap\` for an up-to-the-minute local copy).`,
     '',
     `**${cards.length} cards** · ${STATUSES.map((s) => `${s} ${count(cards, s)}`).join(' · ')}`,
     '',
