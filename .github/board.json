@@ -15,7 +15,9 @@
         "Done": "98236657"
       }
     },
-    "summary": { "id": "PVTF_lAHOFDdZoM4BmHVCzhkxvuM" },
+    "summary": {
+      "id": "PVTF_lAHOFDdZoM4BmHVCzhkxvuM"
+    },
     "track": {
       "id": "PVTSSF_lAHOFDdZoM4BmHVCzhkxvwA",
       "options": {
@@ -23,6 +25,24 @@
         "Platform": "eb239174",
         "Delivery": "c1190dea",
         "Governance": "c6fd18f0"
+      }
+    },
+    "priority": {
+      "id": "PVTSSF_lAHOFDdZoM4BmHVCzhkxoaA",
+      "options": {
+        "P0": "79628723",
+        "P1": "0a877460",
+        "P2": "da944a9c"
+      }
+    },
+    "size": {
+      "id": "PVTSSF_lAHOFDdZoM4BmHVCzhkxoaE",
+      "options": {
+        "XS": "6c6483d2",
+        "S": "f784b110",
+        "M": "7515a9f1",
+        "L": "817d0097",
+        "XL": "db339eb2"
       }
     }
   }

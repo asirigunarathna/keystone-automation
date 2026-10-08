@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- `docs/work-policy.md`: workstream → card → tech task hierarchy, delivery tickets, release tickets, Definition of Ready and Done.
+- `docs/test-architecture.md`: test portfolio, suites from one set of cases, traceability, domain-based client structure, reliable UI automation practices.
+- Board CLI: `--parent`, `--priority`, `--size`, `--blocked-by`, `--tech`; priority and size field IDs in `.github/board.json`.
+
 - Board automation (`board-sync` workflow, `scripts/board-sync.mjs`): issue, branch, commit and PR events move card status and fill Summary, Track and type; daily drift repair; live roadmap on the board readme.
 
 - Work tracking: `scripts/board.mjs` (`npm run board -- card|status`, `npm run roadmap`), generated `docs/roadmap.md`, `.github/board.json`, work-item issue template, `pr-card` check requiring PRs to reference a card.

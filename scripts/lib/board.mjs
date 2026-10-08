@@ -122,6 +122,25 @@ export function setField(itemId, field, value) {
   gh(...args);
 }
 
+/** Makes `child` a sub-issue of `parent` (workstream → card → tech task). */
+export function attachChild(parent, child) {
+  const id = gh('api', `repos/${board.repo}/issues/${child}`, '--jq', '.id');
+  gh('api', '-X', 'POST', `repos/${board.repo}/issues/${parent}/sub_issues`, '-F', `sub_issue_id=${id}`);
+}
+
+/** Records that `number` cannot finish before `blocker` (GitHub issue dependencies). */
+export function blockedBy(number, blocker) {
+  const id = gh('api', `repos/${board.repo}/issues/${blocker}`, '--jq', '.id');
+  gh(
+    'api',
+    '-X',
+    'POST',
+    `repos/${board.repo}/issues/${number}/dependencies/blocked_by`,
+    '-F',
+    `issue_id=${id}`,
+  );
+}
+
 export function setStatus(number, status) {
   const card = cardItem(number);
   if (!card) return undefined;
