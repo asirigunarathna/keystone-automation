@@ -37,5 +37,16 @@ export default tseslint.config(
     files: ['clients/**/*.ts'],
     rules: restrict(['**/src/**', '@core'], 'Clients use the public API only: import from "@framework".'),
   },
-  { files: ['scripts/**/*.mjs'], languageOptions: { globals: { process: 'readonly', console: 'readonly' } } },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        process: 'readonly',
+        console: 'readonly',
+        fetch: 'readonly',
+        AbortSignal: 'readonly',
+        setTimeout: 'readonly',
+      },
+    },
+  },
 );
