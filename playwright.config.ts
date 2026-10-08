@@ -4,7 +4,8 @@ import { defineConfig, type Project } from '@playwright/test';
 import { loadConfig, resolveRunPolicy } from './src/core';
 
 const config = loadConfig();
-const clientTests = `clients/${config.client}/tests`;
+// Client specs live under domains/<domain>/tests/{web,api} (or the older tests/{web,api}).
+const clientDir = `clients/${config.client}`;
 const isCI = !!process.env.CI;
 
 const browsers = (process.env.BROWSERS ?? 'chromium').split(',');
@@ -22,10 +23,15 @@ const projects: Project[] = [
 if (hasModule('web')) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { webProjects } = require('./src/modules/web') as typeof import('./src/modules/web');
-  projects.push(...webProjects(config, { testDir: `${clientTests}/web`, browsers }));
+  projects.push(...webProjects(config, { testDir: clientDir, browsers }));
 }
 if (config.api) {
-  projects.push({ name: 'api', testDir: `${clientTests}/api`, metadata: { module: 'api' } });
+  projects.push({
+    name: 'api',
+    testDir: clientDir,
+    testMatch: '**/tests/api/**/*.spec.ts',
+    metadata: { module: 'api' },
+  });
 }
 
 const lean = config.sustainability;

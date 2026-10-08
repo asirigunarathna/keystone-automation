@@ -145,10 +145,11 @@ clients/<name>/
         ├── api/              service clients and schemas (zod) for this domain
         ├── flows/            business actions built from ui and api (signInAs, payWithSavedCard)
         ├── data/             factories for this domain's test data
-        └── tests/            test cases: call flows, assert outcomes, carry tags and ids
+        └── tests/web|api/    test cases: UI tests call flows; API tests use the api client with
+                              the domain's schemas; all assert outcomes and carry tags and ids
 ```
 
-Dependency rule inside a client, enforced by lint: `tests → flows → ui | api → @framework`. A test never touches a locator or a raw request; a ui object never asserts business outcomes. A changed screen means one ui object changes; a changed rule means one flow changes.
+Dependency rule inside a client, enforced by lint: `tests → flows → ui | api → @framework`. A UI test never imports a ui object or touches a locator; a ui object never imports flows or tests and never asserts business outcomes. API tests exercise the API itself, so they use the `api` client directly with the domain's schemas. A changed screen means one ui object changes; a changed rule means one flow changes.
 
 ## Reliable UI automation (Playwright and TypeScript)
 

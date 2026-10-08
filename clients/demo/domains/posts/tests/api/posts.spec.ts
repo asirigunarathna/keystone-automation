@@ -1,5 +1,5 @@
 import { expect, test, z } from '@framework';
-import { PostSchema } from '../../schemas/post.schema';
+import { PostSchema } from '../../api/post.schema';
 
 test.describe('Posts API', () => {
   test(
