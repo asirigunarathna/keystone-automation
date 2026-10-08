@@ -19,6 +19,8 @@ Keystone separates what never changes (the core contract) from what evolves (cap
 
 Current capabilities: **Web UI** and **API**. See [docs/architecture.md](docs/architecture.md) for the full roadmap.
 
+![npm test runs client tests through the public API and capability modules into the stable core; results flow through a runner bridge and the core's ports to adapters, and a lean summary reaches CI and agents](docs/diagrams/architecture.svg)
+
 ## Quick start
 
 ```bash
