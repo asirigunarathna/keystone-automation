@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- ADR 0010 and `docs/execution.md`: local-first execution (local, container, cloud targets), OrbStack as the macOS default with any Docker-compatible runtime, warm and cold cache modes, and the binding rule that heavy and repeated runs stay local while GitHub Actions runs only shared gates.
 - `compose/proving-ground.yaml` (Petstore 1.0.28, PetClinic REST 4.0.2, Juice Shop v20.2.0, pinned, memory-capped) and `npm run sut:up | sut:status | sut:down` with readiness checks and `--fresh` for cold starts; any Docker-compatible runtime (`CONTAINER_CLI`).
 
 ### Changed
