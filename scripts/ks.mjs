@@ -1,0 +1,103 @@
+/**
+ * One command for any run (#220, ADR 0010): which client, which environment, which cases, where.
+ *
+ *   npm run ks -- run [--client <name>] [--env <env>] [--trigger <t> | --suite <tag>]
+ *                     [--target local|container|cloud] [--fresh] [-- <playwright args>]
+ *
+ *   npm run ks -- run --trigger pr                         affected @smoke/@sanity cases, natively
+ *   npm run ks -- run --suite regression --target container
+ *   npm run ks -- run --client acme --env qa --trigger stage --target cloud
+ *
+ * --trigger applies the run policy (core DEFAULT_RUN_POLICY + client runPolicy); --suite selects
+ * one tag (smoke, sanity, regression, e2e, feature:<name>, domain:<name>). The target defaults to
+ * local; heavy and repeated runs belong on container, shared gates on cloud (execution rule).
+ */
+import { execFileSync, spawnSync } from 'node:child_process';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '..');
+const fail = (msg) => {
+  console.error(msg);
+  process.exit(1);
+};
+
+const [command, ...argv] = process.argv.slice(2);
+if (command !== 'run')
+  fail(
+    'Usage: npm run ks -- run [--client] [--env] [--trigger|--suite] [--target] [--fresh] [-- <playwright args>]',
+  );
+
+const split = argv.indexOf('--');
+const own = split === -1 ? argv : argv.slice(0, split);
+const passthrough = split === -1 ? [] : argv.slice(split + 1);
+const opt = (name) => {
+  const i = own.indexOf(`--${name}`);
+  return i === -1 ? undefined : own[i + 1];
+};
+
+const target = opt('target') ?? 'local';
+const trigger = opt('trigger');
+const suite = opt('suite');
+if (!['local', 'container', 'cloud'].includes(target))
+  fail(`Unknown target "${target}": local, container or cloud`);
+if (trigger && suite) fail('Use --trigger or --suite, not both');
+
+const env = { ...process.env };
+if (opt('client')) env.CLIENT = opt('client');
+if (opt('env')) env.TEST_ENV = opt('env');
+if (trigger) env.RUN_TRIGGER = trigger;
+
+const args = [...passthrough];
+if (suite) args.unshift('--grep', `@${suite.replace(/^@/, '')}(?=\\s|$)`);
+if (trigger && ['pre-push', 'pr'].includes(trigger) && !args.some((a) => a.startsWith('--only-changed'))) {
+  args.unshift('--only-changed=origin/dev');
+}
+
+function runCloud() {
+  const repo = execFileSync('gh', ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], {
+    encoding: 'utf8',
+  }).trim();
+  const ref = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim();
+  const inputs = { client: env.CLIENT ?? '', env: env.TEST_ENV ?? 'dev', trigger: trigger ?? 'stage' };
+  if (suite)
+    console.warn('cloud runs select by trigger; --suite is ignored (use a client runPolicy trigger)');
+  const fields = Object.entries(inputs).flatMap(([k, v]) => ['-f', `inputs[${k}]=${v}`]);
+  const started = new Date().toISOString();
+  execFileSync('gh', [
+    'api',
+    '-X',
+    'POST',
+    `repos/${repo}/actions/workflows/ci.yml/dispatches`,
+    '-f',
+    `ref=${ref}`,
+    ...fields,
+  ]);
+  console.log(`cloud run requested on ${ref}: ${JSON.stringify(inputs)}`);
+  // Poll over REST at 30 s: the GraphQL budget is shared with the owner's tools (AGENTS.md).
+  const query = `repos/${repo}/actions/workflows/ci.yml/runs?event=workflow_dispatch&branch=${ref}&per_page=5`;
+  for (;;) {
+    execFileSync('sleep', ['30']);
+    const runs = JSON.parse(execFileSync('gh', ['api', query], { encoding: 'utf8' })).workflow_runs;
+    const mine = runs.find((r) => r.created_at >= started.slice(0, 19));
+    if (!mine) continue;
+    if (mine.status === 'completed') {
+      console.log(`${mine.conclusion}: ${mine.html_url}`);
+      process.exit(mine.conclusion === 'success' ? 0 : 1);
+    }
+  }
+}
+
+if (target === 'cloud') runCloud();
+
+const container = target === 'container';
+const cmd = container
+  ? [
+      'node',
+      [path.join(root, 'scripts/container.mjs'), ...(own.includes('--fresh') ? ['--fresh'] : []), ...args],
+    ]
+  : ['npx', ['playwright', 'test', ...args]];
+const result = spawnSync(cmd[0], cmd[1], { stdio: 'inherit', cwd: root, env });
+process.exit(result.status ?? 1);

@@ -13,7 +13,11 @@ const browsers = (process.env.BROWSERS ?? 'chromium').split(',');
 const hasModule = (name: string): boolean => fs.existsSync(path.join(__dirname, 'src/modules', name));
 
 // tests/core plus module self-tests under tests/modules (absent from client exports).
-const projects: Project[] = [{ name: 'framework', testDir: 'tests', metadata: { module: 'core' } }];
+// Framework self-tests are untagged and always run (only-changed still applies on PRs);
+// the run policy's tag filter selects client cases only.
+const projects: Project[] = [
+  { name: 'framework', testDir: 'tests', grep: /.*/, metadata: { module: 'core' } },
+];
 
 if (hasModule('web')) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
