@@ -1,0 +1,23 @@
+#!/bin/sh
+# Local gate before anything reaches the cloud (ADR 0010): format, lint, typecheck and the tests
+# affected by this push. Override only deliberately: KEYSTONE_SKIP_PREPUSH="<reason>" git push
+# (never --no-verify). The reason is printed so it shows in the terminal history.
+
+if [ -n "$KEYSTONE_SKIP_PREPUSH" ]; then
+  echo "pre-push: skipped — $KEYSTONE_SKIP_PREPUSH" >&2
+  exit 0
+fi
+
+# Nothing to check when only deleting a remote branch.
+zero=0000000000000000000000000000000000000000
+while read -r _ local_sha _ _; do
+  [ "$local_sha" != "$zero" ] && changed=1
+done
+[ -z "$changed" ] && exit 0
+
+echo "pre-push: format, lint, typecheck, affected tests" >&2
+npm run -s format:check && npm run -s lint && npm run -s typecheck \
+  && npx playwright test --only-changed=origin/dev --reporter=dot || {
+  echo "pre-push: failed — fix locally, or KEYSTONE_SKIP_PREPUSH=\"<reason>\" git push" >&2
+  exit 1
+}
