@@ -23,7 +23,7 @@ A run's **target** is a choice made per run, never a property of the tests:
   - On macOS every runtime runs a Linux VM; keeping that VM small, not the tool, is what saves resources.
 - **Laptop default:** tests run natively on the host (no VM in the browser path); the systems under test run as **one pod**. The `container` target (tests inside the runner image) is for CI parity: before `stage`, or to reproduce a CI-only failure.
 - **Cache modes:** _warm_ (default) reuses image layers, npm cache and a running pod for fast repeated runs; _cold_ (`--fresh`) rebuilds with no cache and new containers and volumes, scheduled nightly and before releases so results never depend on a cache.
-- One **compose file** defines the systems under test for local and CI; one slim **runner image** (Chromium only, about 1 GB; the full image only for cross-browser runs), pinned to the Playwright version in the lockfile, runs tests in containers and in CI.
+- One **compose file** defines the systems under test for local and CI; one slim **runner image** (Chromium headless shell only, 1.25 GB measured; the full image only for cross-browser runs), pinned to the Playwright version in the lockfile, runs tests in containers and in CI.
 - Config, tags and run policy (#80), results model, reports and agent summaries are identical across targets; only where the process runs changes.
 - A **pre-push gate** runs the cheap checks and affected tests locally, so pull-request CI stays small; full suites run on `stage`, nightly and on demand.
 - Cloud is opt-in per run and per client, with usage budgets.
