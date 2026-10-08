@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Core 1.3.0: tag taxonomy (`SUITE_TAGS`, `TAG_PREFIXES`, `tagProblems`, `assertValidTags`, error `TAG_INVALID`) per ADR 0009; `@framework`'s `test` guards every client case's tags before it runs.
+
 - `format:check` (Prettier) in `npm run verify` and CI: unformatted files fail the build.
 - Technology catalogue in `docs/test-architecture.md`: default tool and alternatives per test type and level, with selection criteria recorded per engagement.
 

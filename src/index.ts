@@ -5,8 +5,9 @@
 import { mergeTests } from '@playwright/test';
 import { test as apiTest } from './modules/api';
 import { test as webTest } from './modules/web';
+import { guardTags } from './runner/tag-guard';
 
-export const test = mergeTests(apiTest, webTest);
+export const test = guardTags(mergeTests(apiTest, webTest));
 export { expect } from '@playwright/test';
 export { z } from 'zod';
 
