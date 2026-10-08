@@ -8,6 +8,17 @@ Where a run happens is chosen per run ([ADR 0010](adr/0010-local-first-execution
 | `container` | `npm run test:container` (with `npm run sut:up` for the proving ground) | OrbStack, Docker, Colima or Podman | Full suites, proving ground, perf smoke         |
 | `cloud`     | push / PR / workflow dispatch                                           | GitHub Actions or the client's CI  | Shared gates (`stage`, release), scale, devices |
 
+## One command for every run
+
+```bash
+npm run ks -- run --trigger pr                              # affected @smoke/@sanity cases, natively
+npm run ks -- run --suite regression --target container     # one suite in the runner image
+npm run ks -- run --trigger pre-stage --target container    # full regression before promoting
+npm run ks -- run --client acme --env qa --trigger stage --target cloud   # shared gate in CI
+```
+
+`--trigger` applies the run policy; `--suite` picks one tag (`smoke`, `sanity`, `regression`, `e2e`, `feature:<name>`, `domain:<name>`); `--target` is `local` (default), `container` or `cloud`; `--fresh` makes a container run cold; arguments after `--` go to Playwright. Framework self-tests always run with a trigger; client cases follow its tags.
+
 ## Execution rule
 
 Everything heavy or repeated runs locally on the container runtime (OrbStack by default on macOS); GitHub Actions runs only the shared gates — cheap PR checks, `stage` and release gates, nightly ([ADR 0010](adr/0010-local-first-execution.md)).

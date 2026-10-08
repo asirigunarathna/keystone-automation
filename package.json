@@ -17,6 +17,7 @@
     "test:regression": "playwright test --grep @regression",
     "test:e2e": "playwright test --grep @e2e",
     "test:trigger": "node scripts/test-trigger.mjs",
+    "ks": "node scripts/ks.mjs",
     "test:changed": "playwright test --only-changed=origin/dev",
     "test:container": "node scripts/container.mjs",
     "report": "playwright show-report reports/html",
