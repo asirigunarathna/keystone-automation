@@ -11,6 +11,19 @@ export {
   type TagProblem,
 } from './tags';
 export {
+  RULE_AREAS,
+  RULE_LEVELS,
+  ENFORCEMENT_KINDS,
+  PROFILE_FACTS,
+  RULES_DIR,
+  ruleSchema,
+  loadRules,
+  rulesFor,
+  type Rule,
+  type RuleArea,
+  type ProfileFact,
+} from './rules';
+export {
   RUN_TRIGGERS,
   RUN_TARGETS,
   DEFAULT_RUN_POLICY,

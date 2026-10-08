@@ -1,0 +1,86 @@
+{
+  "area": "AIG",
+  "rules": [
+    {
+      "id": "AIG-001",
+      "level": "must",
+      "title": "Deterministic by default",
+      "statement": "Scaffolding, generation, selection, classification and gates are scripts and rules; no model runs in core, modules, generators, CI or gates.",
+      "rationale": "Repeatable, auditable results are the product.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "ADR 0011"
+        },
+        {
+          "kind": "review",
+          "ref": "architecture review"
+        }
+      ]
+    },
+    {
+      "id": "AIG-002",
+      "level": "must",
+      "title": "AI only by client opt-in",
+      "statement": "AI capabilities exist only as adapters a client explicitly enables in config.",
+      "rationale": "Clients decide their AI and data policies.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "supervised AI gateway (#279)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["ai-enabled"]
+      }
+    },
+    {
+      "id": "AIG-003",
+      "level": "must",
+      "title": "AI output is a proposal",
+      "statement": "Anything an AI produces is reviewed by a person and passes the same gates as human work.",
+      "rationale": "Accountability stays with people.",
+      "enforcement": [
+        {
+          "kind": "gate",
+          "ref": "PR review, test-quality guard (#275)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["ai-enabled"]
+      }
+    },
+    {
+      "id": "AIG-004",
+      "level": "must",
+      "title": "AI is budgeted and logged",
+      "statement": "Every AI call is within budget and logged with model, size and cost; personal data is redacted first.",
+      "rationale": "Unbounded AI use is a cost and privacy risk.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "AI gateway (#279)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["ai-enabled"]
+      }
+    },
+    {
+      "id": "AIG-005",
+      "level": "must",
+      "title": "Deterministic fallback",
+      "statement": "Turning AI off never breaks a run; every AI-assisted step has a deterministic path.",
+      "rationale": "Dependence on a model is fragility.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "ADR 0011"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["ai-enabled"]
+      }
+    }
+  ]
+}

@@ -32,7 +32,8 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm test"
+    "rules:doc": "node scripts/rules-doc.mjs",
+    "verify": "npm run format:check && node scripts/rules-doc.mjs --check && npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
