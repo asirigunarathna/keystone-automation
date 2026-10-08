@@ -14,6 +14,7 @@
     "test:api": "playwright test --project=api",
     "test:smoke": "playwright test --grep @smoke",
     "test:changed": "playwright test --only-changed=origin/dev",
+    "test:container": "node scripts/container.mjs",
     "report": "playwright show-report reports/html",
     "new:client": "node scripts/new-client.mjs",
     "client:export": "node scripts/export-client.mjs",

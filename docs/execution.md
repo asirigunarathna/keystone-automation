@@ -43,4 +43,4 @@ GitHub's API quota is shared with the owner's tools and hosted minutes are finit
 
 ## Measured on the owner's machine
 
-M1 MacBook Air, 16 GB, OrbStack capped at 3 CPUs and 4 GiB: systems under test cold start 55 s (including image pulls), warm start 24 s; resident memory about 0.8 GiB; images 1.4 GB on disk. Petstore and PetClinic are amd64-only and run under Rosetta; Juice Shop is native arm64.
+M1 MacBook Air, 16 GB, OrbStack capped at 3 CPUs and 4 GiB: systems under test cold start 55 s (including image pulls), warm start 24 s; resident memory about 0.8 GiB; images 1.4 GB on disk. Petstore and PetClinic are amd64-only and run under Rosetta; Juice Shop is native arm64. Runner image 1.25 GB; `npm run test:container` cold (build + 56 tests) 113 s, warm 6 s.
