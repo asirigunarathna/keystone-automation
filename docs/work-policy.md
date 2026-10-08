@@ -60,6 +60,17 @@ npm run board -- card --tech --parent 22 --title "…" --summary "…" --type ge
   --milestone "M2 · API depth and agents (0.4.0)" --priority P0 --size M
 ```
 
+## Conversation close-out
+
+At the end of every work conversation, reconcile every affected card with the final agreed outcome before handing off or stopping:
+
+- Update the summary, context, acceptance criteria and links when clarification changes the scope or intent. The card must describe the current agreement, not an earlier interpretation.
+- Make the relationship between related cards explicit. If a card is superseded, link its replacement and carry forward any useful findings or requirements.
+- Keep status truthful: incomplete work is not Done. Mark completed work Done only when its Definition of Done is met. Close genuinely abandoned or superseded work as not planned; otherwise keep it open with the corrected scope.
+- If no card yet represents newly agreed work, create one before ending the conversation.
+
+This applies to owner, agent and collaborative work alike. Do not leave stale, duplicate active cards after scope changes.
+
 ## Priority and size
 
 | Priority | Meaning                                                                            |
