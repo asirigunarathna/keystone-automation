@@ -18,6 +18,7 @@ export type { Locator, Page } from '@playwright/test';
 export { z } from 'zod';
 
 export * from './core';
+export { step } from './runner/steps';
 export * from './modules/api';
 export * from './modules/api-layers';
 export * from './modules/auth-session';
