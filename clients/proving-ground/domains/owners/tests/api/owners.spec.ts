@@ -5,7 +5,7 @@ import { newOwner } from '../../data/owner.factory';
 test.describe('Owners API', () => {
   test(
     'lists owners that honour the contract',
-    { tag: ['@smoke', '@domain:owners', '@layer:L3'] },
+    { tag: ['@smoke', '@domain:owners', '@layer:L3', '@op:listOwners'] },
     async ({ api }) => {
       const res = await api.get('owners', { schema: z.array(OwnerSchema), expectStatus: 200 });
       expect(res.body.length).toBeGreaterThan(0);
@@ -14,7 +14,17 @@ test.describe('Owners API', () => {
 
   test(
     'registers an owner, reads it back and removes it',
-    { tag: ['@regression', '@e2e', '@domain:owners', '@layer:L4'] },
+    {
+      tag: [
+        '@regression',
+        '@e2e',
+        '@domain:owners',
+        '@layer:L4',
+        '@op:addOwner',
+        '@op:getOwner',
+        '@op:deleteOwner',
+      ],
+    },
     async ({ api }) => {
       const draft = newOwner();
       const created = await api.post('owners', { body: draft, schema: OwnerSchema, expectStatus: 201 });
@@ -30,7 +40,7 @@ test.describe('Owners API', () => {
 
   test(
     'rejects an owner without required fields',
-    { tag: ['@regression', '@domain:owners', '@layer:L3'] },
+    { tag: ['@regression', '@domain:owners', '@layer:L3', '@op:addOwner'] },
     async ({ api }) => {
       const res = await api.post('owners', { body: { firstName: '', lastName: 'X' }, expectStatus: 400 });
       expect(JSON.stringify(res.body)).toContain('telephone');

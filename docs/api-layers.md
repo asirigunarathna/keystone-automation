@@ -35,3 +35,9 @@ Rules LAY-002 and LAY-003: when a system has an OpenAPI spec, L0–L2 are genera
 - **Spec cache:** the spec is fetched at collection time into `.cache/openapi/` and reused for `maxSpecAgeMinutes` (default 10); its hash drives stability modes.
 - **Stability modes** (`stabilityMode`): `auto` (default) runs _discovery_ when the spec changed or nothing is known yet, otherwise _guard_; `sweep` fails on every 5xx.
 - **Results:** the run summary shows passed/failed/skipped per layer and lists amber findings.
+
+## When the contract changes
+
+- Declare which operations a hand-written L3/L4 case exercises with `@op:<operationId>` tags.
+- `npm run api:preflight -- --spec <file|url> --client <name>` fails fast when a tagged operation was renamed or removed (#268).
+- `npm run api:impact -- --old <spec> --new <spec> --client <name>` lists operations added, removed or changed, marks breaking ones, and names the tests affected (`reports/api-impact.md`); `--fail-on-breaking` makes it a gate.
