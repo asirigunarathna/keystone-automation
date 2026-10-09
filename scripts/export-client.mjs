@@ -67,6 +67,7 @@ const SHARED = [
   'playwright.config.ts',
   'scripts/container.mjs',
   'scripts/ks.mjs',
+  'scripts/flaky.mjs',
   'scripts/locator-report.mjs',
   'scripts/pii-check.mjs',
   'scripts/rules-doc.mjs',
