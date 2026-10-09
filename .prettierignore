@@ -4,3 +4,5 @@ playwright-report/
 package-lock.json
 docs/roadmap.md
 docs/rules.md
+# Network recordings are machine-written (KEYSTONE_HAR_UPDATE)
+*.har

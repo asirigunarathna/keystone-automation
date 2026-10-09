@@ -4,6 +4,26 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-10-09
+
+Non-functional (M3). Core API 1.7.0, web module 1.4.0.
+
+### Added
+
+- UI objects from screen definitions, scans and healing (#258, #110, #111): web module 1.4.0 adds screen definitions (`*.screen.json`), `screenElement`/`readyElement`, `checkScreen`, `scanScreen`, `diffScans` and `uiImpact`; `npm run ui -- gen|scan|heal` generates objects with hand-written wrappers (generation gap), records and diffs live baselines with impacted code and tests (`reports/ui-scan.md`), and applies healing proposals. Generated objects heal a broken primary through a unique fallback at page-ready, marked amber with a proposal in `reports/heal-proposals.json`. `BasePage.readyIndicator` is now an abstract accessor (fields still implement it). Demo `TodoPage` and proving-ground Juice Shop home are generated.
+
+- Security baseline (#45): experimental `security` module runs an OWASP ZAP baseline (pinned `zaproxy/zap-stable:2.17.0`, passive only) as a case via `security.baseline({ url, failOn })`; findings at or above `failOn` (default high) fail with remediation, lower ones are amber, counts per risk are metrics; accepted risks need reason, reviewer and expiry. Serial `security` project; summary line per baseline; generator scaffolds one baseline per web front end. Proving ground: Juice Shop 0 high, 2 medium, 5 low.
+
+- Performance (#52, #24): ADR 0012 selects k6 (scored against Artillery, Gatling, Locust, JMeter). New experimental `perf` module: `perf.run(script, { profile, budgets })` runs `clients/<client>/perf/<script>.js` with a local k6 or the pinned `grafana/k6:2.3.0` image, records p95, p99, error rate and throughput as metrics with budgets, fails over budget or on script thresholds, and adds a performance line to the summary. Load cases run in a serial `perf` project. The generator scaffolds a k6 starter and a load case per API domain when performance is wanted and the client is not keeping its own load tool; a kept tool (for example JMeter) gets no Keystone module and is marked "client's tool; results via import (#199)" in the strategy. Proving ground: owners and vets under smoke load (p95 55 ms, 0 errors).
+
+- Network control (#112): web module 1.3.0 adds the `network` fixture: `mock` (json, status, latency), `fail` (connection errors) and `har` (replay from `clients/<client>/network/<name>.har`, record with `KEYSTONE_HAR_UPDATE=1`, missing recording is an error, unmatched requests aborted); recordings are scrubbed of cookies and auth headers on write. Proving ground: Juice Shop search with a mocked service and with replayed traffic.
+
+- Data module (#43, experimental): `defineFactory` builds typed, run-unique synthetic data with overrides and refuses real-looking emails (DAT-001); `TEST_VALUES` holds policy-approved values; the `cleanup` fixture runs undo steps after each test in reverse order and reports failures as amber. The generator adds `data` to every framework. Proving-ground owners use it; a new update journey found PetClinic answering 204 where its spec documents 200.
+
+- Visual lens (#44): module `visual` compares each page at page-ready with its reviewed baseline in the client workspace (per platform and project); pixel diff with threshold and `maxDiffPixelRatio`, masks, expected/actual/diff attachments; missing baselines are created as amber; `KEYSTONE_VISUAL_UPDATE=1` refreshes after a reviewed change. No ESM-only dependencies (Node 20 safe).
+
+- Lenses (#74): core 1.7.0 adds the lens contract (`registerLens`, `enabledLenses`, `lenses` config with `enforce` and `options`, `KEYSTONE_LENSES` for ad hoc report-mode runs); `openPage` runs enabled lenses on every page a journey opens; the summary shows one line per lens. New experimental modules: `render` (TTFB, FCP, LCP, CLS metrics with budgets, #26), `a11y` (axe-core WCAG A/AA, #28), `responsive` (viewport matrix, horizontal scroll and off-screen controls, #25). The generator turns wanted lens capabilities into lenses in report mode; the demo journey reports functional, render, a11y and responsive results from one spec.
+
 ## [0.4.0] — 2026-10-09
 
 API depth and agents (M2). Core API 1.6.0, results model 1.1.0.

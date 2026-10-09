@@ -33,10 +33,16 @@ const PROBES =
 const compose = (...args) => execFileSync(cli, ['compose', '-f', file, ...args], { stdio: 'inherit' });
 
 async function answers(url) {
+  // A referenced timer: AbortSignal.timeout's timer is unreferenced, so a stalled connection to a
+  // booting container could empty the event loop and end the process (exit 13) mid-wait.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2000);
   try {
-    return (await fetch(url, { signal: AbortSignal.timeout(2000) })).ok;
+    return (await fetch(url, { signal: controller.signal })).ok;
   } catch {
     return false;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

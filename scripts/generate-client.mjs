@@ -119,6 +119,10 @@ function deriveFacts(p) {
 }
 
 /** Default tool unless the client already runs a listed alternative (augment before replacing, DEL-002). */
+/** Keystone's module covers a capability only when it is built and the client is not keeping its own tool. */
+const usesKeystone = (cap, existing) =>
+  cap.status === 'built' && Boolean(cap.module) && !cap.alternatives.some((a) => existing.includes(a.tool));
+
 function chooseTool(cap, existing) {
   const kept = cap.alternatives.find((a) => existing.includes(a.tool));
   return kept
@@ -153,6 +157,18 @@ function clientConfig(p, facts) {
   if (api) modules.push(`api: { requestBudgetMs: ${perf ? 800 : 1_500}, maxCapturedExchanges: 5 }`);
   const fallback = web ? `    web: { baseUrl: 'https://example.invalid/' },\n` : '';
   const apiFallback = api ? `    api: { baseUrl: 'https://example.invalid/' },\n` : '';
+  // Lenses over journeys (#74): wanted and built, report-only until the baseline is clean (then enforce).
+  const LENS_FOR = { render: 'render', accessibility: 'a11y', responsive: 'responsive', visual: 'visual' };
+  const lenses = web
+    ? Object.entries(LENS_FOR)
+        .filter(
+          ([want]) => p.wants.includes(want) && caps.some((c) => c.key === want && c.status === 'built'),
+        )
+        .map(([, lens]) => `${lens}: {}`)
+    : [];
+  const lensLine = lenses.length
+    ? `    // Lenses report first; set enforce: true per lens once its baseline is clean.\n    lenses: { ${lenses.join(', ')} },\n`
+    : '';
   const mainTags = p.cadence === 'continuous' ? `['@smoke']` : `['@smoke', '@e2e']`;
   return `import { defineClientConfig } from '@framework';
 
@@ -163,7 +179,7 @@ export default defineClientConfig({
 ${fallback}${apiFallback}    modules: { ${modules.join(', ')} },
     adapters: { 'json-results': {}${p.constraints.ci === 'github-actions' ? ", 'github-actions': {}" : ''} },
     runPolicy: { main: { tags: ${mainTags}, target: 'cloud' } },
-  },
+${lensLine}  },
   environments: {
 ${envs}
   },
@@ -202,6 +218,61 @@ test('${j}', { tag: [${tags.map((t) => `'${t}'`).join(', ')}, '@domain:${d.name}
           created,
         );
       }
+    }
+    const secCap = caps.find((c) => c.key === 'security');
+    const firstWeb = p.domains.find((x) =>
+      x.systems.some((n) => p.systems.find((s) => s.name === n)?.kind === 'web'),
+    );
+    if (d === firstWeb && p.wants.includes('security') && usesKeystone(secCap, p.constraints.existingTools)) {
+      // One passive ZAP baseline per web front end (#45); deeper security tests are written per domain.
+      writeOnce(
+        path.join(base, 'tests/security', 'baseline.scaffold.ts'),
+        `// Scaffold (not run): rename to baseline.spec.ts; agree failOn and any accepted risks (with expiry) first.
+import { expect, test } from '@framework';
+
+test('${d.name} has no high-risk findings in the ZAP baseline', { tag: ['@regression', '@domain:${d.name}'] }, async ({ security }) => {
+  const alerts = await security.baseline();
+  expect(alerts.filter((a) => a.risk === 'high')).toEqual([]);
+});
+`,
+        created,
+      );
+    }
+    const perfCap = caps.find((c) => c.key === 'performance');
+    if (
+      kinds.has('api') &&
+      p.wants.includes('performance') &&
+      usesKeystone(perfCap, p.constraints.existingTools)
+    ) {
+      // Load starter (ADR 0012): a k6 script per API domain and a case that runs it with budgets.
+      writeOnce(
+        path.join(clientDir, 'perf', `${d.name}-browse.js`),
+        `// k6 starter (not tuned): replace the request with the domain's busiest read path.
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = { thresholds: { checks: ['rate>0.99'] } };
+
+export default function () {
+  const res = http.get(\`\${__ENV.BASE_URL}/<resource>\`);
+  check(res, { 'status 200': (r) => r.status === 200 });
+  sleep(0.5);
+}
+`,
+        created,
+      );
+      writeOnce(
+        path.join(base, 'tests/perf', `${d.name}-load.scaffold.ts`),
+        `// Scaffold (not run): rename to ${d.name}-load.spec.ts once perf/${d.name}-browse.js calls a real path.
+import { expect, test } from '@framework';
+
+test('${d.name} stays fast under smoke load', { tag: ['@regression', '@domain:${d.name}'] }, async ({ perf }) => {
+  const result = await perf.run('${d.name}-browse', { budgets: { p95: 800, errorRate: 0.01 } });
+  expect(result.requests).toBeGreaterThan(0);
+});
+`,
+        created,
+      );
     }
     if (kinds.has('api')) {
       writeOnce(
@@ -273,7 +344,13 @@ function strategy(p, facts, rules, caps) {
   for (const c of wanted) {
     const { tool, reason } = chooseTool(c, p.constraints.existingTools);
     lines.push(
-      `| ${c.name} | ${c.level} | ${tool} | ${reason} | ${c.status === 'built' ? 'built' : `planned (${c.card})`} |`,
+      `| ${c.name} | ${c.level} | ${tool} | ${reason} | ${
+        c.status !== 'built'
+          ? `planned (${c.card})`
+          : usesKeystone(c, p.constraints.existingTools)
+            ? 'built'
+            : "client's tool; results via import (#199)"
+      } |`,
     );
   }
   const gaps = wanted.filter((c) => c.status !== 'built');
@@ -342,9 +419,13 @@ const created = [];
 mkdirSync(clientDir, { recursive: true });
 writeFileSync(path.join(clientDir, 'profile.json'), `${JSON.stringify(p, null, 2)}\n`);
 const modules = [
-  ...new Set(
-    caps.filter((c) => p.wants.includes(c.key) && c.status === 'built' && c.module).map((c) => c.module),
-  ),
+  ...new Set([
+    // Support module every framework needs: factories and cleanup (DAT-001, DAT-002).
+    'data',
+    ...caps
+      .filter((c) => p.wants.includes(c.key) && usesKeystone(c, p.constraints.existingTools))
+      .map((c) => c.module),
+  ]),
 ].sort();
 const adapters = ['reporters/json', ...(p.constraints.ci === 'github-actions' ? ['ci/github-actions'] : [])];
 const ksFile = path.join(clientDir, 'keystone.json');

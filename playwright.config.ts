@@ -24,6 +24,11 @@ if (hasModule('web')) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { webProjects } = require('./src/modules/web') as typeof import('./src/modules/web');
   projects.push(...webProjects(config, { testDir: clientDir, browsers }));
+  // UI scan (#110): only when asked (npm run ui -- scan), never part of a suite.
+  if (process.env.KEYSTONE_UI_SCAN) {
+    const [scan] = webProjects(config, { testDir: 'src/runner', testMatch: 'ui-scan.task.ts' });
+    if (scan) projects.push({ ...scan, name: 'ui-scan', metadata: { module: 'web' } });
+  }
 }
 if (config.api) {
   projects.push({
@@ -31,6 +36,29 @@ if (config.api) {
     testDir: clientDir,
     testMatch: '**/tests/api/**/*.spec.ts',
     metadata: { module: 'api' },
+  });
+}
+
+if (hasModule('perf') && config.api) {
+  // Load cases run one at a time, so one load test never skews another's numbers (ADR 0012).
+  projects.push({
+    name: 'perf',
+    testDir: clientDir,
+    testMatch: '**/tests/perf/**/*.spec.ts',
+    fullyParallel: false,
+    metadata: { module: 'perf' },
+  });
+}
+
+if (hasModule('security') && (config.web || config.api)) {
+  // Security baselines run one at a time: each spiders the target for a bounded time.
+  projects.push({
+    name: 'security',
+    testDir: clientDir,
+    testMatch: '**/tests/security/**/*.spec.ts',
+    fullyParallel: false,
+    timeout: 10 * 60_000,
+    metadata: { module: 'security' },
   });
 }
 

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isValidRange } from '../lifecycle/semver';
+import { lensSettingsSchema } from '../lenses';
 import { runPolicySchema } from '../run-policy';
 import type { DeepPartial } from '../util/merge';
 
@@ -62,6 +63,8 @@ export const settingsSchema = z.object({
   sustainability: sustainabilitySettingsSchema.default(sustainabilitySettingsSchema.parse({})),
   /** Per trigger: which tags run and on which target; overlays DEFAULT_RUN_POLICY (#80). */
   runPolicy: runPolicySchema.optional(),
+  /** Non-functional lenses over journeys, keyed by lens name (#74). */
+  lenses: z.record(z.string(), lensSettingsSchema).default({}),
 });
 
 export const frameworkConfigSchema = settingsSchema.extend({

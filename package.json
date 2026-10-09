@@ -1,6 +1,6 @@
 {
   "name": "keystone",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Keystone: one stable test automation core with pluggable modules and adapters, customized per client engagement.",
   "engines": {
@@ -41,12 +41,14 @@
     "api:preflight": "node scripts/api-impact.mjs --preflight",
     "api:client": "node scripts/api-client.mjs",
     "mcp": "node scripts/mcp-server.mjs",
+    "ui": "node scripts/ui.mjs",
     "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/pii-check.mjs && npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.4",
+    "@types/pngjs": "^6.0.5",
     "dotenv": "^18.0.5",
     "eslint": "^10.12.0",
     "eslint-plugin-playwright": "^2.12.1",
@@ -56,8 +58,10 @@
     "zod": "^4.6.5"
   },
   "dependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1"
+    "ajv-formats": "^3.0.1",
+    "pngjs": "^7.0.0"
   }
 }

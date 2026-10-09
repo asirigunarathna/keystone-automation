@@ -189,3 +189,84 @@ Playwright with TypeScript is the default. A client on Cypress or Selenium keeps
 | Integrations (CI, reports, agents, test management) | `src/adapters` | enabled in `client.config.ts`    |
 | Screens, flows, data, test cases                    | —              | `clients/<name>/domains`         |
 | Environments, secrets, run policy                   | schema only    | `client.config.ts`, `.env.<env>` |
+
+## Lenses: one journey, many results
+
+A lens is a non-functional check that runs over the functional journeys you already have, on every page a journey opens (`openPage`). No separate suites, no duplicated tests (#74).
+
+| Lens         | Module       | Checks                                                                                                             | Red                                                    | Amber                       |
+| ------------ | ------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | --------------------------- |
+| `render`     | `render`     | TTFB, FCP, LCP, CLS per page as metrics with budgets (defaults 800 ms, 1.8 s, 2.5 s, 0.1)                          | metric over budget                                     | —                           |
+| `a11y`       | `a11y`       | axe-core, WCAG 2.0/2.1 A and AA                                                                                    | critical, serious                                      | moderate, minor             |
+| `responsive` | `responsive` | viewport matrix (375, 768, 1440 px): horizontal scroll, controls pushed off-screen                                 | horizontal scroll                                      | off-screen controls         |
+| `visual`     | `visual`     | page screenshot at page-ready vs its reviewed baseline (`clients/<client>/visual/<platform>-<project>/<Page>.png`) | over `maxDiffPixelRatio` (1%) changed, or size changed | baseline created or updated |
+
+Turn lenses on in the client config; red findings fail the journey only when the lens is enforced:
+
+```ts
+lenses: {
+  render: { enforce: true, options: { budgets: { lcp: 2_000 } } },
+  responsive: { enforce: true, options: { viewports: [{ name: 'mobile', width: 360, height: 740 }] } },
+  a11y: { options: { exclude: ['#third-party-widget'] } }, // report only
+},
+```
+
+For a one-off look without changing config: `KEYSTONE_LENSES=a11y,render npm run test:web` (report mode). The summary shows one line per lens (`Lenses: a11y 4 pages (2 red (report only), 1 amber) · render 4 pages (clean)`), findings appear as amber or failures, and render values land in the results model as metrics. Start in report mode, fix or register the baseline, then enforce. Automated accessibility rules cover part of WCAG only; manual audits remain part of the strategy.
+
+**Visual baselines** are part of the client workspace and reviewed like code. A missing baseline is created on first run (amber: review and commit it); after an intended UI change, refresh with `KEYSTONE_VISUAL_UPDATE=1` and review the diff in the pull request. Fonts and rendering differ between operating systems, so baselines are kept per platform; record and compare them on one target, normally the container (`npm run ks -- run --target container`), which is Linux everywhere. Mask dynamic regions with `options.mask` (selectors); a failure attaches expected, actual and diff images.
+
+## Network control: mocks and recordings
+
+The `network` fixture (web module) controls what the journey's page receives (#112):
+
+| Call                                           | Use                                                                                                        |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `network.mock(url, { json, status, delayMs })` | Known data for a UI state (empty list, error banner, slow service) without preparing the backend           |
+| `network.fail(url, 'timedout')`                | Resilience: how the UI behaves when a dependency is down                                                   |
+| `network.har(name, { url })`                   | Replay recorded traffic from `clients/<client>/network/<name>.har`; record it with `KEYSTONE_HAR_UPDATE=1` |
+
+- Keep `url` narrow (one service), so the rest of the journey still exercises the real system.
+- A missing recording is an error, never a silent live run; requests the recording lacks are aborted.
+- Recordings are scrubbed of cookies and auth headers when written, contain synthetic data only (DAT-001), and are reviewed like code.
+- Mocked journeys prove the UI; contracts with the real service stay covered by the API layers, so a mock never hides drift.
+
+## Load tests as cases
+
+Load runs through the `perf` module with k6 (ADR 0012), as ordinary Keystone cases: tagged, selected by the run policy, reported in the summary and results model.
+
+```ts
+test(
+  'owners and vets stay fast under smoke load',
+  { tag: ['@regression', '@domain:owners'] },
+  async ({ perf }) => {
+    const result = await perf.run('owners-browse', { budgets: { p95: 300, errorRate: 0 } });
+    expect(result.requests).toBeGreaterThan(0);
+  },
+);
+```
+
+- Scripts live in `clients/<client>/perf/<name>.js` and read `__ENV.BASE_URL` (the client's API base URL).
+- Profiles: `smoke` (default, 2 VUs for 10 s) and `load` (20 VUs for 2 min); pick with `PERF_PROFILE=load`, define more under `modules.perf.profiles`.
+- Budgets: p95, p99, error rate and minimum throughput, as metrics in the results model; over budget fails the case. k6 thresholds in the script also fail it.
+- Runner: a local `k6` binary when installed, otherwise the pinned `grafana/k6` image on the container runtime; `localhost` URLs are reached through the host gateway.
+- Load cases run one at a time (`perf` project) and never in PR checks; smoke at `pre-stage` and `stage`, load profiles on a schedule or before releases, against an environment sized for it.
+
+## Security baseline as a case
+
+The `security` module runs an OWASP ZAP baseline (spider for a bounded time, then passive rules only; no attacks, so it is safe on shared environments) as an ordinary case:
+
+```ts
+test(
+  'shop has no high-risk findings in the ZAP baseline',
+  { tag: ['@regression', '@domain:shopping'] },
+  async ({ security }) => {
+    const alerts = await security.baseline(); // client web base URL; failOn from config (default high)
+    expect(alerts.filter((a) => a.risk === 'high')).toEqual([]);
+  },
+);
+```
+
+- Findings at or above `failOn` fail the case with ZAP's remediation; lower ones are amber; counts per risk are metrics; the JSON and HTML reports are attached.
+- Accepted risks live in `modules.security.accepted` with plugin id, reason, reviewer and expiry; an expired acceptance counts again.
+- Runs in the pinned `zaproxy/zap-stable` image (about 3.6 GB on disk; remove with `docker image rm zaproxy/zap-stable:<tag>` when not needed). Never in PR checks: at `pre-stage`, `stage` and nightly.
+- A baseline is the floor, not a security test strategy: authorization and injection cases are written per domain from the spec, and active scans or penetration tests are separate, approved activities.
