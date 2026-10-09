@@ -168,12 +168,17 @@ function clientConfig(p, facts) {
   const fallback = web ? `    web: { baseUrl: 'https://example.invalid/' },\n` : '';
   const apiFallback = api ? `    api: { baseUrl: 'https://example.invalid/' },\n` : '';
   // Lenses over journeys (#74): wanted and built, report-only until the baseline is clean (then enforce).
-  const LENS_FOR = { render: 'render', accessibility: 'a11y', responsive: 'responsive', visual: 'visual' };
+  // Lenses follow the selected packs (#360, #361), so a pack added by a client override enables its lens.
+  const LENS_PACKS = {
+    'render-lens': 'render',
+    'accessibility-lens': 'a11y',
+    'responsive-lens': 'responsive',
+    'visual-lens': 'visual',
+  };
+  const selected = new Set(selectPacks(p, facts).map((k) => k.key));
   const lenses = web
-    ? Object.entries(LENS_FOR)
-        .filter(
-          ([want]) => p.wants.includes(want) && caps.some((c) => c.key === want && c.status === 'built'),
-        )
+    ? Object.entries(LENS_PACKS)
+        .filter(([pack]) => selected.has(pack))
         .map(([, lens]) => `${lens}: {}`)
     : [];
   const lensLine = lenses.length
@@ -208,7 +213,8 @@ function loadPacks() {
 
 /** Packs whose capability is wanted, covered by Keystone (not a kept client tool) and whose facts hold. */
 function selectPacks(p, facts) {
-  return loadPacks().filter((pack) => {
+  const all = loadPacks();
+  const selected = all.filter((pack) => {
     const cap = caps.find((c) => c.key === pack.capability);
     return (
       cap &&
@@ -217,6 +223,13 @@ function selectPacks(p, facts) {
       pack.needsFacts.every((f) => facts.has(f))
     );
   });
+  // Client overrides (#361) add or remove packs, each with a reason and an owner.
+  const keys = new Set(selected.map((k) => k.key));
+  for (const o of overrides.packs) {
+    if (o.action === 'remove') keys.delete(o.key);
+    else if (all.some((k) => k.key === o.key)) keys.add(o.key);
+  }
+  return all.filter((k) => keys.has(k.key));
 }
 
 const fill = (text, vars) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? `{{${k}}}`);
@@ -224,6 +237,7 @@ const fill = (text, vars) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ??
 /** Writes every selected pack's scaffolds, once each; returns the scaffold count per pack. */
 function scaffolds(p, facts, created) {
   const clientDir = path.join(outRoot, p.client);
+
   const kindsOf = (d) => new Set(d.systems.map((n) => p.systems.find((s) => s.name === n)?.kind));
   for (const d of p.domains)
     for (const dir of ['ui', 'flows', 'api', 'data'])
@@ -269,7 +283,7 @@ function scaffolds(p, facts, created) {
 function strategy(p, facts, rules, caps, packCounts = {}) {
   const wanted = caps.filter((c) => p.wants.includes(c.key));
   const unknown = p.wants.filter((w) => !caps.some((c) => c.key === w));
-  const applicable = rules.filter((r) => applies(r, facts));
+  const applicable = rules.filter((r) => effective(r, facts));
   const byArea = applicable.reduce((acc, r) => ((acc[r.area] ??= []).push(r), acc), {});
   const lines = [
     `# Test strategy — ${p.client}`,
@@ -341,6 +355,19 @@ function strategy(p, facts, rules, caps, packCounts = {}) {
         `| ${k.name} | ${k.levels.join(', ')} | ${k.types.join(', ')} | ${k.scaffolds.length ? packCounts[k.key] : 'configuration'} | ${k.rules.join(', ') || '—'} |`,
     ),
   );
+  if (overrides.rules.length || overrides.packs.length)
+    lines.push(
+      '',
+      '## Deviations (client overrides)',
+      '',
+      ...[
+        ...overrides.rules.map((o) => `- rule ${o.id} ${o.action}d by ${o.owner}: ${o.reason}`),
+        ...overrides.packs.map(
+          (o) =>
+            `- pack ${o.key} ${o.action === 'add' ? 'added' : 'removed'} by ${o.owner}: ${o.reason}${o.key.endsWith('-lens') ? ' (client.config.ts is client-owned: adjust `lenses` there if it was generated before this override)' : ''}`,
+        ),
+      ],
+    );
   lines.push('', '## Gaps between wants and what is built', '');
   lines.push(
     gaps.length
@@ -401,6 +428,76 @@ const facts = deriveFacts(p);
 const rules = loadRules();
 const caps = JSON.parse(readFileSync(path.join(root, 'catalogue/capabilities.json'), 'utf8')).capabilities;
 const clientDir = path.join(outRoot, p.client);
+
+// Rule engine (#361): client overrides tune rules and packs, each with a reason and an owner.
+const overrideSchema = z.object({
+  rules: z
+    .array(
+      z.object({
+        id: z.string(),
+        action: z.enum(['enable', 'disable']),
+        reason: z.string().min(10),
+        owner: z.string().min(1),
+      }),
+    )
+    .default([]),
+  packs: z
+    .array(
+      z.object({
+        key: z.string(),
+        action: z.enum(['add', 'remove']),
+        reason: z.string().min(10),
+        owner: z.string().min(1),
+      }),
+    )
+    .default([]),
+});
+const overridesFile = path.join(clientDir, 'keystone.rules.json');
+const overrides = overrideSchema.parse(
+  existsSync(overridesFile) ? JSON.parse(readFileSync(overridesFile, 'utf8')) : {},
+);
+const ruleOverride = new Map(overrides.rules.map((o) => [o.id, o]));
+const effective = (r, facts) =>
+  ruleOverride.has(r.id) ? ruleOverride.get(r.id).action === 'enable' : applies(r, facts);
+const byOverride = (o) => `override by ${o.owner}: ${o.reason}`;
+
+/** Every setup decision with the want, fact, rule or override behind it (ks rules explain). */
+function decisions(p, facts, rules) {
+  const out = [];
+  for (const k of selectPacks(p, facts)) {
+    const o = overrides.packs.find((x) => x.key === k.key);
+    out.push({
+      kind: 'pack',
+      key: k.key,
+      why: o
+        ? byOverride(o)
+        : `wanted ${k.capability}${k.needsFacts.length ? ` with ${k.needsFacts.join(', ')}` : ''}`,
+    });
+  }
+  for (const c of caps.filter((x) => p.wants.includes(x.key))) {
+    const { tool, reason } = chooseTool(c, p.constraints.existingTools);
+    out.push({ kind: 'tool', key: c.key, value: tool, why: reason });
+  }
+  for (const r of rules.filter((x) => effective(x, facts))) {
+    const o = ruleOverride.get(r.id);
+    const w = r.appliesWhen;
+    out.push({
+      kind: 'rule',
+      key: r.id,
+      why: o
+        ? byOverride(o)
+        : w
+          ? `facts: ${[...(w.all ?? []), ...(w.any ?? [])].join(', ')}`
+          : 'always applies',
+    });
+  }
+  for (const o of overrides.rules.filter((x) => x.action === 'disable'))
+    out.push({ kind: 'rule-disabled', key: o.id, why: byOverride(o) });
+  for (const o of overrides.packs.filter((x) => x.action === 'remove'))
+    out.push({ kind: 'pack-removed', key: o.key, why: byOverride(o) });
+  return out;
+}
+
 const created = [];
 
 mkdirSync(clientDir, { recursive: true });
@@ -412,6 +509,10 @@ const modules = [
     ...caps
       .filter((c) => p.wants.includes(c.key) && usesKeystone(c, p.constraints.existingTools))
       .map((c) => c.module),
+    // Packs added by client overrides bring their module.
+    ...selectPacks(p, facts)
+      .map((k) => caps.find((c) => c.key === k.capability)?.module)
+      .filter(Boolean),
   ]),
 ].sort();
 const adapters = ['reporters/json', ...(CI[p.constraints.ci] ? [CI[p.constraints.ci].dir] : [])];
@@ -435,10 +536,15 @@ writeOnce(
 );
 const packCounts = scaffolds(p, facts, created);
 writeFileSync(path.join(clientDir, 'TEST-STRATEGY.md'), strategy(p, facts, rules, caps, packCounts));
+// Regenerated every time and reproducible (no timestamps): the same inputs give the same decisions.
+writeFileSync(
+  path.join(clientDir, 'keystone.decisions.json'),
+  `${JSON.stringify({ client: p.client, facts: [...facts].sort(), decisions: decisions(p, facts, rules) }, null, 2)}\n`,
+);
 
 console.log(
   `${p.client}: ${created.length} files created, strategy and keystone.json written (${modules.join(', ') || 'no built modules'})`,
 );
 console.log(
-  `applicable rules: ${rules.filter((r) => applies(r, facts)).length} of ${rules.length}; facts: ${[...facts].sort().join(', ')}`,
+  `applicable rules: ${rules.filter((r) => effective(r, facts)).length} of ${rules.length}; facts: ${[...facts].sort().join(', ')}`,
 );
