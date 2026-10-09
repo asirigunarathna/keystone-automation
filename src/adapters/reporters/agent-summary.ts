@@ -34,6 +34,8 @@ export default class AgentSummaryReporter implements Reporter {
   private readonly known: string[] = [];
   /** Locators healed in this run, as fix proposals (#111). */
   private readonly heals = new Map<string, object>();
+  /** API calls made by this run (api module request metrics), for the usage budget (#226). */
+  private apiCalls = 0;
   /** One line per load case (perf module). */
   private readonly perf: string[] = [];
   /** Lens → pages inspected and findings (#74). */
@@ -55,6 +57,7 @@ export default class AgentSummaryReporter implements Reporter {
     if (!isFinalAttempt && result.status !== 'skipped') return;
 
     const outcome = test.outcome();
+    this.apiCalls += result.attachments.filter((a) => a.name.startsWith('metric:api.request:')).length;
     for (const req of test.tags.filter((t) => t.startsWith('@req:')).map((t) => t.slice(5))) {
       const list = this.requirements.get(req) ?? [];
       list.push({ title: test.titlePath().slice(3).join(' › '), outcome });
@@ -115,6 +118,8 @@ export default class AgentSummaryReporter implements Reporter {
       env,
       status: result.status,
       durationMs: Date.now() - this.started,
+      ci: Boolean(process.env.CI),
+      apiCalls: this.apiCalls,
       counts: this.counts,
       failures: this.failures,
       omittedFailures: Math.max(0, this.counts.failed - this.failures.length),
@@ -143,6 +148,14 @@ export default class AgentSummaryReporter implements Reporter {
     else fs.rmSync(proposals, { force: true });
     if (this.requirements.size)
       fs.writeFileSync(path.join(dir, 'traceability.md'), traceability(this.requirements));
+    const usage = usageLine(
+      dir,
+      client,
+      summary.durationMs,
+      this.apiCalls,
+      loadConfig().sustainability.budgets,
+    );
+    if (usage) fs.appendFileSync(path.join(dir, 'summary.md'), `\n${usage}\n`);
     appendHistory(dir, {
       at: new Date().toISOString(),
       client,
@@ -198,6 +211,45 @@ export default class AgentSummaryReporter implements Reporter {
       },
     };
   }
+}
+
+/** Usage against budgets: run minutes, API calls, CI minutes this month (from history). */
+export function usageLine(
+  dir: string,
+  client: string,
+  durationMs: number,
+  apiCalls: number,
+  budgets: { runMinutes?: number; apiCallsPerRun?: number; ciMinutesPerMonth?: number },
+): string | undefined {
+  const parts: string[] = [];
+  const worst: number[] = [];
+  const show = (label: string, used: number, budget: number | undefined, unit = '') => {
+    if (budget === undefined) return parts.push(`${label} ${used}${unit}`);
+    worst.push(used / budget);
+    parts.push(`${label} ${used}${unit} of ${budget}${unit} (${Math.round((used / budget) * 100)}%)`);
+  };
+  const minutes = Math.round((durationMs / 60_000) * 10) / 10;
+  show('run', minutes, budgets.runMinutes, ' min');
+  show('API calls', apiCalls, budgets.apiCallsPerRun);
+  if (budgets.ciMinutesPerMonth !== undefined) {
+    const month = new Date().toISOString().slice(0, 7);
+    const file = path.join(dir, 'history.jsonl');
+    const lines = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean) : [];
+    const past = lines
+      .map((l) => JSON.parse(l) as { at: string; client: string; ci?: boolean; durationMs?: number })
+      .filter((r) => r.ci && r.client === client && r.at.startsWith(month))
+      .reduce((sum, r) => sum + (r.durationMs ?? 0), 0);
+    const used = Math.round(((past + (process.env.CI ? durationMs : 0)) / 60_000) * 10) / 10;
+    show('CI this month', used, budgets.ciMinutesPerMonth, ' min');
+  }
+  const max = Math.max(0, ...worst);
+  const note =
+    max >= 1
+      ? ' — over budget: run locally (npm run ks -- run --target container)'
+      : max >= 0.8
+        ? ' — warning: over 80% of a budget'
+        : '';
+  return `Usage: ${parts.join(' · ')}${note}`;
 }
 
 const MAX_UNSTABLE = 200;

@@ -2,13 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { loadConfig, PROJECT_ROOT, resetConfigCache } from '../../src/core';
+import { sustainabilitySettingsSchema } from '../../src/core/config/schema';
 
 test.describe('sustainability defaults', () => {
   test.afterEach(() => resetConfigCache());
 
   test('lean profile applies when a client sets nothing', () => {
     resetConfigCache();
-    expect(loadConfig().sustainability).toEqual({
+    // The demo client sets usage budgets (#226); everything else is the lean default.
+    expect(sustainabilitySettingsSchema.parse({}).budgets).toEqual({});
+    expect(loadConfig().sustainability).toMatchObject({
       maxFailures: 10,
       retries: 1,
       artifacts: 'on-failure',

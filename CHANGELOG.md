@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Usage budgets (#226): core 1.9.0 adds `sustainability.budgets` (run minutes, API calls per run, CI minutes per month); every summary ends with a usage line against them, warning at 80% and suggesting a local run at 100%. History records CI runs and API calls; the demo client carries a budget.
+
 - Capability catalogue (#63): `docs/catalogue.md` generated from the capability catalogue and every module's and adapter's own descriptor (name, version, status, description, how to select it); `npm run verify` fails when it is stale.
 
 - Stateful API workflows (#281): `defineApiWorkflows` generates L4 create chains from OpenAPI path parameters with contract checks, read-back and reverse cleanup; reference data from list endpoints; unique sample values now respect field patterns; per-spec `allowWrites`. Proving ground: PetClinic `addOwner → addPetToOwner → addVisitToOwner` generated and passing, no data left behind.
