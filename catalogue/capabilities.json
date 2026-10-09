@@ -64,7 +64,7 @@
         }
       ],
       "module": "api-layers",
-      "status": "planned",
+      "status": "built",
       "card": "#22",
       "needsFacts": ["openapi"]
     },

@@ -22,6 +22,9 @@ const ANSI = /\u001b\[[0-9;]*m/g;
 export default class AgentSummaryReporter implements Reporter {
   private readonly limits = loadConfig().sustainability.agentSummary;
   private readonly counts = { passed: 0, failed: 0, flaky: 0, skipped: 0 };
+  /** Results per API layer (@layer:L0…L4) and amber findings (reported, not failing). */
+  private readonly layers: Record<string, { passed: number; failed: number; skipped: number }> = {};
+  private readonly amber: string[] = [];
   private readonly failures: Failure[] = [];
   /** Failed and flaky cases of this run, for the run history (flaky detection, trends). */
   private readonly unstable: { key: string; outcome: string }[] = [];
@@ -36,6 +39,17 @@ export default class AgentSummaryReporter implements Reporter {
     if (!isFinalAttempt && result.status !== 'skipped') return;
 
     const outcome = test.outcome();
+    const layer = test.tags.find((t) => t.startsWith('@layer:'))?.slice(7);
+    if (layer) {
+      const l = (this.layers[layer] ??= { passed: 0, failed: 0, skipped: 0 });
+      if (outcome === 'skipped') l.skipped++;
+      else if (outcome === 'unexpected') l.failed++;
+      else l.passed++;
+    }
+    for (const a of test.annotations.filter((x) => x.type === 'amber')) {
+      if (this.amber.length < this.limits.maxFailures)
+        this.amber.push(`${test.titlePath().slice(3).join(' › ')}: ${a.description}`);
+    }
     if ((outcome === 'flaky' || outcome === 'unexpected') && this.unstable.length < MAX_UNSTABLE) {
       const where = `${path.relative(PROJECT_ROOT, test.location.file)}:${test.location.line}`;
       this.unstable.push({ key: `${where} ${test.titlePath().slice(3).join(' › ')}`, outcome });
@@ -59,6 +73,8 @@ export default class AgentSummaryReporter implements Reporter {
       counts: this.counts,
       failures: this.failures,
       omittedFailures: Math.max(0, this.counts.failed - this.failures.length),
+      layers: this.layers,
+      amber: this.amber,
     };
     const dir = path.join(PROJECT_ROOT, 'reports');
     fs.mkdirSync(dir, { recursive: true });
@@ -110,12 +126,24 @@ function toMarkdown(s: {
   counts: Record<string, number>;
   failures: Failure[];
   omittedFailures: number;
+  layers: Record<string, { passed: number; failed: number; skipped: number }>;
+  amber: string[];
 }): string {
   const { passed, failed, flaky, skipped } = s.counts;
   const lines = [
     `## ${s.status.toUpperCase()} — ${s.client}/${s.env} (${Math.round(s.durationMs / 1000)}s)`,
     `passed ${passed} · failed ${failed} · flaky ${flaky} · skipped ${skipped}`,
   ];
+  const layerNames = Object.keys(s.layers).sort();
+  if (layerNames.length) {
+    lines.push(
+      '',
+      `API layers: ${layerNames
+        .map((l) => `${l} ${s.layers[l]!.passed}✓ ${s.layers[l]!.failed}✗ ${s.layers[l]!.skipped}–`)
+        .join(' · ')}`,
+    );
+  }
+  if (s.amber.length) lines.push('', 'Amber (reported, not failing):', ...s.amber.map((a) => `- ${a}`));
   for (const f of s.failures) {
     lines.push('', `### ${f.title} [${f.project}]`, f.location, '```', f.error, '```');
     if (f.trace) lines.push(`trace: ${f.trace}`);

@@ -58,6 +58,7 @@ const SHARED = [
   'compose/sut.example.yaml',
   'docs/adr/0010-local-first-execution.md',
   'docs/execution.md',
+  'docs/api-layers.md',
   'docs/extending.md',
   'docs/locator-strategy.md',
   'docs/sustainability.md',

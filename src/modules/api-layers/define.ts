@@ -1,0 +1,165 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import type { APIRequestContext, PlaywrightWorkerArgs, TestType } from '@playwright/test';
+import { FrameworkError, loadConfig, PROJECT_ROOT, useModule } from '@core';
+import { contractChecker } from './contract';
+import { apiLayersModule } from './module';
+import { loadSpec, type Operation } from './openapi';
+import { requestParts, sample } from './samples';
+import { resolveApiLayersOptions } from './settings';
+
+export const API_LAYERS = ['L0', 'L1', 'L2'] as const;
+export type ApiLayer = (typeof API_LAYERS)[number];
+const SAFE = new Set(['get', 'head', 'options']);
+
+export interface DefineApiLayersOptions {
+  /** Spec name under modules['api-layers'].specs. */
+  name: string;
+  /** Layers to declare; defaults to all three. */
+  layers?: readonly ApiLayer[];
+  /** Business domain tag for every generated case. */
+  domain?: string;
+}
+
+/**
+ * Declares L0–L2 cases for every operation of an OpenAPI document, at collection time (#22).
+ * Call once per spec from a client spec file with the client's `test` (so tags are guarded):
+ *   defineApiLayers(test, { name: 'orders', domain: 'orders' });
+ */
+export function defineApiLayers(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any client's composed test
+  test: TestType<any, any>,
+  { name, layers = API_LAYERS, domain }: DefineApiLayersOptions,
+): void {
+  const config = loadConfig();
+  useModule(apiLayersModule.name, config);
+  const options = resolveApiLayersOptions(config);
+  const source = options.specs[name];
+  if (!source)
+    throw new FrameworkError(`No spec "${name}" in modules.api-layers.specs`, 'API_LAYERS_UNKNOWN_SPEC');
+  const spec = loadSpec({
+    name,
+    url: source.url,
+    baseUrl: source.baseUrl,
+    client: config.client,
+    env: config.env,
+    maxAgeMinutes: options.maxSpecAgeMinutes,
+  });
+  const check = contractChecker(spec.doc);
+  const run = Date.now().toString(36);
+  const domainTag = domain ? [`@domain:${domain}`] : [];
+  const stability = stabilityState(
+    spec.hash,
+    `${config.client}-${config.env}-${name}`,
+    options.stabilityMode,
+  );
+
+  const execute = async (playwright: PlaywrightWorkerArgs['playwright'], op: Operation) => {
+    const parts = requestParts(spec.doc, op, run);
+    const bodySchema = op.requestBody?.content?.['application/json']?.schema;
+    const ctx: APIRequestContext = await playwright.request.newContext({
+      baseURL: spec.baseUrl.endsWith('/') ? spec.baseUrl : `${spec.baseUrl}/`,
+      extraHTTPHeaders: source.headers,
+    });
+    try {
+      const res = await ctx.fetch(parts.url, {
+        method: op.method.toUpperCase(),
+        params: parts.query,
+        headers: parts.headers,
+        data: bodySchema ? sample(spec.doc, bodySchema, run) : undefined,
+      });
+      const text = await res.text();
+      const contentType = res.headers()['content-type'] ?? '';
+      let body: unknown = text || undefined;
+      let invalidJson = false;
+      if (text && contentType.includes('json')) {
+        try {
+          body = JSON.parse(text);
+        } catch {
+          invalidJson = true; // the response declares JSON but is not: a contract finding for L2
+        }
+      }
+      return { status: res.status() as number, body, contentType, invalidJson };
+    } finally {
+      await ctx.dispose();
+    }
+  };
+
+  test.describe(`${name} API layers`, () => {
+    for (const op of spec.operations) {
+      // Titles must be identical in every worker process: use the spec's path template, never sampled values.
+      const label = `${op.method.toUpperCase()} ${op.path}`;
+      const writes = !SAFE.has(op.method);
+      for (const layer of layers) {
+        test(
+          `${layer} ${op.key} (${label})`,
+          { tag: ['@regression', `@layer:${layer}`, ...domainTag] },
+          async ({ playwright }) => {
+            test.skip(writes && !options.allowWrites, 'write operation: allowWrites is off');
+            test.skip(layer === 'L0' && stability.skip(op.key), 'known unstable route (L0 guard)');
+            const res = await execute(playwright, op);
+            const info = test.info();
+            if (layer === 'L0') {
+              if (res.status >= 500 && stability.mode === 'discovery') {
+                stability.record(op.key);
+                info.annotations.push({
+                  type: 'amber',
+                  description: `L0 discovery: ${res.status} recorded as unstable`,
+                });
+                return;
+              }
+              if (res.status >= 500)
+                throw new FrameworkError(`${label} returned ${res.status}`, 'API_L0_SERVER_ERROR');
+              return;
+            }
+            if (layer === 'L1') {
+              const routeMissing = (res.status === 404 && !op.responses['404']) || res.status === 405;
+              if (routeMissing)
+                throw new FrameworkError(`${label} is not reachable (${res.status})`, 'API_L1_UNREACHABLE');
+              if (res.status >= 500)
+                throw new FrameworkError(`${label} returned ${res.status}`, 'API_L1_SERVER_ERROR');
+              return;
+            }
+            const findings = res.invalidJson
+              ? [
+                  {
+                    level: 'red' as const,
+                    code: 'invalid_json_body' as const,
+                    message: `${label} declares ${res.contentType} but the body is not JSON: ${String(res.body).slice(0, 80)}`,
+                  },
+                ]
+              : check(op.responses, res.status, res.body, res.contentType);
+            for (const f of findings.filter((x) => x.level === 'amber'))
+              info.annotations.push({ type: 'amber', description: `${f.code}: ${f.message}` });
+            const red = findings.filter((x) => x.level === 'red');
+            if (red.length)
+              throw new FrameworkError(
+                red.map((f) => `${f.code}: ${f.message}`).join('\n'),
+                'API_L2_CONTRACT',
+              );
+          },
+        );
+      }
+    }
+  });
+}
+
+/** L0 stability modes (#265): discovery learns unstable routes, guard fails only on new ones. */
+function stabilityState(hash: string, id: string, configured: string) {
+  const file = path.join(PROJECT_ROOT, '.cache', 'openapi', `${id}.unstable.json`);
+  const known = fs.existsSync(file)
+    ? (JSON.parse(fs.readFileSync(file, 'utf8')) as { hash: string; routes: string[] })
+    : undefined;
+  const mode = configured === 'auto' ? (!known || known.hash !== hash ? 'discovery' : 'guard') : configured;
+  const routes = new Set(mode === 'discovery' && known?.hash !== hash ? [] : (known?.routes ?? []));
+  if (mode === 'discovery') fs.writeFileSync(file, JSON.stringify({ hash, routes: [...routes] }));
+  return {
+    mode,
+    skip: (key: string) => mode === 'guard' && routes.has(key),
+    record(key: string) {
+      const current = JSON.parse(fs.readFileSync(file, 'utf8')) as { hash: string; routes: string[] };
+      if (!current.routes.includes(key))
+        fs.writeFileSync(file, JSON.stringify({ hash, routes: [...current.routes, key] }));
+    },
+  };
+}

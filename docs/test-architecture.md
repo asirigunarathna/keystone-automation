@@ -168,6 +168,8 @@ Dependency rule inside a client, enforced by lint: `tests → flows → ui | api
 
 ## API testing (contract-driven)
 
+How to use it: [api-layers.md](api-layers.md).
+
 The client's OpenAPI spec generates L0 stability, L1 coverage and L2 contract tests at run time; nothing generated is committed. People write L3 rules and L4 journeys in `domains/<domain>/tests`, using the domain's `api/` clients and schemas. When the spec changes, the layers regenerate and an impact report lists the hand-written tests affected (#22, #75).
 
 ## Choosing the runner per engagement
