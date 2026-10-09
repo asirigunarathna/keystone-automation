@@ -85,6 +85,7 @@ const SHARED = [
   'scripts/pii-check.mjs',
   'scripts/rules-doc.mjs',
   'scripts/setup-hooks.mjs',
+  'scripts/platform.mjs',
   'scripts/record.mjs',
   'scripts/skills.mjs',
   'scripts/sut.mjs',
