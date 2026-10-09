@@ -1,0 +1,51 @@
+{
+  "client": "proving-ground",
+  "summary": "Keystone's own QA gate: realistic systems under test (Juice Shop web, PetClinic REST) started from compose, proving every release before it reaches main.",
+  "facts": ["accessibility-required"],
+  "environments": ["local", "sut-network"],
+  "systems": [
+    {
+      "name": "juice-shop",
+      "kind": "web",
+      "urls": {
+        "local": "http://localhost:3000/",
+        "sut-network": "http://juiceshop:3000/"
+      }
+    },
+    {
+      "name": "petclinic",
+      "kind": "api",
+      "urls": {
+        "local": "http://localhost:9966/petclinic/api/",
+        "sut-network": "http://petclinic:9966/petclinic/api/"
+      }
+    }
+  ],
+  "domains": [
+    {
+      "name": "shopping",
+      "risk": "high",
+      "systems": ["juice-shop"],
+      "journeys": ["Search products"]
+    },
+    {
+      "name": "owners",
+      "risk": "high",
+      "systems": ["petclinic"],
+      "journeys": []
+    },
+    {
+      "name": "vets",
+      "risk": "low",
+      "systems": ["petclinic"],
+      "journeys": []
+    }
+  ],
+  "wants": ["web-functional", "api-functional", "accessibility", "compatibility"],
+  "constraints": {
+    "existingTools": [],
+    "ci": "github-actions",
+    "aiEnabled": false
+  },
+  "cadence": "continuous"
+}
