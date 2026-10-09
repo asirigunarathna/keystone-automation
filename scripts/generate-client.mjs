@@ -119,6 +119,10 @@ function deriveFacts(p) {
 }
 
 /** Default tool unless the client already runs a listed alternative (augment before replacing, DEL-002). */
+/** Keystone's module covers a capability only when it is built and the client is not keeping its own tool. */
+const usesKeystone = (cap, existing) =>
+  cap.status === 'built' && Boolean(cap.module) && !cap.alternatives.some((a) => existing.includes(a.tool));
+
 function chooseTool(cap, existing) {
   const kept = cap.alternatives.find((a) => existing.includes(a.tool));
   return kept
@@ -215,6 +219,42 @@ test('${j}', { tag: [${tags.map((t) => `'${t}'`).join(', ')}, '@domain:${d.name}
         );
       }
     }
+    const perfCap = caps.find((c) => c.key === 'performance');
+    if (
+      kinds.has('api') &&
+      p.wants.includes('performance') &&
+      usesKeystone(perfCap, p.constraints.existingTools)
+    ) {
+      // Load starter (ADR 0012): a k6 script per API domain and a case that runs it with budgets.
+      writeOnce(
+        path.join(clientDir, 'perf', `${d.name}-browse.js`),
+        `// k6 starter (not tuned): replace the request with the domain's busiest read path.
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = { thresholds: { checks: ['rate>0.99'] } };
+
+export default function () {
+  const res = http.get(\`\${__ENV.BASE_URL}/<resource>\`);
+  check(res, { 'status 200': (r) => r.status === 200 });
+  sleep(0.5);
+}
+`,
+        created,
+      );
+      writeOnce(
+        path.join(base, 'tests/perf', `${d.name}-load.scaffold.ts`),
+        `// Scaffold (not run): rename to ${d.name}-load.spec.ts once perf/${d.name}-browse.js calls a real path.
+import { expect, test } from '@framework';
+
+test('${d.name} stays fast under smoke load', { tag: ['@regression', '@domain:${d.name}'] }, async ({ perf }) => {
+  const result = await perf.run('${d.name}-browse', { budgets: { p95: 800, errorRate: 0.01 } });
+  expect(result.requests).toBeGreaterThan(0);
+});
+`,
+        created,
+      );
+    }
     if (kinds.has('api')) {
       writeOnce(
         path.join(base, 'tests/api', `${d.name}.scaffold.ts`),
@@ -285,7 +325,13 @@ function strategy(p, facts, rules, caps) {
   for (const c of wanted) {
     const { tool, reason } = chooseTool(c, p.constraints.existingTools);
     lines.push(
-      `| ${c.name} | ${c.level} | ${tool} | ${reason} | ${c.status === 'built' ? 'built' : `planned (${c.card})`} |`,
+      `| ${c.name} | ${c.level} | ${tool} | ${reason} | ${
+        c.status !== 'built'
+          ? `planned (${c.card})`
+          : usesKeystone(c, p.constraints.existingTools)
+            ? 'built'
+            : "client's tool; results via import (#199)"
+      } |`,
     );
   }
   const gaps = wanted.filter((c) => c.status !== 'built');
@@ -357,7 +403,9 @@ const modules = [
   ...new Set([
     // Support module every framework needs: factories and cleanup (DAT-001, DAT-002).
     'data',
-    ...caps.filter((c) => p.wants.includes(c.key) && c.status === 'built' && c.module).map((c) => c.module),
+    ...caps
+      .filter((c) => p.wants.includes(c.key) && usesKeystone(c, p.constraints.existingTools))
+      .map((c) => c.module),
   ]),
 ].sort();
 const adapters = ['reporters/json', ...(p.constraints.ci === 'github-actions' ? ['ci/github-actions'] : [])];

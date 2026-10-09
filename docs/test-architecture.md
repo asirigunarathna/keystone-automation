@@ -229,3 +229,24 @@ The `network` fixture (web module) controls what the journey's page receives (#1
 - A missing recording is an error, never a silent live run; requests the recording lacks are aborted.
 - Recordings are scrubbed of cookies and auth headers when written, contain synthetic data only (DAT-001), and are reviewed like code.
 - Mocked journeys prove the UI; contracts with the real service stay covered by the API layers, so a mock never hides drift.
+
+## Load tests as cases
+
+Load runs through the `perf` module with k6 (ADR 0012), as ordinary Keystone cases: tagged, selected by the run policy, reported in the summary and results model.
+
+```ts
+test(
+  'owners and vets stay fast under smoke load',
+  { tag: ['@regression', '@domain:owners'] },
+  async ({ perf }) => {
+    const result = await perf.run('owners-browse', { budgets: { p95: 300, errorRate: 0 } });
+    expect(result.requests).toBeGreaterThan(0);
+  },
+);
+```
+
+- Scripts live in `clients/<client>/perf/<name>.js` and read `__ENV.BASE_URL` (the client's API base URL).
+- Profiles: `smoke` (default, 2 VUs for 10 s) and `load` (20 VUs for 2 min); pick with `PERF_PROFILE=load`, define more under `modules.perf.profiles`.
+- Budgets: p95, p99, error rate and minimum throughput, as metrics in the results model; over budget fails the case. k6 thresholds in the script also fail it.
+- Runner: a local `k6` binary when installed, otherwise the pinned `grafana/k6` image on the container runtime; `localhost` URLs are reached through the host gateway.
+- Load cases run one at a time (`perf` project) and never in PR checks; smoke at `pre-stage` and `stage`, load profiles on a schedule or before releases, against an environment sized for it.

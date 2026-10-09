@@ -8,6 +8,7 @@ import { test as apiTest } from './modules/api';
 import { test as apiLayersTest } from './modules/api-layers';
 import { test as authSessionTest } from './modules/auth-session';
 import { test as dataTest } from './modules/data';
+import { test as perfTest } from './modules/perf';
 import { test as renderTest } from './modules/render';
 import { test as responsiveTest } from './modules/responsive';
 import { test as visualTest } from './modules/visual';
@@ -23,6 +24,7 @@ export const test = guardKnownFailures(
       apiLayersTest,
       authSessionTest,
       dataTest,
+      perfTest,
       renderTest,
       responsiveTest,
       visualTest,
@@ -41,6 +43,7 @@ export * from './modules/api';
 export * from './modules/api-layers';
 export * from './modules/auth-session';
 export * from './modules/data';
+export * from './modules/perf';
 export * from './modules/render';
 export * from './modules/responsive';
 export * from './modules/visual';
