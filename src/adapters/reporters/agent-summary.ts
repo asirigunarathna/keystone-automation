@@ -149,6 +149,7 @@ export default class AgentSummaryReporter implements Reporter {
       env,
       trigger: process.env.RUN_TRIGGER ?? null,
       status: result.status,
+      durationMs: Date.now() - this.started,
       counts: this.counts,
       unstable: this.unstable,
     });

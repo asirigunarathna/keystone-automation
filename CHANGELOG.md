@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Run trends (#61): `npm run trends` turns `reports/history.jsonl` (now with run duration) into `reports/trends.md`: green runs, case pass and flaky rates, duration change, last runs and the most unstable cases. CI carries the history between runs in the Actions cache and adds the trends to the job summary.
+
 - CI and notifier adapters (#31, #30): CI context for Azure DevOps, GitLab CI and Jenkins; Slack and Teams notifiers (webhooks from secrets, failures only by default, Adaptive Card for Teams); pipeline templates for GitLab, Azure Pipelines and Jenkins running the shared gates only. The generator selects the CI adapter and template from the profile; the export places the pipeline at the client repo root.
 
 - Failure triage (#277, #278): core 1.8.0 adds `classifyFailure` (environment, data, test, product, flaky, unknown by ordered rules) and a failure knowledge base (`failure-kb.json`, `knownFix` with similarity confidence); the summary shows `cause:` and `known fix (n% match)` per failure; `npm run failures -- learn|list` records fixes with redacted error text.

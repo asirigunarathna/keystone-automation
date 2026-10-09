@@ -66,6 +66,16 @@ jobs:
           key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
 
+      # Run history travels between CI runs in the cache (one small file), so trends span runs (#61).
+      - name: Run history
+        uses: actions/cache@v6
+        with:
+          path: reports/history.jsonl
+          key: keystone-history-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            keystone-history-${{ github.ref_name }}-
+            keystone-history-dev-
+
       # The run policy (#80) selects cases per trigger; PRs also run only what the diff affects.
       - name: Test
         run: |
@@ -101,7 +111,9 @@ jobs:
 
       - name: Summary
         if: ${{ !cancelled() }}
-        run: '[ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true'
+        run: |
+          [ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+          node scripts/trends.mjs --client "$CLIENT" > /dev/null && cat reports/trends.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
