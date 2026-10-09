@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Delivery diagram (#79): `docs/diagrams/delivery.svg` (archgram, animated) from card to client repo, each edge backed by the workflow, hook or script that makes it; linked from the branching guide.
+
 ### Fixed
 
 - Failure triage classifies lens, performance and security budget failures as product (it matched error codes the message does not contain).

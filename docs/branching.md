@@ -1,5 +1,7 @@
 # Branching and delivery
 
+![A board card names a feat branch; the local pre-push gate precedes the PR into dev; a local pre-stage run precedes promotion to stage, where the proving ground and the release gate decide; GO or CONDITIONAL promotes to main, NO-GO blocks; releases merge into client branches and client:export delivers the client repo.](diagrams/delivery.svg)
+
 Two tracks share one rule: changes flow **dev → stage → main**, newest to most stable, and only by pull request.
 
 **Default branch: `dev`.** Card PRs target it, so GitHub links each PR to its cards (`Closes #n`) and closes them on merge; `main` is the release branch and carries the tags.
