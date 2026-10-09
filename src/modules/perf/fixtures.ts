@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test as base } from '@playwright/test';
-import { attachMetric, CLIENTS_DIR, FrameworkError, loadConfig, useModule } from '@core';
+import { attachMetric, clientRoot, FrameworkError, loadConfig, useModule } from '@core';
 import { runK6, type K6Summary } from './k6';
 import { perfModule } from './module';
 import { resolvePerfOptions, type PerfBudgets } from './settings';
@@ -27,7 +27,7 @@ export const test = base.extend<PerfFixtures>({
     const options = resolvePerfOptions(config);
     await use({
       async run(script, { profile = process.env.PERF_PROFILE ?? 'smoke', budgets } = {}) {
-        const file = path.join(CLIENTS_DIR, config.client, 'perf', `${script}.js`);
+        const file = path.join(clientRoot(config.client), 'perf', `${script}.js`);
         if (!fs.existsSync(file)) throw new FrameworkError(`No perf script ${file}`, 'PERF_SCRIPT_MISSING');
         const shape = options.profiles[profile];
         if (!shape) throw new FrameworkError(`No perf profile "${profile}"`, 'PERF_PROFILE_UNKNOWN');

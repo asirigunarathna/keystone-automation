@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CLIENTS_DIR, defineModule, loadConfig, registerLens } from '@core';
+import { clientRoot, defineModule, loadConfig, registerLens } from '@core';
 import { compareImages } from './compare';
 
 export const visualModule = defineModule({
@@ -20,7 +20,7 @@ export const VISUAL_UPDATE_ENV = 'KEYSTONE_VISUAL_UPDATE';
  * Record and compare them on one target (the container gives Linux everywhere).
  */
 export function baselinePath(client: string, project: string, label: string): string {
-  return path.join(CLIENTS_DIR, client, 'visual', `${process.platform}-${project}`, `${label}.png`);
+  return path.join(clientRoot(client), 'visual', `${process.platform}-${project}`, `${label}.png`);
 }
 
 registerLens({

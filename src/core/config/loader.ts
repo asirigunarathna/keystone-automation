@@ -6,8 +6,23 @@ import { FrameworkError } from '../errors';
 import { deepMerge } from '../util/merge';
 import { frameworkConfigSchema, type ClientConfig, type FrameworkConfig } from './schema';
 
-export const PROJECT_ROOT = path.resolve(__dirname, '../../..');
+/**
+ * The project the tests run in: the Keystone repo, or a client framework that installs Keystone as
+ * a package (ADR 0015), where the working directory is the project. KEYSTONE_ROOT overrides both.
+ */
+export const PROJECT_ROOT = process.env.KEYSTONE_ROOT
+  ? path.resolve(process.env.KEYSTONE_ROOT)
+  : __dirname.includes(`${path.sep}node_modules${path.sep}`)
+    ? process.cwd()
+    : path.resolve(__dirname, '../../..');
 export const CLIENTS_DIR = path.join(PROJECT_ROOT, 'clients');
+
+/** A client framework keeps its workspace at the project root; the Keystone repo under clients/<name>. */
+export const SINGLE_CLIENT = fs.existsSync(path.join(PROJECT_ROOT, 'client.config.ts'));
+
+/** Where a client's workspace (config, domains, baselines, recordings) lives. */
+export const clientRoot = (client: string): string =>
+  SINGLE_CLIENT ? PROJECT_ROOT : path.join(CLIENTS_DIR, client);
 
 let cached: FrameworkConfig | undefined;
 
@@ -55,12 +70,12 @@ function loadClientConfig(clientDir: string): ClientConfig {
 export function loadConfig(): FrameworkConfig {
   if (cached) return cached;
 
-  const client = process.env.CLIENT || defaultClient();
   const env = process.env.TEST_ENV || 'dev';
-  const clientDir = path.join(CLIENTS_DIR, client);
+  const requested = process.env.CLIENT || (SINGLE_CLIENT ? '' : defaultClient());
+  const clientDir = SINGLE_CLIENT ? PROJECT_ROOT : path.join(CLIENTS_DIR, requested);
   if (!fs.existsSync(clientDir)) {
     throw new FrameworkError(
-      `Unknown client "${client}": no folder at clients/${client}`,
+      `Unknown client "${requested}": no folder at clients/${requested}`,
       'CONFIG_UNKNOWN_CLIENT',
     );
   }
@@ -71,6 +86,8 @@ export function loadConfig(): FrameworkConfig {
   }
 
   const clientConfig = loadClientConfig(clientDir);
+  // A client framework names itself in its config; the Keystone repo selects a client folder.
+  const client = SINGLE_CLIENT ? clientConfig.name : requested;
   const envSettings = clientConfig.environments[env];
   if (!envSettings) {
     const known = Object.keys(clientConfig.environments).join(', ');

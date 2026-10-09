@@ -71,7 +71,14 @@ export {
   type FrameworkSettings,
   type SustainabilitySettings,
 } from './config/schema';
-export { loadConfig, resetConfigCache, PROJECT_ROOT, CLIENTS_DIR } from './config/loader';
+export {
+  loadConfig,
+  resetConfigCache,
+  PROJECT_ROOT,
+  CLIENTS_DIR,
+  SINGLE_CLIENT,
+  clientRoot,
+} from './config/loader';
 export { LIFECYCLE_STATUSES, type LifecycleDescriptor, type LifecycleStatus } from './lifecycle/descriptor';
 export { MODULE_STATUSES, type ModuleDescriptor, type ModuleStatus } from './module/contract';
 export { defineModule, useModule, listModules } from './module/registry';
