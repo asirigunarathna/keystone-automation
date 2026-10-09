@@ -1,0 +1,19 @@
+{
+  "name": "TodoRecordPage",
+  "path": "/todomvc/#/",
+  "ready": "whatNeedsToBeDone",
+  "elements": {
+    "whatNeedsToBeDone": {
+      "placeholder": "What needs to be done?"
+    },
+    "todoTitle": {
+      "testId": "todo-title",
+      "optional": true
+    },
+    "toggleTodo": {
+      "role": "checkbox",
+      "name": "Toggle Todo",
+      "optional": true
+    }
+  }
+}

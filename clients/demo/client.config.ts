@@ -15,7 +15,8 @@ export default defineClientConfig({
     // One journey, many results (#74): render and responsive are enforced; a11y reports while the
     // public demo site's contrast issue is out of our control.
     lenses: {
-      render: { enforce: true, options: { budgets: { lcp: 4_000, ttfb: 1_500 } } },
+      // Report only: budgets against a public site measure the internet, not the product.
+      render: { options: { budgets: { lcp: 4_000, ttfb: 1_500 } } },
       responsive: { enforce: true },
       a11y: {},
     },

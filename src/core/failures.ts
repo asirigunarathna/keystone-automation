@@ -59,7 +59,8 @@ const RULES: { category: FailureCategory; pattern: RegExp; reason: string }[] = 
   },
   {
     category: 'product',
-    pattern: /PERF_OVER_BUDGET|SECURITY_FINDINGS|LENS_RED/i,
+    pattern:
+      /PERF_OVER_BUDGET|SECURITY_FINDINGS|LENS_RED|Lens findings|Performance budgets|Security baseline/i,
     reason: 'non-functional budget or finding',
   },
   {
