@@ -161,6 +161,12 @@ test.describe('framework generator (#295)', () => {
       fs.existsSync(path.join(repo, 'domains/checkout/tests/web/pay-with-a-saved-card.scaffold.ts')),
     ).toBe(true);
     expect(fs.existsSync(path.join(repo, 'src'))).toBe(false);
+    // DEL-004: the handover kit ships with every delivery, filled in for the client (#399).
+    for (const doc of ['ONBOARDING.md', 'CONTRIBUTING.md', 'GLOSSARY.md'])
+      expect(fs.readFileSync(path.join(repo, doc), 'utf8'), doc).not.toContain('{{');
+    expect(fs.readFileSync(path.join(repo, 'ONBOARDING.md'), 'utf8')).toContain(
+      'npx keystone design --client acme',
+    );
     // The registry token comes from the environment, never the repository (#58).
     expect(fs.readFileSync(path.join(repo, '.npmrc'), 'utf8')).toContain('${KEYSTONE_PACKAGES_TOKEN}');
   });

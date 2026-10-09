@@ -22,7 +22,7 @@ test.describe('QA/QE rule base (#294)', () => {
       (r) => r.level === 'must' && !r.enforcement.some((e) => automated.has(e.kind)),
     );
     // Ratchet: lower this as rules gain automated enforcement; never raise it.
-    expect(manual.length).toBeLessThanOrEqual(10);
+    expect(manual.length).toBeLessThanOrEqual(9);
   });
 
   test('conditional rules apply only to matching profiles', () => {
