@@ -2,12 +2,35 @@
 
 Keystone is reusable test automation IP: one stable core, versioned capability modules and integration adapters, customized per client without changing the core. Goal and context: `README.md`. Architecture: `docs/architecture.md`. Branching: `docs/branching.md`. Sustainability: `docs/sustainability.md`.
 
+## Session start and work tracking (Keystone IP repo)
+
+- **Start every session** with `npm run roadmap`, then read `docs/roadmap.md` (local, git-ignored): milestones, cards, statuses and one-line summaries from the live board. The same roadmap is on the board readme. Do not browse the board card by card.
+- **Work policy:** [`docs/work-policy.md`](docs/work-policy.md) is binding — hierarchy workstream → card → tech task, a delivery ticket per workstream, releases under WS-R, Definition of Ready and Done. **Test architecture:** [`docs/test-architecture.md`](docs/test-architecture.md) — portfolio, suites from one set of cases, domain-based client structure, locator and anti-flakiness rules.
+- **Every piece of work has a card**, whoever does it, created before or with the work: `npm run board -- card …` (or the Work item issue form). A card has a one-sentence summary (outcome, not activity), `type:*` and `area:*` labels, a Track, a milestone and a status.
+- **At the end of every work conversation**, reconcile affected cards with the final agreement: update stale summaries, context, acceptance criteria and links; link replacements and carry forward useful information; create a card for newly agreed work; and keep statuses truthful. Do not mark incomplete work Done. Close superseded work as not planned only when its scope is genuinely abandoned.
+- **Status is automatic** (`.github/workflows/board-sync.yml`), for owner, agent, collaborative or parallel work alike:
+  - name branches `<kind>/<card>-<slug>` (e.g. `feat/68-board-automation`) or mention `#<card>` in a commit → In Progress
+  - open a PR with `Closes #<card>` (or `Part of #<card>`) → In Review; draft → In Progress
+  - merge it → Done and closed (`Part of` → back to In Progress); close unmerged → In Progress
+  - close an issue → Done; close as not planned → removed from the board; reopen → In Progress
+  - Hold is the only manual move: `npm run board -- status <n> Hold`.
+- **PRs reference their card**; the `pr-card` check rejects PRs without one (Dependabot excepted).
+- **End-of-session reconciliation:** before stopping, update every card touched to the final agreed scope and an honest status (docs/work-policy.md).
+- **Agent suggestions** are cards with the `proposed` label in the right milestone. The owner accepts by removing the label or by starting the work (which removes it); agents never start a proposed card on their own.
+- Board: https://github.com/users/asirigunarathna/projects/1 · IDs in `.github/board.json`.
+
 ## Authorship
 
 - All work is authored by the repository owner. No tool or assistant attribution anywhere: no `Co-Authored-By` trailers for tools, no "Generated with/by" lines, no tool names or links in commits, PRs, issues, comments, docs, changelogs or generated files.
 - Git runs as the configured git user only. Never pass `--author`, override `user.name`/`user.email`, or use `--no-verify`.
 - Write code and comments in the surrounding style; no first-person or assistant wording.
 - Commit, push or open PRs only when explicitly asked.
+
+## Deterministic by default (ADR 0011)
+
+- Scaffolding and generation are scripts; selection, classification and gates are rules. Never call a model from core, modules, generators, CI or gates.
+- AI exists only as an adapter a client explicitly enables: read-only by default, budgeted, logged, personal data redacted, and everything it produces is a proposal a person approves through the normal gates.
+- Build every capability deterministically first; an AI variant is a separate, optional adapter card.
 
 ## Sustainability (token, compute and storage budget)
 
@@ -17,6 +40,7 @@ Waste is a defect. Apply these by default; deviate only when the task requires i
 - **Results via the summary.** After a run, read `reports/summary.md` (or `summary.json`). Open the HTML report, JUnit XML or a trace only for a failure the summary cannot explain.
 - **Run the smallest scope.** One spec or `--grep` first, then `npm run test:changed`, then the full suite only before committing (`npm run verify`). Never re-run a passing suite to "double check".
 - **No speculative work.** No unrequested refactors, rewrites, extra files or broad audits. No parallel agents or sub-agents unless the user asks.
+- **API budget.** GitHub's GraphQL quota is shared with the owner. Poll CI over REST (`gh api repos/<repo>/commits/<sha>/check-runs`) at 30 s or slower; never loop `gh pr checks`; batch board writes; prefer local runs (docs/execution.md) over cloud runs.
 - **Short output.** Answer with the result, not a narration of steps. Do not echo file contents back.
 - **Generated artifacts stay small.** No committed reports, snapshots without review, or large fixtures; prefer factories over recorded data.
 

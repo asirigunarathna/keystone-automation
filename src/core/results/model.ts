@@ -5,7 +5,7 @@ import { z } from 'zod';
  * Modules emit it, reporters, notifiers and agents consume it. Changing a field is a major
  * change of RESULTS_SCHEMA_VERSION; adding an optional field is a minor one.
  */
-export const RESULTS_SCHEMA_VERSION = '1.0.0';
+export const RESULTS_SCHEMA_VERSION = '1.1.0';
 
 export const CASE_STATUSES = ['passed', 'failed', 'timedOut', 'skipped', 'interrupted'] as const;
 export type CaseStatus = (typeof CASE_STATUSES)[number];
@@ -46,6 +46,8 @@ export interface StepResult {
   status: CaseStatus;
   durationMs: number;
   error?: z.infer<typeof errorInfoSchema>;
+  expected?: string;
+  actual?: string;
   steps: StepResult[];
 }
 
@@ -55,6 +57,10 @@ export const stepResultSchema: z.ZodType<StepResult> = z.lazy(() =>
     status: z.enum(CASE_STATUSES),
     durationMs: z.number().nonnegative(),
     error: errorInfoSchema.optional(),
+    /** The step's expected result, declared with step(title, expected, body) (#103). */
+    expected: z.string().optional(),
+    /** What happened: "as expected", or the failure's first line. */
+    actual: z.string().optional(),
     steps: z.array(stepResultSchema),
   }),
 );
@@ -64,6 +70,9 @@ export const caseResultSchema = z.object({
   id: z.string().min(1),
   title: z.string(),
   tags: z.array(z.string()).default([]),
+  /** Test case id from its @tc tag, and requirement ids from @req tags (traceability, #104). */
+  testCaseId: z.string().optional(),
+  requirements: z.array(z.string()).default([]),
   status: z.enum(CASE_STATUSES),
   durationMs: z.number().nonnegative(),
   /** Attempts before the recorded one; passed with retries > 0 is flaky. */

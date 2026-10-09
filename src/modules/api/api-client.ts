@@ -17,6 +17,20 @@ export interface RequestOptions<S extends Schema = undefined> {
   expectStatus?: number | number[];
 }
 
+/** One request and its response, as seen by the client; observers decide what to keep. */
+export interface ApiExchange {
+  method: HttpMethod;
+  url: string;
+  status: number;
+  durationMs: number;
+  requestHeaders: Record<string, string>;
+  requestBody?: unknown;
+  responseHeaders: Record<string, string>;
+  responseBody?: unknown;
+}
+
+export type ExchangeObserver = (exchange: ApiExchange) => void;
+
 export interface ApiResult<T> {
   status: number;
   headers: Record<string, string>;
@@ -37,6 +51,8 @@ export class ApiClient {
   constructor(
     private readonly context: APIRequestContext,
     private readonly auth: AuthStrategy = noAuth(),
+    /** Sees every exchange before status and contract checks, so failures still leave evidence. */
+    private readonly observe?: ExchangeObserver,
   ) {}
 
   get<S extends Schema = undefined>(url: string, options?: RequestOptions<S>) {
@@ -73,6 +89,16 @@ export class ApiClient {
     this.log.debug(`${method} ${url} -> ${status} (${durationMs}ms)`);
 
     const body = await readBody(response);
+    this.observe?.({
+      method,
+      url,
+      status,
+      durationMs,
+      requestHeaders: headers,
+      requestBody: options.body,
+      responseHeaders: response.headers(),
+      responseBody: body,
+    });
     if (options.expectStatus !== undefined) {
       const allowed = ([] as number[]).concat(options.expectStatus);
       if (!allowed.includes(status)) {

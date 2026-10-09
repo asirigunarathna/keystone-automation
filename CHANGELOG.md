@@ -4,6 +4,92 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-10-09
+
+API depth and agents (M2). Core API 1.6.0, results model 1.1.0.
+
+### Added
+
+- Board CLI keeps the plan in step (#205): a card created under a workstream adds its branch row to the delivery ticket and blocks it and its milestone's release ticket.
+
+- README and architecture show what is built vs planned and the target (tool-flexible) vs current (Playwright) implementation (#209); work policy and AGENTS.md add end-of-session card reconciliation and allow XS/S cards without tech tasks (#213).
+
+- Engagement kit (#76, #62, #57): `docs/engagement/assessment.md` (scored dimensions, testability score, decisions → profile), `docs/engagement/onboarding.md` (13 steps, rule-linked), `docs/glossary.md` and `docs/contributing.md` (shipped in exports), `docs/engagement/delivery-terms.md` and `templates/LICENSE-keystone.txt` (counsel-review template); every export now carries `LICENSE` and `NOTICE`.
+
+- MCP server for agents (#23): `npm run mcp` (stdio) with read-only tools `keystone_summary`, `keystone_failures`, `keystone_traceability`, `keystone_list_tests`, and `keystone_run` disabled unless `KEYSTONE_MCP_ALLOW_RUN=true` (ADR 0011); bounded responses; `docs/agents.md` with the registration snippet; shipped in client exports.
+
+- Traceability (#103, #104, #106): results model 1.1.0 records `testCaseId` and `requirements` per case (from `@tc`/`@req`) and `expected`/`actual` per step; `step(title, expected, body)` exported from `@framework`; the summary lists failing requirements and writes `reports/traceability.md`; a failure names its failing step with expected vs actual and a ready replay command.
+
+- Generated API clients (#255): `npm run api:client` turns an OpenAPI spec into typed zod schemas and one function per operation on the api client (`<domain>.generated.ts`) plus an L3 scaffold per operation with its `@op` tag. Proving-ground owners tests now use the generated PetClinic client; the hand-written schema is gone. Surfaced a PetClinic spec defect (delete documents 200, server answers 204).
+
+- Contract-change impact (#75): `@op:<operationId>` tag (ADR 0009 amended, additive); `npm run api:impact` diffs two OpenAPI versions (operations, parameters, required fields, response codes and fields) into breaking vs additive changes mapped to the tests that declare each operation; `npm run api:preflight` fails fast on stale operation keys. Proving-ground PetClinic tests declare their operations.
+
+- Core 1.6.0: known-failures registry (`clients/<client>/known-failures.json`: case, envs, bug, reason, reviewer, expiry) applied to every client test by `@framework` — registered cases run as expected failures, so a fixed defect turns red with a clear message; the summary lists known failures; `npm run known-failures -- --client <name>` writes disabled candidates from run history. Proving ground enables Petstore L2 with its two upstream defects registered; `docs/known-failures.md`.
+
+- Module `api-layers` 1.0.0 (experimental): `defineApiLayers(test, { name })` declares L0 stability, L1 coverage and L2 contract cases for every OpenAPI operation at run time — spec cached by hash under `.cache/openapi/`, deterministic request samples with per-run unique fields, method-aware classification (writes only with `allowWrites`), Ajv contract checks (red: 5xx, undocumented status, schema drift, non-JSON bodies declared as JSON; amber: spec gaps), L0 stability modes (auto/discovery/guard/sweep). Run summary shows results per API layer and amber findings. Proving ground runs Petstore L0–L1; `docs/api-layers.md`.
+
+- Module `auth-session` 1.0.0 (experimental): sign in once per role and reuse the stored session (`signedIn('<role>')` gives a fresh, isolated page); roles register their login in `shared/fixtures`; credentials from `AUTH_<ROLE>_USERNAME`/`_PASSWORD` through the secrets providers; sessions cached under `.auth/` for `maxAgeMinutes`. Proving ground signs in to Juice Shop as admin; `Page` and `Locator` types exported from `@framework`.
+
+- Run history and flaky detector: the summary reporter appends failed and flaky cases per run to `reports/history.jsonl` (capped at 200 runs); `npm run flaky` lists cases that passed only on retry in at least `--min` of the last `--runs` runs and can open quarantine cards (`--cards`).
+
+- Locator strategy (#108): lint keeps locators in ui objects only and rejects XPath and positional CSS; module `web` 1.2.0 with `modules.web.testIdAttribute` applied to every browser project; `docs/locator-strategy.md` with the test-id contract for developers; `npm run locators:report` ranks locators STABLE/FRAGILE/GAP for front-end teams.
+
+- Test data policy (`docs/test-data-policy.md`) and `npm run pii:check` in `verify`: emails outside reserved test domains, Luhn-valid card numbers and IBANs are rejected in clients, tests, compose and catalogue (line opt-out `pii-allow: <reason>` after review); both ship in client exports.
+
+- Test-quality guard (eslint-plugin-playwright + tautology rule) on client and framework tests: no hollow, tautological, focused, skipped, conditional or clock-waiting tests; missing awaits and non-web-first assertions fail lint (TQA-001, TQA-002, AUT-004).
+
+- Proving ground (`clients/proving-ground`, generated from its profile): Juice Shop search journeys and PetClinic owners/vets API tests (contract, create-read-delete with own data, negative) against the compose systems under test; runs natively or in the container on the SUT network; CI job at shared gates only (PRs into stage, stage/main pushes, nightly).
+
+- Profile-driven framework generator: `npm run ks -- init --profile <file>` turns a client profile (facts, systems, domains with risk, wanted capabilities, constraints, environments, cadence) into `clients/<name>/` — domain structure with scaffolds, `client.config.ts`, `keystone.json` and a generated `TEST-STRATEGY.md` (applicable rules, test matrix, tools with reasons, gaps). Capability catalogue as data in `catalogue/capabilities.json`; deterministic and idempotent.
+
+- Domain-based client structure: `shared/{fixtures,ui}` and `domains/<domain>/{ui,flows,api,data,tests/web,tests/api}` in the template and the demo client; lint enforces `tests → flows → ui | api` inside clients; projects find specs by `tests/web` and `tests/api` anywhere in the client (older `tests/{web,api}` layout still works).
+
+- Core 1.5.0: QA/QE rule base — `rules/<area>.json` (84 rules in 16 areas, strategy to AI governance) validated by `ruleSchema`/`loadRules`, selected per client by `rulesFor(profile facts)`; `docs/rules.md` generated by `npm run rules:doc` and checked in `verify`. The rule base stays in the IP repo; exports carry only the rules a client's strategy applies.
+
+- ADR 0011: deterministic by default; AI only as a supervised, budgeted, logged client opt-in behind adapters; principle added to `AGENTS.md` and the test architecture.
+
+- Module `api` 1.1.0, now the same reference pattern as `web`: module-owned `modules.api` options (`requestBudgetMs`, `captureOnFailure`, `maxCapturedExchanges`, `redactHeaders`), `apiConfig` fixture, an `api.request:<METHOD> <path>` metric per request with its budget, and the last exchanges attached to failed tests with secret headers redacted and bodies bounded; offline self-tests under `tests/modules/api`. Error codes `API_NOT_CONFIGURED` (unchanged), `API_INVALID_OPTIONS`.
+
+- `npm run ks -- run`: one command for any client, environment, trigger or suite on the local, container or cloud target (cloud dispatches CI and polls over REST); shipped in client exports.
+
+- Core 1.4.0: run policy (`RUN_TRIGGERS`, `RUN_TARGETS`, `DEFAULT_RUN_POLICY`, `resolveRunPolicy`, `runPolicy` in client config, error `RUN_TRIGGER_UNKNOWN`): per trigger, which tags run and on which target. `npm run test:trigger -- <trigger> [--container]`; CI and the pre-push gate select cases through it; `test:sanity`, `test:regression`, `test:e2e`.
+
+- Runtime setup checklist and troubleshooting in `docs/execution.md` (OrbStack onboarding, VM sizing, Docker Desktop remnants, amd64 images under Rosetta, memory caps, disk hygiene, Podman alternative).
+
+- Client exports run locally first: runner image, `sut` and `container` scripts, pre-push gate, `compose/sut.example.yaml` and the execution guide ship with every export; the generated README leads with local runs.
+
+- Nightly full CI suite on the default branch.
+
+- Pre-push gate (`.githooks/pre-push`): format, lint, typecheck and affected tests locally before any push; deliberate override with `KEYSTONE_SKIP_PREPUSH="<reason>"`.
+
+- Runner image (`Containerfile`, Chromium headless shell, tagged by lockfile hash) and `npm run test:container [-- --fresh]`: warm runs reuse the image and node_modules volume, `--fresh` rebuilds without cache; joins the systems-under-test network when it is up.
+
+- ADR 0010 and `docs/execution.md`: local-first execution (local, container, cloud targets), OrbStack as the macOS default with any Docker-compatible runtime, warm and cold cache modes, and the binding rule that heavy and repeated runs stay local while GitHub Actions runs only shared gates.
+- `compose/proving-ground.yaml` (Petstore 1.0.28, PetClinic REST 4.0.2, Juice Shop v20.2.0, pinned, memory-capped) and `npm run sut:up | sut:status | sut:down` with readiness checks and `--fresh` for cold starts; any Docker-compatible runtime (`CONTAINER_CLI`).
+- ADR 0008: systems under test for the proving ground (Petstore v3, PetClinic REST, Juice Shop), chosen from a CI spike with measured start-up, capabilities, reset and footprint.
+- Core 1.3.0: tag taxonomy (`SUITE_TAGS`, `TAG_PREFIXES`, `tagProblems`, `assertValidTags`, error `TAG_INVALID`) per ADR 0009; `@framework`'s `test` guards every client case's tags before it runs.
+- `format:check` (Prettier) in `npm run verify` and CI: unformatted files fail the build.
+- Technology catalogue in `docs/test-architecture.md`: default tool and alternatives per test type and level, with selection criteria recorded per engagement.
+- `docs/work-policy.md`: workstream → card → tech task hierarchy, delivery tickets, release tickets, Definition of Ready and Done.
+- `docs/test-architecture.md`: test portfolio, suites from one set of cases, traceability, domain-based client structure, reliable UI automation practices.
+- Board CLI: `--parent`, `--priority`, `--size`, `--blocked-by`, `--tech`; priority and size field IDs in `.github/board.json`.
+- Board automation (`board-sync` workflow, `scripts/board-sync.mjs`): issue, branch, commit and PR events move card status and fill Summary, Track and type; daily drift repair; live roadmap on the board readme.
+- Work tracking: `scripts/board.mjs` (`npm run board -- card|status`, `npm run roadmap`), generated `docs/roadmap.md`, `.github/board.json`, work-item issue template, `pr-card` check requiring PRs to reference a card.
+- `AGENTS.md`: session-start and work-tracking rules (card per work item, status on the board, proposed cards).
+
+### Fixed
+
+- Framework self-tests run under every run-policy trigger; the tag filter applies to client cases only.
+
+### Changed
+
+- `sut` scripts read the compose file from `SUT_COMPOSE`, `compose/sut.yaml` or `compose/proving-ground.yaml`, and readiness probes from its `x-keystone-probes`.
+- CI runs only the shared gates: cheap checks on PRs, full suites on `stage`, `main` and client `*-stage`/`*-main`, and nightly; pushes to `dev` no longer run CI; the export check runs on PRs only when `src`, `scripts`, `tests/core` or packages change.
+- Board-sync event runs touch only the cards they name; the roadmap readme is rebuilt every six hours and on demand, drift repair daily (GraphQL quota is shared with the owner).
+- `docs/roadmap.md` is generated locally (git-ignored) instead of committed; the shared view is the board readme.
+- Board code split into `scripts/lib/board.mjs` (shared), `scripts/board.mjs` (CLI) and `scripts/board-sync.mjs` (Actions).
+- Client exports ship only the `ci` workflow and drop the board scripts.
+
 ## [0.3.0] — 2026-10-08
 
 ### Added

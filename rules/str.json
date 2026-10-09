@@ -1,0 +1,93 @@
+{
+  "area": "STR",
+  "rules": [
+    {
+      "id": "STR-001",
+      "level": "must",
+      "title": "Risk drives scope",
+      "statement": "Test scope, depth and order follow assessed business and technical risk, recorded per domain in the client profile.",
+      "rationale": "Effort is finite; risk-based selection puts it where failure costs most.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "framework generator: risk per domain → matrix (#295)"
+        },
+        {
+          "kind": "review",
+          "ref": "engagement assessment (#76)"
+        }
+      ],
+      "sources": ["ISTQB Foundation 5.2"]
+    },
+    {
+      "id": "STR-002",
+      "level": "must",
+      "title": "Written strategy per engagement",
+      "statement": "Every client framework ships a test strategy that traces each test type, level, tool and gate to a rule or a stated need.",
+      "rationale": "Choices without reasons drift and cannot be defended to stakeholders.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "TEST-STRATEGY.md generated (#295)"
+        }
+      ],
+      "sources": ["ISO/IEC/IEEE 29119-3"]
+    },
+    {
+      "id": "STR-003",
+      "level": "must",
+      "title": "Quality goals are measurable",
+      "statement": "Each engagement defines measurable quality goals (escaped defects, gate pass rate, budgets) before automation scales.",
+      "rationale": "What is not measured cannot be improved or reported honestly.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md quality goals"
+        },
+        {
+          "kind": "check",
+          "ref": "release gate (#276)"
+        }
+      ],
+      "sources": ["ISO/IEC 25010"]
+    },
+    {
+      "id": "STR-004",
+      "level": "must",
+      "title": "Definition of Ready and Done for test work",
+      "statement": "Test work starts only when ready (scope, data, environment, oracle) and is done only when merged, green and traced.",
+      "rationale": "Unready work wastes runs; undone work hides risk.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "docs/work-policy.md"
+        },
+        {
+          "kind": "gate",
+          "ref": "pr-card check"
+        }
+      ]
+    },
+    {
+      "id": "STR-005",
+      "level": "should",
+      "title": "Shift left and right",
+      "statement": "Testing starts at requirements and continues in production through read-only monitors where the risk warrants it.",
+      "rationale": "Defects are cheapest early; some only appear in production.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "test-architecture"
+        },
+        {
+          "kind": "scaffold",
+          "ref": "monitor trigger (#286)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["frequent-releases", "performance-critical"]
+      },
+      "sources": ["DORA"]
+    }
+  ]
+}

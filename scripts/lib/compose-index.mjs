@@ -14,12 +14,26 @@ export function composeIndex(modules) {
   if (sorted.length) {
     lines.push("import { mergeTests } from '@playwright/test';");
     for (const m of sorted) lines.push(`import { test as ${alias(m)} } from './modules/${m}';`);
-    lines.push('', `export const test = mergeTests(${sorted.map(alias).join(', ')});`);
+    lines.push("import { guardKnownFailures } from './runner/known-failures';");
+    lines.push("import { guardTags } from './runner/tag-guard';");
+    lines.push(
+      '',
+      `export const test = guardKnownFailures(guardTags(mergeTests(${sorted.map(alias).join(', ')})));`,
+    );
   } else {
-    lines.push("export { test } from '@playwright/test';");
+    lines.push(
+      "import { test as base } from '@playwright/test';",
+      "import { guardTags } from './runner/tag-guard';",
+    );
+    lines.push('', 'export const test = guardTags(base);');
   }
-  lines.push("export { expect } from '@playwright/test';", "export { z } from 'zod';", '');
-  lines.push("export * from './core';");
+  lines.push(
+    "export { expect } from '@playwright/test';",
+    "export type { Locator, Page } from '@playwright/test';",
+    "export { z } from 'zod';",
+    '',
+  );
+  lines.push("export * from './core';", "export { step } from './runner/steps';");
   for (const m of sorted) lines.push(`export * from './modules/${m}';`);
   return `${lines.join('\n')}\n`;
 }

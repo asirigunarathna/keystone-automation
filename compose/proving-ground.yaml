@@ -1,0 +1,28 @@
+# Systems under test for the proving ground (ADR 0008), started the same way locally and in CI
+# (ADR 0010): `npm run sut:up` with any Docker-compatible runtime (OrbStack, Docker, Podman, Colima).
+# Versions are pinned; an upgrade is its own PR proven by a proving-ground run.
+name: keystone-sut
+
+services:
+  petstore:
+    image: swaggerapi/petstore3:1.0.28
+    platform: linux/amd64 # amd64-only image; emulated on Apple Silicon
+    ports: ['8080:8080']
+    mem_limit: 384m
+
+  petclinic:
+    image: springcommunity/spring-petclinic-rest:4.0.2
+    platform: linux/amd64 # amd64-only image; emulated on Apple Silicon
+    ports: ['9966:9966']
+    mem_limit: 768m
+
+  juiceshop:
+    image: bkimminich/juice-shop:v20.2.0
+    ports: ['3000:3000']
+    mem_limit: 384m
+
+# Readiness probes read by scripts/sut.mjs: the URL each system answers with 200 once ready.
+x-keystone-probes:
+  petstore: http://localhost:8080/api/v3/openapi.json
+  petclinic: http://localhost:9966/petclinic/v3/api-docs
+  juiceshop: http://localhost:3000/rest/products/search?q=

@@ -9,6 +9,8 @@ interface Failure {
   location: string;
   error: string;
   trace?: string;
+  /** The failing step with its expected and actual result (#106). */
+  step?: { title: string; expected?: string; actual: string };
 }
 
 // eslint-disable-next-line no-control-regex
@@ -22,7 +24,15 @@ const ANSI = /\u001b\[[0-9;]*m/g;
 export default class AgentSummaryReporter implements Reporter {
   private readonly limits = loadConfig().sustainability.agentSummary;
   private readonly counts = { passed: 0, failed: 0, flaky: 0, skipped: 0 };
+  /** Results per API layer (@layer:L0…L4) and amber findings (reported, not failing). */
+  private readonly layers: Record<string, { passed: number; failed: number; skipped: number }> = {};
+  private readonly amber: string[] = [];
+  private readonly known: string[] = [];
+  /** Requirement id → cases covering it, with their outcome (traceability, #104). */
+  private readonly requirements = new Map<string, { title: string; outcome: string }[]>();
   private readonly failures: Failure[] = [];
+  /** Failed and flaky cases of this run, for the run history (flaky detection, trends). */
+  private readonly unstable: { key: string; outcome: string }[] = [];
   private started = Date.now();
 
   onBegin(): void {
@@ -34,6 +44,30 @@ export default class AgentSummaryReporter implements Reporter {
     if (!isFinalAttempt && result.status !== 'skipped') return;
 
     const outcome = test.outcome();
+    for (const req of test.tags.filter((t) => t.startsWith('@req:')).map((t) => t.slice(5))) {
+      const list = this.requirements.get(req) ?? [];
+      list.push({ title: test.titlePath().slice(3).join(' › '), outcome });
+      this.requirements.set(req, list);
+    }
+    const layer = test.tags.find((t) => t.startsWith('@layer:'))?.slice(7);
+    if (layer) {
+      const l = (this.layers[layer] ??= { passed: 0, failed: 0, skipped: 0 });
+      if (outcome === 'skipped') l.skipped++;
+      else if (outcome === 'unexpected') l.failed++;
+      else l.passed++;
+    }
+    for (const a of test.annotations.filter((x) => x.type === 'known-failure')) {
+      if (this.known.length < this.limits.maxFailures)
+        this.known.push(`${test.titlePath().slice(3).join(' › ')} — ${a.description}`);
+    }
+    for (const a of test.annotations.filter((x) => x.type === 'amber')) {
+      if (this.amber.length < this.limits.maxFailures)
+        this.amber.push(`${test.titlePath().slice(3).join(' › ')}: ${a.description}`);
+    }
+    if ((outcome === 'flaky' || outcome === 'unexpected') && this.unstable.length < MAX_UNSTABLE) {
+      const where = `${path.relative(PROJECT_ROOT, test.location.file)}:${test.location.line}`;
+      this.unstable.push({ key: `${where} ${test.titlePath().slice(3).join(' › ')}`, outcome });
+    }
     if (outcome === 'expected') this.counts.passed++;
     else if (outcome === 'flaky') this.counts.flaky++;
     else if (outcome === 'skipped') this.counts.skipped++;
@@ -53,18 +87,57 @@ export default class AgentSummaryReporter implements Reporter {
       counts: this.counts,
       failures: this.failures,
       omittedFailures: Math.max(0, this.counts.failed - this.failures.length),
+      layers: this.layers,
+      amber: this.amber,
+      knownFailures: this.known,
+      requirements: [...this.requirements].map(([id, cases]) => ({
+        id,
+        status: cases.some((c) => c.outcome === 'unexpected')
+          ? 'failed'
+          : cases.every((c) => c.outcome === 'skipped')
+            ? 'not tested'
+            : 'passed',
+        cases: cases.length,
+      })),
     };
     const dir = path.join(PROJECT_ROOT, 'reports');
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2));
     fs.writeFileSync(path.join(dir, 'summary.md'), toMarkdown(summary));
+    if (this.requirements.size)
+      fs.writeFileSync(path.join(dir, 'traceability.md'), traceability(this.requirements));
+    appendHistory(dir, {
+      at: new Date().toISOString(),
+      client,
+      env,
+      trigger: process.env.RUN_TRIGGER ?? null,
+      status: result.status,
+      counts: this.counts,
+      unstable: this.unstable,
+    });
   }
 
   private describe(test: TestCase, result: TestResult): Failure {
-    const raw = (result.error?.message ?? result.error?.value ?? 'Unknown error').replace(ANSI, '');
+    const fixedKnownFailure =
+      result.status === 'passed' && test.expectedStatus === 'failed'
+        ? 'Registered as a known failure but passed: the defect looks fixed — remove its entry from known-failures.json (DEF-002).'
+        : undefined;
+    const raw = (
+      fixedKnownFailure ??
+      result.error?.message ??
+      result.error?.value ??
+      'Unknown error'
+    ).replace(ANSI, '');
     const error =
       raw.length > this.limits.maxErrorChars ? `${raw.slice(0, this.limits.maxErrorChars)}…` : raw;
     const trace = result.attachments.find((a) => a.name === 'trace')?.path;
+    const failedStep = deepestFailedStep(result.steps);
+    const expected = failedStep
+      ? test.annotations
+          .filter((a) => a.type === 'step-expected' && a.description)
+          .map((a) => JSON.parse(a.description!) as { title: string; expected: string })
+          .find((a) => a.title === failedStep.title)?.expected
+      : undefined;
     return {
       // titlePath = [root, project, file, ...describes, title]; project and file are reported separately.
       title: test.titlePath().slice(3).join(' › '),
@@ -72,8 +145,49 @@ export default class AgentSummaryReporter implements Reporter {
       location: `${path.relative(PROJECT_ROOT, test.location.file)}:${test.location.line}`,
       error,
       trace: trace && path.relative(PROJECT_ROOT, trace),
+      step: failedStep && {
+        title: failedStep.title,
+        expected,
+        actual:
+          (failedStep.error?.message ?? '')
+            .replace(ANSI, '')
+            .split('\n')
+            .find((l) => l.trim()) ?? '',
+      },
     };
   }
+}
+
+const MAX_UNSTABLE = 200;
+const MAX_HISTORY_RUNS = 200;
+
+/** One line per run in reports/history.jsonl, capped so local history stays small (SUS-002). */
+function appendHistory(dir: string, entry: object): void {
+  const file = path.join(dir, 'history.jsonl');
+  const previous = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean) : [];
+  const kept = [...previous, JSON.stringify(entry)].slice(-MAX_HISTORY_RUNS);
+  fs.writeFileSync(file, `${kept.join('\n')}\n`);
+}
+
+function deepestFailedStep(steps: TestResult['steps']): TestResult['steps'][number] | undefined {
+  for (const step of steps) {
+    if (step.category !== 'test.step' || !step.error) continue;
+    return deepestFailedStep(step.steps) ?? step;
+  }
+  return undefined;
+}
+
+function traceability(reqs: Map<string, { title: string; outcome: string }[]>): string {
+  const label = (o: string) =>
+    ({ expected: 'passed', flaky: 'flaky', skipped: 'skipped', unexpected: 'FAILED' })[o] ?? o;
+  const rows = [...reqs]
+    .sort(
+      ([a, x], [b, y]) =>
+        Number(y.some((c) => c.outcome === 'unexpected')) -
+          Number(x.some((c) => c.outcome === 'unexpected')) || a.localeCompare(b),
+    )
+    .flatMap(([id, cases]) => cases.map((c, i) => `| ${i ? '' : id} | ${label(c.outcome)} | ${c.title} |`));
+  return `# Traceability\n\n| Requirement | Outcome | Case |\n| --- | --- | --- |\n${rows.join('\n')}\n`;
 }
 
 function toMarkdown(s: {
@@ -84,15 +198,48 @@ function toMarkdown(s: {
   counts: Record<string, number>;
   failures: Failure[];
   omittedFailures: number;
+  layers: Record<string, { passed: number; failed: number; skipped: number }>;
+  amber: string[];
+  knownFailures: string[];
+  requirements: { id: string; status: string; cases: number }[];
 }): string {
   const { passed, failed, flaky, skipped } = s.counts;
   const lines = [
     `## ${s.status.toUpperCase()} — ${s.client}/${s.env} (${Math.round(s.durationMs / 1000)}s)`,
     `passed ${passed} · failed ${failed} · flaky ${flaky} · skipped ${skipped}`,
   ];
+  if (s.requirements.length) {
+    const failing = s.requirements.filter((r) => r.status === 'failed').map((r) => r.id);
+    lines.push(
+      '',
+      `Requirements: ${s.requirements.length} covered — failing: ${failing.length ? failing.join(', ') : 'none'} (reports/traceability.md)`,
+    );
+  }
+  const layerNames = Object.keys(s.layers).sort();
+  if (layerNames.length) {
+    lines.push(
+      '',
+      `API layers: ${layerNames
+        .map((l) => `${l} ${s.layers[l]!.passed}✓ ${s.layers[l]!.failed}✗ ${s.layers[l]!.skipped}–`)
+        .join(' · ')}`,
+    );
+  }
+  if (s.amber.length) lines.push('', 'Amber (reported, not failing):', ...s.amber.map((a) => `- ${a}`));
+  if (s.knownFailures.length) {
+    lines.push(
+      '',
+      'Known failures (registered, ran as expected failures):',
+      ...s.knownFailures.map((k) => `- ${k}`),
+    );
+  }
   for (const f of s.failures) {
     lines.push('', `### ${f.title} [${f.project}]`, f.location, '```', f.error, '```');
-    if (f.trace) lines.push(`trace: ${f.trace}`);
+    if (f.step) {
+      lines.push(
+        `step: ${f.step.title}${f.step.expected ? ` — expected: ${f.step.expected}` : ''} — actual: ${f.step.actual}`,
+      );
+    }
+    if (f.trace) lines.push(`replay: npx playwright show-trace ${f.trace}`);
   }
   if (s.omittedFailures) lines.push('', `…and ${s.omittedFailures} more failures (see reports/html).`);
   return `${lines.join('\n')}\n`;

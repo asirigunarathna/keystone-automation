@@ -1,6 +1,45 @@
 export { CORE_API_VERSION } from './version';
 
 export { FrameworkError } from './errors';
+export {
+  SUITE_TAGS,
+  CONTROL_TAGS,
+  TAG_PREFIXES,
+  tagProblems,
+  assertValidTags,
+  type TagPrefix,
+  type TagProblem,
+} from './tags';
+export {
+  knownFailureSchema,
+  knownFailuresFileSchema,
+  loadKnownFailures,
+  matchKnownFailure,
+  type KnownFailure,
+} from './known-failures';
+export {
+  RULE_AREAS,
+  RULE_LEVELS,
+  ENFORCEMENT_KINDS,
+  PROFILE_FACTS,
+  RULES_DIR,
+  ruleSchema,
+  loadRules,
+  rulesFor,
+  type Rule,
+  type RuleArea,
+  type ProfileFact,
+} from './rules';
+export {
+  RUN_TRIGGERS,
+  RUN_TARGETS,
+  DEFAULT_RUN_POLICY,
+  resolveRunPolicy,
+  type RunPolicy,
+  type RunPolicyEntry,
+  type RunTarget,
+  type ResolvedRun,
+} from './run-policy';
 export { createLogger, type Logger, type LogLevel } from './logger';
 export { deepMerge, type DeepPartial } from './util/merge';
 export {

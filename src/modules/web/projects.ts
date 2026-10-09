@@ -1,6 +1,7 @@
 import { devices, type Project } from '@playwright/test';
 import type { FrameworkConfig } from '@core';
 import { webModule } from './module';
+import { resolveWebConfig } from './settings';
 
 export const WEB_BROWSERS = {
   chromium: 'Desktop Chrome',
@@ -10,8 +11,10 @@ export const WEB_BROWSERS = {
 export type WebBrowser = keyof typeof WEB_BROWSERS;
 
 export interface WebProjectsOptions {
-  /** Client test folder holding the web specs, e.g. `clients/demo/tests/web`. */
+  /** Client folder (or test folder) holding the web specs, e.g. `clients/demo`. */
   testDir: string;
+  /** Which files are web specs; defaults to every spec under a `tests/web` folder. */
+  testMatch?: string | string[];
   /** Defaults to chromium only. Unknown names are ignored. */
   browsers?: readonly string[];
 }
@@ -25,22 +28,25 @@ const isBrowser = (b: string): b is WebBrowser => b in WEB_BROWSERS;
  */
 export function webProjects(
   config: FrameworkConfig,
-  { testDir, browsers = ['chromium'] }: WebProjectsOptions,
+  { testDir, testMatch = '**/tests/web/**/*.spec.ts', browsers = ['chromium'] }: WebProjectsOptions,
 ): Project[] {
   const { web } = config;
   if (!web) return [];
+  const { testIdAttribute } = resolveWebConfig(config).options;
   return browsers
     .map((b) => b.trim())
     .filter(isBrowser)
     .map((browser) => ({
       name: `${webModule.name}-${browser}`,
       testDir,
+      testMatch,
       metadata: { module: webModule.name, layer: browser },
       use: {
         ...devices[WEB_BROWSERS[browser]],
         baseURL: web.baseUrl,
         headless: web.headless,
         actionTimeout: web.defaultTimeoutMs,
+        testIdAttribute,
       },
     }));
 }
