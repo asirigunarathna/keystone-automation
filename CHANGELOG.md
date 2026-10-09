@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Capability catalogue (#63): `docs/catalogue.md` generated from the capability catalogue and every module's and adapter's own descriptor (name, version, status, description, how to select it); `npm run verify` fails when it is stale.
+
 - Stateful API workflows (#281): `defineApiWorkflows` generates L4 create chains from OpenAPI path parameters with contract checks, read-back and reverse cleanup; reference data from list endpoints; unique sample values now respect field patterns; per-spec `allowWrites`. Proving ground: PetClinic `addOwner → addPetToOwner → addVisitToOwner` generated and passing, no data left behind.
 
 - Release gate (#276): `npm run gate` gives GO, CONDITIONAL (risks to accept: flaky cases or rate, open known defects, amber findings, healed locators, partial coverage) or NO-GO (failed cases, failing requirements, high security findings, interrupted run) in `reports/gate.md`; NO-GO exits 1. The CI proving-ground job runs it, so a no-go blocks promotion, and adds the verdict to the job summary.

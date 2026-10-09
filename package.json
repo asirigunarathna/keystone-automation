@@ -46,7 +46,7 @@
     "failures": "node scripts/failures.mjs",
     "trends": "node scripts/trends.mjs",
     "gate": "node scripts/gate.mjs",
-    "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/pii-check.mjs && npm run lint && npm run typecheck && npm test"
+    "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/catalogue-doc.mjs --check && node scripts/pii-check.mjs && npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
