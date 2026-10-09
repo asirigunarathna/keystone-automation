@@ -14,6 +14,31 @@ Rule DAT-001: **no real person's data appears in tests, fixtures, code, reports 
 | Bank accounts | The provider's documented test accounts, in the secret store                                                        | Real IBANs                                 |
 | Credentials   | Secret store or untracked `.env.<env>` (SEC-001)                                                                    | Code, config, reports                      |
 
+## Factories and cleanup
+
+Every domain builds its data with a typed factory from the `data` module, and every test removes what it creates:
+
+```ts
+import { defineFactory, TEST_VALUES } from '@framework';
+
+export const newCustomer = defineFactory<NewCustomer>(({ letters, email }) => ({
+  name: `Test Customer ${letters}`, // run-unique, letters only
+  email: email('customer'), // customer.<unique>@example.com
+  phone: TEST_VALUES.phone,
+}));
+
+test('updates a customer', async ({ api, cleanup }) => {
+  const id = (await customers.create({ body: newCustomer() })).body.id;
+  cleanup.add(`customer ${id}`, () => customers.remove(id)); // runs after the test, pass or fail
+  // …
+});
+```
+
+- Values are unique across workers and runs, so parallel tests never collide and reruns never meet yesterday's data.
+- A factory refuses an email outside the reserved domains at build time (`DATA_NOT_SYNTHETIC`).
+- Cleanup steps run in reverse order; a failing step is reported as amber (leaked data is visible) and never hides the test's own result.
+- No recorded fixtures with real data are committed; fixtures that must be files are synthetic and reviewed.
+
 ## Production data
 
 Never copied into tests or fixtures. Exceptions need written client approval, masking that is irreversible, and an expiry date.
