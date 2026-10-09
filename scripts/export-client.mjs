@@ -138,7 +138,13 @@ const lock = {
   adapters,
 };
 // Licence and notice in every delivery (#57, docs/engagement/delivery-terms.md).
-const owner = git('config', 'user.name') || 'the Keystone owner';
+const owner = (() => {
+  try {
+    return git('config', 'user.name') || 'the Keystone owner';
+  } catch {
+    return 'the Keystone owner'; // CI runners have no git identity
+  }
+})();
 const year = String(new Date().getFullYear());
 writeFileSync(
   path.join(target, 'LICENSE'),
