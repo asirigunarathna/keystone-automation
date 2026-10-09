@@ -9,13 +9,23 @@ import { test as apiLayersTest } from './modules/api-layers';
 import { test as authSessionTest } from './modules/auth-session';
 import { test as renderTest } from './modules/render';
 import { test as responsiveTest } from './modules/responsive';
+import { test as visualTest } from './modules/visual';
 import { test as webTest } from './modules/web';
 import { guardKnownFailures } from './runner/known-failures';
 import { guardTags } from './runner/tag-guard';
 
 export const test = guardKnownFailures(
   guardTags(
-    mergeTests(a11yTest, apiTest, apiLayersTest, authSessionTest, renderTest, responsiveTest, webTest),
+    mergeTests(
+      a11yTest,
+      apiTest,
+      apiLayersTest,
+      authSessionTest,
+      renderTest,
+      responsiveTest,
+      visualTest,
+      webTest,
+    ),
   ),
 );
 export { expect } from '@playwright/test';
@@ -30,4 +40,5 @@ export * from './modules/api-layers';
 export * from './modules/auth-session';
 export * from './modules/render';
 export * from './modules/responsive';
+export * from './modules/visual';
 export * from './modules/web';

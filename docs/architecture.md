@@ -83,7 +83,7 @@ Clients can also switch a module off: `modules: { web: { enabled: false } }`, or
 | responsive | non-functional | Playwright viewport matrix + layout asserts   | built (experimental, lens) |
 | render     | non-functional | Web Vitals / Navigation Timing via Playwright | built (experimental, lens) |
 | a11y       | non-functional | @axe-core/playwright                          | built (experimental, lens) |
-| visual     | functional     | Playwright snapshots                          | planned                    |
+| visual     | functional     | Playwright snapshots                          | built (experimental, lens) |
 | data       | support        | factories / fixtures for test data            | planned                    |
 | auth       | support        | storageState reuse per role (`auth-session`)  | built (experimental)       |
 
