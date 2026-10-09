@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Traceability (#103, #104, #106): results model 1.1.0 records `testCaseId` and `requirements` per case (from `@tc`/`@req`) and `expected`/`actual` per step; `step(title, expected, body)` exported from `@framework`; the summary lists failing requirements and writes `reports/traceability.md`; a failure names its failing step with expected vs actual and a ready replay command.
+
 - Generated API clients (#255): `npm run api:client` turns an OpenAPI spec into typed zod schemas and one function per operation on the api client (`<domain>.generated.ts`) plus an L3 scaffold per operation with its `@op` tag. Proving-ground owners tests now use the generated PetClinic client; the hand-written schema is gone. Surfaced a PetClinic spec defect (delete documents 200, server answers 204).
 
 - Contract-change impact (#75): `@op:<operationId>` tag (ADR 0009 amended, additive); `npm run api:impact` diffs two OpenAPI versions (operations, parameters, required fields, response codes and fields) into breaking vs additive changes mapped to the tests that declare each operation; `npm run api:preflight` fails fast on stale operation keys. Proving-ground PetClinic tests declare their operations.

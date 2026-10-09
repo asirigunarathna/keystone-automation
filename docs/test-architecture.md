@@ -113,20 +113,24 @@ A test case is written once and tagged into every suite it belongs to ([#55](htt
 ## Test case model and traceability
 
 ```ts
+import { step, test } from '@framework';
+
 test(
   'Checkout with a saved card',
   {
     tag: ['@smoke', '@regression', '@feature:checkout', '@domain:orders', '@req:ORD-12', '@tc:TC-310'],
   },
   async ({ checkout }) => {
-    await test.step('Given a customer with a saved card', () => checkout.signInAs('returning'));
-    await test.step('When they pay with it', () => checkout.payWithSavedCard());
-    await test.step('Then the order is confirmed', () => checkout.expectConfirmed()); // expected result
+    await step('Given a customer with a saved card', 'the customer is signed in', () =>
+      checkout.signInAs('returning'),
+    );
+    await step('When they pay with it', 'payment is accepted', () => checkout.payWithSavedCard());
+    await step('Then the order is confirmed', 'order status is Confirmed', () => checkout.expectConfirmed());
   },
 );
 ```
 
-Each step's expected result, actual result and evidence (trace position, screenshot, request and response) are recorded per step in the results model (#103), producing a traceability matrix per run (#104) and syncing with Jira Xray, TestRail or Azure Test Plans (#117). A failure arrives as an issue bundle (#29) with its requirement, case, step, code line, expected vs actual and a replay that steps forward and back (#106).
+Each step records its expected and actual result in the results model (`step(title, expected, body)`). Every run writes a requirement-level traceability matrix (`reports/traceability.md`) and lists failing requirements in `summary.md`; a failure names its failing step with expected vs actual and a ready replay command (`npx playwright show-trace …`). Results sync with Jira Xray, TestRail or Azure Test Plans (#117), and failures arrive as issue bundles (#29).
 
 ## Reference client structure (by business domain)
 
