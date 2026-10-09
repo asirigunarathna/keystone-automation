@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
+import playwright from 'eslint-plugin-playwright';
 
 const restrict = (group, message) => ({
   'no-restricted-imports': ['error', { patterns: [{ group, message }] }],
@@ -85,6 +86,30 @@ export default tseslint.config(
         AbortSignal: 'readonly',
         setTimeout: 'readonly',
       },
+    },
+  },
+  // Test-quality guard (#275, rules TQA-001, TQA-002, AUT-004): no hollow, focused, skipped,
+  // conditional or clock-waiting tests, whoever writes them.
+  {
+    files: ['clients/**/*.ts', 'tests/**/*.ts'],
+    plugins: { playwright },
+    rules: {
+      'playwright/expect-expect': ['error', { assertFunctionNames: ['expect', 'expect.poll'] }],
+      'playwright/no-focused-test': 'error',
+      'playwright/no-skipped-test': ['error', { allowConditional: true }],
+      'playwright/no-conditional-in-test': 'error',
+      'playwright/no-wait-for-timeout': 'error',
+      'playwright/no-networkidle': 'error',
+      'playwright/missing-playwright-await': 'error',
+      'playwright/prefer-web-first-assertions': 'error',
+      'playwright/valid-expect': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.name='expect'] > Literal.arguments:first-child",
+          message: 'Tautological assertion: assert on the system under test, not on a literal (TQA-001).',
+        },
+      ],
     },
   },
 );
