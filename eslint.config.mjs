@@ -35,6 +35,8 @@ export default tseslint.config(
       'test-results/**',
       'playwright-report/**',
       'packs/templates/**',
+      'dist/**',
+      '.cache/**',
     ],
   },
   js.configs.recommended,

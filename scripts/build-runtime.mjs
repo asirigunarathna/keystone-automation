@@ -36,6 +36,8 @@ const manifest = {
     './playwright': { types: './runner/config.d.ts', default: './runner/config.js' },
     './package.json': './package.json',
   },
+  // For consumers on classic "node" module resolution, which ignores "exports" for types.
+  typesVersions: { '*': { playwright: ['runner/config.d.ts'] } },
   peerDependencies: deps(['@playwright/test']),
   dependencies: deps(['zod', 'dotenv', 'pngjs', '@axe-core/playwright']),
 };

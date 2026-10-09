@@ -16,6 +16,7 @@
  * .spec.ts, so nothing hollow ever runs (TQA-001).
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { z } from 'zod';
 
@@ -236,7 +237,7 @@ const fill = (text, vars) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ??
 
 /** Writes every selected pack's scaffolds, once each; returns the scaffold count per pack. */
 function scaffolds(p, facts, created) {
-  const clientDir = path.join(outRoot, p.client);
+  const clientDir = repoDir ?? path.join(outRoot, p.client);
 
   const kindsOf = (d) => new Set(d.systems.map((n) => p.systems.find((s) => s.name === n)?.kind));
   for (const d of p.domains)
@@ -413,6 +414,8 @@ const opt = (n) => {
 };
 const profilePath = opt('profile');
 if (!profilePath) fail('Usage: npm run ks -- init --profile <profile.json> [--out clients] [--force]');
+// --repo <dir>: a client framework repository (ADR 0015): workspace at its root, Keystone as a library.
+const repoDir = opt('repo') ? path.resolve(opt('repo')) : undefined;
 const outRoot = path.resolve(root, opt('out') ?? 'clients');
 const force = argv.includes('--force');
 
@@ -427,7 +430,7 @@ for (const d of p.domains) {
 const facts = deriveFacts(p);
 const rules = loadRules();
 const caps = JSON.parse(readFileSync(path.join(root, 'catalogue/capabilities.json'), 'utf8')).capabilities;
-const clientDir = path.join(outRoot, p.client);
+const clientDir = repoDir ?? path.join(outRoot, p.client);
 
 // Rule engine (#361): client overrides tune rules and packs, each with a reason and an owner.
 const overrideSchema = z.object({
@@ -541,6 +544,27 @@ writeFileSync(
   path.join(clientDir, 'keystone.decisions.json'),
   `${JSON.stringify({ client: p.client, facts: [...facts].sort(), decisions: decisions(p, facts, rules) }, null, 2)}\n`,
 );
+
+// Client framework repository (ADR 0015): scaffold files once, then they belong to the client.
+if (repoDir) {
+  const ip = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const vars = {
+    CLIENT: p.client,
+    KEYSTONE_VERSION: ip.version,
+    RUNTIME: opt('runtime') ?? `^${ip.version}`,
+    // Exactly the Playwright Keystone was built and tested with: reproducible client runs.
+    PLAYWRIGHT: createRequire(import.meta.url)('@playwright/test/package.json').version,
+    TYPESCRIPT: ip.devDependencies.typescript,
+  };
+  const tdir = path.join(root, 'templates/client');
+  for (const f of readdirSync(tdir)) {
+    const text = readFileSync(path.join(tdir, f), 'utf8').replace(
+      /\{\{(\w+)\}\}/g,
+      (_, k) => vars[k] ?? `{{${k}}}`,
+    );
+    writeOnce(path.join(repoDir, f === 'gitignore' ? '.gitignore' : f), text, created);
+  }
+}
 
 console.log(
   `${p.client}: ${created.length} files created, strategy and keystone.json written (${modules.join(', ') || 'no built modules'})`,

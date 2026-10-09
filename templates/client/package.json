@@ -1,0 +1,17 @@
+{
+  "name": "{{CLIENT}}-test-automation",
+  "private": true,
+  "description": "{{CLIENT}} test automation, generated from Keystone {{KEYSTONE_VERSION}} (ADR 0015).",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run typecheck && npm test",
+    "report": "playwright show-report reports/html"
+  },
+  "devDependencies": {
+    "@keystone/runtime": "{{RUNTIME}}",
+    "@playwright/test": "{{PLAYWRIGHT}}",
+    "@types/node": "^22",
+    "typescript": "{{TYPESCRIPT}}"
+  }
+}

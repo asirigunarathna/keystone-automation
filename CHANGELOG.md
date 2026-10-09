@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Keystone as a library (#33, #363, ADR 0015): `npm run build:runtime [-- --pack]` builds `@keystone/runtime` (compiled JavaScript and type declarations, aliases rewritten, manifest with `./playwright` export, no TypeScript source); `defineKeystoneConfig()` is the Playwright configuration for the Keystone repo and client frameworks alike; core finds the client workspace in either layout (`clientRoot`, single-client projects, `PROJECT_ROOT` = working directory when installed). `ks init --repo <dir> [--runtime <spec>]` generates a client framework repository: the client workspace at its root, `package.json` depending on the library with Playwright pinned exactly, a one-line Playwright config and `@framework` mapped to the library. Proven end to end: a generated Acme repository installed the packed library and ran a journey green with its own summary.
+
 - Tester platform (#362, ADR 0015): `npm run ks -- pack add <pack>` (recorded override with reason and owner, regeneration that never overwrites tester files or client-owned config, module merged), `ks case new` (a new case scaffold from a pack template) and `ks matrix` (finished cases vs open scaffolds per domain and test level in `reports/completion.md`).
 
 - Rule engine (#361, ADR 0015): the generator records every setup decision (packs, tools, rules) with the want, fact, kept tool or override behind it in `keystone.decisions.json` (reproducible, no timestamps); `npm run ks -- rules explain --client <c>` prints them; clients tune rules and packs in `keystone.rules.json` with a reason and an owner, applied on regeneration and listed as deviations in the strategy; lenses and modules follow the selected packs.
