@@ -10,6 +10,7 @@ test('failures are labelled with their most likely cause (#277)', () => {
     ["TypeError: Cannot read properties of undefined (reading 'id')", undefined, 'test'],
     ['API_L2_CONTRACT: schema_mismatch: /id must be integer', undefined, 'product'],
     ['expect(received).toBe(expected)\nExpected: "Confirmed"\nReceived: "Pending"', undefined, 'product'],
+    ['FrameworkError: Lens findings: render · TodoPage: FCP 3140 over budget 1800', undefined, 'product'],
     ['anything at all', 'flaky', 'flaky'],
     ['segfault in the moon', undefined, 'unknown'],
   ];

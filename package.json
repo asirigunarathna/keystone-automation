@@ -42,6 +42,7 @@
     "api:client": "node scripts/api-client.mjs",
     "mcp": "node scripts/mcp-server.mjs",
     "ui": "node scripts/ui.mjs",
+    "record": "node scripts/record.mjs",
     "import:results": "node scripts/import-results.mjs",
     "failures": "node scripts/failures.mjs",
     "trends": "node scripts/trends.mjs",

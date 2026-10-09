@@ -61,3 +61,7 @@ Screens can be described once in `domains/<domain>/ui/<screen>.screen.json` (#25
 - **Healing** happens at page-ready for generated objects: when a primary no longer matches and exactly one fallback does, the element uses the fallback for the rest of the run, the run is marked amber (never silently green) and the fix lands in `reports/heal-proposals.json`. `ui heal --apply` makes the fallback the primary in the definition and regenerates; wrappers are untouched. Review and merge the change as a normal pull request.
 - Ambiguous fallbacks never heal; scans wait for the screen to settle so snapshots do not depend on timing.
 - Run scans on the target environment before a suite (locally or as a CI job at shared gates), not as part of every run.
+
+## From a recording
+
+Record with `npx playwright codegen <url> -o recording.ts`, then `npm run record -- convert --from recording.ts --client <c> --domain <d> --name "<journey>" --req <id> --tc <id>`. The converter writes the screen definition (user-facing locators only; chained and CSS locators are listed for a person to replace), the generated ui object, a flow with one method per recorded action and a test with steps and expected results. Rename flow methods to business language and review it as a normal pull request.

@@ -4,7 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Fixed
+
+- Failure triage classifies lens, performance and security budget failures as product (it matched error codes the message does not contain).
+- Demo render lens is report-only: budgets against a public site measure the internet, not the product, and made the gate flaky.
+
 ### Added
+
+- Record to code (#107): `npm run record -- convert` turns a Playwright codegen recording into a screen definition (locator-strategy normalised; chained and CSS locators flagged, not kept), a generated ui object, a flow with one method per action and a test case with steps, expected results and `@req`/`@tc` tags. Demo: a recorded TodoMVC journey converted, passing and in the traceability matrix.
 
 - Agent skills (#289): `skills/` ships Keystone practice for clients' coding agents — `keystone-author-case` and `keystone-triage-failure` — each with a trust level and deterministic evals (`node scripts/skills.mjs eval`, part of verify): cited commands, rules, files and public exports must exist, and the worked example must pass the real lint gates as client code. Shipped in exports.
 
