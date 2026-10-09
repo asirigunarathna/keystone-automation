@@ -1,13 +1,17 @@
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { PROJECT_ROOT } from '../../src/core';
 
+// The board CLI is IP tooling: present in the Keystone repo, absent in client exports.
+const lib = path.join(PROJECT_ROOT, 'scripts/lib/board.mjs');
+test.skip(!fs.existsSync(lib), 'board CLI is not shipped in client exports');
+
 /** Runs an expression against scripts/lib/board.mjs in Node (ESM) and returns its JSON result. */
 function board<T>(expression: string): T {
-  const lib = pathToFileURL(path.join(PROJECT_ROOT, 'scripts/lib/board.mjs')).href;
-  const code = `import * as b from '${lib}'; console.log(JSON.stringify(${expression}));`;
+  const code = `import * as b from '${pathToFileURL(lib).href}'; console.log(JSON.stringify(${expression}));`;
   const out = spawnSync('node', ['--input-type=module', '-e', code], { encoding: 'utf8' });
   if (out.status !== 0) throw new Error(out.stderr);
   return JSON.parse(out.stdout) as T;
