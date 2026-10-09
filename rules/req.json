@@ -13,7 +13,7 @@
           "ref": "testability review (#283)"
         }
       ],
-      "sources": ["ISTQB Foundation 1.4"]
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process"]
     },
     {
       "id": "REQ-002",
@@ -39,6 +39,9 @@
           "kind": "review",
           "ref": "assessment testability score (#76)"
         }
+      ],
+      "sources": [
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — maintainability"
       ]
     },
     {
@@ -65,6 +68,49 @@
           "kind": "check",
           "ref": "traceability matrix (#104)"
         }
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "level": "must",
+      "title": "The test basis is reviewed before it is built",
+      "statement": "Requirements, stories, designs and interface specifications are reviewed with checklists before implementation; review formality (informal, walkthrough, technical review, inspection) rises with risk.",
+      "rationale": "Defects found in the test basis are the cheapest to fix and prevent whole classes of failures.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "testability review (#283)"
+        },
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md approach"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — reviews",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — reviews",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — reviews"
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "level": "should",
+      "title": "Test conditions precede test cases",
+      "statement": "Test analysis lists prioritised test conditions per requirement and risk before cases are designed; their level of detail follows the risk and the stability of the test basis.",
+      "rationale": "Conditions are the reviewable \"what to test\"; cases written without them drift into the \"how\" and hide gaps.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "test design guide (#288)"
+        },
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — test analysis"
       ]
     }
   ]

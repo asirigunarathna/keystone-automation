@@ -17,7 +17,10 @@
           "ref": "case review"
         }
       ],
-      "sources": ["Test pyramid (Cohn)"]
+      "sources": [
+        "Test pyramid (Cohn)",
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test levels"
+      ]
     },
     {
       "id": "LAY-002",
@@ -88,6 +91,65 @@
         "any": ["events"]
       },
       "sources": ["AsyncAPI"]
+    },
+    {
+      "id": "LAY-006",
+      "level": "should",
+      "title": "Structural coverage scales with criticality",
+      "statement": "Where code is in scope, component tests measure statement and decision coverage against risk-based thresholds; condition, MC/DC or multiple-condition coverage is used where a standard (DO-178C, ISO 26262, IEC 61508) or criticality requires it. Coverage finds gaps; it is not a quality goal on its own.",
+      "rationale": "Coverage shows what was not exercised; the criterion must match what a failure would cost.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "test-architecture portfolio"
+        },
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — white-box techniques",
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing"
+      ]
+    },
+    {
+      "id": "LAY-007",
+      "level": "should",
+      "title": "Integration is incremental",
+      "statement": "Integration follows a stated order (top-down, bottom-up, by business flow or by availability) using stubs and drivers; big-bang integration is avoided.",
+      "rationale": "Incremental integration localises interface defects; big-bang integration hides them.",
+      "appliesWhen": {
+        "any": ["api", "microservices", "events"]
+      },
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "contract testing (#113), network control (#112)"
+        }
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — test levels"]
+    },
+    {
+      "id": "LAY-008",
+      "level": "must",
+      "title": "Acceptance involves the people who carry the risk",
+      "statement": "User, operational (backup, restore, recovery, maintenance), contractual and regulatory acceptance testing are planned with the business and operations owners, who make the acceptance decision.",
+      "rationale": "A system without known defects can still fail to meet its users’ needs; only the people carrying the risk can accept it.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md levels"
+        },
+        {
+          "kind": "review",
+          "ref": "release readiness review"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles",
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test levels"
+      ]
     }
   ]
 }

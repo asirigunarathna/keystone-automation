@@ -12,7 +12,8 @@
           "kind": "check",
           "ref": "failure evidence (api/web modules, #106)"
         }
-      ]
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — incident management"]
     },
     {
       "id": "DEF-002",
@@ -52,7 +53,10 @@
           "ref": "issue bundles (#29)"
         }
       ],
-      "sources": ["ISTQB Foundation 5.5"]
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — incident management",
+        "IEEE 1044"
+      ]
     },
     {
       "id": "DEF-005",
@@ -66,6 +70,63 @@
           "ref": "failure knowledge base (#278)"
         }
       ]
+    },
+    {
+      "id": "DEF-006",
+      "level": "must",
+      "title": "Defects follow one lifecycle",
+      "statement": "Defects move through defined states (new, open, deferred, rejected, fixed, confirmed, closed) with an owner in each state; rejecting or deferring a defect needs a reason.",
+      "rationale": "A shared lifecycle keeps status honest and measurable across teams.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "defect workflow in TEST-STRATEGY.md"
+        },
+        {
+          "kind": "scaffold",
+          "ref": "issue bundles (#29)"
+        }
+      ],
+      "sources": [
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — defect management",
+        "IEEE 1044"
+      ]
+    },
+    {
+      "id": "DEF-007",
+      "level": "must",
+      "title": "Severity and priority are separate",
+      "statement": "Severity (impact on the system) is set by testing; priority (order of fixing) is set by the business in triage; both are recorded.",
+      "rationale": "Merging them hides either the business urgency or the technical impact.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "defect triage"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — incident management",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — defect management"
+      ]
+    },
+    {
+      "id": "DEF-008",
+      "level": "should",
+      "title": "Root cause and phase are recorded",
+      "statement": "Closed defects record their root cause, the phase where they were introduced and the phase where they were found; defect detection percentage and phase containment are reviewed per release.",
+      "rationale": "Root-cause data shows where prevention pays and where testing leaks.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "failure classification (#277)"
+        },
+        {
+          "kind": "review",
+          "ref": "release retrospective"
+        }
+      ],
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management", "IEEE 1044"]
     }
   ]
 }

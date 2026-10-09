@@ -73,6 +73,37 @@
           "ref": "runner image pinned to lockfile (#219)"
         }
       ]
+    },
+    {
+      "id": "EXE-006",
+      "level": "must",
+      "title": "Entry criteria are checked before a run",
+      "statement": "A run starts only after the build, environment health and test data are confirmed by smoke or health checks; otherwise it stops as blocked, not failed.",
+      "rationale": "Running against a broken environment wastes time and floods triage with false failures.",
+      "enforcement": [
+        {
+          "kind": "gate",
+          "ref": "smoke first in the run policy (#80)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test planning and estimation",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test execution"
+      ]
+    },
+    {
+      "id": "EXE-007",
+      "level": "must",
+      "title": "Every result identifies what was tested",
+      "statement": "Each run records the versions of the test object, the testware, the configuration and the environment, so any result can be reproduced and compared.",
+      "rationale": "Without configuration management, results can be neither trusted nor repeated.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "results model (core)"
+        }
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — configuration management"]
     }
   ]
 }

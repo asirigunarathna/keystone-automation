@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Rule base from the testing books (#380): 45 rules from Software Testing Foundations and Advanced Software Testing Vols 1–3 (principles, risk register, entry and exit criteria, static testing, oracles, coverage criteria, quality characteristics, defect lifecycle, estimation, residual-risk reporting, closure), with the books as sources. `docs/rules.md` shows automation coverage and an automation backlog; a test ratchet keeps manual-only `must` rules from growing.
+
 - Library publishing (#33, #58): `@asirigunarathna/keystone-runtime` publishes to GitHub Packages on release tags (`publish-runtime.yml`, version must match the tag); generated client frameworks depend on it as `@keystone/runtime` through an npm alias and read the registry token from `KEYSTONE_PACKAGES_TOKEN` in `.npmrc`.
 
 - `npx keystone <tool>` in `@keystone/runtime` (#365): gate, trends, flaky, failures, known-failures, import, matrix, ui, record, locators, pii, sut and mcp run inside client framework repositories (`scripts/lib/project.mjs` resolves either layout); MCP runs fall back to Playwright when `ks` is absent.

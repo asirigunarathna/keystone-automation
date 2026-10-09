@@ -17,7 +17,10 @@
           "ref": "case review"
         }
       ],
-      "sources": ["ISTQB Foundation 4.2"]
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test design techniques",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — test techniques"
+      ]
     },
     {
       "id": "DES-002",
@@ -33,7 +36,8 @@
       ],
       "appliesWhen": {
         "any": ["api", "ui"]
-      }
+      },
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — black-box techniques"]
     },
     {
       "id": "DES-003",
@@ -72,6 +76,111 @@
           "kind": "doc",
           "ref": "exploratory sessions (#288)"
         }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — experience-based techniques",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — experience-based techniques"
+      ]
+    },
+    {
+      "id": "DES-006",
+      "level": "must",
+      "title": "Expected results come from an oracle",
+      "statement": "Every case takes its expected result from a source independent of the implementation (specification, model, reference calculation or a previously approved version); output captured from the system under test is never accepted as expected without review.",
+      "rationale": "A test that compares the system with itself can detect change but not wrongness.",
+      "enforcement": [
+        {
+          "kind": "lint",
+          "ref": "test-quality guard (#275)"
+        },
+        {
+          "kind": "review",
+          "ref": "case and snapshot review"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — test oracles"
+      ]
+    },
+    {
+      "id": "DES-007",
+      "level": "must",
+      "title": "Each technique states its coverage criterion",
+      "statement": "Each design technique names its coverage target (every valid and invalid partition, two- or three-value boundaries, every decision-table rule, all states and valid and invalid transitions, every use-case flow), and the target rises with risk.",
+      "rationale": "A technique without a coverage target cannot be reviewed or shown to be complete.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "test design guide (#288)"
+        },
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — black-box techniques",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — specification-based techniques"
+      ]
+    },
+    {
+      "id": "DES-008",
+      "level": "must",
+      "title": "Combinations are sampled, not enumerated",
+      "statement": "Parameter, configuration and environment combinations are selected with pairwise or classification-tree techniques, and combinations known to be risky are added explicitly.",
+      "rationale": "Exhaustive testing is impossible, and most interaction defects involve two factors.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "test design guide (#288)"
+        },
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — combinatorial techniques"
+      ]
+    },
+    {
+      "id": "DES-009",
+      "level": "should",
+      "title": "Defect taxonomies guide experience-based tests",
+      "statement": "Error guessing and checklist-based testing draw on a written defect taxonomy and the system's own defect history, which are kept current from triage.",
+      "rationale": "Experience-based testing is strongest when the experience is written down and shared.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "test design guide (#288)"
+        },
+        {
+          "kind": "check",
+          "ref": "failure knowledge base (#278)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — experience-based techniques",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — defect-based and experience-based techniques"
+      ]
+    },
+    {
+      "id": "DES-010",
+      "level": "should",
+      "title": "Techniques are combined by risk",
+      "statement": "High-risk areas get at least one specification-based and one experience-based technique, plus structural coverage where the code is in scope; low-risk areas may rely on one technique.",
+      "rationale": "Each family of techniques finds different defects; combining them is how depth follows risk.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — choosing techniques",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — choosing techniques"
       ]
     }
   ]
