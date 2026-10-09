@@ -2,6 +2,27 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import playwright from 'eslint-plugin-playwright';
 
+const TAUTOLOGY = {
+  selector: "CallExpression[callee.name='expect'] > Literal.arguments:first-child",
+  message: 'Tautological assertion: assert on the system under test, not on a literal (TQA-001).',
+};
+const LOCATOR_CALLS =
+  'locator|getByRole|getByTestId|getByText|getByLabel|getByPlaceholder|getByAltText|getByTitle|\\$|\\$\\$';
+const NO_LOCATORS = {
+  selector: `CallExpression[callee.property.name=/^(${LOCATOR_CALLS})$/]`,
+  message: 'Locators belong in ui objects; tests and flows use them through ui objects (AUT-003).',
+};
+const NO_XPATH = {
+  selector:
+    "CallExpression[callee.property.name='locator'] > Literal.arguments:first-child[value=/^(\\/\\/|xpath=|\\(\\/\\/)/]",
+  message: 'No XPath: use role, label or test id (AUT-002).',
+};
+const NO_POSITIONAL = {
+  selector:
+    "CallExpression[callee.property.name='locator'] > Literal.arguments:first-child[value=/:nth-(child|of-type)/]",
+  message: 'No positional CSS: use role, label or test id (AUT-002).',
+};
+
 const restrict = (group, message) => ({
   'no-restricted-imports': ['error', { patterns: [{ group, message }] }],
 });
@@ -103,13 +124,14 @@ export default tseslint.config(
       'playwright/missing-playwright-await': 'error',
       'playwright/prefer-web-first-assertions': 'error',
       'playwright/valid-expect': 'error',
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "CallExpression[callee.name='expect'] > Literal.arguments:first-child",
-          message: 'Tautological assertion: assert on the system under test, not on a literal (TQA-001).',
-        },
-      ],
+      'no-restricted-syntax': ['error', TAUTOLOGY],
     },
   },
+  // Locator strategy (#108): locators only in ui objects; no XPath or positional CSS there.
+  {
+    files: ['clients/**/tests/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', TAUTOLOGY, NO_LOCATORS] },
+  },
+  { files: ['clients/**/flows/**/*.ts'], rules: { 'no-restricted-syntax': ['error', NO_LOCATORS] } },
+  { files: ['clients/**/ui/**/*.ts'], rules: { 'no-restricted-syntax': ['error', NO_XPATH, NO_POSITIONAL] } },
 );

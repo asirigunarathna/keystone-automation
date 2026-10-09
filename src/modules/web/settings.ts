@@ -14,6 +14,8 @@ export const webModuleOptionsSchema = z.strictObject({
   pageReadyBudgetMs: z.number().int().positive().optional(),
   /** Attach the page DOM to failed tests that opened a page, for triage by people and agents. */
   captureDomOnFailure: z.boolean().default(true),
+  /** The attribute agreed with the client's developers for getByTestId (locator tier 1, #108). */
+  testIdAttribute: z.string().min(1).default('data-testid'),
 });
 
 export type WebModuleOptions = z.output<typeof webModuleOptionsSchema>;

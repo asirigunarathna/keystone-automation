@@ -1,6 +1,7 @@
 import { devices, type Project } from '@playwright/test';
 import type { FrameworkConfig } from '@core';
 import { webModule } from './module';
+import { resolveWebConfig } from './settings';
 
 export const WEB_BROWSERS = {
   chromium: 'Desktop Chrome',
@@ -31,6 +32,7 @@ export function webProjects(
 ): Project[] {
   const { web } = config;
   if (!web) return [];
+  const { testIdAttribute } = resolveWebConfig(config).options;
   return browsers
     .map((b) => b.trim())
     .filter(isBrowser)
@@ -44,6 +46,7 @@ export function webProjects(
         baseURL: web.baseUrl,
         headless: web.headless,
         actionTimeout: web.defaultTimeoutMs,
+        testIdAttribute,
       },
     }));
 }
