@@ -67,6 +67,7 @@ const SHARED = [
   'eslint.config.mjs',
   'package-lock.json',
   'playwright.config.ts',
+  'scripts/api-client.mjs',
   'scripts/api-impact.mjs',
   'scripts/container.mjs',
   'scripts/ks.mjs',

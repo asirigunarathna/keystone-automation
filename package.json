@@ -39,6 +39,7 @@
     "known-failures": "node scripts/known-failures.mjs",
     "api:impact": "node scripts/api-impact.mjs",
     "api:preflight": "node scripts/api-impact.mjs --preflight",
+    "api:client": "node scripts/api-client.mjs",
     "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/pii-check.mjs && npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {
