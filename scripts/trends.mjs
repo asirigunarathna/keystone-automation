@@ -2,7 +2,8 @@
  * Run trends (#61): pass rate, flaky rate, duration and the most unstable cases across recent runs,
  * from reports/history.jsonl (written by every run; carried between CI runs by the cache).
  *
- *   npm run trends -- [--client <c>] [--env <e>] [--runs 30]
+ *   npm run trends -- [--client <c>] [--env <e>] [--trigger <t>] [--runs 30]
+ * Filter by trigger to compare like with like (a single-spec run is not a suite run).
  * Writes reports/trends.md.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,7 +24,12 @@ const runs = (
         .map((l) => JSON.parse(l))
     : []
 )
-  .filter((r) => (!opt('client') || r.client === opt('client')) && (!opt('env') || r.env === opt('env')))
+  .filter(
+    (r) =>
+      (!opt('client') || r.client === opt('client')) &&
+      (!opt('env') || r.env === opt('env')) &&
+      (!opt('trigger') || r.trigger === opt('trigger')),
+  )
   .slice(-limit);
 
 const pct = (n) => `${(n * 100).toFixed(1)}%`;
