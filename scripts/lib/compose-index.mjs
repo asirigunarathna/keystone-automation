@@ -33,7 +33,7 @@ export function composeIndex(modules) {
     "export { z } from 'zod';",
     '',
   );
-  lines.push("export * from './core';");
+  lines.push("export * from './core';", "export { step } from './runner/steps';");
   for (const m of sorted) lines.push(`export * from './modules/${m}';`);
   return `${lines.join('\n')}\n`;
 }

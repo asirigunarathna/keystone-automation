@@ -27,6 +27,7 @@ import {
   type SuiteRef,
 } from '../core';
 import '../adapters';
+import { STEP_EXPECTED } from './steps';
 
 // eslint-disable-next-line no-control-regex
 const ANSI = /\u001b\[[0-9;]*m/g;
@@ -43,16 +44,38 @@ const toError = (error: TestResult['error']): ErrorInfo | undefined =>
     stack: error.stack?.replace(ANSI, ''),
   };
 
-function toSteps(steps: TestStep[]): StepResult[] {
+const firstLine = (text: string) =>
+  text
+    .replace(ANSI, '')
+    .split('\n')
+    .find((l) => l.trim()) ?? text;
+
+function toSteps(steps: TestStep[], expected: Map<string, string>): StepResult[] {
   return steps
     .filter((s) => s.category === 'test.step')
-    .map((s) => ({
-      title: s.title,
-      status: s.error ? 'failed' : 'passed',
-      durationMs: Math.max(0, s.duration),
-      error: toError(s.error),
-      steps: toSteps(s.steps),
-    }));
+    .map((s) => {
+      const exp = expected.get(s.title);
+      const error = toError(s.error);
+      return {
+        title: s.title,
+        status: s.error ? 'failed' : 'passed',
+        durationMs: Math.max(0, s.duration),
+        error,
+        expected: exp,
+        actual: error ? firstLine(error.message) : exp ? 'as expected' : undefined,
+        steps: toSteps(s.steps, expected),
+      };
+    });
+}
+
+/** Expected results declared with step(title, expected, body), by step title. */
+function expectedByStep(test: TestCase): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const a of test.annotations.filter((x) => x.type === STEP_EXPECTED && x.description)) {
+    const { title, expected } = JSON.parse(a.description!) as { title: string; expected: string };
+    map.set(title, expected);
+  }
+  return map;
 }
 
 function suiteOf(test: TestCase): SuiteRef {
@@ -86,11 +109,13 @@ function toCase(test: TestCase, result: TestResult): CaseResult {
     id: test.id,
     title: test.titlePath().slice(3).join(' › ') || test.title,
     tags: test.tags,
+    testCaseId: test.tags.find((t) => t.startsWith('@tc:'))?.slice(4),
+    requirements: test.tags.filter((t) => t.startsWith('@req:')).map((t) => t.slice(5)),
     status: result.status,
     durationMs: Math.max(0, result.duration),
     retries: result.retry,
     error: toError(result.error),
-    steps: toSteps(result.steps),
+    steps: toSteps(result.steps, expectedByStep(test)),
     metrics,
     artifacts,
   };
