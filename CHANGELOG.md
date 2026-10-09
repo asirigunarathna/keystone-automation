@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-10-09
+
+Non-functional (M3). Core API 1.7.0, web module 1.4.0.
+
 ### Added
 
 - UI objects from screen definitions, scans and healing (#258, #110, #111): web module 1.4.0 adds screen definitions (`*.screen.json`), `screenElement`/`readyElement`, `checkScreen`, `scanScreen`, `diffScans` and `uiImpact`; `npm run ui -- gen|scan|heal` generates objects with hand-written wrappers (generation gap), records and diffs live baselines with impacted code and tests (`reports/ui-scan.md`), and applies healing proposals. Generated objects heal a broken primary through a unique fallback at page-ready, marked amber with a proposal in `reports/heal-proposals.json`. `BasePage.readyIndicator` is now an abstract accessor (fields still implement it). Demo `TodoPage` and proving-ground Juice Shop home are generated.
