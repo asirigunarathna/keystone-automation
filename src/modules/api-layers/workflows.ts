@@ -107,7 +107,7 @@ export function defineApiWorkflows(
   const chains = workflowChains(spec.operations).filter(
     (c) => !include || include.test(c.at(-1)!.create.path),
   );
-  const tags = ['@regression', '@layer:L4', ...(domain ? [`@domain:${domain}`] : [])];
+  const tags = ['@regression', '@layer:L4', '@technique:use-case', ...(domain ? [`@domain:${domain}`] : [])];
 
   test.describe(`${name} API workflows`, () => {
     for (const chain of chains) {

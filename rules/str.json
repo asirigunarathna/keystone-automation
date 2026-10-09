@@ -136,6 +136,10 @@
         {
           "kind": "check",
           "ref": "profile plan check, ks init --strict (#381)"
+        },
+        {
+          "kind": "check",
+          "ref": "test design check: @risk traced to cases (#383)"
         }
       ],
       "sources": [
