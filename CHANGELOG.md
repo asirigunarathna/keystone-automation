@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- KPI calculator (#391): `npm run kpis` (`npx keystone kpis`) computes pass rate, flaky rate, feedback time, requirement coverage, risk coverage (risk scores of domains whose cases all passed), escaped and open defects by severity, defect detection percentage, phase containment, review effectiveness, rejection and reopen rates, defect age and the find/fix trend, from run results, history, `defects.json` and the profile plan; writes `reports/kpis.md` and `reports/kpis.json` beside the plan's targets. 18 of 37 catalogue KPIs are now built; delivery, operations, code-level and engagement KPIs follow in #396.
+
 - Defect records (#384): `npm run defects` (`npx keystone defects`) checks `defects.json` or a mapped tracker export for one lifecycle with owners and reasons (DEF-006), separate severity and priority (DEF-007), and root cause, phases and a blameless review link for escaped high or critical defects (DEF-008); writes `reports/defects.md`, `--strict` fails on findings. Issue bundles add suggested severity, triage priority, phase found and a starter defect record. See `docs/defects.md`.
 
 - Profile planning data (#381): `profile.json` takes an optional `plan` (lifecycle, QA operating model, approaches, risk register, entry criteria, exit criteria as KPI targets, ISO/IEC 25010:2023 decisions, platforms, roles, KPIs, estimation). `TEST-STRATEGY.md` renders it with a **Planning gaps** section per rule, and `ks init --strict` fails while a `must` rule's data is missing. 13 rules gain this check as automated enforcement; manual-only `must` rules drop from 18 to 15. The proving ground and the example profile carry complete plans.

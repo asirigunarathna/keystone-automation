@@ -53,6 +53,7 @@ const CLI_TOOLS = [
   'failures',
   'known-failures',
   'defects',
+  'kpis',
   'import-results',
   'platform',
   'ui',

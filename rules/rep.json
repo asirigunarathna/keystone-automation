@@ -82,6 +82,10 @@
         {
           "kind": "check",
           "ref": "traceability matrix (#104)"
+        },
+        {
+          "kind": "check",
+          "ref": "KPI calculator, npm run kpis (#391)"
         }
       ],
       "sources": [
@@ -104,6 +108,10 @@
         {
           "kind": "check",
           "ref": "run trends (#61)"
+        },
+        {
+          "kind": "check",
+          "ref": "KPI calculator, npm run kpis (#391)"
         }
       ],
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and metrics"],
@@ -142,6 +150,10 @@
         {
           "kind": "check",
           "ref": "profile plan check, ks init --strict (#381)"
+        },
+        {
+          "kind": "check",
+          "ref": "KPI calculator, npm run kpis (#391)"
         }
       ],
       "sources": [

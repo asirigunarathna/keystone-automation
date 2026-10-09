@@ -1,8 +1,10 @@
 # QA KPI catalogue
 
-Generated from `catalogue/kpis.json` by `npm run rules:doc`; edit the JSON, not this file. 37 KPIs in 8 families; Keystone computes 8 today, the rest are planned on the cards named.
+Generated from `catalogue/kpis.json` by `npm run rules:doc`; edit the JSON, not this file. 37 KPIs in 8 families; Keystone computes 18 today, the rest are planned on the cards named.
 
-Each KPI answers one question and measures at least one rule ([rule base](rules.md)). Engagements pick a balanced set (REP-009), set targets and owners, and review them at every release. Targets are starting points to tune per client.
+Each KPI answers one question and measures at least one rule ([rule base](rules.md)). Engagements pick a balanced set (REP-009) in the profile plan, set targets and owners, and review them at every release. Targets are starting points to tune per client.
+
+`npm run kpis -- --client <name>` (`npx keystone kpis`) computes the built KPIs from run results, run history, defect records (`defects.json`, [defect records](defects.md)) and the profile plan, and writes `reports/kpis.md` with each value beside its target.
 
 ## Product quality
 
@@ -12,7 +14,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** defects found in production per release, by severity
 - **Better:** lower · **Starting target:** no critical; high trending down
-- **Data:** defect-tracker · **Keystone:** planned — #391
+- **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
 - **Measures rules:** DEF-008, FUN-008, REP-004
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics; ISO/IEC 25023
 
@@ -22,7 +24,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** confirmed defects / size (KLOC, function points or delivered stories), per component
 - **Better:** lower
-- **Data:** defect-tracker · **Keystone:** planned — #391
+- **Data:** defect-tracker · **Keystone:** planned — #396
 - **Measures rules:** REP-007, STR-007
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics; Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles (defect clustering); ISO/IEC 25023
 
@@ -32,7 +34,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** open confirmed defects at the release candidate, by severity
 - **Better:** lower · **Starting target:** no critical or high without an accepted risk
-- **Data:** defect-tracker · **Keystone:** planned — #384
+- **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
 - **Measures rules:** DEF-007, STR-008
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — exit criteria
 
@@ -74,7 +76,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** requirements with a passing tagged test / requirements in scope
 - **Better:** higher · **Starting target:** 100% of must requirements
-- **Data:** run-history · **Keystone:** built — traceability matrix (#104), npm run gate
+- **Data:** run-history · **Keystone:** built — traceability matrix (#104), npm run gate; npm run kpis (#391)
 - **Measures rules:** REQ-005, STR-016
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring; ISO/IEC/IEEE 29119-3
 
@@ -84,7 +86,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** sum of risk scores whose mitigation tests passed / total risk score
 - **Better:** higher · **Starting target:** 100% of high risks
-- **Data:** profile · **Keystone:** planned — #381
+- **Data:** profile · **Keystone:** built — npm run kpis (#391)
 - **Measures rules:** REP-006, STR-001
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing; Advanced Software Testing Vol. 1, Test Analyst (Black) — risk-based testing
 
@@ -94,7 +96,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** executed / planned and passed / planned cases per cycle
 - **Better:** higher
-- **Data:** run-history · **Keystone:** planned — #391
+- **Data:** run-history · **Keystone:** planned — #396
 - **Measures rules:** STR-008
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control
 
@@ -114,7 +116,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** changed decisions (branches) exercised by tests / changed decisions
 - **Better:** higher · **Starting target:** 80% decision coverage, raised by risk
-- **Data:** ci · **Keystone:** planned — #391
+- **Data:** ci · **Keystone:** planned — #396
 - **Measures rules:** LAY-006, LAY-010
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing; Software Testing Foundations (Spillner, Linz, Schaefer) — white-box techniques
 
@@ -124,7 +126,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** declared platforms with a passing run / declared platforms
 - **Better:** higher · **Starting target:** 100%
-- **Data:** profile · **Keystone:** planned — #381
+- **Data:** profile · **Keystone:** planned — #396
 - **Measures rules:** NFR-010
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability
 
@@ -136,7 +138,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** defects found before release / (found before + found in production within 90 days)
 - **Better:** higher · **Starting target:** 90% or better, tuned by risk
-- **Data:** defect-tracker · **Keystone:** planned — #391
+- **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
 - **Measures rules:** DEF-008, REP-009
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics
 
@@ -146,7 +148,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** defects found in the phase they were introduced / defects introduced in that phase
 - **Better:** higher
-- **Data:** defect-tracker · **Keystone:** planned — #384
+- **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
 - **Measures rules:** DEF-008, REQ-006
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect management; IEEE 1044
 
@@ -156,7 +158,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** defects found by reviews / defects found before release
 - **Better:** higher
-- **Data:** defect-tracker · **Keystone:** planned — #384
+- **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
 - **Measures rules:** REQ-006
 - **Sources:** ISO/IEC 20246; Software Testing Foundations (Spillner, Linz, Schaefer) — reviews
 
@@ -166,7 +168,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** reports rejected as not a defect or duplicate / all reports
 - **Better:** lower · **Starting target:** 10% or less
-- **Data:** defect-tracker · **Keystone:** planned — #384
+- **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
 - **Measures rules:** DEF-004
 - **Sources:** Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management
 
@@ -176,7 +178,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** killed mutants / viable mutants, on critical components
 - **Better:** higher
-- **Data:** ci · **Keystone:** planned — #391
+- **Data:** ci · **Keystone:** planned — #396
 - **Measures rules:** TQA-001
 - **Sources:** Jia and Harman, mutation testing survey (2011)
 
@@ -188,7 +190,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** new versus closed defects per period, by severity
 - **Better:** target · **Starting target:** closure at or above arrival in the final cycles
-- **Data:** defect-tracker · **Keystone:** planned — #391
+- **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
 - **Measures rules:** STR-008
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control
 
@@ -198,7 +200,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** mean days open, by severity
 - **Better:** lower
-- **Data:** defect-tracker · **Keystone:** planned — #391
+- **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
 - **Measures rules:** DEF-006
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics
 
@@ -208,7 +210,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** defects reopened after confirmation / defects closed
 - **Better:** lower · **Starting target:** 5% or less
-- **Data:** defect-tracker · **Keystone:** planned — #391
+- **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
 - **Measures rules:** FUN-006
 - **Sources:** Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management
 
@@ -230,7 +232,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** passed / executed cases per trigger
 - **Better:** higher
-- **Data:** run-history · **Keystone:** built — npm run trends
+- **Data:** run-history · **Keystone:** built — npm run trends; npm run kpis (#391)
 - **Measures rules:** FUN-002
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring
 
@@ -240,7 +242,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** cases that passed only on retry / executed cases, over recent runs
 - **Better:** lower · **Starting target:** 2% or less
-- **Data:** run-history · **Keystone:** built — npm run trends, npm run gate --max-flaky-rate
+- **Data:** run-history · **Keystone:** built — npm run trends, npm run gate --max-flaky-rate; npm run kpis (#391)
 - **Measures rules:** EXE-004
 - **Sources:** Google Testing Blog, flaky tests
 
@@ -250,7 +252,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** duration from push to test verdict, per pipeline stage
 - **Better:** lower · **Starting target:** commit stage 10 minutes or less
-- **Data:** run-history · **Keystone:** built — npm run trends (run duration)
+- **Data:** run-history · **Keystone:** built — npm run trends (run duration); npm run kpis (#391)
 - **Measures rules:** EXE-003, LAY-009
 - **Sources:** Continuous Delivery (Humble, Farley); DORA, Accelerate State of DevOps
 
@@ -260,7 +262,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** days each @quarantine test has been excluded
 - **Better:** lower · **Starting target:** 14 days or less
-- **Data:** run-history · **Keystone:** planned — #391
+- **Data:** run-history · **Keystone:** planned — #396
 - **Measures rules:** DEF-002, EXE-004
 - **Sources:** Keystone AGENTS.md quarantine rule
 
@@ -270,7 +272,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** test changes that repair existing tests / all test changes
 - **Better:** lower
-- **Data:** ci · **Keystone:** planned — #391
+- **Data:** ci · **Keystone:** planned — #396
 - **Measures rules:** AUT-001, TQA-007
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation
 
@@ -282,7 +284,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** production deployments per period
 - **Better:** higher
-- **Data:** ci · **Keystone:** planned — #391
+- **Data:** ci · **Keystone:** planned — #396
 - **Measures rules:** REP-010
 - **Sources:** DORA, Accelerate State of DevOps
 
@@ -292,7 +294,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** median time from commit to production deployment
 - **Better:** lower
-- **Data:** ci · **Keystone:** planned — #391
+- **Data:** ci · **Keystone:** planned — #396
 - **Measures rules:** REP-010
 - **Sources:** DORA, Accelerate State of DevOps
 
@@ -302,7 +304,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** deployments that need remediation / deployments
 - **Better:** lower
-- **Data:** ci · **Keystone:** planned — #391
+- **Data:** ci · **Keystone:** planned — #396
 - **Measures rules:** FUN-007, REP-010
 - **Sources:** DORA, Accelerate State of DevOps
 
@@ -312,7 +314,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** median time from a failed deployment to recovery
 - **Better:** lower
-- **Data:** production · **Keystone:** planned — #391
+- **Data:** production · **Keystone:** planned — #396
 - **Measures rules:** NFR-009, REP-010
 - **Sources:** DORA, Accelerate State of DevOps
 
@@ -322,7 +324,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** unplanned deployments made to fix production issues / deployments
 - **Better:** lower
-- **Data:** ci · **Keystone:** planned — #391
+- **Data:** ci · **Keystone:** planned — #396
 - **Measures rules:** REP-010
 - **Sources:** DORA, Accelerate State of DevOps
 
@@ -334,7 +336,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** SLO windows met / SLO windows, with error budget remaining
 - **Better:** higher · **Starting target:** error budget not exhausted
-- **Data:** production · **Keystone:** planned — #391
+- **Data:** production · **Keystone:** planned — #396
 - **Measures rules:** STR-005
 - **Sources:** Google SRE, service level objectives
 
@@ -344,7 +346,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** mean time from failure start to detection
 - **Better:** lower
-- **Data:** production · **Keystone:** planned — #391
+- **Data:** production · **Keystone:** planned — #396
 - **Measures rules:** STR-005
 - **Sources:** Google SRE, monitoring
 
@@ -354,7 +356,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** production defects first reported by customers / production defects
 - **Better:** lower
-- **Data:** defect-tracker · **Keystone:** planned — #391
+- **Data:** defect-tracker · **Keystone:** planned — #396
 - **Measures rules:** LAY-008
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics
 
@@ -366,7 +368,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** (prevention + appraisal) costs against (internal + external failure) costs
 - **Better:** target · **Starting target:** failure costs falling faster than appraisal costs rise
-- **Data:** engagement · **Keystone:** planned — #391
+- **Data:** engagement · **Keystone:** planned — #396
 - **Measures rules:** REP-008
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — business value of testing
 
@@ -376,7 +378,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** (actual effort − estimated effort) / estimated effort
 - **Better:** target · **Starting target:** within ±15%
-- **Data:** engagement · **Keystone:** planned — #391
+- **Data:** engagement · **Keystone:** planned — #396
 - **Measures rules:** DEL-006
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — estimation
 
