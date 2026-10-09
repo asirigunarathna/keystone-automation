@@ -73,6 +73,8 @@ export default class AgentSummaryReporter implements Reporter {
       l.red += red;
       l.amber += amber;
     }
+    for (const a of test.annotations.filter((x) => x.type === 'security' && x.description))
+      if (this.perf.length < this.limits.maxFailures) this.perf.push(`security: ${a.description!}`);
     for (const a of test.annotations.filter((x) => x.type === 'perf' && x.description))
       if (this.perf.length < this.limits.maxFailures) this.perf.push(a.description!);
     for (const a of test.annotations.filter((x) => x.type === 'known-failure')) {
@@ -247,7 +249,7 @@ function toMarkdown(s: {
         .join(' · ')}`,
     );
   }
-  if (s.perf.length) lines.push('', 'Performance:', ...s.perf.map((p) => `- ${p}`));
+  if (s.perf.length) lines.push('', 'Performance and security:', ...s.perf.map((p) => `- ${p}`));
   const lensNames = Object.keys(s.lenses).sort();
   if (lensNames.length) {
     lines.push(

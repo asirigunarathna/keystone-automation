@@ -250,3 +250,23 @@ test(
 - Budgets: p95, p99, error rate and minimum throughput, as metrics in the results model; over budget fails the case. k6 thresholds in the script also fail it.
 - Runner: a local `k6` binary when installed, otherwise the pinned `grafana/k6` image on the container runtime; `localhost` URLs are reached through the host gateway.
 - Load cases run one at a time (`perf` project) and never in PR checks; smoke at `pre-stage` and `stage`, load profiles on a schedule or before releases, against an environment sized for it.
+
+## Security baseline as a case
+
+The `security` module runs an OWASP ZAP baseline (spider for a bounded time, then passive rules only; no attacks, so it is safe on shared environments) as an ordinary case:
+
+```ts
+test(
+  'shop has no high-risk findings in the ZAP baseline',
+  { tag: ['@regression', '@domain:shopping'] },
+  async ({ security }) => {
+    const alerts = await security.baseline(); // client web base URL; failOn from config (default high)
+    expect(alerts.filter((a) => a.risk === 'high')).toEqual([]);
+  },
+);
+```
+
+- Findings at or above `failOn` fail the case with ZAP's remediation; lower ones are amber; counts per risk are metrics; the JSON and HTML reports are attached.
+- Accepted risks live in `modules.security.accepted` with plugin id, reason, reviewer and expiry; an expired acceptance counts again.
+- Runs in the pinned `zaproxy/zap-stable` image (about 3.6 GB on disk; remove with `docker image rm zaproxy/zap-stable:<tag>` when not needed). Never in PR checks: at `pre-stage`, `stage` and nightly.
+- A baseline is the floor, not a security test strategy: authorization and injection cases are written per domain from the spec, and active scans or penetration tests are separate, approved activities.

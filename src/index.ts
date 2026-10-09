@@ -11,6 +11,7 @@ import { test as dataTest } from './modules/data';
 import { test as perfTest } from './modules/perf';
 import { test as renderTest } from './modules/render';
 import { test as responsiveTest } from './modules/responsive';
+import { test as securityTest } from './modules/security';
 import { test as visualTest } from './modules/visual';
 import { test as webTest } from './modules/web';
 import { guardKnownFailures } from './runner/known-failures';
@@ -27,6 +28,7 @@ export const test = guardKnownFailures(
       perfTest,
       renderTest,
       responsiveTest,
+      securityTest,
       visualTest,
       webTest,
     ),
@@ -46,5 +48,6 @@ export * from './modules/data';
 export * from './modules/perf';
 export * from './modules/render';
 export * from './modules/responsive';
+export * from './modules/security';
 export * from './modules/visual';
 export * from './modules/web';
