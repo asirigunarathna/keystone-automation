@@ -30,6 +30,15 @@ if (hasModule('web')) {
     if (scan) projects.push({ ...scan, name: 'ui-scan', metadata: { module: 'web' } });
   }
 }
+if (hasModule('mobile')) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { mobileProjects } = require('./src/modules/mobile') as typeof import('./src/modules/mobile');
+  if (
+    (config.modules.mobile as { enabled?: boolean } | undefined)?.enabled !== false &&
+    config.modules.mobile
+  )
+    projects.push(...mobileProjects(config, { testDir: clientDir }));
+}
 if (config.api) {
   projects.push({
     name: 'api',

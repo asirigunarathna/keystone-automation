@@ -270,3 +270,15 @@ test(
 - Accepted risks live in `modules.security.accepted` with plugin id, reason, reviewer and expiry; an expired acceptance counts again.
 - Runs in the pinned `zaproxy/zap-stable` image (about 3.6 GB on disk; remove with `docker image rm zaproxy/zap-stable:<tag>` when not needed). Never in PR checks: at `pre-stage`, `stage` and nightly.
 - A baseline is the floor, not a security test strategy: authorization and injection cases are written per domain from the spec, and active scans or penetration tests are separate, approved activities.
+
+## Mobile web on device profiles
+
+The `mobile` module (ADR 0013) runs the client's existing web journeys on phone and tablet emulation; no new tests:
+
+```ts
+modules: { mobile: { devices: ['Pixel 7', 'iPhone 15'], tags: ['@smoke'], engine: 'chromium' } },
+```
+
+- One project per device (`mobile-pixel-7`, …), running `tests/web` cases with the chosen tags; lenses (render, a11y, responsive, visual) run on each profile too.
+- Emulation covers viewport, touch, user agent and pixel ratio. It is not real-device coverage: project names say `mobile-`, and Safari rendering needs `engine: 'webkit'` or a device cloud.
+- Native and hybrid apps (Appium 2 + WebdriverIO) follow once a device runtime is chosen (#27, ADR 0013).

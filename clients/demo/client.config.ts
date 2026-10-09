@@ -5,7 +5,10 @@ export default defineClientConfig({
   defaults: {
     web: { baseUrl: 'https://demo.playwright.dev/todomvc/' },
     api: { baseUrl: 'https://jsonplaceholder.typicode.com' },
-    modules: { web: { pageReadyBudgetMs: 5_000 } },
+    modules: {
+      web: { pageReadyBudgetMs: 5_000 },
+      mobile: { devices: ['Pixel 7', 'iPhone 15'], tags: ['@smoke'] },
+    },
     adapters: { 'github-actions': {}, 'json-results': {} },
     // One journey, many results (#74): render and responsive are enforced; a11y reports while the
     // public demo site's contrast issue is out of our control.
