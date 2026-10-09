@@ -28,6 +28,8 @@ export default class AgentSummaryReporter implements Reporter {
   private readonly layers: Record<string, { passed: number; failed: number; skipped: number }> = {};
   private readonly amber: string[] = [];
   private readonly known: string[] = [];
+  /** One line per load case (perf module). */
+  private readonly perf: string[] = [];
   /** Lens → pages inspected and findings (#74). */
   private readonly lenses: Record<string, { pages: number; red: number; amber: number; enforced: boolean }> =
     {};
@@ -71,6 +73,8 @@ export default class AgentSummaryReporter implements Reporter {
       l.red += red;
       l.amber += amber;
     }
+    for (const a of test.annotations.filter((x) => x.type === 'perf' && x.description))
+      if (this.perf.length < this.limits.maxFailures) this.perf.push(a.description!);
     for (const a of test.annotations.filter((x) => x.type === 'known-failure')) {
       if (this.known.length < this.limits.maxFailures)
         this.known.push(`${test.titlePath().slice(3).join(' › ')} — ${a.description}`);
@@ -106,6 +110,7 @@ export default class AgentSummaryReporter implements Reporter {
       amber: this.amber,
       knownFailures: this.known,
       lenses: this.lenses,
+      perf: this.perf,
       requirements: [...this.requirements].map(([id, cases]) => ({
         id,
         status: cases.some((c) => c.outcome === 'unexpected')
@@ -218,6 +223,7 @@ function toMarkdown(s: {
   amber: string[];
   knownFailures: string[];
   lenses: Record<string, { pages: number; red: number; amber: number; enforced: boolean }>;
+  perf: string[];
   requirements: { id: string; status: string; cases: number }[];
 }): string {
   const { passed, failed, flaky, skipped } = s.counts;
@@ -241,6 +247,7 @@ function toMarkdown(s: {
         .join(' · ')}`,
     );
   }
+  if (s.perf.length) lines.push('', 'Performance:', ...s.perf.map((p) => `- ${p}`));
   const lensNames = Object.keys(s.lenses).sort();
   if (lensNames.length) {
     lines.push(

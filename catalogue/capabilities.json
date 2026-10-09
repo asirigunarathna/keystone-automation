@@ -85,7 +85,7 @@
       "name": "Load and performance",
       "testTypes": ["load", "stress", "soak", "spike"],
       "level": "System",
-      "defaultTool": "k6",
+      "defaultTool": "k6 (ADR 0012)",
       "alternatives": [
         {
           "tool": "jmeter",
@@ -98,10 +98,14 @@
         {
           "tool": "locust",
           "when": "Python teams"
+        },
+        {
+          "tool": "artillery",
+          "when": "existing Artillery suites"
         }
       ],
       "module": "perf",
-      "status": "planned",
+      "status": "built",
       "card": "#24"
     },
     {

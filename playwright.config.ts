@@ -34,6 +34,17 @@ if (config.api) {
   });
 }
 
+if (hasModule('perf') && config.api) {
+  // Load cases run one at a time, so one load test never skews another's numbers (ADR 0012).
+  projects.push({
+    name: 'perf',
+    testDir: clientDir,
+    testMatch: '**/tests/perf/**/*.spec.ts',
+    fullyParallel: false,
+    metadata: { module: 'perf' },
+  });
+}
+
 const lean = config.sustainability;
 const capture = { off: 'off', 'on-failure': 'retain-on-failure', always: 'on' } as const;
 const runQuarantined = process.env.RUN_QUARANTINE === 'true';
