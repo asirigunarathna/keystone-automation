@@ -23,6 +23,8 @@ export const TAG_PREFIXES = {
   req: /^[A-Za-z][A-Za-z0-9._-]*$/,
   /** Test case id for traceability: `@tc:TC-310`. */
   tc: /^[A-Za-z][A-Za-z0-9._-]*$/,
+  /** API operation the case exercises (OpenAPI operationId): `@op:getPetById` (#75). */
+  op: /^[A-Za-z][A-Za-z0-9._-]*$/,
 } as const satisfies Record<string, RegExp>;
 
 export type TagPrefix = keyof typeof TAG_PREFIXES;

@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-10-08
+- Amended 2026-10-09: `@op:<operationId>` added (additive) so API tests declare the operations they exercise (#75)
 
 ## Context
 
@@ -18,7 +19,7 @@ Clients need smoke, sanity, feature, regression and end-to-end runs, API layers 
 | Control      | `@quarantine`                                                 | Excluded from gates (sustainability)                |
 | Layer        | `@layer:L0` … `@layer:L4`                                     | At most one                                         |
 | Domain       | `@domain:<name>`                                              | At most one; matches `domains/<name>` in the client |
-| Traceability | `@req:<id>`, `@tc:<id>`                                       | Any number                                          |
+| Traceability | `@req:<id>`, `@tc:<id>`, `@op:<operationId>`                  | Any number                                          |
 
 - Names are kebab-case (`feature`, `domain`); ids start with a letter and may use letters, digits, `.`, `_`, `-`.
 - Every client test runs through a guard composed into `@framework` (`src/runner/tag-guard.ts`): a case with an unknown, malformed or missing suite tag fails before its body runs, naming each problem (`TAG_INVALID`). Framework self-tests are not guarded.

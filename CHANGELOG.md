@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Contract-change impact (#75): `@op:<operationId>` tag (ADR 0009 amended, additive); `npm run api:impact` diffs two OpenAPI versions (operations, parameters, required fields, response codes and fields) into breaking vs additive changes mapped to the tests that declare each operation; `npm run api:preflight` fails fast on stale operation keys. Proving-ground PetClinic tests declare their operations.
+
 - Core 1.6.0: known-failures registry (`clients/<client>/known-failures.json`: case, envs, bug, reason, reviewer, expiry) applied to every client test by `@framework` — registered cases run as expected failures, so a fixed defect turns red with a clear message; the summary lists known failures; `npm run known-failures -- --client <name>` writes disabled candidates from run history. Proving ground enables Petstore L2 with its two upstream defects registered; `docs/known-failures.md`.
 
 - Module `api-layers` 1.0.0 (experimental): `defineApiLayers(test, { name })` declares L0 stability, L1 coverage and L2 contract cases for every OpenAPI operation at run time — spec cached by hash under `.cache/openapi/`, deterministic request samples with per-run unique fields, method-aware classification (writes only with `allowWrites`), Ajv contract checks (red: 5xx, undocumented status, schema drift, non-JSON bodies declared as JSON; amber: spec gaps), L0 stability modes (auto/discovery/guard/sweep). Run summary shows results per API layer and amber findings. Proving ground runs Petstore L0–L1; `docs/api-layers.md`.
