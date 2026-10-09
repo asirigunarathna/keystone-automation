@@ -141,6 +141,62 @@ export function blockedBy(number, blocker) {
   );
 }
 
+const slug = (t) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .split('-')
+    .slice(0, 5)
+    .join('-');
+const BUILDS = /module|adapter|generator|runner/;
+const kindOf = (labels) =>
+  labels.some((l) => BUILDS.test(l))
+    ? 'feat'
+    : labels.includes('type:docs')
+      ? 'docs'
+      : labels.some((l) => /type:(job|infra|config)/.test(l))
+        ? 'ci'
+        : 'feat';
+
+/** The delivery-ticket row for a card: its branch, merge target and release (#205). */
+export function deliveryRow(number, { title, labels, milestone }) {
+  const release = milestone?.match(/\((\d+\.\d+\.\d+)\)/)?.[1] ?? 'unscheduled';
+  return `| #${number} | \`${kindOf(labels)}/${number}-${slug(title)}\` | dev (squash) | ${release} | |`;
+}
+
+/** Adds a row to a delivery ticket body before its "Done when" line; unchanged if the card is listed. */
+export function withDeliveryRow(body, number, row) {
+  if (body.includes(`| #${number} |`)) return body;
+  return body.includes('\n\n**Done when:**')
+    ? body.replace('\n\n**Done when:**', `\n${row}\n\n**Done when:**`)
+    : `${body}\n${row}`;
+}
+
+export function syncPlan(number, parent, { title, labels, milestone }) {
+  const synced = [];
+  const kids = JSON.parse(gh('api', `repos/${board.repo}/issues/${parent}/sub_issues`));
+  const delivery = kids.find((k) => k.labels.some((l) => l.name === 'delivery'));
+  if (delivery) {
+    const body = gh('api', `repos/${board.repo}/issues/${delivery.number}`, '--jq', '.body');
+    const updated = withDeliveryRow(body, number, deliveryRow(number, { title, labels, milestone }));
+    if (updated !== body)
+      gh('api', '-X', 'PATCH', `repos/${board.repo}/issues/${delivery.number}`, '-f', `body=${updated}`);
+    blockedBy(delivery.number, number);
+    synced.push(`delivery #${delivery.number}`);
+  }
+  if (milestone && milestone !== 'Backlog') {
+    const releases = JSON.parse(
+      gh('api', `repos/${board.repo}/issues?labels=release&state=open&per_page=50`),
+    ).filter((i) => i.milestone?.title === milestone);
+    for (const r of releases) {
+      blockedBy(r.number, number);
+      synced.push(`release #${r.number}`);
+    }
+  }
+  return synced;
+}
+
 export function setStatus(number, status) {
   const card = cardItem(number);
   if (!card) return undefined;

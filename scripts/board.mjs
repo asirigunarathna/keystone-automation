@@ -28,6 +28,7 @@ import {
   root,
   setField,
   setStatus,
+  syncPlan,
 } from './lib/board.mjs';
 
 const fail = (msg) => {
@@ -99,12 +100,16 @@ function card(f) {
   if (f.priority) setField(itemId, 'priority', f.priority);
   if (f.size) setField(itemId, 'size', f.size);
   if (f.parent) attachChild(Number(f.parent), number);
+  const synced =
+    f.parent && !f.tech
+      ? syncPlan(Number(f.parent), number, { title: f.title, labels, milestone: f.milestone })
+      : [];
   for (const b of String(f['blocked-by'] ?? '')
     .split(',')
     .filter((x) => x && x !== 'true'))
     blockedBy(number, Number(b));
   if (status === 'Done') gh('issue', 'close', url, '--reason', 'completed');
-  console.log(`${url} · ${status} · ${f.track}`);
+  console.log(`${url} · ${status} · ${f.track}${synced.length ? ` · synced ${synced.join(', ')}` : ''}`);
 }
 
 const [command, ...rest] = process.argv.slice(2);
