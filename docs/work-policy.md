@@ -111,6 +111,15 @@ Each milestone is a release ticket under **WS-R · Releases**, blocked by every 
 
 Status moves itself ([board-sync](../.github/workflows/board-sync.yml)): branch or commit naming a card → In Progress; PR with `Closes #n` → In Review; merge → Done; close as not planned → removed. Only **Hold** is set by hand: `npm run board -- status <n> Hold`.
 
+## Session handoff card
+
+Every working session keeps one **handoff card** in the backlog (label it in the title: "Next session: …"), so work resumes cleanly even when a session ends without notice:
+
+- Create it when the session starts substantial work (or reuse the open one), status Not Started, milestone of the current work.
+- **Update it after every merged pull request**: what was built (cards and PRs), what is in progress, decisions needed from the owner, and the next steps in order. A session that ends abruptly loses at most one change of context.
+- When the owner says "next session", "close" or similar, finalise it: the summary, the decisions to discuss, the first card to pick up.
+- The next session starts by reading the handoff card (after `npm run roadmap`), discusses it with the owner, then closes it as Done once its decisions are recorded on their cards.
+
 ## End-of-session reconciliation
 
 Before a working session ends (owner, agent or both), reconcile every card it touched with the final agreement (#213):
