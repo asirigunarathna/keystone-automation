@@ -551,7 +551,10 @@ if (repoDir) {
   const vars = {
     CLIENT: p.client,
     KEYSTONE_VERSION: ip.version,
-    RUNTIME: opt('runtime') ?? `^${ip.version}`,
+    // The library under its registry name, aliased so client code always imports @keystone/runtime.
+    RUNTIME: opt('runtime') ?? `npm:${ip.keystoneRuntime.package}@^${ip.version}`,
+    SCOPE: ip.keystoneRuntime.scope,
+    REGISTRY: ip.keystoneRuntime.registry,
     // Exactly the Playwright Keystone was built and tested with: reproducible client runs.
     PLAYWRIGHT: createRequire(import.meta.url)('@playwright/test/package.json').version,
     TYPESCRIPT: ip.devDependencies.typescript,
@@ -562,7 +565,11 @@ if (repoDir) {
       /\{\{(\w+)\}\}/g,
       (_, k) => vars[k] ?? `{{${k}}}`,
     );
-    writeOnce(path.join(repoDir, f === 'gitignore' ? '.gitignore' : f), text, created);
+    writeOnce(
+      path.join(repoDir, f === 'gitignore' ? '.gitignore' : f === 'npmrc' ? '.npmrc' : f),
+      text,
+      created,
+    );
   }
 }
 

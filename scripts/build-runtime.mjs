@@ -25,7 +25,9 @@ const deps = (names) =>
       .map((n) => [n, pkg.dependencies?.[n] ?? pkg.devDependencies?.[n]]),
   );
 const manifest = {
-  name: '@keystone/runtime',
+  // Published under the registry's scope (#58); clients import it as @keystone/runtime via an npm alias.
+  name: pkg.keystoneRuntime?.package ?? '@keystone/runtime',
+  publishConfig: pkg.keystoneRuntime ? { registry: pkg.keystoneRuntime.registry } : undefined,
   version: pkg.version,
   description: 'Keystone test automation library: core, modules, adapters and runner (ADR 0015).',
   license: 'SEE LICENSE IN LICENSE',

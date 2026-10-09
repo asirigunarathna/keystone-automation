@@ -161,6 +161,8 @@ test.describe('framework generator (#295)', () => {
       fs.existsSync(path.join(repo, 'domains/checkout/tests/web/pay-with-a-saved-card.scaffold.ts')),
     ).toBe(true);
     expect(fs.existsSync(path.join(repo, 'src'))).toBe(false);
+    // The registry token comes from the environment, never the repository (#58).
+    expect(fs.readFileSync(path.join(repo, '.npmrc'), 'utf8')).toContain('${KEYSTONE_PACKAGES_TOKEN}');
   });
 
   test('is idempotent and never overwrites hand-written files', () => {
