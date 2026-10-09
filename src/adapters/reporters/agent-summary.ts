@@ -248,7 +248,7 @@ function toMarkdown(s: {
       `Lenses: ${lensNames
         .map((n) => {
           const l = s.lenses[n]!;
-          const red = `${l.red} red${l.enforced ? '' : ' (report only)'}`;
+          const red = `${l.red} red${l.enforced || !l.red ? '' : ' (report only)'}`;
           return `${n} ${l.pages} page${l.pages === 1 ? '' : 's'} (${l.red || l.amber ? `${red}, ${l.amber} amber` : 'clean'})`;
         })
         .join(' · ')}`,

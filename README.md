@@ -21,14 +21,14 @@ Keystone separates what never changes (the core contract) from what evolves (cap
 
 Keystone's **target** is tool-flexible: any client stack, any test type, chosen per engagement. Its **current** implementation runs on Playwright + TypeScript.
 
-| Built                                                                                                                                   | Status       |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Stable core: config, module lifecycle, results model, ports, run lifecycle, tag taxonomy, run policy, known failures, QA/QE rule base   | core 1.7.0   |
-| Modules: `web` (UI, locators, page-ready metric), `api` (typed client, contracts, timings, redacted evidence)                           | stable       |
-| Modules: `api-layers` (L0–L2 from OpenAPI), `auth-session` (sign in once per role); lenses `render`, `a11y`, `responsive` over journeys | experimental |
-| Framework generator (profile → client framework + test strategy), client export, proving ground                                         | built        |
-| Local-first execution (OrbStack/Docker/Podman), run CLI, pre-push gate, MCP server for agents                                           | built        |
-| Traceability (requirement → case → step, expected vs actual), flaky detection, test-quality and locator lint, PII check                 | built        |
+| Built                                                                                                                                             | Status       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Stable core: config, module lifecycle, results model, ports, run lifecycle, tag taxonomy, run policy, known failures, QA/QE rule base             | core 1.7.0   |
+| Modules: `web` (UI, locators, page-ready metric), `api` (typed client, contracts, timings, redacted evidence)                                     | stable       |
+| Modules: `api-layers` (L0–L2 from OpenAPI), `auth-session` (sign in once per role); lenses `render`, `a11y`, `responsive`, `visual` over journeys | experimental |
+| Framework generator (profile → client framework + test strategy), client export, proving ground                                                   | built        |
+| Local-first execution (OrbStack/Docker/Podman), run CLI, pre-push gate, MCP server for agents                                                     | built        |
+| Traceability (requirement → case → step, expected vs actual), flaky detection, test-quality and locator lint, PII check                           | built        |
 
 Planned and tracked on the [board](https://github.com/users/asirigunarathna/projects/1): non-functional lenses (performance, render, accessibility, visual, security), mobile, Cypress/Selenium runner bridges and results import, notifiers, more CI and secrets adapters, packaging. Until a capability is built, the generated `TEST-STRATEGY.md` lists it as a gap with its card.
 

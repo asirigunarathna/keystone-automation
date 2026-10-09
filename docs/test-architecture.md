@@ -194,11 +194,12 @@ Playwright with TypeScript is the default. A client on Cypress or Selenium keeps
 
 A lens is a non-functional check that runs over the functional journeys you already have, on every page a journey opens (`openPage`). No separate suites, no duplicated tests (#74).
 
-| Lens         | Module       | Checks                                                                                    | Red                | Amber               |
-| ------------ | ------------ | ----------------------------------------------------------------------------------------- | ------------------ | ------------------- |
-| `render`     | `render`     | TTFB, FCP, LCP, CLS per page as metrics with budgets (defaults 800 ms, 1.8 s, 2.5 s, 0.1) | metric over budget | —                   |
-| `a11y`       | `a11y`       | axe-core, WCAG 2.0/2.1 A and AA                                                           | critical, serious  | moderate, minor     |
-| `responsive` | `responsive` | viewport matrix (375, 768, 1440 px): horizontal scroll, controls pushed off-screen        | horizontal scroll  | off-screen controls |
+| Lens         | Module       | Checks                                                                                                             | Red                                                    | Amber                       |
+| ------------ | ------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | --------------------------- |
+| `render`     | `render`     | TTFB, FCP, LCP, CLS per page as metrics with budgets (defaults 800 ms, 1.8 s, 2.5 s, 0.1)                          | metric over budget                                     | —                           |
+| `a11y`       | `a11y`       | axe-core, WCAG 2.0/2.1 A and AA                                                                                    | critical, serious                                      | moderate, minor             |
+| `responsive` | `responsive` | viewport matrix (375, 768, 1440 px): horizontal scroll, controls pushed off-screen                                 | horizontal scroll                                      | off-screen controls         |
+| `visual`     | `visual`     | page screenshot at page-ready vs its reviewed baseline (`clients/<client>/visual/<platform>-<project>/<Page>.png`) | over `maxDiffPixelRatio` (1%) changed, or size changed | baseline created or updated |
 
 Turn lenses on in the client config; red findings fail the journey only when the lens is enforced:
 
@@ -211,3 +212,5 @@ lenses: {
 ```
 
 For a one-off look without changing config: `KEYSTONE_LENSES=a11y,render npm run test:web` (report mode). The summary shows one line per lens (`Lenses: a11y 4 pages (2 red (report only), 1 amber) · render 4 pages (clean)`), findings appear as amber or failures, and render values land in the results model as metrics. Start in report mode, fix or register the baseline, then enforce. Automated accessibility rules cover part of WCAG only; manual audits remain part of the strategy.
+
+**Visual baselines** are part of the client workspace and reviewed like code. A missing baseline is created on first run (amber: review and commit it); after an intended UI change, refresh with `KEYSTONE_VISUAL_UPDATE=1` and review the diff in the pull request. Fonts and rendering differ between operating systems, so baselines are kept per platform; record and compare them on one target, normally the container (`npm run ks -- run --target container`), which is Linux everywhere. Mask dynamic regions with `options.mask` (selectors); a failure attaches expected, actual and diff images.

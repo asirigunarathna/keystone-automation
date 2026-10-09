@@ -154,7 +154,7 @@ function clientConfig(p, facts) {
   const fallback = web ? `    web: { baseUrl: 'https://example.invalid/' },\n` : '';
   const apiFallback = api ? `    api: { baseUrl: 'https://example.invalid/' },\n` : '';
   // Lenses over journeys (#74): wanted and built, report-only until the baseline is clean (then enforce).
-  const LENS_FOR = { render: 'render', accessibility: 'a11y', responsive: 'responsive' };
+  const LENS_FOR = { render: 'render', accessibility: 'a11y', responsive: 'responsive', visual: 'visual' };
   const lenses = web
     ? Object.entries(LENS_FOR)
         .filter(

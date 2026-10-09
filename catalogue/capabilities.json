@@ -155,7 +155,7 @@
       "name": "Visual regression",
       "testTypes": ["visual"],
       "level": "UI lens",
-      "defaultTool": "Playwright screenshots",
+      "defaultTool": "Keystone visual lens (Playwright screenshots, pixel diff)",
       "alternatives": [
         {
           "tool": "applitools",
@@ -171,7 +171,7 @@
         }
       ],
       "module": "visual",
-      "status": "planned",
+      "status": "built",
       "card": "#44",
       "needsFacts": ["ui"]
     },
