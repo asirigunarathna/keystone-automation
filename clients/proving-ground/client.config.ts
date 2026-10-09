@@ -7,7 +7,7 @@ export default defineClientConfig({
     web: { baseUrl: 'https://example.invalid/' },
     api: { baseUrl: 'https://example.invalid/' },
     modules: { web: { pageReadyBudgetMs: 4000 }, api: { requestBudgetMs: 1500, maxCapturedExchanges: 5 } },
-    adapters: { 'json-results': {}, 'github-actions': {} },
+    adapters: { 'json-results': {}, 'issue-bundle': {}, 'github-actions': {} },
     runPolicy: { main: { tags: ['@smoke'], target: 'cloud' } },
   },
   environments: {
