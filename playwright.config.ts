@@ -45,6 +45,18 @@ if (hasModule('perf') && config.api) {
   });
 }
 
+if (hasModule('security') && (config.web || config.api)) {
+  // Security baselines run one at a time: each spiders the target for a bounded time.
+  projects.push({
+    name: 'security',
+    testDir: clientDir,
+    testMatch: '**/tests/security/**/*.spec.ts',
+    fullyParallel: false,
+    timeout: 10 * 60_000,
+    metadata: { module: 'security' },
+  });
+}
+
 const lean = config.sustainability;
 const capture = { off: 'off', 'on-failure': 'retain-on-failure', always: 'on' } as const;
 const runQuarantined = process.env.RUN_QUARANTINE === 'true';

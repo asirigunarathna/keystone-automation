@@ -219,6 +219,25 @@ test('${j}', { tag: [${tags.map((t) => `'${t}'`).join(', ')}, '@domain:${d.name}
         );
       }
     }
+    const secCap = caps.find((c) => c.key === 'security');
+    const firstWeb = p.domains.find((x) =>
+      x.systems.some((n) => p.systems.find((s) => s.name === n)?.kind === 'web'),
+    );
+    if (d === firstWeb && p.wants.includes('security') && usesKeystone(secCap, p.constraints.existingTools)) {
+      // One passive ZAP baseline per web front end (#45); deeper security tests are written per domain.
+      writeOnce(
+        path.join(base, 'tests/security', 'baseline.scaffold.ts'),
+        `// Scaffold (not run): rename to baseline.spec.ts; agree failOn and any accepted risks (with expiry) first.
+import { expect, test } from '@framework';
+
+test('${d.name} has no high-risk findings in the ZAP baseline', { tag: ['@regression', '@domain:${d.name}'] }, async ({ security }) => {
+  const alerts = await security.baseline();
+  expect(alerts.filter((a) => a.risk === 'high')).toEqual([]);
+});
+`,
+        created,
+      );
+    }
     const perfCap = caps.find((c) => c.key === 'performance');
     if (
       kinds.has('api') &&

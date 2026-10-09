@@ -45,8 +45,13 @@ test.describe('framework generator (#295)', () => {
       'api-layers',
       'data',
       'render',
+      'security',
       'web',
     ]);
+    // One passive security baseline per web front end (#45).
+    expect(fs.existsSync(path.join(client, 'domains/checkout/tests/security/baseline.scaffold.ts'))).toBe(
+      true,
+    );
     // Wanted lenses are on in report mode (#74).
     expect(fs.readFileSync(path.join(client, 'client.config.ts'), 'utf8')).toContain(
       'lenses: { render: {}, a11y: {} }',

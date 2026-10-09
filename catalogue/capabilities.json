@@ -184,7 +184,7 @@
       "name": "Security (DAST, authorization, injection)",
       "testTypes": ["security"],
       "level": "System",
-      "defaultTool": "OWASP ZAP + spec-driven auth/injection tests",
+      "defaultTool": "OWASP ZAP baseline (passive) as a case; spec-driven authorization and injection tests per domain",
       "alternatives": [
         {
           "tool": "burp",
@@ -192,7 +192,7 @@
         }
       ],
       "module": "security",
-      "status": "planned",
+      "status": "built",
       "card": "#45"
     },
     {
