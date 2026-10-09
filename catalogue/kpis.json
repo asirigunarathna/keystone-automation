@@ -10,8 +10,8 @@
       "target": "no critical; high trending down",
       "source": "defect-tracker",
       "keystone": {
-        "status": "planned",
-        "ref": "#391"
+        "status": "built",
+        "ref": "npm run kpis (#391)"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics", "ISO/IEC 25023"]
     },
@@ -25,7 +25,7 @@
       "source": "defect-tracker",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": [
         "Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics",
@@ -43,8 +43,8 @@
       "target": "no critical or high without an accepted risk",
       "source": "defect-tracker",
       "keystone": {
-        "status": "planned",
-        "ref": "#384"
+        "status": "built",
+        "ref": "npm run kpis (#391)"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — exit criteria"]
     },
@@ -111,7 +111,7 @@
       "source": "run-history",
       "keystone": {
         "status": "built",
-        "ref": "traceability matrix (#104), npm run gate"
+        "ref": "traceability matrix (#104), npm run gate; npm run kpis (#391)"
       },
       "sources": [
         "Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring",
@@ -128,8 +128,8 @@
       "target": "100% of high risks",
       "source": "profile",
       "keystone": {
-        "status": "planned",
-        "ref": "#381"
+        "status": "built",
+        "ref": "npm run kpis (#391)"
       },
       "sources": [
         "Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing",
@@ -146,7 +146,7 @@
       "source": "run-history",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control"]
     },
@@ -177,7 +177,7 @@
       "source": "ci",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": [
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing",
@@ -195,7 +195,7 @@
       "source": "profile",
       "keystone": {
         "status": "planned",
-        "ref": "#381"
+        "ref": "#396"
       },
       "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability"]
     },
@@ -209,8 +209,8 @@
       "target": "90% or better, tuned by risk",
       "source": "defect-tracker",
       "keystone": {
-        "status": "planned",
-        "ref": "#391"
+        "status": "built",
+        "ref": "npm run kpis (#391)"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics"]
     },
@@ -223,8 +223,8 @@
       "better": "higher",
       "source": "defect-tracker",
       "keystone": {
-        "status": "planned",
-        "ref": "#384"
+        "status": "built",
+        "ref": "npm run kpis (#391)"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management", "IEEE 1044"]
     },
@@ -237,8 +237,8 @@
       "better": "higher",
       "source": "defect-tracker",
       "keystone": {
-        "status": "planned",
-        "ref": "#384"
+        "status": "built",
+        "ref": "npm run kpis (#391)"
       },
       "sources": ["ISO/IEC 20246", "Software Testing Foundations (Spillner, Linz, Schaefer) — reviews"]
     },
@@ -252,8 +252,8 @@
       "target": "10% or less",
       "source": "defect-tracker",
       "keystone": {
-        "status": "planned",
-        "ref": "#384"
+        "status": "built",
+        "ref": "npm run kpis (#391)"
       },
       "sources": ["Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management"]
     },
@@ -267,7 +267,7 @@
       "source": "ci",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["Jia and Harman, mutation testing survey (2011)"]
     },
@@ -281,8 +281,8 @@
       "target": "closure at or above arrival in the final cycles",
       "source": "defect-tracker",
       "keystone": {
-        "status": "planned",
-        "ref": "#391"
+        "status": "built",
+        "ref": "npm run kpis (#391)"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control"]
     },
@@ -295,8 +295,8 @@
       "better": "lower",
       "source": "defect-tracker",
       "keystone": {
-        "status": "planned",
-        "ref": "#391"
+        "status": "built",
+        "ref": "npm run kpis (#391)"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics"]
     },
@@ -310,8 +310,8 @@
       "target": "5% or less",
       "source": "defect-tracker",
       "keystone": {
-        "status": "planned",
-        "ref": "#391"
+        "status": "built",
+        "ref": "npm run kpis (#391)"
       },
       "sources": ["Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management"]
     },
@@ -340,7 +340,7 @@
       "source": "run-history",
       "keystone": {
         "status": "built",
-        "ref": "npm run trends"
+        "ref": "npm run trends; npm run kpis (#391)"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring"]
     },
@@ -355,7 +355,7 @@
       "source": "run-history",
       "keystone": {
         "status": "built",
-        "ref": "npm run trends, npm run gate --max-flaky-rate"
+        "ref": "npm run trends, npm run gate --max-flaky-rate; npm run kpis (#391)"
       },
       "sources": ["Google Testing Blog, flaky tests"]
     },
@@ -370,7 +370,7 @@
       "source": "run-history",
       "keystone": {
         "status": "built",
-        "ref": "npm run trends (run duration)"
+        "ref": "npm run trends (run duration); npm run kpis (#391)"
       },
       "sources": ["Continuous Delivery (Humble, Farley)", "DORA, Accelerate State of DevOps"]
     },
@@ -385,7 +385,7 @@
       "source": "run-history",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["Keystone AGENTS.md quarantine rule"]
     },
@@ -399,7 +399,7 @@
       "source": "ci",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": [
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation"
@@ -415,7 +415,7 @@
       "source": "ci",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["DORA, Accelerate State of DevOps"]
     },
@@ -429,7 +429,7 @@
       "source": "ci",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["DORA, Accelerate State of DevOps"]
     },
@@ -443,7 +443,7 @@
       "source": "ci",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["DORA, Accelerate State of DevOps"]
     },
@@ -457,7 +457,7 @@
       "source": "production",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["DORA, Accelerate State of DevOps"]
     },
@@ -471,7 +471,7 @@
       "source": "ci",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["DORA, Accelerate State of DevOps"]
     },
@@ -486,7 +486,7 @@
       "source": "production",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["Google SRE, service level objectives"]
     },
@@ -500,7 +500,7 @@
       "source": "production",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["Google SRE, monitoring"]
     },
@@ -514,7 +514,7 @@
       "source": "defect-tracker",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics"]
     },
@@ -529,7 +529,7 @@
       "source": "engagement",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — business value of testing"]
     },
@@ -544,7 +544,7 @@
       "source": "engagement",
       "keystone": {
         "status": "planned",
-        "ref": "#391"
+        "ref": "#396"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — estimation"]
     },

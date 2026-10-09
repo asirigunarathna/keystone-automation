@@ -1013,7 +1013,7 @@ Status and release reports show which risks are covered, partly covered or open,
 
 - **Why:** Pass counts say nothing about what could still go wrong.
 - **Applies:** always
-- **Enforced by:** gate — release quality gate (#276); check — traceability matrix (#104)
+- **Enforced by:** gate — release quality gate (#276); check — traceability matrix (#104); check — KPI calculator, npm run kpis (#391)
 - **Measured by:** [risk-coverage](kpis.md#risk-coverage)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test monitoring and control; Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing
 
@@ -1023,7 +1023,7 @@ Metrics come from the Keystone KPI catalogue and are chosen per goal (goal-quest
 
 - **Why:** Metrics without a decision become vanity reporting or invite gaming.
 - **Applies:** always
-- **Enforced by:** check — KPI catalogue: every KPI measures a rule (#390); check — run trends (#61)
+- **Enforced by:** check — KPI catalogue: every KPI measures a rule (#390); check — run trends (#61); check — KPI calculator, npm run kpis (#391)
 - **Measured by:** [defect-density](kpis.md#defect-density)
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and metrics
 
@@ -1043,7 +1043,7 @@ Each engagement tracks KPIs from every family in the Keystone catalogue that app
 
 - **Why:** A single metric is gamed or misread; a balanced set shows quality, speed and cost together.
 - **Applies:** always
-- **Enforced by:** check — KPI catalogue (#390); scaffold — quality goals in TEST-STRATEGY.md (#381); check — profile plan check, ks init --strict (#381)
+- **Enforced by:** check — KPI catalogue (#390); scaffold — quality goals in TEST-STRATEGY.md (#381); check — profile plan check, ks init --strict (#381); check — KPI calculator, npm run kpis (#391)
 - **Measured by:** [defect-detection-percentage](kpis.md#defect-detection-percentage)
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and metrics; ISO/IEC 25023; DORA, Accelerate State of DevOps
 
