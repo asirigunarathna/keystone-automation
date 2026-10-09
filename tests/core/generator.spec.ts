@@ -144,6 +144,25 @@ test.describe('framework generator (#295)', () => {
     );
   });
 
+  test('--repo generates a client framework repository on the Keystone library, without Keystone source (#363)', () => {
+    const repo = path.join(out, 'acme-test-automation');
+    const res = spawnSync('node', [script, '--profile', example, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status).toBe(0);
+    const pkg = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8'));
+    expect(pkg.devDependencies['@keystone/runtime']).toBe('^9.9.9');
+    expect(pkg.devDependencies['@playwright/test']).toMatch(/^\d+\.\d+\.\d+$/); // pinned exactly
+    expect(fs.readFileSync(path.join(repo, 'playwright.config.ts'), 'utf8')).toContain(
+      "from '@keystone/runtime/playwright'",
+    );
+    expect(fs.existsSync(path.join(repo, 'client.config.ts'))).toBe(true);
+    expect(
+      fs.existsSync(path.join(repo, 'domains/checkout/tests/web/pay-with-a-saved-card.scaffold.ts')),
+    ).toBe(true);
+    expect(fs.existsSync(path.join(repo, 'src'))).toBe(false);
+  });
+
   test('is idempotent and never overwrites hand-written files', () => {
     generate(example, out);
     const config = path.join(out, 'acme/client.config.ts');

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { CLIENTS_DIR, loadConfig, PROJECT_ROOT } from '../core';
+import { clientRoot, loadConfig, PROJECT_ROOT } from '../core';
 import {
   diffScans,
   readyElement,
@@ -17,7 +17,7 @@ import {
  * depend on the screen, and fails only when a required element no longer matches.
  */
 const config = loadConfig();
-const clientDir = path.join(CLIENTS_DIR, config.client);
+const clientDir = clientRoot(config.client);
 const update = process.env.KEYSTONE_UI_SCAN === 'update';
 const outDir = path.join(PROJECT_ROOT, 'reports', 'ui-scan');
 

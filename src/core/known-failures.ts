@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { FrameworkError } from './errors';
-import { CLIENTS_DIR } from './config/loader';
+import { clientRoot } from './config/loader';
 
 /**
  * Known-failures registry (#256, rule DEF-002): defects that break specific cases in specific
@@ -25,14 +25,14 @@ export const knownFailureSchema = z.strictObject({
 export const knownFailuresFileSchema = z.strictObject({ failures: z.array(knownFailureSchema).default([]) });
 export type KnownFailure = z.output<typeof knownFailureSchema>;
 
-/** Reads clients/<client>/known-failures.json; an absent file means no known failures. */
-export function loadKnownFailures(client: string, dir: string = CLIENTS_DIR): KnownFailure[] {
-  const file = path.join(dir, client, 'known-failures.json');
+/** Reads the client's known-failures.json; an absent file means no known failures. `dir` = a clients folder. */
+export function loadKnownFailures(client: string, dir?: string): KnownFailure[] {
+  const file = path.join(dir ? path.join(dir, client) : clientRoot(client), 'known-failures.json');
   if (!fs.existsSync(file)) return [];
   const parsed = knownFailuresFileSchema.safeParse(JSON.parse(fs.readFileSync(file, 'utf8')));
   if (!parsed.success) {
     throw new FrameworkError(
-      `Invalid ${path.relative(dir, file)}:\n${z.prettifyError(parsed.error)}`,
+      `Invalid ${path.relative(process.cwd(), file)}:\n${z.prettifyError(parsed.error)}`,
       'KNOWN_FAILURES_INVALID',
     );
   }

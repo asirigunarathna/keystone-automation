@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { FullResult, Reporter, TestCase, TestResult } from '@playwright/test/reporter';
-import { CLIENTS_DIR, classifyFailure, knownFix, loadConfig, loadFailureKb, PROJECT_ROOT } from '@core';
+import { clientRoot, classifyFailure, knownFix, loadConfig, loadFailureKb, PROJECT_ROOT } from '@core';
 
 interface Failure {
   title: string;
@@ -26,7 +26,7 @@ const ANSI = /\u001b\[[0-9;]*m/g;
  */
 export default class AgentSummaryReporter implements Reporter {
   private readonly limits = loadConfig().sustainability.agentSummary;
-  private readonly kb = loadFailureKb(path.join(CLIENTS_DIR, loadConfig().client, 'failure-kb.json'));
+  private readonly kb = loadFailureKb(path.join(clientRoot(loadConfig().client), 'failure-kb.json'));
   private readonly counts = { passed: 0, failed: 0, flaky: 0, skipped: 0 };
   /** Results per API layer (@layer:L0…L4) and amber findings (reported, not failing). */
   private readonly layers: Record<string, { passed: number; failed: number; skipped: number }> = {};

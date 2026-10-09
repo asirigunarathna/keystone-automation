@@ -8,3 +8,5 @@ docs/rules.md
 *.har
 # Pack templates hold {{placeholders}}; they are valid code only once rendered
 packs/templates/
+dist/
+.cache/
