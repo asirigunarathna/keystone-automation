@@ -17,7 +17,10 @@
           "ref": "engagement assessment (#76)"
         }
       ],
-      "sources": ["ISTQB Foundation 5.2"]
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — risk and testing",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing"
+      ]
     },
     {
       "id": "STR-002",
@@ -31,7 +34,10 @@
           "ref": "TEST-STRATEGY.md generated (#295)"
         }
       ],
-      "sources": ["ISO/IEC/IEEE 29119-3"]
+      "sources": [
+        "ISO/IEC/IEEE 29119-3",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test strategies and plans"
+      ]
     },
     {
       "id": "STR-003",
@@ -88,6 +94,117 @@
         "any": ["frequent-releases", "performance-critical"]
       },
       "sources": ["DORA"]
+    },
+    {
+      "id": "STR-006",
+      "level": "must",
+      "title": "Testing principles frame every plan",
+      "statement": "Plans assume the seven testing principles: testing shows the presence of defects, not their absence; exhaustive testing is impossible; test early; defects cluster; repeated tests lose their power; testing depends on context; a defect-free system can still fail its users.",
+      "rationale": "The principles explain why scope is risk-based, why suites are refreshed and why acceptance needs users; plans that ignore them overpromise.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md approach"
+        },
+        {
+          "kind": "review",
+          "ref": "strategy review"
+        }
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles"]
+    },
+    {
+      "id": "STR-007",
+      "level": "must",
+      "title": "Product risks are scored, owned and re-assessed",
+      "statement": "Each product risk has a likelihood and an impact score, an owner and a mitigation (test level, technique and depth); the register is re-assessed every release and whenever defects cluster.",
+      "rationale": "A scored, living register turns \"risk drives scope\" into a priority order and a test depth per area.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "risk matrix in TEST-STRATEGY.md (#295)"
+        },
+        {
+          "kind": "review",
+          "ref": "release readiness review"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — risk and testing",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — risk-based testing",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing"
+      ]
+    },
+    {
+      "id": "STR-008",
+      "level": "must",
+      "title": "Entry and exit criteria per level",
+      "statement": "Each test level and release states measurable entry criteria (build, environment and data ready) and exit criteria (risk and requirement coverage, open defects by severity, pass rate); starting and stopping are decided against them.",
+      "rationale": "Without criteria, when to start and stop testing is negotiated under deadline pressure instead of decided.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md quality goals"
+        },
+        {
+          "kind": "gate",
+          "ref": "release quality gate (#276)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test planning and estimation",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test planning"
+      ]
+    },
+    {
+      "id": "STR-009",
+      "level": "should",
+      "title": "The strategy blends named approaches",
+      "statement": "The strategy names its mix of approaches (analytical by risk or requirements, model-based, methodical with checklists, process-compliant, reactive and exploratory, consultative, regression-averse) and why each fits the context.",
+      "rationale": "No single approach suits a whole system; naming the mix makes the trade-offs reviewable.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md approach"
+        }
+      ],
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test strategies"]
+    },
+    {
+      "id": "STR-010",
+      "level": "should",
+      "title": "Test independence matches risk",
+      "statement": "The higher the risk, the more independent the tester is from the author: self-test for low risk, peer review or a separate tester for high risk, an independent team or external party where regulation requires it.",
+      "rationale": "Authors share their own blind spots; independence finds different defects but costs coordination, so it is applied where it pays.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "case review and PR review"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — independence of testing",
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test organisation",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test team organisation"
+      ]
+    },
+    {
+      "id": "STR-011",
+      "level": "should",
+      "title": "The test process improves from measurement",
+      "statement": "The test process is assessed periodically, against a reference model (TMMi, TPI NEXT) or analytically from metrics and retrospectives, and each improvement is planned, piloted and verified (IDEAL cycle).",
+      "rationale": "Improvement driven by evidence sticks; ad hoc change repeats old problems.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "engagement assessment (#76)"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/work-policy.md"
+        }
+      ],
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test process improvement"]
     }
   ]
 }

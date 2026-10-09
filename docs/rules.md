@@ -1,8 +1,10 @@
 # QA/QE rule base
 
-Generated from `rules/*.json` by `npm run rules:doc`; edit the JSON, not this file. 84 rules in 16 areas — must 59, should 23, may 2.
+Generated from `rules/*.json` by `npm run rules:doc`; edit the JSON, not this file. 125 rules in 16 areas — must 80, should 43, may 2.
 
 Each rule states when it applies (profile facts) and how Keystone enforces it. The framework generator selects the applicable rules for a client and writes them into that client's test strategy.
+
+**Automated:** 93 of 125 rules are enforced by lint, gate, check or scaffold; 32 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
 
 ## STR · Strategy and governance
 
@@ -13,7 +15,7 @@ Test scope, depth and order follow assessed business and technical risk, recorde
 - **Why:** Effort is finite; risk-based selection puts it where failure costs most.
 - **Applies:** always
 - **Enforced by:** scaffold — framework generator: risk per domain → matrix (#295); review — engagement assessment (#76)
-- **Sources:** ISTQB Foundation 5.2
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — risk and testing; Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing
 
 ### STR-002 — Written strategy per engagement (must)
 
@@ -22,7 +24,7 @@ Every client framework ships a test strategy that traces each test type, level, 
 - **Why:** Choices without reasons drift and cannot be defended to stakeholders.
 - **Applies:** always
 - **Enforced by:** scaffold — TEST-STRATEGY.md generated (#295)
-- **Sources:** ISO/IEC/IEEE 29119-3
+- **Sources:** ISO/IEC/IEEE 29119-3; Advanced Software Testing Vol. 2, Test Manager (Black) — test strategies and plans
 
 ### STR-003 — Quality goals are measurable (must)
 
@@ -50,6 +52,60 @@ Testing starts at requirements and continues in production through read-only mon
 - **Enforced by:** doc — test-architecture; scaffold — monitor trigger (#286)
 - **Sources:** DORA
 
+### STR-006 — Testing principles frame every plan (must)
+
+Plans assume the seven testing principles: testing shows the presence of defects, not their absence; exhaustive testing is impossible; test early; defects cluster; repeated tests lose their power; testing depends on context; a defect-free system can still fail its users.
+
+- **Why:** The principles explain why scope is risk-based, why suites are refreshed and why acceptance needs users; plans that ignore them overpromise.
+- **Applies:** always
+- **Enforced by:** doc — TEST-STRATEGY.md approach; review — strategy review
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles
+
+### STR-007 — Product risks are scored, owned and re-assessed (must)
+
+Each product risk has a likelihood and an impact score, an owner and a mitigation (test level, technique and depth); the register is re-assessed every release and whenever defects cluster.
+
+- **Why:** A scored, living register turns "risk drives scope" into a priority order and a test depth per area.
+- **Applies:** always
+- **Enforced by:** scaffold — risk matrix in TEST-STRATEGY.md (#295); review — release readiness review
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — risk and testing; Advanced Software Testing Vol. 1, Test Analyst (Black) — risk-based testing; Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing
+
+### STR-008 — Entry and exit criteria per level (must)
+
+Each test level and release states measurable entry criteria (build, environment and data ready) and exit criteria (risk and requirement coverage, open defects by severity, pass rate); starting and stopping are decided against them.
+
+- **Why:** Without criteria, when to start and stop testing is negotiated under deadline pressure instead of decided.
+- **Applies:** always
+- **Enforced by:** doc — TEST-STRATEGY.md quality goals; gate — release quality gate (#276)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test planning and estimation; Advanced Software Testing Vol. 2, Test Manager (Black) — test planning
+
+### STR-009 — The strategy blends named approaches (should)
+
+The strategy names its mix of approaches (analytical by risk or requirements, model-based, methodical with checklists, process-compliant, reactive and exploratory, consultative, regression-averse) and why each fits the context.
+
+- **Why:** No single approach suits a whole system; naming the mix makes the trade-offs reviewable.
+- **Applies:** always
+- **Enforced by:** doc — TEST-STRATEGY.md approach
+- **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test strategies
+
+### STR-010 — Test independence matches risk (should)
+
+The higher the risk, the more independent the tester is from the author: self-test for low risk, peer review or a separate tester for high risk, an independent team or external party where regulation requires it.
+
+- **Why:** Authors share their own blind spots; independence finds different defects but costs coordination, so it is applied where it pays.
+- **Applies:** always
+- **Enforced by:** review — case review and PR review
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — independence of testing; Software Testing Foundations (Spillner, Linz, Schaefer) — test organisation; Advanced Software Testing Vol. 2, Test Manager (Black) — test team organisation
+
+### STR-011 — The test process improves from measurement (should)
+
+The test process is assessed periodically, against a reference model (TMMi, TPI NEXT) or analytically from metrics and retrospectives, and each improvement is planned, piloted and verified (IDEAL cycle).
+
+- **Why:** Improvement driven by evidence sticks; ad hoc change repeats old problems.
+- **Applies:** always
+- **Enforced by:** review — engagement assessment (#76); doc — docs/work-policy.md
+- **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test process improvement
+
 ## REQ · Requirements and testability
 
 ### REQ-001 — Acceptance criteria are testable (must)
@@ -59,7 +115,7 @@ Every requirement in scope has acceptance criteria with an observable outcome an
 - **Why:** Untestable requirements produce untestable software and arguments.
 - **Applies:** always
 - **Enforced by:** review — testability review (#283)
-- **Sources:** ISTQB Foundation 1.4
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process
 
 ### REQ-002 — Requirements carry ids (must)
 
@@ -76,6 +132,7 @@ Observability, controllability, stable test ids and environment access are score
 - **Why:** Low testability caps automation value; fixing it early is cheaper than working around it.
 - **Applies:** always
 - **Enforced by:** review — assessment testability score (#76)
+- **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — maintainability
 
 ### REQ-004 — Ambiguity is raised, not guessed (should)
 
@@ -93,6 +150,24 @@ Each run reports which requirements passed, failed or were not tested.
 - **Applies:** always
 - **Enforced by:** check — traceability matrix (#104)
 
+### REQ-006 — The test basis is reviewed before it is built (must)
+
+Requirements, stories, designs and interface specifications are reviewed with checklists before implementation; review formality (informal, walkthrough, technical review, inspection) rises with risk.
+
+- **Why:** Defects found in the test basis are the cheapest to fix and prevent whole classes of failures.
+- **Applies:** always
+- **Enforced by:** review — testability review (#283); doc — TEST-STRATEGY.md approach
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — reviews; Advanced Software Testing Vol. 1, Test Analyst (Black) — reviews; Advanced Software Testing Vol. 2, Test Manager (Black) — reviews
+
+### REQ-007 — Test conditions precede test cases (should)
+
+Test analysis lists prioritised test conditions per requirement and risk before cases are designed; their level of detail follows the risk and the stability of the test basis.
+
+- **Why:** Conditions are the reviewable "what to test"; cases written without them drift into the "how" and hide gaps.
+- **Applies:** always
+- **Enforced by:** doc — test design guide (#288); review — case review
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process; Advanced Software Testing Vol. 1, Test Analyst (Black) — test analysis
+
 ## DES · Test design
 
 ### DES-001 — Use explicit design techniques (must)
@@ -102,7 +177,7 @@ Cases are derived with named techniques (equivalence classes, boundary values, d
 - **Why:** Technique-based design finds more defects with fewer cases and is reviewable.
 - **Applies:** always
 - **Enforced by:** doc — test design guide (#288); review — case review
-- **Sources:** ISTQB Foundation 4.2
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test design techniques; Advanced Software Testing Vol. 1, Test Analyst (Black) — test techniques
 
 ### DES-002 — Negative and boundary paths are covered (must)
 
@@ -111,6 +186,7 @@ Every input-bearing operation has negative and boundary cases, not only the happ
 - **Why:** Most defects live at edges and in error handling.
 - **Applies:** any of api, ui
 - **Enforced by:** scaffold — negative/boundary generation (#280)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — black-box techniques
 
 ### DES-003 — One case, many suites (must)
 
@@ -135,6 +211,52 @@ Time-boxed exploratory sessions with charters run on new or risky features and a
 - **Why:** Scripts confirm the known; exploration finds the unknown.
 - **Applies:** always
 - **Enforced by:** doc — exploratory sessions (#288)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — experience-based techniques; Advanced Software Testing Vol. 1, Test Analyst (Black) — experience-based techniques
+
+### DES-006 — Expected results come from an oracle (must)
+
+Every case takes its expected result from a source independent of the implementation (specification, model, reference calculation or a previously approved version); output captured from the system under test is never accepted as expected without review.
+
+- **Why:** A test that compares the system with itself can detect change but not wrongness.
+- **Applies:** always
+- **Enforced by:** lint — test-quality guard (#275); review — case and snapshot review
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process; Advanced Software Testing Vol. 1, Test Analyst (Black) — test oracles
+
+### DES-007 — Each technique states its coverage criterion (must)
+
+Each design technique names its coverage target (every valid and invalid partition, two- or three-value boundaries, every decision-table rule, all states and valid and invalid transitions, every use-case flow), and the target rises with risk.
+
+- **Why:** A technique without a coverage target cannot be reviewed or shown to be complete.
+- **Applies:** always
+- **Enforced by:** doc — test design guide (#288); review — case review
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — black-box techniques; Advanced Software Testing Vol. 1, Test Analyst (Black) — specification-based techniques
+
+### DES-008 — Combinations are sampled, not enumerated (must)
+
+Parameter, configuration and environment combinations are selected with pairwise or classification-tree techniques, and combinations known to be risky are added explicitly.
+
+- **Why:** Exhaustive testing is impossible, and most interaction defects involve two factors.
+- **Applies:** always
+- **Enforced by:** doc — test design guide (#288); review — case review
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles; Advanced Software Testing Vol. 1, Test Analyst (Black) — combinatorial techniques
+
+### DES-009 — Defect taxonomies guide experience-based tests (should)
+
+Error guessing and checklist-based testing draw on a written defect taxonomy and the system's own defect history, which are kept current from triage.
+
+- **Why:** Experience-based testing is strongest when the experience is written down and shared.
+- **Applies:** always
+- **Enforced by:** doc — test design guide (#288); check — failure knowledge base (#278)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — experience-based techniques; Advanced Software Testing Vol. 1, Test Analyst (Black) — defect-based and experience-based techniques
+
+### DES-010 — Techniques are combined by risk (should)
+
+High-risk areas get at least one specification-based and one experience-based technique, plus structural coverage where the code is in scope; low-risk areas may rely on one technique.
+
+- **Why:** Each family of techniques finds different defects; combining them is how depth follows risk.
+- **Applies:** always
+- **Enforced by:** review — case review
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — choosing techniques; Advanced Software Testing Vol. 1, Test Analyst (Black) — choosing techniques
 
 ## LAY · Test levels and layers
 
@@ -145,7 +267,7 @@ Each behaviour is tested at the cheapest level that can detect its failure; UI t
 - **Why:** Lower levels are faster, more stable and cheaper to maintain.
 - **Applies:** always
 - **Enforced by:** doc — test-architecture portfolio; review — case review
-- **Sources:** Test pyramid (Cohn)
+- **Sources:** Test pyramid (Cohn); Software Testing Foundations (Spillner, Linz, Schaefer) — test levels
 
 ### LAY-002 — API layers L0–L4 (must)
 
@@ -181,6 +303,33 @@ Published events have schemas and are asserted by consumers in tests.
 - **Enforced by:** scaffold — messaging module (#48)
 - **Sources:** AsyncAPI
 
+### LAY-006 — Structural coverage scales with criticality (should)
+
+Where code is in scope, component tests measure statement and decision coverage against risk-based thresholds; condition, MC/DC or multiple-condition coverage is used where a standard (DO-178C, ISO 26262, IEC 61508) or criticality requires it. Coverage finds gaps; it is not a quality goal on its own.
+
+- **Why:** Coverage shows what was not exercised; the criterion must match what a failure would cost.
+- **Applies:** always
+- **Enforced by:** doc — test-architecture portfolio; review — case review
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — white-box techniques; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing
+
+### LAY-007 — Integration is incremental (should)
+
+Integration follows a stated order (top-down, bottom-up, by business flow or by availability) using stubs and drivers; big-bang integration is avoided.
+
+- **Why:** Incremental integration localises interface defects; big-bang integration hides them.
+- **Applies:** any of api, microservices, events
+- **Enforced by:** scaffold — contract testing (#113), network control (#112)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test levels
+
+### LAY-008 — Acceptance involves the people who carry the risk (must)
+
+User, operational (backup, restore, recovery, maintenance), contractual and regulatory acceptance testing are planned with the business and operations owners, who make the acceptance decision.
+
+- **Why:** A system without known defects can still fail to meet its users’ needs; only the people carrying the risk can accept it.
+- **Applies:** always
+- **Enforced by:** doc — TEST-STRATEGY.md levels; review — release readiness review
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles; Software Testing Foundations (Spillner, Linz, Schaefer) — test levels
+
 ## FUN · Functional testing
 
 ### FUN-001 — Smoke proves deployability (must)
@@ -198,6 +347,7 @@ Regression runs fully at the QA gate and selectively (affected cases) earlier.
 - **Why:** Full runs everywhere waste time; selective runs everywhere miss risk.
 - **Applies:** always
 - **Enforced by:** gate — run policy stage/pre-stage (#80)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test types
 
 ### FUN-003 — Assertions check outcomes, not steps (must)
 
@@ -224,6 +374,42 @@ Mobile journeys run on representative devices or emulators, including network an
 - **Applies:** any of mobile
 - **Enforced by:** scaffold — mobile module (#27)
 
+### FUN-006 — Fixed defects are confirmed and guarded (must)
+
+Every fix is confirmation-tested with the original reproduction, and an automated regression test for it is added at the lowest effective level.
+
+- **Why:** Confirmation proves the fix; the regression test stops the defect from returning.
+- **Applies:** always
+- **Enforced by:** check — known-failures registry (#256); review — PR review
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test types
+
+### FUN-007 — Regression scope comes from impact analysis (must)
+
+Every change (feature, fix, migration, configuration, platform upgrade or retirement) is analysed for impact, and regression scope is selected from that analysis and the risk register.
+
+- **Why:** Maintenance changes break areas nobody touched; impact analysis decides how much to retest.
+- **Applies:** always
+- **Enforced by:** check — changed-test selection (test:changed); gate — run policy (#80)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — maintenance testing
+
+### FUN-008 — Suites are refreshed against the pesticide paradox (should)
+
+Each release reviews the regression suite: obsolete and redundant cases are retired, cases are added for escaped defects and new risks, and data and paths are varied.
+
+- **Why:** Repeating the same tests stops finding new defects, and an unpruned suite grows slower without growing stronger.
+- **Applies:** always
+- **Enforced by:** review — release retrospective; check — run trends (#61)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles
+
+### FUN-009 — Interoperability is verified on both sides (should)
+
+Data exchanged with other systems is checked for accuracy and completeness where it is received as well as where it is sent (formats, encodings, rounding, time zones).
+
+- **Why:** Defects hide in the translation between systems, which neither side tests alone.
+- **Applies:** any of api, microservices, events
+- **Enforced by:** scaffold — contract testing (#113), messaging module (#48)
+- **Sources:** Advanced Software Testing Vol. 1, Test Analyst (Black) — functional quality characteristics
+
 ## NFR · Non-functional testing
 
 ### NFR-001 — Performance budgets are explicit (must)
@@ -233,7 +419,7 @@ Response time and page-render budgets are defined per critical journey and measu
 - **Why:** Without budgets, regressions in speed go unnoticed until users complain.
 - **Applies:** any of performance-critical, ui
 - **Enforced by:** check — metrics with budgets (web/api modules); scaffold — perf module (#24)
-- **Sources:** Google Web Vitals
+- **Sources:** Google Web Vitals; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — performance efficiency
 
 ### NFR-002 — Accessibility is checked on every journey (must)
 
@@ -242,7 +428,7 @@ Automated accessibility checks run as a lens on UI journeys; critical issues fai
 - **Why:** Accessibility is a legal and moral requirement; automated checks catch the common half.
 - **Applies:** any of accessibility-required, ui
 - **Enforced by:** scaffold — a11y lens (#28)
-- **Sources:** WCAG 2.2 AA
+- **Sources:** WCAG 2.2 AA; Advanced Software Testing Vol. 1, Test Analyst (Black) — accessibility
 
 ### NFR-003 — Security baseline per release (must)
 
@@ -251,7 +437,7 @@ Each release candidate gets a dynamic security baseline and authorization tests 
 - **Why:** Common vulnerabilities are cheap to detect and expensive to ship.
 - **Applies:** any of api, ui
 - **Enforced by:** scaffold — security module (#45), BOLA/injection (#282)
-- **Sources:** OWASP Top 10
+- **Sources:** OWASP Top 10; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — security
 
 ### NFR-004 — Non-functional checks are lenses, not suites (should)
 
@@ -268,7 +454,7 @@ Critical journeys are checked under injected latency, errors and outages of depe
 - **Why:** Systems fail; graceful degradation must be proven.
 - **Applies:** any of microservices, performance-critical
 - **Enforced by:** scaffold — resilience testing (#115)
-- **Sources:** Release It! (Nygard)
+- **Sources:** Release It! (Nygard); Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — reliability
 
 ### NFR-006 — Compliance checks for regulated data (must)
 
@@ -278,6 +464,51 @@ Journeys handling regulated or personal data are checked for exposure, consent a
 - **Applies:** any of regulated, personal-data
 - **Enforced by:** scaffold — compliance checks (#287)
 - **Sources:** GDPR
+
+### NFR-007 — Every quality characteristic is decided (must)
+
+Each ISO 25010 characteristic (functional suitability, performance efficiency, compatibility, usability, reliability, security, maintainability, portability) is recorded as in scope with tests and targets, or out of scope with a reason.
+
+- **Why:** An untested characteristic should be a decision, not an omission.
+- **Applies:** always
+- **Enforced by:** scaffold — TEST-STRATEGY.md (#295); review — strategy review
+- **Sources:** ISO/IEC 25010; Advanced Software Testing Vol. 1, Test Analyst (Black) — quality characteristics; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — quality characteristics
+
+### NFR-008 — Load models follow operational profiles (must)
+
+Load, stress, scalability and endurance tests use workloads derived from production usage (transaction mix, volumes, peaks and growth), and each test type has its own pass criteria.
+
+- **Why:** Unrealistic load proves nothing about behaviour in production.
+- **Applies:** any of performance-critical
+- **Enforced by:** scaffold — perf module (#24)
+- **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — performance efficiency
+
+### NFR-009 — Recovery is rehearsed (should)
+
+Backup and restore, failover and disaster recovery are tested against recovery time and recovery point objectives, with fault injection where the architecture allows it.
+
+- **Why:** Recoverability is only known once it has been exercised.
+- **Applies:** any of regulated, microservices, performance-critical
+- **Enforced by:** scaffold — resilience testing (#115)
+- **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — reliability
+
+### NFR-010 — Supported platforms are declared and sampled (should)
+
+Supported browsers, devices, operating systems and versions are declared, and the test matrix samples them by usage share and risk; installation and upgrade paths are tested where software is installed.
+
+- **Why:** Compatibility and portability defects only appear on the platforms actually tested.
+- **Applies:** any of ui, mobile
+- **Enforced by:** doc — TEST-STRATEGY.md platforms; check — runner projects per platform
+- **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability
+
+### NFR-011 — Usability is evaluated with heuristics and users (should)
+
+Key journeys get a heuristic or checklist-based usability review, and high-impact journeys are tried by representative users; findings are logged as defects.
+
+- **Why:** Automation checks behaviour, not whether people can use it.
+- **Applies:** any of ui, mobile
+- **Enforced by:** review — usability review
+- **Sources:** Advanced Software Testing Vol. 1, Test Analyst (Black) — usability
 
 ## DAT · Test data and environments
 
@@ -388,6 +619,33 @@ Cross-client capabilities live in Keystone modules; client folders contain only 
 - **Applies:** always
 - **Enforced by:** lint — clients import @framework only
 
+### AUT-009 — Automate by return, not by habit (must)
+
+A case is automated when it is repeated, stable, deterministic to check and worth its maintenance; one-off, volatile or judgement-heavy checks stay manual or exploratory, with the reason recorded.
+
+- **Why:** Automation pays back only through repetition; automating everything multiplies maintenance.
+- **Applies:** always
+- **Enforced by:** review — case review; doc — test-architecture portfolio
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — tool benefits and risks; Advanced Software Testing Vol. 2, Test Manager (Black) — test tools; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation
+
+### AUT-010 — Data and actions are separated from scripts (should)
+
+Cases that share a flow are data-driven, and business actions are reusable keywords (framework steps), so analysts add cases without coding; recorded scripts are never kept as testware.
+
+- **Why:** Data-driven and keyword-driven designs cut maintenance and let domain experts contribute.
+- **Applies:** always
+- **Enforced by:** scaffold — test packs (#360); lint — layer rules
+- **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — keyword-driven and data-driven automation
+
+### AUT-011 — Tools are piloted before rollout (should)
+
+A new tool is selected against written criteria, piloted on a real scope with measured benefit and cost, then rolled out with training and usage guidelines.
+
+- **Why:** Most tool failures come from unrealistic expectations and missing process, not from the tool.
+- **Applies:** always
+- **Enforced by:** doc — technology catalogue selection criteria (#198)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — introducing a tool; Advanced Software Testing Vol. 2, Test Manager (Black) — test tools
+
 ## TQA · Test code quality
 
 ### TQA-001 — No hollow tests (must)
@@ -421,6 +679,7 @@ Test changes go through pull requests with format, lint, typecheck and review.
 - **Why:** Test code is code; unreviewed tests rot.
 - **Applies:** always
 - **Enforced by:** gate — pre-push gate, PR checks
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — reviews
 
 ### TQA-005 — Names state behaviour (should)
 
@@ -429,6 +688,24 @@ Test titles state the behaviour and expected outcome in domain language.
 - **Why:** Readable names make reports actionable for non-authors.
 - **Applies:** always
 - **Enforced by:** review — case review
+
+### TQA-006 — Static analysis runs before tests (must)
+
+Linting, type checking and static analysis (control flow, data-flow anomalies, complexity) run on every change before dynamic tests, and their findings block the merge.
+
+- **Why:** Static analysis finds defects without execution, earlier and cheaper than any test run.
+- **Applies:** always
+- **Enforced by:** lint — eslint and typecheck in npm run verify; gate — pre-push gate
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — static analysis; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — static analysis
+
+### TQA-007 — Test code stays simple (should)
+
+Test code has no branching logic, low complexity and no duplication; shared steps move into the framework, so a failing test is diagnosable by reading it.
+
+- **Why:** The maintainability of testware decides whether automation survives.
+- **Applies:** always
+- **Enforced by:** review — case review; lint — layer rules
+- **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — maintainability
 
 ## EXE · Execution and CI/CD
 
@@ -472,6 +749,24 @@ The same selection gives the same results locally, in containers and in CI, from
 - **Applies:** always
 - **Enforced by:** check — runner image pinned to lockfile (#219)
 
+### EXE-006 — Entry criteria are checked before a run (must)
+
+A run starts only after the build, environment health and test data are confirmed by smoke or health checks; otherwise it stops as blocked, not failed.
+
+- **Why:** Running against a broken environment wastes time and floods triage with false failures.
+- **Applies:** always
+- **Enforced by:** gate — smoke first in the run policy (#80)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test planning and estimation; Advanced Software Testing Vol. 2, Test Manager (Black) — test execution
+
+### EXE-007 — Every result identifies what was tested (must)
+
+Each run records the versions of the test object, the testware, the configuration and the environment, so any result can be reproduced and compared.
+
+- **Why:** Without configuration management, results can be neither trusted nor repeated.
+- **Applies:** always
+- **Enforced by:** check — results model (core)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — configuration management
+
 ## DEF · Defects and triage
 
 ### DEF-001 — Every failure carries evidence (must)
@@ -481,6 +776,7 @@ A failure includes expected vs actual, the step, the request/response or screens
 - **Why:** Evidence turns minutes of reproduction into seconds of reading.
 - **Applies:** always
 - **Enforced by:** check — failure evidence (api/web modules, #106)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — incident management
 
 ### DEF-002 — Known failures are registered, not ignored (must)
 
@@ -505,7 +801,7 @@ Filed defects include steps, environment, data, evidence bundle and requirement.
 - **Why:** Unreproducible defects bounce between teams.
 - **Applies:** always
 - **Enforced by:** scaffold — issue bundles (#29)
-- **Sources:** ISTQB Foundation 5.5
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — incident management; IEEE 1044
 
 ### DEF-005 — Recurring failures reuse known fixes (may)
 
@@ -514,6 +810,33 @@ Recurring failure signatures are matched to curated fixes.
 - **Why:** Teams stop solving the same problem twice.
 - **Applies:** always
 - **Enforced by:** check — failure knowledge base (#278)
+
+### DEF-006 — Defects follow one lifecycle (must)
+
+Defects move through defined states (new, open, deferred, rejected, fixed, confirmed, closed) with an owner in each state; rejecting or deferring a defect needs a reason.
+
+- **Why:** A shared lifecycle keeps status honest and measurable across teams.
+- **Applies:** always
+- **Enforced by:** doc — defect workflow in TEST-STRATEGY.md; scaffold — issue bundles (#29)
+- **Sources:** Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management; Advanced Software Testing Vol. 2, Test Manager (Black) — defect management; IEEE 1044
+
+### DEF-007 — Severity and priority are separate (must)
+
+Severity (impact on the system) is set by testing; priority (order of fixing) is set by the business in triage; both are recorded.
+
+- **Why:** Merging them hides either the business urgency or the technical impact.
+- **Applies:** always
+- **Enforced by:** review — defect triage
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — incident management; Advanced Software Testing Vol. 2, Test Manager (Black) — defect management
+
+### DEF-008 — Root cause and phase are recorded (should)
+
+Closed defects record their root cause, the phase where they were introduced and the phase where they were found; defect detection percentage and phase containment are reviewed per release.
+
+- **Why:** Root-cause data shows where prevention pays and where testing leaks.
+- **Applies:** always
+- **Enforced by:** check — failure classification (#277); review — release retrospective
+- **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect management; IEEE 1044
 
 ## REP · Reporting and metrics
 
@@ -548,6 +871,7 @@ Each release gets a go, conditional or no-go verdict with the risks and evidence
 - **Why:** Release decisions should rest on data, not optimism.
 - **Applies:** always
 - **Enforced by:** gate — release quality gate (#276)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test monitoring and control
 
 ### REP-005 — Report in the client's tools (should)
 
@@ -556,6 +880,33 @@ Results reach the client's chat, test management and dashboards through adapters
 - **Why:** Quality information is used where teams already work.
 - **Applies:** always
 - **Enforced by:** scaffold — notifiers (#30), test management (#117)
+
+### REP-006 — Reports show residual risk, not only counts (must)
+
+Status and release reports show which risks are covered, partly covered or open, with tests and defects mapped to them, so stakeholders decide on the residual risk.
+
+- **Why:** Pass counts say nothing about what could still go wrong.
+- **Applies:** always
+- **Enforced by:** gate — release quality gate (#276); check — traceability matrix (#104)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test monitoring and control; Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing
+
+### REP-007 — Every metric informs a decision (should)
+
+Metrics are chosen per goal (goal-question-metric) across product, process and project (coverage, defect density and trend, detection percentage, effort against plan), and each states the decision it informs.
+
+- **Why:** Metrics without a decision become vanity reporting or invite gaming.
+- **Applies:** always
+- **Enforced by:** doc — TEST-STRATEGY.md quality goals; check — run trends (#61)
+- **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and metrics
+
+### REP-008 — Report the cost of quality (should)
+
+Engagement reports express the value of testing as cost of quality: prevention and detection costs against the internal and external failure costs avoided.
+
+- **Why:** Testing is funded when its value is stated in business terms.
+- **Applies:** always
+- **Enforced by:** doc — engagement reports
+- **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — business value of testing
 
 ## DEL · Delivery and engagement
 
@@ -566,6 +917,7 @@ Every engagement starts with a scored assessment of the client's systems, risks,
 - **Why:** Building before understanding produces the wrong framework.
 - **Applies:** always
 - **Enforced by:** review — assessment (#76)
+- **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test process improvement
 
 ### DEL-002 — Augment before replacing (must)
 
@@ -599,6 +951,33 @@ Clients receive framework upgrades through framework-only exports without touchi
 - **Why:** Frozen frameworks rot; painful upgrades never happen.
 - **Applies:** always
 - **Enforced by:** check — --framework-only export
+
+### DEL-006 — Estimates are reasoned and calibrated (must)
+
+Test effort is estimated with at least two methods (work breakdown, metrics from past work, expert consensus such as Wideband Delphi), states its assumptions and is compared with actuals to calibrate the next estimate.
+
+- **Why:** A single-method estimate is a guess; calibration against actuals is what makes estimates trustworthy.
+- **Applies:** always
+- **Enforced by:** review — engagement assessment (#76)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test planning and estimation; Advanced Software Testing Vol. 2, Test Manager (Black) — estimation
+
+### DEL-007 — Test closure hands over knowledge (must)
+
+At each release and engagement end, testware is archived with its versions, open risks and defects are handed over, and lessons learned are recorded and fed into the next plan.
+
+- **Why:** Closure is where most test knowledge is lost.
+- **Applies:** always
+- **Enforced by:** doc — onboarding playbook (#62); check — versioned client deliveries (#364)
+- **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process; Advanced Software Testing Vol. 2, Test Manager (Black) — test closure
+
+### DEL-008 — Distributed testing has one plan (should)
+
+When testing is split across vendors, client teams or locations, responsibilities, entry and exit criteria, tooling and the defect workflow are agreed in one plan, with an explicit owner for each level.
+
+- **Why:** Gaps and overlaps between teams are where defects escape.
+- **Applies:** always
+- **Enforced by:** doc — TEST-STRATEGY.md roles
+- **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — distributed, outsourced and insourced testing
 
 ## SUS · Sustainability
 
@@ -725,3 +1104,40 @@ Turning AI off never breaks a run; every AI-assisted step has a deterministic pa
 - **Why:** Dependence on a model is fragility.
 - **Applies:** any of ai-enabled
 - **Enforced by:** review — ADR 0011
+
+## Automation backlog
+
+Rules enforced only by doc or review. Each needs a deterministic check; `must` rules first.
+
+- AIG-001 — Deterministic by default (must)
+- AIG-005 — Deterministic fallback (must)
+- AUT-009 — Automate by return, not by habit (must)
+- DEF-007 — Severity and priority are separate (must)
+- DEL-001 — Assess before building (must)
+- DEL-004 — Teams can own it after handover (must)
+- DEL-006 — Estimates are reasoned and calibrated (must)
+- DES-001 — Use explicit design techniques (must)
+- DES-007 — Each technique states its coverage criterion (must)
+- DES-008 — Combinations are sampled, not enumerated (must)
+- LAY-001 — Test at the lowest effective level (must)
+- LAY-008 — Acceptance involves the people who carry the risk (must)
+- REQ-001 — Acceptance criteria are testable (must)
+- REQ-006 — The test basis is reviewed before it is built (must)
+- SEC-005 — Least privilege for automation (must)
+- STR-006 — Testing principles frame every plan (must)
+- SUS-001 — Waste is a defect (must)
+- AUT-011 — Tools are piloted before rollout (should)
+- DEL-008 — Distributed testing has one plan (should)
+- DES-005 — Exploratory sessions complement scripts (may)
+- DES-010 — Techniques are combined by risk (should)
+- LAY-006 — Structural coverage scales with criticality (should)
+- NFR-004 — Non-functional checks are lenses, not suites (should)
+- NFR-011 — Usability is evaluated with heuristics and users (should)
+- REP-008 — Report the cost of quality (should)
+- REQ-003 — Testability of the system is assessed (should)
+- REQ-004 — Ambiguity is raised, not guessed (should)
+- REQ-007 — Test conditions precede test cases (should)
+- STR-009 — The strategy blends named approaches (should)
+- STR-010 — Test independence matches risk (should)
+- STR-011 — The test process improves from measurement (should)
+- TQA-005 — Names state behaviour (should)

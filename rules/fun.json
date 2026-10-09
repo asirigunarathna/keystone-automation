@@ -29,7 +29,8 @@
           "kind": "gate",
           "ref": "run policy stage/pre-stage (#80)"
         }
-      ]
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — test types"]
     },
     {
       "id": "FUN-003",
@@ -80,6 +81,79 @@
       "appliesWhen": {
         "any": ["mobile"]
       }
+    },
+    {
+      "id": "FUN-006",
+      "level": "must",
+      "title": "Fixed defects are confirmed and guarded",
+      "statement": "Every fix is confirmation-tested with the original reproduction, and an automated regression test for it is added at the lowest effective level.",
+      "rationale": "Confirmation proves the fix; the regression test stops the defect from returning.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "known-failures registry (#256)"
+        },
+        {
+          "kind": "review",
+          "ref": "PR review"
+        }
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — test types"]
+    },
+    {
+      "id": "FUN-007",
+      "level": "must",
+      "title": "Regression scope comes from impact analysis",
+      "statement": "Every change (feature, fix, migration, configuration, platform upgrade or retirement) is analysed for impact, and regression scope is selected from that analysis and the risk register.",
+      "rationale": "Maintenance changes break areas nobody touched; impact analysis decides how much to retest.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "changed-test selection (test:changed)"
+        },
+        {
+          "kind": "gate",
+          "ref": "run policy (#80)"
+        }
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — maintenance testing"]
+    },
+    {
+      "id": "FUN-008",
+      "level": "should",
+      "title": "Suites are refreshed against the pesticide paradox",
+      "statement": "Each release reviews the regression suite: obsolete and redundant cases are retired, cases are added for escaped defects and new risks, and data and paths are varied.",
+      "rationale": "Repeating the same tests stops finding new defects, and an unpruned suite grows slower without growing stronger.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "release retrospective"
+        },
+        {
+          "kind": "check",
+          "ref": "run trends (#61)"
+        }
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles"]
+    },
+    {
+      "id": "FUN-009",
+      "level": "should",
+      "title": "Interoperability is verified on both sides",
+      "statement": "Data exchanged with other systems is checked for accuracy and completeness where it is received as well as where it is sent (formats, encodings, rounding, time zones).",
+      "rationale": "Defects hide in the translation between systems, which neither side tests alone.",
+      "appliesWhen": {
+        "any": ["api", "microservices", "events"]
+      },
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "contract testing (#113), messaging module (#48)"
+        }
+      ],
+      "sources": [
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — functional quality characteristics"
+      ]
     }
   ]
 }

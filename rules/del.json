@@ -12,7 +12,8 @@
           "kind": "review",
           "ref": "assessment (#76)"
         }
-      ]
+      ],
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test process improvement"]
     },
     {
       "id": "DEL-002",
@@ -72,6 +73,60 @@
           "kind": "check",
           "ref": "--framework-only export"
         }
+      ]
+    },
+    {
+      "id": "DEL-006",
+      "level": "must",
+      "title": "Estimates are reasoned and calibrated",
+      "statement": "Test effort is estimated with at least two methods (work breakdown, metrics from past work, expert consensus such as Wideband Delphi), states its assumptions and is compared with actuals to calibrate the next estimate.",
+      "rationale": "A single-method estimate is a guess; calibration against actuals is what makes estimates trustworthy.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "engagement assessment (#76)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test planning and estimation",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — estimation"
+      ]
+    },
+    {
+      "id": "DEL-007",
+      "level": "must",
+      "title": "Test closure hands over knowledge",
+      "statement": "At each release and engagement end, testware is archived with its versions, open risks and defects are handed over, and lessons learned are recorded and fed into the next plan.",
+      "rationale": "Closure is where most test knowledge is lost.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "onboarding playbook (#62)"
+        },
+        {
+          "kind": "check",
+          "ref": "versioned client deliveries (#364)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test closure"
+      ]
+    },
+    {
+      "id": "DEL-008",
+      "level": "should",
+      "title": "Distributed testing has one plan",
+      "statement": "When testing is split across vendors, client teams or locations, responsibilities, entry and exit criteria, tooling and the defect workflow are agreed in one plan, with an explicit owner for each level.",
+      "rationale": "Gaps and overlaps between teams are where defects escape.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md roles"
+        }
+      ],
+      "sources": [
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — distributed, outsourced and insourced testing"
       ]
     }
   ]
