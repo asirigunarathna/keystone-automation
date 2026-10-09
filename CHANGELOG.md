@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-10-10
+
+Client ecosystem and QA engine (M5). Core API 1.13.0, api-layers module 1.1.0; CI adapters for Azure DevOps, GitLab and Jenkins; Slack and Teams notifiers; the QA rule engine (141 sourced rules, KPI catalogue, profile plan, defect, KPI, design and audit tools) and the client lint preset.
+
 ### Removed
 
 - `client:export` and client branches (#365, ADR 0015): clients receive a generated framework repository on `@keystone/runtime`; CI's export check is replaced by a client framework check (build and pack the library, generate a client repository, install, typecheck, run `npx keystone matrix`).
