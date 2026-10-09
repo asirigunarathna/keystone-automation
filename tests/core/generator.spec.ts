@@ -66,7 +66,9 @@ test.describe('framework generator (#295)', () => {
     expect(strategy).not.toContain('**AIG-002**'); // AI disabled in the profile
     expect(strategy).toMatch(/\| Load and performance \| System \| jmeter \| kept/);
     // Performance is built, but the client keeps JMeter: no k6 module or scaffolds, results via import.
-    expect(strategy).toMatch(/\| Load and performance \|.*\| client's tool; results via import \(#199\) \|/);
+    expect(strategy).toMatch(
+      /\| Load and performance \|.*\| client's tool; results via npm run import:results \|/,
+    );
     expect(fs.existsSync(path.join(out, 'acme/perf'))).toBe(false);
   });
 

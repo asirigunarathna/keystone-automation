@@ -282,3 +282,15 @@ modules: { mobile: { devices: ['Pixel 7', 'iPhone 15'], tags: ['@smoke'], engine
 - One project per device (`mobile-pixel-7`, …), running `tests/web` cases with the chosen tags; lenses (render, a11y, responsive, visual) run on each profile too.
 - Emulation covers viewport, touch, user agent and pixel ratio. It is not real-device coverage: project names say `mobile-`, and Safari rendering needs `engine: 'webkit'` or a device cloud.
 - Native and hybrid apps (Appium 2 + WebdriverIO) follow once a device runtime is chosen (#27, ADR 0013).
+
+## Results from other tools
+
+Tools a client keeps report through Keystone's summary instead of separate dashboards (#199):
+
+| Command                                                   | Source                                                                              |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `npm run import:results -- junit <file> --name cypress`   | Cypress, Selenium/WebdriverIO, JMeter, Newman, pytest, Jest (their JUnit reporters) |
+| `npm run import:results -- k6 <summary.json> --p95 800`   | k6 `--summary-export`                                                               |
+| `npm run import:results -- zap <zap.json> --fail-on high` | ZAP baseline JSON                                                                   |
+
+Run it after the Playwright run; cases land in `reports/imported/<name>.json` (results model) and the summary gains their counts, failures and an "Imported" line.
