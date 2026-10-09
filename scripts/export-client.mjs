@@ -86,6 +86,7 @@ const SHARED = [
   'scripts/setup-hooks.mjs',
   'scripts/sut.mjs',
   'scripts/test-trigger.mjs',
+  'scripts/trends.mjs',
   'src/core',
   'src/runner',
   'tests/core',
