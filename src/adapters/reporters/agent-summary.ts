@@ -23,6 +23,8 @@ export default class AgentSummaryReporter implements Reporter {
   private readonly limits = loadConfig().sustainability.agentSummary;
   private readonly counts = { passed: 0, failed: 0, flaky: 0, skipped: 0 };
   private readonly failures: Failure[] = [];
+  /** Failed and flaky cases of this run, for the run history (flaky detection, trends). */
+  private readonly unstable: { key: string; outcome: string }[] = [];
   private started = Date.now();
 
   onBegin(): void {
@@ -34,6 +36,10 @@ export default class AgentSummaryReporter implements Reporter {
     if (!isFinalAttempt && result.status !== 'skipped') return;
 
     const outcome = test.outcome();
+    if ((outcome === 'flaky' || outcome === 'unexpected') && this.unstable.length < MAX_UNSTABLE) {
+      const where = `${path.relative(PROJECT_ROOT, test.location.file)}:${test.location.line}`;
+      this.unstable.push({ key: `${where} ${test.titlePath().slice(3).join(' › ')}`, outcome });
+    }
     if (outcome === 'expected') this.counts.passed++;
     else if (outcome === 'flaky') this.counts.flaky++;
     else if (outcome === 'skipped') this.counts.skipped++;
@@ -58,6 +64,15 @@ export default class AgentSummaryReporter implements Reporter {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2));
     fs.writeFileSync(path.join(dir, 'summary.md'), toMarkdown(summary));
+    appendHistory(dir, {
+      at: new Date().toISOString(),
+      client,
+      env,
+      trigger: process.env.RUN_TRIGGER ?? null,
+      status: result.status,
+      counts: this.counts,
+      unstable: this.unstable,
+    });
   }
 
   private describe(test: TestCase, result: TestResult): Failure {
@@ -74,6 +89,17 @@ export default class AgentSummaryReporter implements Reporter {
       trace: trace && path.relative(PROJECT_ROOT, trace),
     };
   }
+}
+
+const MAX_UNSTABLE = 200;
+const MAX_HISTORY_RUNS = 200;
+
+/** One line per run in reports/history.jsonl, capped so local history stays small (SUS-002). */
+function appendHistory(dir: string, entry: object): void {
+  const file = path.join(dir, 'history.jsonl');
+  const previous = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean) : [];
+  const kept = [...previous, JSON.stringify(entry)].slice(-MAX_HISTORY_RUNS);
+  fs.writeFileSync(file, `${kept.join('\n')}\n`);
 }
 
 function toMarkdown(s: {
