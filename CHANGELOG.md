@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Test data policy (`docs/test-data-policy.md`) and `npm run pii:check` in `verify`: emails outside reserved test domains, Luhn-valid card numbers and IBANs are rejected in clients, tests, compose and catalogue (line opt-out `pii-allow: <reason>` after review); both ship in client exports.
+
 - Test-quality guard (eslint-plugin-playwright + tautology rule) on client and framework tests: no hollow, tautological, focused, skipped, conditional or clock-waiting tests; missing awaits and non-web-first assertions fail lint (TQA-001, TQA-002, AUT-004).
 
 - Proving ground (`clients/proving-ground`, generated from its profile): Juice Shop search journeys and PetClinic owners/vets API tests (contract, create-read-delete with own data, negative) against the compose systems under test; runs natively or in the container on the SUT network; CI job at shared gates only (PRs into stage, stage/main pushes, nightly).

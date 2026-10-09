@@ -33,7 +33,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "rules:doc": "node scripts/rules-doc.mjs",
-    "verify": "npm run format:check && node scripts/rules-doc.mjs --check && npm run lint && npm run typecheck && npm test"
+    "pii:check": "node scripts/pii-check.mjs",
+    "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/pii-check.mjs && npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
