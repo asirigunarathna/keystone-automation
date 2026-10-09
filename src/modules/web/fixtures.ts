@@ -3,6 +3,7 @@ import { test as base, type Page, type TestInfo } from '@playwright/test';
 import { attachMetric, enabledLenses, FrameworkError, loadConfig, useModule } from '@core';
 import type { BasePage } from './base-page';
 import { webModule } from './module';
+import { networkControl, type NetworkControl } from './network';
 import { resolveWebConfig, type ResolvedWebConfig } from './settings';
 
 export type PageConstructor<T extends BasePage> = new (page: Page) => T;
@@ -28,6 +29,8 @@ export interface WebFixtures {
    * Records `web.page-ready` per page and attaches the DOM when the test fails.
    */
   openPage: <T extends BasePage>(Page: PageConstructor<T>) => Promise<T>;
+  /** Mocks, failures and HAR record/replay for the journey's page (#112). */
+  network: NetworkControl;
 }
 
 export const test = base.extend<WebFixtures>({
@@ -35,6 +38,9 @@ export const test = base.extend<WebFixtures>({
     const config = loadConfig();
     useModule(webModule.name, config);
     await use(resolveWebConfig(config));
+  },
+  network: async ({ page }, use) => {
+    await use(networkControl(page));
   },
   openPage: async ({ page, webConfig }, use, testInfo) => {
     const { pageReadyBudgetMs, captureDomOnFailure } = webConfig.options;

@@ -9,4 +9,12 @@ export {
   type WebModuleOptions,
   type WebSettings,
 } from './settings';
+export {
+  HAR_UPDATE_ENV,
+  harPath,
+  networkControl,
+  scrubHar,
+  type MockResponse,
+  type NetworkControl,
+} from './network';
 export { webProjects, WEB_BROWSERS, type WebBrowser, type WebProjectsOptions } from './projects';

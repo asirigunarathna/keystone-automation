@@ -214,3 +214,18 @@ lenses: {
 For a one-off look without changing config: `KEYSTONE_LENSES=a11y,render npm run test:web` (report mode). The summary shows one line per lens (`Lenses: a11y 4 pages (2 red (report only), 1 amber) · render 4 pages (clean)`), findings appear as amber or failures, and render values land in the results model as metrics. Start in report mode, fix or register the baseline, then enforce. Automated accessibility rules cover part of WCAG only; manual audits remain part of the strategy.
 
 **Visual baselines** are part of the client workspace and reviewed like code. A missing baseline is created on first run (amber: review and commit it); after an intended UI change, refresh with `KEYSTONE_VISUAL_UPDATE=1` and review the diff in the pull request. Fonts and rendering differ between operating systems, so baselines are kept per platform; record and compare them on one target, normally the container (`npm run ks -- run --target container`), which is Linux everywhere. Mask dynamic regions with `options.mask` (selectors); a failure attaches expected, actual and diff images.
+
+## Network control: mocks and recordings
+
+The `network` fixture (web module) controls what the journey's page receives (#112):
+
+| Call                                           | Use                                                                                                        |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `network.mock(url, { json, status, delayMs })` | Known data for a UI state (empty list, error banner, slow service) without preparing the backend           |
+| `network.fail(url, 'timedout')`                | Resilience: how the UI behaves when a dependency is down                                                   |
+| `network.har(name, { url })`                   | Replay recorded traffic from `clients/<client>/network/<name>.har`; record it with `KEYSTONE_HAR_UPDATE=1` |
+
+- Keep `url` narrow (one service), so the rest of the journey still exercises the real system.
+- A missing recording is an error, never a silent live run; requests the recording lacks are aborted.
+- Recordings are scrubbed of cookies and auth headers when written, contain synthetic data only (DAT-001), and are reviewed like code.
+- Mocked journeys prove the UI; contracts with the real service stay covered by the API layers, so a mock never hides drift.

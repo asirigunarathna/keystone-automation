@@ -52,7 +52,7 @@ async function serveGreeting(page: Page): Promise<void> {
 
 test.describe('web module', () => {
   test('registers as a stable, versioned module', () => {
-    expect(webModule).toMatchObject({ name: 'web', status: 'stable', version: '1.2.0' });
+    expect(webModule).toMatchObject({ name: 'web', status: 'stable', version: '1.3.0' });
   });
 
   test('contributes one project per known browser, tagged for the results model', () => {
