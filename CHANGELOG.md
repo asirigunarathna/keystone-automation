@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Proving ground error guessing (#402): three owners API cases reject telephone numbers as people type them (international format, dashes, a letter O for zero), giving the high-risk owners domain its experience-based technique; `npm run design -- --client proving-ground` reports no findings.
+
 - Client repos enforce the lint rules (#406): the rules for client test code (layers AUT-001, locators AUT-002/003, test quality AUT-004/TQA-001/TQA-002, no model SDKs AIG-001) move into one preset, `templates/lint/client.mjs`, which Keystone's own config uses and the library ships as `@keystone/runtime/eslint`. Generated client repos get `eslint.config.mjs`, a `lint` script inside `verify` and the ESLint toolchain pinned to Keystone's; scaffolds are not linted until they become tests. CI's client framework check now lints the generated repo.
 - Handover kit (#399, DEL-004): generated client framework repos ship `ONBOARDING.md` (day one, week one, the quality loop with `npx keystone` tools, upgrades), `CONTRIBUTING.md` (layers, locators, tags including `@technique` and `@risk`, oracles, data, known failures) and `GLOSSARY.md`, and the README points to local-first runs. The governance check in verify fails if the template loses any of them; manual-only `must` rules drop to 9.
 

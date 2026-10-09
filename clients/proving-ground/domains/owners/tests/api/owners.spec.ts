@@ -92,4 +92,30 @@ test.describe('Owners API', () => {
       expect(JSON.stringify(res.body)).toContain('telephone');
     },
   );
+
+  // Error guessing (DES-009, DES-010): telephone numbers as people actually type them, which the
+  // spec forbids (digits only). Fictional numbers (DAT-001).
+  for (const telephone of ['+44 20 7946 0000', '020-7946-0000', '0207946O000']) {
+    test(
+      `rejects a telephone typed as "${telephone}"`,
+      {
+        tag: [
+          '@regression',
+          '@domain:owners',
+          '@layer:L3',
+          '@op:addOwner',
+          '@technique:error-guessing',
+          '@risk:owner-records',
+        ],
+      },
+      async ({ api }) => {
+        const res = await ownersApi(api).addOwner({
+          body: { ...newOwner(), telephone },
+          expectStatus: 400,
+          schema: undefined,
+        });
+        expect(JSON.stringify(res.body)).toContain('telephone');
+      },
+    );
+  }
 });
