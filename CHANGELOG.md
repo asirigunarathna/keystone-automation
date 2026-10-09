@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Results import (#199): `npm run import:results -- junit|k6|zap <file>` converts other tools' results (Cypress, Selenium, JMeter, Newman, pytest via JUnit; k6 summaries; ZAP reports) into results-model suites under `reports/imported/` and merges counts and failures into the run summary. Shipped in client exports; the generated strategy points kept tools to it.
+
 - Mobile web (#53, #27): ADR 0013 selects Playwright device emulation for mobile web and Appium 2 + WebdriverIO for native and hybrid (scored against Maestro, Detox, Espresso/XCUITest). New experimental `mobile` module adds one project per device profile running the client's web journeys filtered by tag; catalogue gains `mobile-web` (built); the generator configures it when wanted. Demo smoke journeys run on Pixel 7 and iPhone 15 emulation. Native support waits for a device runtime choice.
 
 ## [0.5.0] — 2026-10-09

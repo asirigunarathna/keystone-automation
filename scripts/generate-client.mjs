@@ -351,7 +351,7 @@ function strategy(p, facts, rules, caps) {
           ? `planned (${c.card})`
           : usesKeystone(c, p.constraints.existingTools)
             ? 'built'
-            : "client's tool; results via import (#199)"
+            : "client's tool; results via npm run import:results"
       } |`,
     );
   }
