@@ -4,6 +4,7 @@ import { attachMetric, enabledLenses, FrameworkError, loadConfig, useModule } fr
 import type { BasePage } from './base-page';
 import { webModule } from './module';
 import { networkControl, type NetworkControl } from './network';
+import { checkScreen, describeLocator, type ScreenDefinition } from './screens';
 import { resolveWebConfig, type ResolvedWebConfig } from './settings';
 
 export type PageConstructor<T extends BasePage> = new (page: Page) => T;
@@ -57,6 +58,27 @@ export const test = base.extend<WebFixtures>({
         unit: 'ms',
         budget: pageReadyBudgetMs === undefined ? undefined : { max: pageReadyBudgetMs },
       });
+      // Generated ui objects (#258) carry their definition: report healed locators with a fix (#111).
+      const generated = PageObject as unknown as { screen?: ScreenDefinition; screenSource?: string };
+      if (generated.screen) {
+        for (const c of await checkScreen(page, generated.screen)) {
+          if (c.status !== 'healed') continue;
+          testInfo.annotations.push({
+            type: 'amber',
+            description: `healed ${generated.screen.name}.${c.key}: ${describeLocator(c.primary)} not found, matched ${describeLocator(c.healedBy!)} — fix proposed in reports/heal-proposals.json`,
+          });
+          testInfo.annotations.push({
+            type: 'heal-proposal',
+            description: JSON.stringify({
+              source: generated.screenSource,
+              screen: generated.screen.name,
+              element: c.key,
+              from: c.primary,
+              to: c.healedBy,
+            }),
+          });
+        }
+      }
       // Lenses (#74): non-functional checks over the page the journey just opened.
       for (const { lens, settings } of lenses) {
         useModule(lens.module, config);

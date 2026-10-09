@@ -24,6 +24,11 @@ if (hasModule('web')) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { webProjects } = require('./src/modules/web') as typeof import('./src/modules/web');
   projects.push(...webProjects(config, { testDir: clientDir, browsers }));
+  // UI scan (#110): only when asked (npm run ui -- scan), never part of a suite.
+  if (process.env.KEYSTONE_UI_SCAN) {
+    const [scan] = webProjects(config, { testDir: 'src/runner', testMatch: 'ui-scan.task.ts' });
+    if (scan) projects.push({ ...scan, name: 'ui-scan', metadata: { module: 'web' } });
+  }
 }
 if (config.api) {
   projects.push({

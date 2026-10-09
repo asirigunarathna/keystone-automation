@@ -1,11 +1,7 @@
-import { BasePage } from '@framework';
+import { TodoPageBase } from './todo.generated';
 
-export class TodoPage extends BasePage {
-  protected readonly path = './';
-  readonly newTodo = this.page.getByPlaceholder('What needs to be done?');
-  readonly items = this.page.getByTestId('todo-item');
-  protected readonly readyIndicator = this.newTodo;
-
+/** Business actions for the todo screen; locators live in todo.screen.json (generated, never edited). */
+export class TodoPage extends TodoPageBase {
   async add(...titles: string[]): Promise<void> {
     for (const title of titles) {
       await this.newTodo.fill(title);
