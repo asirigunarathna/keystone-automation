@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 import { caseResultSchema, PROJECT_ROOT } from '../../src/core';
 
 const script = path.join(PROJECT_ROOT, 'scripts/import-results.mjs');
-const fixture = (f: string) => path.join(PROJECT_ROOT, 'tests/fixtures/import', f);
+const fixture = (f: string) => path.join(PROJECT_ROOT, 'tests/core/fixtures/import', f);
 const run = (reports: string, ...args: string[]) =>
   spawnSync('node', [script, ...args, '--reports', reports], { encoding: 'utf8' });
 
