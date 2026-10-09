@@ -1,0 +1,35 @@
+# Connecting AI agents (MCP)
+
+Keystone is deterministic (ADR 0011). Agents connect only when a client wants them, through one MCP server that exposes Keystone's results and commands; the agent never changes how Keystone decides.
+
+## Tools
+
+| Tool                    | Returns                                                                     | Default                                            |
+| ----------------------- | --------------------------------------------------------------------------- | -------------------------------------------------- |
+| `keystone_summary`      | Latest run summary: counts, API layers, requirements, known failures, amber | on                                                 |
+| `keystone_failures`     | Failures with failing step, expected vs actual, error and trace path        | on                                                 |
+| `keystone_traceability` | Requirement → cases → outcome                                               | on                                                 |
+| `keystone_list_tests`   | Cases a client and trigger would run, without running them                  | on                                                 |
+| `keystone_run`          | Runs a run-policy trigger locally or in the container, then the summary     | **off** — owner sets `KEYSTONE_MCP_ALLOW_RUN=true` |
+
+Responses are capped at 8,000 characters; agents read summaries, never raw reports.
+
+## Register the server
+
+The server is a stdio process: `node scripts/mcp-server.mjs` from the repository root. Every MCP-capable assistant takes the same entry; put it in that assistant's own (untracked or user-level) MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "keystone": { "command": "node", "args": ["scripts/mcp-server.mjs"] }
+  }
+}
+```
+
+Add `"env": { "KEYSTONE_MCP_ALLOW_RUN": "true" }` only when the owner allows agent-started runs.
+
+## Rules for agent work
+
+- Anything an agent writes is a proposal: a pull request that passes the same format, lint, tag, test-quality and review gates as human work (AIG-003).
+- Agents follow `AGENTS.md`: read narrowly, read summaries, run the smallest scope, never start a `proposed` card.
+- Model, budget and audit for AI features live behind the supervised AI gateway (#279), not in Keystone's core.

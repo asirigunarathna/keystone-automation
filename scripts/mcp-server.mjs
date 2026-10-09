@@ -1,0 +1,115 @@
+/**
+ * Keystone MCP server (#23, ADR 0011): any MCP-capable agent reads Keystone's deterministic outputs.
+ * It exposes results and commands; it makes no decisions. Read-only unless the owner sets
+ * KEYSTONE_MCP_ALLOW_RUN=true, which enables keystone_run within the run policy.
+ *
+ *   node scripts/mcp-server.mjs            (stdio; register it in the agent's MCP config)
+ *
+ * Every response is bounded (MAX_CHARS) so agent use stays cheap (SUS-001).
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { z } from 'zod';
+
+const root = path.resolve(import.meta.dirname, '..');
+const MAX_CHARS = 8_000;
+const allowRun = process.env.KEYSTONE_MCP_ALLOW_RUN === 'true';
+
+const bounded = (text) =>
+  text.length <= MAX_CHARS ? text : `${text.slice(0, MAX_CHARS)}\n… (truncated; see the file in reports/)`;
+const reply = (text) => ({ content: [{ type: 'text', text: bounded(text) }] });
+const readReport = (name) => {
+  const file = path.join(root, 'reports', name);
+  return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
+};
+
+const server = new McpServer({ name: 'keystone', version: '1.0.0' });
+
+server.registerTool(
+  'keystone_summary',
+  {
+    description:
+      'Summary of the latest Keystone run: status, counts, API layers, requirements, known failures, amber findings.',
+  },
+  async () => reply(readReport('summary.md') ?? 'No run yet: run tests first (npm run ks -- run …).'),
+);
+
+server.registerTool(
+  'keystone_failures',
+  {
+    description:
+      'Failures of the latest run: title, location, failing step with expected vs actual, error and trace path.',
+  },
+  async () => {
+    const json = readReport('summary.json');
+    if (!json) return reply('No run yet.');
+    const { failures = [], omittedFailures = 0 } = JSON.parse(json);
+    return reply(
+      failures.length
+        ? JSON.stringify({ failures, omittedFailures }, null, 2)
+        : 'No failures in the latest run.',
+    );
+  },
+);
+
+server.registerTool(
+  'keystone_traceability',
+  { description: 'Requirement-level traceability of the latest run: requirement → cases → outcome.' },
+  async () => reply(readReport('traceability.md') ?? 'No requirement tags (@req) in the latest run.'),
+);
+
+server.registerTool(
+  'keystone_list_tests',
+  {
+    description: 'Lists the cases a client and run-policy trigger would run, without running them.',
+    inputSchema: { client: z.string().optional(), trigger: z.string().optional() },
+  },
+  async ({ client, trigger }) => {
+    const env = {
+      ...process.env,
+      ...(client ? { CLIENT: client } : {}),
+      ...(trigger ? { RUN_TRIGGER: trigger } : {}),
+    };
+    const out = spawnSync('npx', ['playwright', 'test', '--list'], { cwd: root, env, encoding: 'utf8' });
+    return reply(out.status === 0 ? out.stdout : `Listing failed: ${out.stderr}`);
+  },
+);
+
+server.registerTool(
+  'keystone_run',
+  {
+    description: allowRun
+      ? 'Runs a run-policy trigger for a client on the local or container target, then returns the summary.'
+      : 'Disabled: the owner has not allowed agent-started runs (KEYSTONE_MCP_ALLOW_RUN).',
+    inputSchema: {
+      client: z.string(),
+      trigger: z.enum(['pre-push', 'pr', 'pre-stage', 'stage', 'main', 'nightly']),
+      env: z.string().optional(),
+      target: z.enum(['local', 'container']).default('local'),
+    },
+  },
+  async ({ client, trigger, env, target }) => {
+    if (!allowRun)
+      return reply(
+        'Refused: agent-started runs are off (ADR 0011). Ask the owner to set KEYSTONE_MCP_ALLOW_RUN=true.',
+      );
+    const args = [
+      'scripts/ks.mjs',
+      'run',
+      '--client',
+      client,
+      '--trigger',
+      trigger,
+      '--target',
+      target,
+      ...(env ? ['--env', env] : []),
+    ];
+    const run = spawnSync('node', args, { cwd: root, encoding: 'utf8' });
+    return reply(`exit ${run.status}\n\n${readReport('summary.md') ?? run.stderr}`);
+  },
+);
+
+await server.connect(new StdioServerTransport());
