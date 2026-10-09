@@ -108,6 +108,10 @@
         {
           "kind": "review",
           "ref": "defect triage"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
         }
       ],
       "sources": [

@@ -2,7 +2,7 @@
  * Profile-driven framework generator (#295): a client's needs and wants in, their framework out.
  * Deterministic (ADR 0011): the same profile always produces the same files; no AI is involved.
  *
- *   npm run ks -- init --profile <profile.json> [--out clients] [--force]
+ *   npm run ks -- init --profile <profile.json> [--out clients] [--force] [--strict]
  *
  * Reads the QA/QE rule base (rules/*.json) and the capability catalogue (catalogue/capabilities.json),
  * then writes clients/<name>/:
@@ -14,11 +14,14 @@
  * Hand-written files are never overwritten; TEST-STRATEGY.md and keystone.json are regenerated
  * (keystone.json only with --force once edited by hand). Scaffolds are not tests until renamed to
  * .spec.ts, so nothing hollow ever runs (TQA-001).
+ * Planning data (profile.plan, #381) is checked against the applicable rules; gaps are listed in the
+ * strategy, and --strict exits 1 when a must rule's data is missing.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { z } from 'zod';
+import { planGaps, planSchema } from './lib/plan.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const FACTS = [
@@ -80,6 +83,7 @@ export const profileSchema = z.strictObject({
     })
     .default({ existingTools: [], ci: 'github-actions', aiEnabled: false }),
   cadence: z.enum(['continuous', 'daily', 'weekly', 'monthly']).default('weekly'),
+  plan: planSchema.optional(),
 });
 
 const fail = (msg) => {
@@ -285,7 +289,83 @@ function scaffolds(p, facts, created) {
   return counts;
 }
 
-function strategy(p, facts, rules, caps, packCounts = {}) {
+const cell = (s) => String(s).replace(/\|/g, '\\|');
+
+/** Planning sections of the strategy (#381), rendered from profile.plan. */
+function planSections(p) {
+  const plan = planSchema.parse(p.plan ?? {});
+  const lines = [
+    '',
+    '## Quality plan',
+    '',
+    `**Lifecycle:** ${plan.lifecycle ?? 'not stated'} · **QA operating model:** ${plan.operatingModel ?? 'not stated'}${plan.integrity ? ` · **Integrity:** ${plan.integrity.standard} ${plan.integrity.level}` : ''}`,
+  ];
+  if (plan.roles)
+    lines.push(
+      '',
+      `**Strategy owner:** ${plan.roles.strategy} · **Defect triage:** ${plan.roles.triage} · **Acceptance:** ${plan.roles.acceptance.join(', ')}`,
+    );
+  if (plan.approaches.length)
+    lines.push('', '**Approaches:**', '', ...plan.approaches.map((a) => `- ${a.name}: ${a.why}`));
+  if (plan.estimation)
+    lines.push(
+      '',
+      `**Estimation:** ${plan.estimation.methods.join(', ')}. Assumptions: ${plan.estimation.assumptions}`,
+    );
+  if (plan.risks.length)
+    lines.push(
+      '',
+      '## Product risks',
+      '',
+      '| Risk | Domain | L × I | Owner | Mitigation |',
+      '| --- | --- | --- | --- | --- |',
+      ...[...plan.risks]
+        .sort((a, b) => b.likelihood * b.impact - a.likelihood * a.impact || a.id.localeCompare(b.id))
+        .map(
+          (r) =>
+            `| ${r.id}: ${cell(r.risk)} | ${r.domain} | ${r.likelihood} × ${r.impact} = ${r.likelihood * r.impact} | ${cell(r.owner)} | ${cell(r.mitigation)} |`,
+        ),
+    );
+  if (plan.entryCriteria.length || plan.exitCriteria.length)
+    lines.push(
+      '',
+      '## Entry and exit criteria',
+      '',
+      ...plan.entryCriteria.map((c) => `- Entry: ${c}`),
+      ...plan.exitCriteria.map((c) => `- Exit: [${c.kpi}](../../docs/kpis.md#${c.kpi}) ${c.target}`),
+    );
+  const decided = Object.entries(plan.characteristics);
+  if (decided.length)
+    lines.push(
+      '',
+      '## Quality characteristics (ISO/IEC 25010:2023)',
+      '',
+      '| Characteristic | Scope | Target or reason |',
+      '| --- | --- | --- |',
+      ...decided.map(([c, d]) => `| ${c} | ${d.scope} | ${cell(d.scope === 'in' ? d.target : d.reason)} |`),
+    );
+  if (plan.platforms.length)
+    lines.push(
+      '',
+      '## Platforms',
+      '',
+      ...plan.platforms.map((x) => `- ${x.name}${x.share === undefined ? '' : ` (${x.share}% of usage)`}`),
+    );
+  if (plan.kpis.length)
+    lines.push(
+      '',
+      '## KPIs',
+      '',
+      '| KPI | Target | Owner |',
+      '| --- | --- | --- |',
+      ...plan.kpis.map(
+        (k) => `| [${k.id}](../../docs/kpis.md#${k.id}) | ${cell(k.target)} | ${cell(k.owner)} |`,
+      ),
+    );
+  return lines;
+}
+
+function strategy(p, facts, rules, caps, packCounts = {}, gaps = []) {
   const wanted = caps.filter((c) => p.wants.includes(c.key));
   const unknown = p.wants.filter((w) => !caps.some((c) => c.key === w));
   const applicable = rules.filter((r) => effective(r, facts));
@@ -298,6 +378,7 @@ function strategy(p, facts, rules, caps, packCounts = {}) {
     `**Context:** ${p.summary}`,
     '',
     `**Profile facts:** ${[...facts].sort().join(', ')} · **Environments:** ${p.environments.join(', ')} · **Release cadence:** ${p.cadence} · **CI:** ${p.constraints.ci} · **AI:** ${p.constraints.aiEnabled ? 'enabled as a supervised adapter (AIG rules apply)' : 'not used (ADR 0011)'}`,
+    ...planSections(p),
     '',
     '## Test matrix',
     '',
@@ -345,7 +426,7 @@ function strategy(p, facts, rules, caps, packCounts = {}) {
       } |`,
     );
   }
-  const gaps = wanted.filter((c) => c.status !== 'built');
+  const missing = wanted.filter((c) => c.status !== 'built');
   const packs = loadPacks().filter((k) => k.key in packCounts);
   lines.push(
     '',
@@ -375,8 +456,8 @@ function strategy(p, facts, rules, caps, packCounts = {}) {
     );
   lines.push('', '## Gaps between wants and what is built', '');
   lines.push(
-    gaps.length
-      ? gaps
+    missing.length
+      ? missing
           .map(
             (c) =>
               `- **${c.name}** — planned in Keystone ${c.card}; until then covered by review or by the client's existing tools.`,
@@ -398,6 +479,18 @@ function strategy(p, facts, rules, caps, packCounts = {}) {
     '| stage | everything | cloud (QA gate) |',
     `| main | ${p.cadence === 'continuous' ? '@smoke' : '@smoke, @e2e'} | cloud |`,
     '| nightly | everything | cloud |',
+    '',
+    '## Planning gaps',
+    '',
+    gaps.length
+      ? [
+          'Data the applicable rules need and `profile.json` (`plan`) lacks; `must` gaps fail `ks init --strict`.',
+          '',
+          ...[...gaps]
+            .sort((a, b) => (a.level === b.level ? 0 : a.level === 'must' ? -1 : 1))
+            .map((g) => `- **${g.rule}** (${g.level}): ${g.gap}`),
+        ].join('\n')
+      : '- None: the plan carries everything the applicable rules check.',
     '',
     `## Applicable rules (${applicable.length} of ${rules.length})`,
     '',
@@ -542,7 +635,14 @@ writeOnce(
   created,
 );
 const packCounts = scaffolds(p, facts, created);
-writeFileSync(path.join(clientDir, 'TEST-STRATEGY.md'), strategy(p, facts, rules, caps, packCounts));
+const kpis = JSON.parse(readFileSync(path.join(root, 'catalogue/kpis.json'), 'utf8')).kpis;
+const planned = planGaps(
+  p,
+  facts,
+  rules.filter((r) => effective(r, facts)),
+  kpis,
+);
+writeFileSync(path.join(clientDir, 'TEST-STRATEGY.md'), strategy(p, facts, rules, caps, packCounts, planned));
 // Regenerated every time and reproducible (no timestamps): the same inputs give the same decisions.
 writeFileSync(
   path.join(clientDir, 'keystone.decisions.json'),
@@ -583,3 +683,6 @@ console.log(
 console.log(
   `applicable rules: ${rules.filter((r) => effective(r, facts)).length} of ${rules.length}; facts: ${[...facts].sort().join(', ')}`,
 );
+const mustGaps = planned.filter((g) => g.level === 'must');
+console.log(`planning gaps: ${planned.length} (${mustGaps.length} must)`);
+if (argv.includes('--strict') && mustGaps.length) fail(mustGaps.map((g) => `${g.rule}: ${g.gap}`).join('\n'));

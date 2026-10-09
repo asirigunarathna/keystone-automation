@@ -4,7 +4,7 @@ Generated from `rules/*.json` by `npm run rules:doc`; edit the JSON, not this fi
 
 Each rule states when it applies (profile facts) and how Keystone enforces it. The framework generator selects the applicable rules for a client and writes them into that client's test strategy.
 
-**Automated:** 106 of 141 rules are enforced by lint, gate, check or scaffold; 35 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
+**Automated:** 112 of 141 rules are enforced by lint, gate, check or scaffold; 29 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
 
 ## STR · Strategy and governance
 
@@ -70,7 +70,7 @@ Each product risk has a likelihood and an impact score, an owner and a mitigatio
 
 - **Why:** A scored, living register turns "risk drives scope" into a priority order and a test depth per area.
 - **Applies:** always
-- **Enforced by:** scaffold — risk matrix in TEST-STRATEGY.md (#295); review — release readiness review
+- **Enforced by:** scaffold — risk matrix in TEST-STRATEGY.md (#295); review — release readiness review; check — profile plan check, ks init --strict (#381)
 - **Measured by:** [defect-density](kpis.md#defect-density)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — risk and testing; Advanced Software Testing Vol. 1, Test Analyst (Black) — risk-based testing; Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing
 
@@ -80,7 +80,7 @@ Each test level and release states measurable entry criteria (build, environment
 
 - **Why:** Without criteria, when to start and stop testing is negotiated under deadline pressure instead of decided.
 - **Applies:** always
-- **Enforced by:** doc — TEST-STRATEGY.md quality goals; gate — release quality gate (#276)
+- **Enforced by:** doc — TEST-STRATEGY.md quality goals; gate — release quality gate (#276); check — profile plan check, ks init --strict (#381)
 - **Measured by:** [open-defects-by-severity](kpis.md#open-defects-by-severity), [test-execution-progress](kpis.md#test-execution-progress), [defect-find-fix-trend](kpis.md#defect-find-fix-trend)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test planning and estimation; Advanced Software Testing Vol. 2, Test Manager (Black) — test planning; ISO/IEC/IEEE 29119-2
 
@@ -90,7 +90,7 @@ The strategy names its mix of approaches (analytical by risk or requirements, mo
 
 - **Why:** No single approach suits a whole system; naming the mix makes the trade-offs reviewable.
 - **Applies:** always
-- **Enforced by:** doc — TEST-STRATEGY.md approach
+- **Enforced by:** doc — TEST-STRATEGY.md approach; check — profile plan check, ks init --strict (#381)
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test strategies
 
 ### STR-010 — Test independence matches risk (should)
@@ -117,7 +117,7 @@ Each engagement has a QA plan stating product assurance (what is verified and va
 
 - **Why:** Testing the product without checking the process lets the same defects return; a plan makes both auditable.
 - **Applies:** always
-- **Enforced by:** scaffold — TEST-STRATEGY.md (#295); check — rule audit report (#392)
+- **Enforced by:** scaffold — TEST-STRATEGY.md (#295); check — rule audit report (#392); check — profile plan check, ks init --strict (#381)
 - **Sources:** IEEE 730; ISO/IEC/IEEE 29119-2; CMMI — process and product quality assurance
 
 ### STR-013 — Conformance is audited from evidence (must)
@@ -135,7 +135,7 @@ The system integrity level (IEEE 1012) or safety class (IEC 62304 class A–C, I
 
 - **Why:** Rigour proportional to consequence is what safety standards certify; under- or over-testing both fail.
 - **Applies:** any of safety-critical, medical-device
-- **Enforced by:** scaffold — client profile planning data (#381); review — strategy review
+- **Enforced by:** review — strategy review; check — profile plan check, ks init --strict (#381)
 - **Sources:** IEEE 1012; IEC 62304; ISO 26262; DO-178C
 
 ### STR-015 — QA maps onto the lifecycle in use (should)
@@ -144,7 +144,7 @@ Verification, validation, configuration management and quality assurance respons
 
 - **Why:** The same QA practice applies in every lifecycle; only where and by whom it happens changes.
 - **Applies:** always
-- **Enforced by:** doc — TEST-STRATEGY.md lifecycle
+- **Enforced by:** doc — TEST-STRATEGY.md lifecycle; check — profile plan check, ks init --strict (#381)
 - **Sources:** ISO/IEC/IEEE 12207; ISO/IEC/IEEE 29119-2
 
 ### STR-016 — Quality is owned by the whole team (must)
@@ -390,7 +390,7 @@ User, operational (backup, restore, recovery, monitoring, progressive rollout), 
 
 - **Why:** A system without known defects can still fail to meet its users’ needs; only the people carrying the risk can accept it.
 - **Applies:** always
-- **Enforced by:** doc — TEST-STRATEGY.md levels; review — release readiness review
+- **Enforced by:** doc — TEST-STRATEGY.md levels; review — release readiness review; check — profile plan check, ks init --strict (#381)
 - **Measured by:** [customer-reported-defects](kpis.md#customer-reported-defects)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles; Software Testing Foundations (Spillner, Linz, Schaefer) — test levels; IEEE 1012
 
@@ -562,7 +562,7 @@ Each ISO/IEC 25010:2023 characteristic (functional suitability, performance effi
 
 - **Why:** An untested characteristic should be a decision, not an omission.
 - **Applies:** always
-- **Enforced by:** scaffold — TEST-STRATEGY.md (#295); review — strategy review
+- **Enforced by:** scaffold — TEST-STRATEGY.md (#295); review — strategy review; check — profile plan check, ks init --strict (#381)
 - **Sources:** ISO/IEC 25010; Advanced Software Testing Vol. 1, Test Analyst (Black) — quality characteristics; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — quality characteristics; ISO/IEC 25010:2023
 
 ### NFR-008 — Load models follow operational profiles (must)
@@ -591,7 +591,7 @@ Supported browsers, devices, operating systems and versions are declared, and th
 
 - **Why:** Compatibility and portability defects only appear on the platforms actually tested.
 - **Applies:** any of ui, mobile
-- **Enforced by:** doc — TEST-STRATEGY.md platforms; check — runner projects per platform
+- **Enforced by:** doc — TEST-STRATEGY.md platforms; check — runner projects per platform; check — profile plan check, ks init --strict (#381)
 - **Measured by:** [platform-coverage](kpis.md#platform-coverage)
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability
 
@@ -949,7 +949,7 @@ Severity (impact on the system) is set by testing; priority (order of fixing) is
 
 - **Why:** Merging them hides either the business urgency or the technical impact.
 - **Applies:** always
-- **Enforced by:** review — defect triage
+- **Enforced by:** review — defect triage; check — profile plan check, ks init --strict (#381)
 - **Measured by:** [open-defects-by-severity](kpis.md#open-defects-by-severity)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — incident management; Advanced Software Testing Vol. 2, Test Manager (Black) — defect management
 
@@ -1043,7 +1043,7 @@ Each engagement tracks KPIs from every family in the Keystone catalogue that app
 
 - **Why:** A single metric is gamed or misread; a balanced set shows quality, speed and cost together.
 - **Applies:** always
-- **Enforced by:** check — KPI catalogue (#390); scaffold — quality goals in TEST-STRATEGY.md (#381)
+- **Enforced by:** check — KPI catalogue (#390); scaffold — quality goals in TEST-STRATEGY.md (#381); check — profile plan check, ks init --strict (#381)
 - **Measured by:** [defect-detection-percentage](kpis.md#defect-detection-percentage)
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and metrics; ISO/IEC 25023; DORA, Accelerate State of DevOps
 
@@ -1107,7 +1107,7 @@ Test effort is estimated with at least two methods and its assumptions stated: i
 
 - **Why:** A single-method estimate is a guess; calibration against actuals is what makes estimates trustworthy.
 - **Applies:** always
-- **Enforced by:** review — engagement assessment (#76)
+- **Enforced by:** review — engagement assessment (#76); check — profile plan check, ks init --strict (#381)
 - **Measured by:** [test-effort-variance](kpis.md#test-effort-variance)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test planning and estimation; Advanced Software Testing Vol. 2, Test Manager (Black) — estimation
 
@@ -1135,7 +1135,7 @@ The QA operating model fits the client's delivery model (embedded testers in Scr
 
 - **Why:** One rule base across operating models keeps quality comparable while respecting how each client works.
 - **Applies:** always
-- **Enforced by:** doc — TEST-STRATEGY.md roles; review — engagement assessment (#76)
+- **Enforced by:** doc — TEST-STRATEGY.md roles; review — engagement assessment (#76); check — profile plan check, ks init --strict (#381)
 - **Sources:** Scrum Guide; SAFe — built-in quality; Advanced Software Testing Vol. 2, Test Manager (Black) — distributed, outsourced and insourced testing
 
 ## SUS · Sustainability
@@ -1301,15 +1301,12 @@ Rules enforced only by doc or review. Each needs a deterministic check; `must` r
 - AIG-005 — Deterministic fallback (must)
 - AUT-009 — Automate by return, not by habit (must)
 - AUT-012 — Test tools are qualified where the standard requires (must)
-- DEF-007 — Severity and priority are separate (must)
 - DEL-001 — Assess before building (must)
 - DEL-004 — Teams can own it after handover (must)
-- DEL-006 — Estimates are reasoned and calibrated (must)
 - DES-001 — Use explicit design techniques (must)
 - DES-007 — Each technique states its coverage criterion (must)
 - DES-008 — Combinations are sampled, not enumerated (must)
 - LAY-001 — Test at the lowest effective level (must)
-- LAY-008 — Acceptance involves the people who carry the risk (must)
 - REQ-001 — Acceptance criteria are testable (must)
 - REQ-006 — The test basis is reviewed before it is built (must)
 - SEC-005 — Least privilege for automation (must)
@@ -1317,7 +1314,6 @@ Rules enforced only by doc or review. Each needs a deterministic check; `must` r
 - SUS-001 — Waste is a defect (must)
 - AUT-011 — Tools are piloted before rollout (should)
 - DEL-008 — Distributed testing has one plan (should)
-- DEL-009 — The delivery model shapes the QA operating model (should)
 - DES-005 — Exploratory sessions complement scripts (may)
 - DES-010 — Techniques are combined by risk (should)
 - LAY-006 — Structural coverage scales with criticality (should)
@@ -1327,8 +1323,6 @@ Rules enforced only by doc or review. Each needs a deterministic check; `must` r
 - REQ-003 — Testability of the system is assessed (should)
 - REQ-004 — Ambiguity is raised, not guessed (should)
 - REQ-007 — Test conditions precede test cases (should)
-- STR-009 — The strategy blends named approaches (should)
 - STR-010 — Test independence matches risk (should)
 - STR-011 — The test process improves from measurement (should)
-- STR-015 — QA maps onto the lifecycle in use (should)
 - TQA-005 — Names state behaviour (should)
