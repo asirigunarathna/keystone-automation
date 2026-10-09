@@ -2,6 +2,8 @@
  * One command for any run (#220, ADR 0010): which client, which environment, which cases, where.
  *
  *   npm run ks -- init --profile <profile.json>        generate a client framework (#295)
+ *   npm run ks -- rules explain --client <c>            setup decisions with their reasons (#361)
+ *   npm run ks -- rules audit --client <c> --release <v> [--strict]   evidence per must rule (#392)
  *   npm run ks -- run [--client <name>] [--env <env>] [--trigger <t> | --suite <tag>]
  *                     [--target local|container|cloud] [--fresh] [-- <playwright args>]
  *
@@ -41,6 +43,13 @@ if (command === 'delivery') {
 // Tester platform (#362): ks pack add | ks case new | ks matrix.
 if (['pack', 'case', 'matrix'].includes(command)) {
   const r = spawnSync('node', [path.join(root, 'scripts/platform.mjs'), command, ...argv], {
+    stdio: 'inherit',
+  });
+  process.exit(r.status ?? 1);
+}
+// ks rules audit --client <c> --release <v>: evidence per applicable must rule (#392).
+if (command === 'rules' && argv[0] === 'audit') {
+  const r = spawnSync('node', [path.join(root, 'scripts/rules-audit.mjs'), ...argv.slice(1)], {
     stdio: 'inherit',
   });
   process.exit(r.status ?? 1);
