@@ -15,13 +15,25 @@ export default defineClientConfig({
       web: { baseUrl: 'http://localhost:3000/' },
       api: { baseUrl: 'http://localhost:9966/petclinic/api/' },
       modules: {
-        'api-layers': { specs: { petstore: { url: 'http://localhost:8080/api/v3/openapi.json' } } },
+        'api-layers': {
+          specs: {
+            petstore: { url: 'http://localhost:8080/api/v3/openapi.json' },
+            petclinic: { url: 'http://localhost:9966/petclinic/v3/api-docs', allowWrites: true },
+          },
+        },
       },
     },
     'sut-network': {
       web: { baseUrl: 'http://juiceshop:3000/' },
       api: { baseUrl: 'http://petclinic:9966/petclinic/api/' },
-      modules: { 'api-layers': { specs: { petstore: { url: 'http://petstore:8080/api/v3/openapi.json' } } } },
+      modules: {
+        'api-layers': {
+          specs: {
+            petstore: { url: 'http://petstore:8080/api/v3/openapi.json' },
+            petclinic: { url: 'http://petclinic:9966/petclinic/v3/api-docs', allowWrites: true },
+          },
+        },
+      },
     },
   },
 });
