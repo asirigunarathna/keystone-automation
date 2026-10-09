@@ -1,0 +1,13 @@
+{
+  "name": "TodoPage",
+  "path": "./",
+  "ready": "newTodo",
+  "elements": {
+    "newTodo": {
+      "placeholder": "What needs to be done?",
+      "fallbacks": [{ "role": "textbox", "name": "What needs to be done?" }]
+    },
+    "items": { "testId": "todo-item", "many": true, "optional": true },
+    "clearCompleted": { "role": "button", "name": "Clear completed", "optional": true }
+  }
+}

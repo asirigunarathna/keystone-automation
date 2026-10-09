@@ -33,6 +33,11 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   // Playwright fixtures require object destructuring even when unused.
   { rules: { 'no-empty-pattern': 'off' } },
+  // k6 load scripts (ADR 0012) run in k6's runtime, which provides __ENV, __VU and __ITER.
+  {
+    files: ['clients/**/perf/**/*.js'],
+    languageOptions: { globals: { __ENV: 'readonly', __VU: 'readonly', __ITER: 'readonly' } },
+  },
   // Architecture boundaries (docs/adr/0001-layered-architecture.md).
   {
     files: ['src/core/**/*.ts'],

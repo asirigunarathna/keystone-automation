@@ -40,10 +40,22 @@ test.describe('framework generator (#295)', () => {
       fs.existsSync(path.join(client, 'domains/checkout/tests/web/pay-with-a-saved-card.scaffold.ts')),
     ).toBe(true);
     expect(JSON.parse(fs.readFileSync(path.join(client, 'keystone.json'), 'utf8')).modules).toEqual([
+      'a11y',
       'api',
       'api-layers',
+      'data',
+      'render',
+      'security',
       'web',
     ]);
+    // One passive security baseline per web front end (#45).
+    expect(fs.existsSync(path.join(client, 'domains/checkout/tests/security/baseline.scaffold.ts'))).toBe(
+      true,
+    );
+    // Wanted lenses are on in report mode (#74).
+    expect(fs.readFileSync(path.join(client, 'client.config.ts'), 'utf8')).toContain(
+      'lenses: { render: {}, a11y: {} }',
+    );
   });
 
   test('selects rules by profile facts and keeps the client’s existing tools', () => {
@@ -53,7 +65,26 @@ test.describe('framework generator (#295)', () => {
     expect(strategy).toContain('**AIG-001**'); // deterministic by default always applies
     expect(strategy).not.toContain('**AIG-002**'); // AI disabled in the profile
     expect(strategy).toMatch(/\| Load and performance \| System \| jmeter \| kept/);
-    expect(strategy).toContain('planned (#24)'); // performance not built yet; API layers is
+    // Performance is built, but the client keeps JMeter: no k6 module or scaffolds, results via import.
+    expect(strategy).toMatch(/\| Load and performance \|.*\| client's tool; results via import \(#199\) \|/);
+    expect(fs.existsSync(path.join(out, 'acme/perf'))).toBe(false);
+  });
+
+  test('a client without its own load tool gets the perf module and k6 starters (#24)', () => {
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.constraints.existingTools = [];
+    const file = path.join(out, 'profile.json');
+    fs.writeFileSync(file, JSON.stringify(profile));
+    generate(file, out);
+    expect(JSON.parse(fs.readFileSync(path.join(out, 'acme/keystone.json'), 'utf8')).modules).toContain(
+      'perf',
+    );
+    expect(fs.readFileSync(path.join(out, 'acme/perf/checkout-browse.js'), 'utf8')).toContain(
+      '__ENV.BASE_URL',
+    );
+    expect(fs.existsSync(path.join(out, 'acme/domains/checkout/tests/perf/checkout-load.scaffold.ts'))).toBe(
+      true,
+    );
   });
 
   test('is idempotent and never overwrites hand-written files', () => {

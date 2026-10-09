@@ -40,6 +40,16 @@ export {
   type RunTarget,
   type ResolvedRun,
 } from './run-policy';
+export {
+  lensSettingsSchema,
+  registerLens,
+  listLenses,
+  enabledLenses,
+  type Lens,
+  type LensContext,
+  type LensFinding,
+  type LensSettings,
+} from './lenses';
 export { createLogger, type Logger, type LogLevel } from './logger';
 export { deepMerge, type DeepPartial } from './util/merge';
 export {

@@ -1,13 +1,9 @@
-import { BasePage } from '@framework';
+import { JuiceShopHomeBase } from './home.generated';
 
-/** Juice Shop home with search; locators by role and accessible name (AUT-002). */
-export class JuiceShopHome extends BasePage {
-  protected readonly path = './';
-  private readonly closeWelcome = this.page.getByRole('button', { name: 'Close Welcome Banner' });
-  private readonly acceptCookies = this.page.getByRole('button', { name: 'dismiss cookie message' });
-  private readonly openSearch = this.page.getByRole('button', { name: 'Open search' });
+/** Juice Shop home with search; locators live in home.screen.json, by role and accessible name (AUT-002). */
+export class JuiceShopHome extends JuiceShopHomeBase {
+  /** Scoped to the search component: not expressible as one screen element, so kept here. */
   private readonly searchBox = this.page.locator('#searchQuery').getByRole('textbox');
-  protected readonly readyIndicator = this.closeWelcome;
 
   /** Fresh sessions always show the welcome banner and cookie notice. */
   async dismissOverlays(): Promise<void> {

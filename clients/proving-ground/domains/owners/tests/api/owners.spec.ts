@@ -32,14 +32,30 @@ test.describe('Owners API', () => {
       const draft = newOwner();
       const created = await owners.addOwner({ body: draft });
       const id = created.body.id!;
-      try {
-        const read = await owners.getOwner(id);
-        expect(read.body).toMatchObject(draft);
-      } finally {
-        // The spec documents 200 for delete; the server answers 204 (upstream spec defect).
-        await owners.deleteOwner(id, { expectStatus: 204, schema: undefined });
-      }
+      const read = await owners.getOwner(id);
+      expect(read.body).toMatchObject(draft);
+      // The spec documents 200 for delete; the server answers 204 (upstream spec defect).
+      await owners.deleteOwner(id, { expectStatus: 204, schema: undefined });
       await owners.getOwner(id, { expectStatus: 404, schema: undefined });
+    },
+  );
+
+  test(
+    'updates an owner’s telephone',
+    { tag: ['@regression', '@domain:owners', '@layer:L3', '@op:addOwner', '@op:updateOwner'] },
+    async ({ api, cleanup }) => {
+      const owners = ownersApi(api);
+      const draft = newOwner();
+      const id = (await owners.addOwner({ body: draft })).body.id!;
+      cleanup.add(`owner ${id}`, () => owners.deleteOwner(id, { expectStatus: 204, schema: undefined }));
+
+      // Like delete, update answers 204 where the spec documents 200 (upstream spec defect).
+      await owners.updateOwner(id, {
+        body: { ...draft, telephone: '0987654321' },
+        expectStatus: 204,
+        schema: undefined,
+      });
+      expect((await owners.getOwner(id)).body.telephone).toBe('0987654321');
     },
   );
 

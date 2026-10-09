@@ -75,6 +75,7 @@ const SHARED = [
   'scripts/container.mjs',
   'scripts/ks.mjs',
   'scripts/mcp-server.mjs',
+  'scripts/ui.mjs',
   'scripts/flaky.mjs',
   'scripts/known-failures.mjs',
   'scripts/locator-report.mjs',

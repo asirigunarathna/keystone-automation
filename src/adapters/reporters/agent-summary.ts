@@ -28,6 +28,13 @@ export default class AgentSummaryReporter implements Reporter {
   private readonly layers: Record<string, { passed: number; failed: number; skipped: number }> = {};
   private readonly amber: string[] = [];
   private readonly known: string[] = [];
+  /** Locators healed in this run, as fix proposals (#111). */
+  private readonly heals = new Map<string, object>();
+  /** One line per load case (perf module). */
+  private readonly perf: string[] = [];
+  /** Lens → pages inspected and findings (#74). */
+  private readonly lenses: Record<string, { pages: number; red: number; amber: number; enforced: boolean }> =
+    {};
   /** Requirement id → cases covering it, with their outcome (traceability, #104). */
   private readonly requirements = new Map<string, { title: string; outcome: string }[]>();
   private readonly failures: Failure[] = [];
@@ -56,6 +63,26 @@ export default class AgentSummaryReporter implements Reporter {
       else if (outcome === 'unexpected') l.failed++;
       else l.passed++;
     }
+    for (const a of test.annotations.filter((x) => x.type === 'lens' && x.description)) {
+      const { lens, red, amber, enforced } = JSON.parse(a.description!) as {
+        lens: string;
+        red: number;
+        amber: number;
+        enforced: boolean;
+      };
+      const l = (this.lenses[lens] ??= { pages: 0, red: 0, amber: 0, enforced });
+      l.pages++;
+      l.red += red;
+      l.amber += amber;
+    }
+    for (const a of test.annotations.filter((x) => x.type === 'heal-proposal' && x.description)) {
+      const p = JSON.parse(a.description!) as { source?: string; element: string };
+      this.heals.set(`${p.source}#${p.element}`, p);
+    }
+    for (const a of test.annotations.filter((x) => x.type === 'security' && x.description))
+      if (this.perf.length < this.limits.maxFailures) this.perf.push(`security: ${a.description!}`);
+    for (const a of test.annotations.filter((x) => x.type === 'perf' && x.description))
+      if (this.perf.length < this.limits.maxFailures) this.perf.push(a.description!);
     for (const a of test.annotations.filter((x) => x.type === 'known-failure')) {
       if (this.known.length < this.limits.maxFailures)
         this.known.push(`${test.titlePath().slice(3).join(' › ')} — ${a.description}`);
@@ -90,6 +117,9 @@ export default class AgentSummaryReporter implements Reporter {
       layers: this.layers,
       amber: this.amber,
       knownFailures: this.known,
+      lenses: this.lenses,
+      perf: this.perf,
+      healed: this.heals.size,
       requirements: [...this.requirements].map(([id, cases]) => ({
         id,
         status: cases.some((c) => c.outcome === 'unexpected')
@@ -104,6 +134,9 @@ export default class AgentSummaryReporter implements Reporter {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2));
     fs.writeFileSync(path.join(dir, 'summary.md'), toMarkdown(summary));
+    const proposals = path.join(dir, 'heal-proposals.json');
+    if (this.heals.size) fs.writeFileSync(proposals, JSON.stringify([...this.heals.values()], null, 2));
+    else fs.rmSync(proposals, { force: true });
     if (this.requirements.size)
       fs.writeFileSync(path.join(dir, 'traceability.md'), traceability(this.requirements));
     appendHistory(dir, {
@@ -201,6 +234,9 @@ function toMarkdown(s: {
   layers: Record<string, { passed: number; failed: number; skipped: number }>;
   amber: string[];
   knownFailures: string[];
+  lenses: Record<string, { pages: number; red: number; amber: number; enforced: boolean }>;
+  perf: string[];
+  healed: number;
   requirements: { id: string; status: string; cases: number }[];
 }): string {
   const { passed, failed, flaky, skipped } = s.counts;
@@ -221,6 +257,25 @@ function toMarkdown(s: {
       '',
       `API layers: ${layerNames
         .map((l) => `${l} ${s.layers[l]!.passed}✓ ${s.layers[l]!.failed}✗ ${s.layers[l]!.skipped}–`)
+        .join(' · ')}`,
+    );
+  }
+  if (s.healed)
+    lines.push(
+      '',
+      `Healed locators: ${s.healed} — review and apply: npm run ui -- heal --apply (reports/heal-proposals.json)`,
+    );
+  if (s.perf.length) lines.push('', 'Performance and security:', ...s.perf.map((p) => `- ${p}`));
+  const lensNames = Object.keys(s.lenses).sort();
+  if (lensNames.length) {
+    lines.push(
+      '',
+      `Lenses: ${lensNames
+        .map((n) => {
+          const l = s.lenses[n]!;
+          const red = `${l.red} red${l.enforced || !l.red ? '' : ' (report only)'}`;
+          return `${n} ${l.pages} page${l.pages === 1 ? '' : 's'} (${l.red || l.amber ? `${red}, ${l.amber} amber` : 'clean'})`;
+        })
         .join(' · ')}`,
     );
   }

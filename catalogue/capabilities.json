@@ -49,7 +49,7 @@
     },
     {
       "key": "api-layers",
-      "name": "API layers L0\u2013L2 from OpenAPI",
+      "name": "API layers L0–L2 from OpenAPI",
       "testTypes": ["stability", "coverage", "contract"],
       "level": "Contract",
       "defaultTool": "Generated from OpenAPI (zod/Ajv)",
@@ -85,7 +85,7 @@
       "name": "Load and performance",
       "testTypes": ["load", "stress", "soak", "spike"],
       "level": "System",
-      "defaultTool": "k6",
+      "defaultTool": "k6 (ADR 0012)",
       "alternatives": [
         {
           "tool": "jmeter",
@@ -98,10 +98,14 @@
         {
           "tool": "locust",
           "when": "Python teams"
+        },
+        {
+          "tool": "artillery",
+          "when": "existing Artillery suites"
         }
       ],
       "module": "perf",
-      "status": "planned",
+      "status": "built",
       "card": "#24"
     },
     {
@@ -109,7 +113,7 @@
       "name": "Page rendering (Web Vitals)",
       "testTypes": ["render"],
       "level": "UI lens",
-      "defaultTool": "Playwright + web-vitals; Lighthouse CI",
+      "defaultTool": "Playwright (Navigation Timing, Web Vitals observers); Lighthouse CI",
       "alternatives": [
         {
           "tool": "webpagetest",
@@ -117,7 +121,7 @@
         }
       ],
       "module": "render",
-      "status": "planned",
+      "status": "built",
       "card": "#26",
       "needsFacts": ["ui"]
     },
@@ -134,7 +138,7 @@
         }
       ],
       "module": "a11y",
-      "status": "planned",
+      "status": "built",
       "card": "#28",
       "needsFacts": ["ui"]
     },
@@ -146,7 +150,7 @@
       "defaultTool": "Playwright viewport matrix",
       "alternatives": [],
       "module": "responsive",
-      "status": "planned",
+      "status": "built",
       "card": "#25",
       "needsFacts": ["ui"]
     },
@@ -155,7 +159,7 @@
       "name": "Visual regression",
       "testTypes": ["visual"],
       "level": "UI lens",
-      "defaultTool": "Playwright screenshots",
+      "defaultTool": "Keystone visual lens (Playwright screenshots, pixel diff)",
       "alternatives": [
         {
           "tool": "applitools",
@@ -171,7 +175,7 @@
         }
       ],
       "module": "visual",
-      "status": "planned",
+      "status": "built",
       "card": "#44",
       "needsFacts": ["ui"]
     },
@@ -180,7 +184,7 @@
       "name": "Security (DAST, authorization, injection)",
       "testTypes": ["security"],
       "level": "System",
-      "defaultTool": "OWASP ZAP + spec-driven auth/injection tests",
+      "defaultTool": "OWASP ZAP baseline (passive) as a case; spec-driven authorization and injection tests per domain",
       "alternatives": [
         {
           "tool": "burp",
@@ -188,7 +192,7 @@
         }
       ],
       "module": "security",
-      "status": "planned",
+      "status": "built",
       "card": "#45"
     },
     {
