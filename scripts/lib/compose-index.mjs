@@ -23,7 +23,12 @@ export function composeIndex(modules) {
     );
     lines.push('', 'export const test = guardTags(base);');
   }
-  lines.push("export { expect } from '@playwright/test';", "export { z } from 'zod';", '');
+  lines.push(
+    "export { expect } from '@playwright/test';",
+    "export type { Locator, Page } from '@playwright/test';",
+    "export { z } from 'zod';",
+    '',
+  );
   lines.push("export * from './core';");
   for (const m of sorted) lines.push(`export * from './modules/${m}';`);
   return `${lines.join('\n')}\n`;

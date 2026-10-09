@@ -25,6 +25,7 @@ npm run ks -- run --client acme --env qa --trigger stage --target cloud   # shar
 
 ```bash
 npm run sut:up
+# once: clients/proving-ground/.env.local with AUTH_ADMIN_USERNAME / AUTH_ADMIN_PASSWORD (Juice Shop demo admin)
 npm run ks -- run --client proving-ground --env local --trigger pre-stage                         # native
 npm run ks -- run --client proving-ground --env sut-network --trigger pre-stage --target container  # CI-identical
 ```
