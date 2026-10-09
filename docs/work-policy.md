@@ -101,7 +101,7 @@ A card can start when it has all the fields above, its blockers are Done, its te
 | Hotfix      | `hotfix/<card>-<slug>` from `main`                                                            | `main`, then back to `stage` and `dev`          | squash                |
 | Client work | `<client>/<card>-<slug>` from `<client>-dev`                                                  | `<client>-dev → <client>-stage → <client>-main` | squash / merge commit |
 
-Each workstream's delivery ticket lists the branch name of every card before work starts. Details: [branching.md](branching.md).
+Each workstream's delivery ticket lists the branch name of every card before work starts. `npm run board -- card --parent <workstream>` keeps this automatic: the new card's branch row joins the delivery ticket, which it blocks, and it blocks its milestone's release ticket (tech tasks ship inside their card and are skipped). Details: [branching.md](branching.md).
 
 ## Releases
 

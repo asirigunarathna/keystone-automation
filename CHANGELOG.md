@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Board CLI keeps the plan in step (#205): a card created under a workstream adds its branch row to the delivery ticket and blocks it and its milestone's release ticket.
+
 - README and architecture show what is built vs planned and the target (tool-flexible) vs current (Playwright) implementation (#209); work policy and AGENTS.md add end-of-session card reconciliation and allow XS/S cards without tech tasks (#213).
 
 - Engagement kit (#76, #62, #57): `docs/engagement/assessment.md` (scored dimensions, testability score, decisions → profile), `docs/engagement/onboarding.md` (13 steps, rule-linked), `docs/glossary.md` and `docs/contributing.md` (shipped in exports), `docs/engagement/delivery-terms.md` and `templates/LICENSE-keystone.txt` (counsel-review template); every export now carries `LICENSE` and `NOTICE`.
