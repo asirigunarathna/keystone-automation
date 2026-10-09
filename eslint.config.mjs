@@ -28,7 +28,15 @@ const restrict = (group, message) => ({
 });
 
 export default tseslint.config(
-  { ignores: ['node_modules/**', 'reports/**', 'test-results/**', 'playwright-report/**'] },
+  {
+    ignores: [
+      'node_modules/**',
+      'reports/**',
+      'test-results/**',
+      'playwright-report/**',
+      'packs/templates/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   // Playwright fixtures require object destructuring even when unused.

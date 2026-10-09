@@ -48,6 +48,13 @@ test.describe('framework generator (#295)', () => {
       'security',
       'web',
     ]);
+    // Test packs (#360): OpenAPI adds contract (L0–L2) and workflow (L4) scaffolds; the strategy lists the packs.
+    expect(
+      fs.existsSync(path.join(client, 'domains/checkout/tests/api/checkout-workflows.scaffold.ts')),
+    ).toBe(true);
+    expect(fs.readFileSync(path.join(client, 'TEST-STRATEGY.md'), 'utf8')).toContain(
+      '| Stateful API workflows (L4) | API L4 |',
+    );
     // One passive security baseline per web front end (#45).
     expect(fs.existsSync(path.join(client, 'domains/checkout/tests/security/baseline.scaffold.ts'))).toBe(
       true,
