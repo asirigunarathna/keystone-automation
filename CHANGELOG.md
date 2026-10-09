@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-10-09
+
+API depth and agents (M2). Core API 1.6.0, results model 1.1.0.
+
 ### Added
 
 - Board CLI keeps the plan in step (#205): a card created under a workstream adds its branch row to the delivery ticket and blocks it and its milestone's release ticket.
