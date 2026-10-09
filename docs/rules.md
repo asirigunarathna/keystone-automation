@@ -664,7 +664,7 @@ Client code follows tests → flows → ui/api objects → framework, enforced b
 
 - **Why:** Separation keeps change local: one screen, one object; one rule, one flow.
 - **Applies:** always
-- **Enforced by:** lint — layer rules; scaffold — domain structure (#105)
+- **Enforced by:** lint — layer rules; scaffold — domain structure (#105); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
 - **Measured by:** [test-maintenance-ratio](kpis.md#test-maintenance-ratio)
 
 ### AUT-002 — User-facing locators first (must)
@@ -673,7 +673,7 @@ Locators use role, label or agreed test ids before text or CSS; XPath and positi
 
 - **Why:** Stable locators are the main cure for UI test fragility.
 - **Applies:** any of ui
-- **Enforced by:** lint — locator rule (#108)
+- **Enforced by:** lint — locator rule (#108); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
 
 ### AUT-003 — Locators live in one place (must)
 
@@ -681,7 +681,7 @@ Each screen's locators are defined once in its ui object; tests and flows never 
 
 - **Why:** Duplicated selectors multiply rework on every UI change.
 - **Applies:** any of ui
-- **Enforced by:** lint — no raw selectors outside ui objects (#108)
+- **Enforced by:** lint — no raw selectors outside ui objects (#108); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
 
 ### AUT-004 — Wait on state, never on time (must)
 
@@ -689,7 +689,7 @@ Tests wait for application state with auto-waiting and web-first assertions; fix
 
 - **Why:** Time-based waits are both slow and flaky.
 - **Applies:** any of ui
-- **Enforced by:** lint — ban waitForTimeout (#109)
+- **Enforced by:** lint — ban waitForTimeout (#109); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
 
 ### AUT-005 — Tests are independent (must)
 
@@ -768,7 +768,7 @@ Every test asserts a meaningful outcome; tautologies, empty tests and assertion-
 
 - **Why:** Hollow tests create false confidence, whoever wrote them.
 - **Applies:** always
-- **Enforced by:** lint — test-quality guard (#275)
+- **Enforced by:** lint — test-quality guard (#275); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
 - **Measured by:** [mutation-score](kpis.md#mutation-score)
 
 ### TQA-002 — No focused or skipped tests merge (must)
@@ -777,7 +777,7 @@ Focused (.only) and skipped tests without a linked card never reach dev.
 
 - **Why:** Focused tests silently shrink suites; unexplained skips hide defects.
 - **Applies:** always
-- **Enforced by:** lint — forbidOnly + no-skipped-test (#275)
+- **Enforced by:** lint — forbidOnly + no-skipped-test (#275); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
 
 ### TQA-003 — Every test is tagged (must)
 
@@ -1250,7 +1250,7 @@ Scaffolding, generation, selection, classification and gates are scripts and rul
 
 - **Why:** Repeatable, auditable results are the product.
 - **Applies:** always
-- **Enforced by:** doc — ADR 0011; review — architecture review; lint — model SDK imports banned outside src/adapters/ai (#385)
+- **Enforced by:** doc — ADR 0011; review — architecture review; lint — model SDK imports banned outside src/adapters/ai (#385); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
 
 ### AIG-002 — AI only by client opt-in (must)
 

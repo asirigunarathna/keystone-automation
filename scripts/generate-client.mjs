@@ -662,6 +662,11 @@ if (repoDir) {
     // Exactly the Playwright Keystone was built and tested with: reproducible client runs.
     PLAYWRIGHT: createRequire(import.meta.url)('@playwright/test/package.json').version,
     TYPESCRIPT: ip.devDependencies.typescript,
+    // The lint toolchain Keystone's own rules are proven with (#406).
+    ESLINT: ip.devDependencies.eslint,
+    ESLINT_JS: ip.devDependencies['@eslint/js'],
+    ESLINT_PLAYWRIGHT: ip.devDependencies['eslint-plugin-playwright'],
+    TYPESCRIPT_ESLINT: ip.devDependencies['typescript-eslint'],
   };
   const tdir = path.join(root, 'templates/client');
   for (const f of readdirSync(tdir)) {

@@ -36,6 +36,8 @@ const manifest = {
   exports: {
     '.': { types: './index.d.ts', default: './index.js' },
     './playwright': { types: './runner/config.d.ts', default: './runner/config.js' },
+    // Lint preset for client test code (#406); its plugins are the client repo's devDependencies.
+    './eslint': './lint/client.mjs',
     './package.json': './package.json',
   },
   // For consumers on classic "node" module resolution, which ignores "exports" for types.
@@ -69,6 +71,8 @@ mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
   copyFileSync(path.join(root, 'scripts', `${t}.mjs`), path.join(out, 'cli', `${t}.mjs`));
 copyFileSync(path.join(root, 'scripts/lib/project.mjs'), path.join(out, 'cli/lib/project.mjs'));
+mkdirSync(path.join(out, 'lint'), { recursive: true });
+copyFileSync(path.join(root, 'templates/lint/client.mjs'), path.join(out, 'lint/client.mjs'));
 copyFileSync(path.join(root, 'templates/cli/keystone.mjs'), path.join(out, 'cli/keystone.mjs'));
 writeFileSync(
   path.join(out, 'LICENSE'),
