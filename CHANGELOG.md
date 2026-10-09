@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- README and architecture show what is built vs planned and the target (tool-flexible) vs current (Playwright) implementation (#209); work policy and AGENTS.md add end-of-session card reconciliation and allow XS/S cards without tech tasks (#213).
+
 - Engagement kit (#76, #62, #57): `docs/engagement/assessment.md` (scored dimensions, testability score, decisions → profile), `docs/engagement/onboarding.md` (13 steps, rule-linked), `docs/glossary.md` and `docs/contributing.md` (shipped in exports), `docs/engagement/delivery-terms.md` and `templates/LICENSE-keystone.txt` (counsel-review template); every export now carries `LICENSE` and `NOTICE`.
 
 - MCP server for agents (#23): `npm run mcp` (stdio) with read-only tools `keystone_summary`, `keystone_failures`, `keystone_traceability`, `keystone_list_tests`, and `keystone_run` disabled unless `KEYSTONE_MCP_ALLOW_RUN=true` (ADR 0011); bounded responses; `docs/agents.md` with the registration snippet; shipped in client exports.

@@ -15,6 +15,7 @@ Keystone is reusable test automation IP: one stable core, versioned capability m
   - close an issue → Done; close as not planned → removed from the board; reopen → In Progress
   - Hold is the only manual move: `npm run board -- status <n> Hold`.
 - **PRs reference their card**; the `pr-card` check rejects PRs without one (Dependabot excepted).
+- **End-of-session reconciliation:** before stopping, update every card touched to the final agreed scope and an honest status (docs/work-policy.md).
 - **Agent suggestions** are cards with the `proposed` label in the right milestone. The owner accepts by removing the label or by starting the work (which removes it); agents never start a proposed card on their own.
 - Board: https://github.com/users/asirigunarathna/projects/1 · IDs in `.github/board.json`.
 

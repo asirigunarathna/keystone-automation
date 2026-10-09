@@ -73,19 +73,19 @@ Clients can also switch a module off: `modules: { web: { enabled: false } }`, or
 
 ## Capability map
 
-| Module     | Type           | Basis                                         | Status  |
-| ---------- | -------------- | --------------------------------------------- | ------- |
-| web        | functional     | Playwright (reference module pattern)         | built   |
-| api        | functional     | Playwright `APIRequestContext` + zod/OpenAPI  | built   |
-| api-layers | functional     | L0 stability → L4 business, OpenAPI-driven    | planned |
-| mobile     | functional     | Appium (native) · Playwright emulation (web)  | planned |
-| perf       | non-functional | k6 for load; API timing budgets in-suite      | planned |
-| responsive | non-functional | Playwright viewport matrix + layout asserts   | planned |
-| render     | non-functional | Web Vitals / Navigation Timing via Playwright | planned |
-| a11y       | non-functional | @axe-core/playwright                          | planned |
-| visual     | functional     | Playwright snapshots                          | planned |
-| data       | support        | factories / fixtures for test data            | planned |
-| auth       | support        | storageState reuse per role                   | planned |
+| Module     | Type           | Basis                                         | Status               |
+| ---------- | -------------- | --------------------------------------------- | -------------------- |
+| web        | functional     | Playwright (reference module pattern)         | built                |
+| api        | functional     | Playwright `APIRequestContext` + zod/OpenAPI  | built                |
+| api-layers | functional     | L0 stability → L4 business, OpenAPI-driven    | built (experimental) |
+| mobile     | functional     | Appium (native) · Playwright emulation (web)  | planned              |
+| perf       | non-functional | k6 for load; API timing budgets in-suite      | planned              |
+| responsive | non-functional | Playwright viewport matrix + layout asserts   | planned              |
+| render     | non-functional | Web Vitals / Navigation Timing via Playwright | planned              |
+| a11y       | non-functional | @axe-core/playwright                          | planned              |
+| visual     | functional     | Playwright snapshots                          | planned              |
+| data       | support        | factories / fixtures for test data            | planned              |
+| auth       | support        | storageState reuse per role (`auth-session`)  | built (experimental) |
 
 ### API layers (carried over from qa-automation-2.0)
 
@@ -115,21 +115,32 @@ Reporters consume the results model: HTML, JUnit (universal CI ingestion), Allur
 
 The framework exposes itself to agents, never the reverse; the core holds no model, vendor or prompt.
 
-- **MCP server** (`src/adapters/agents/mcp`): tools such as `list_suites`, `run_suite`, `get_results`, `get_failure_context`, `get_artifact`, `list_modules`. Any MCP-capable client (Claude, Copilot, Cursor, a client's in-house agent) connects without framework changes.
+- **MCP server** (`scripts/mcp-server.mjs`, built): read-only tools `keystone_summary`, `keystone_failures`, `keystone_traceability`, `keystone_list_tests`; `keystone_run` only when the owner allows it (ADR 0011). Any MCP-capable assistant connects without framework changes ([agents.md](agents.md)).
 - **Agent-facing artifacts**: failure context bundles (request, response, trace, screenshot, DOM snapshot) in the results model so agents can triage and propose fixes.
 - **Agent-assisted authoring** (optional per client): generate page objects, API payloads or test drafts into `clients/<name>` for review. Outputs never land in `src/`.
 - **Guardrails**: read-only tools by default; mutating tools (run against prod, write files) require explicit client config; every agent action is logged in the results model.
 
 ### Adapters
 
-| Adapter                 | Port     | Status       |
-| ----------------------- | -------- | ------------ |
-| reporters/agent-summary | reporter | always on    |
-| reporters/json          | reporter | experimental |
-| ci/github-actions       | ci       | experimental |
-| agents/mcp              | agent    | planned      |
-| notifiers/slack, teams  | notifier | planned      |
-| ci/azure-devops, gitlab | ci       | planned      |
+| Adapter                 | Port     | Status                         |
+| ----------------------- | -------- | ------------------------------ |
+| reporters/agent-summary | reporter | always on                      |
+| reporters/json          | reporter | experimental                   |
+| ci/github-actions       | ci       | experimental                   |
+| agents/mcp              | agent    | built (scripts/mcp-server.mjs) |
+| notifiers/slack, teams  | notifier | planned                        |
+| ci/azure-devops, gitlab | ci       | planned                        |
+
+## Target and current implementation
+
+|                | Target (tool-flexible)                                              | Current                                                                                              |
+| -------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Runners        | Playwright, Cypress, Selenium/WebDriver, Appium, k6… per engagement | Playwright for UI and API; others planned through runner bridges (#71–#73) and results import (#199) |
+| Results        | One results model from every tool                                   | Produced by the Playwright runner bridge                                                             |
+| Non-functional | Lenses over the same journeys                                       | Page-ready and API timing metrics with budgets; lenses planned (#74)                                 |
+| Agents         | Any MCP-capable assistant, supervised                               | MCP server built; AI features only through the supervised gateway (#279, planned)                    |
+
+The core contracts (config, lifecycle, results model, ports, rules) are runner-neutral; Playwright coupling lives in `src/runner` and module fixtures, which is where other runners plug in.
 
 ## Any stack under test
 

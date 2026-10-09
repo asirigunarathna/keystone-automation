@@ -111,6 +111,15 @@ Each milestone is a release ticket under **WS-R · Releases**, blocked by every 
 
 Status moves itself ([board-sync](../.github/workflows/board-sync.yml)): branch or commit naming a card → In Progress; PR with `Closes #n` → In Review; merge → Done; close as not planned → removed. Only **Hold** is set by hand: `npm run board -- status <n> Hold`.
 
+## End-of-session reconciliation
+
+Before a working session ends (owner, agent or both), reconcile every card it touched with the final agreement (#213):
+
+- summary, context, acceptance criteria and links reflect what was finally agreed, not the first request;
+- status is honest: never Done for incomplete work; In Progress or Hold with a note on what remains;
+- work replaced by a new card is closed as not planned only when its scope is truly abandoned, with a link to the successor and any useful findings moved there;
+- small cards (XS, S) need no separate tech tasks: the card is the task.
+
 ## Definition of Done
 
 PR merged with `Closes #n`, `npm run verify` green, tech tasks closed, `CHANGELOG.md` updated for IP changes, docs updated where behaviour changed.
