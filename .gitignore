@@ -9,3 +9,4 @@ playwright-report/
 .claude/settings.local.json
 .DS_Store
 docs/roadmap.md
+.cache/

@@ -4,16 +4,18 @@
  */
 import { mergeTests } from '@playwright/test';
 import { test as apiTest } from './modules/api';
+import { test as apiLayersTest } from './modules/api-layers';
 import { test as authSessionTest } from './modules/auth-session';
 import { test as webTest } from './modules/web';
 import { guardTags } from './runner/tag-guard';
 
-export const test = guardTags(mergeTests(apiTest, authSessionTest, webTest));
+export const test = guardTags(mergeTests(apiTest, apiLayersTest, authSessionTest, webTest));
 export { expect } from '@playwright/test';
 export type { Locator, Page } from '@playwright/test';
 export { z } from 'zod';
 
 export * from './core';
 export * from './modules/api';
+export * from './modules/api-layers';
 export * from './modules/auth-session';
 export * from './modules/web';

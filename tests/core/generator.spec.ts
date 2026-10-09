@@ -41,6 +41,7 @@ test.describe('framework generator (#295)', () => {
     ).toBe(true);
     expect(JSON.parse(fs.readFileSync(path.join(client, 'keystone.json'), 'utf8')).modules).toEqual([
       'api',
+      'api-layers',
       'web',
     ]);
   });
@@ -52,7 +53,7 @@ test.describe('framework generator (#295)', () => {
     expect(strategy).toContain('**AIG-001**'); // deterministic by default always applies
     expect(strategy).not.toContain('**AIG-002**'); // AI disabled in the profile
     expect(strategy).toMatch(/\| Load and performance \| System \| jmeter \| kept/);
-    expect(strategy).toContain('planned (#22)');
+    expect(strategy).toContain('planned (#24)'); // performance not built yet; API layers is
   });
 
   test('is idempotent and never overwrites hand-written files', () => {

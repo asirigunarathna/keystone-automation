@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Module `api-layers` 1.0.0 (experimental): `defineApiLayers(test, { name })` declares L0 stability, L1 coverage and L2 contract cases for every OpenAPI operation at run time — spec cached by hash under `.cache/openapi/`, deterministic request samples with per-run unique fields, method-aware classification (writes only with `allowWrites`), Ajv contract checks (red: 5xx, undocumented status, schema drift, non-JSON bodies declared as JSON; amber: spec gaps), L0 stability modes (auto/discovery/guard/sweep). Run summary shows results per API layer and amber findings. Proving ground runs Petstore L0–L1; `docs/api-layers.md`.
+
 - Module `auth-session` 1.0.0 (experimental): sign in once per role and reuse the stored session (`signedIn('<role>')` gives a fresh, isolated page); roles register their login in `shared/fixtures`; credentials from `AUTH_<ROLE>_USERNAME`/`_PASSWORD` through the secrets providers; sessions cached under `.auth/` for `maxAgeMinutes`. Proving ground signs in to Juice Shop as admin; `Page` and `Locator` types exported from `@framework`.
 
 - Run history and flaky detector: the summary reporter appends failed and flaky cases per run to `reports/history.jsonl` (capped at 200 runs); `npm run flaky` lists cases that passed only on retry in at least `--min` of the last `--runs` runs and can open quarantine cards (`--cards`).
