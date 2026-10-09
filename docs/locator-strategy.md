@@ -30,3 +30,34 @@ Locators live **only** in ui objects (`domains/<domain>/ui/`); tests and flows r
 | GAP     | other CSS                                 | replace; raise with the front-end team |
 
 The report (`reports/locator-gaps.md`) is the list to hand to front-end teams.
+
+## Screen definitions, scans and healing
+
+Screens can be described once in `domains/<domain>/ui/<screen>.screen.json` (#258) and generated into ui objects:
+
+```json
+{
+  "name": "TodoPage",
+  "path": "./",
+  "ready": "newTodo",
+  "elements": {
+    "newTodo": {
+      "placeholder": "What needs to be done?",
+      "fallbacks": [{ "role": "textbox", "name": "What needs to be done?" }]
+    },
+    "items": { "testId": "todo-item", "many": true, "optional": true }
+  }
+}
+```
+
+| Command                                    | Result                                                                                                                                                                                                                                              |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run ui -- gen --client <c>`           | `<screen>.generated.ts` (always regenerated, never edited) and `<screen>.page.ts` (created once; business actions and anything a definition cannot express)                                                                                         |
+| `npm run ui -- scan --client <c> --update` | records `clients/<c>/ui-baseline/<Screen>.json`: element status, test ids, accessibility tree                                                                                                                                                       |
+| `npm run ui -- scan --client <c>`          | diffs the live screens against the baseline before tests run (#110): broken elements red, healed and removed test ids and accessibility changes amber, each with the ui objects, flows and tests that reach the screen; writes `reports/ui-scan.md` |
+| `npm run ui -- heal [--apply]`             | lists, then applies, the fixes proposed by healed runs (#111)                                                                                                                                                                                       |
+
+- Element locators follow this strategy's order; `optional` marks elements present only in some states (after an action, behind a dialog).
+- **Healing** happens at page-ready for generated objects: when a primary no longer matches and exactly one fallback does, the element uses the fallback for the rest of the run, the run is marked amber (never silently green) and the fix lands in `reports/heal-proposals.json`. `ui heal --apply` makes the fallback the primary in the definition and regenerates; wrappers are untouched. Review and merge the change as a normal pull request.
+- Ambiguous fallbacks never heal; scans wait for the screen to settle so snapshots do not depend on timing.
+- Run scans on the target environment before a suite (locally or as a CI job at shared gates), not as part of every run.

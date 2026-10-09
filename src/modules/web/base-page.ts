@@ -7,8 +7,11 @@ import type { Locator, Page } from '@playwright/test';
 export abstract class BasePage {
   /** Path relative to the web baseUrl. */
   protected abstract readonly path: string;
-  /** Element whose visibility proves the page is ready for interaction. */
-  protected abstract readonly readyIndicator: Locator;
+  /**
+   * Element whose visibility proves the page is ready for interaction. Declared as an accessor so
+   * subclasses may implement it as a field (hand-written objects) or a getter (generated ones, #258).
+   */
+  protected abstract get readyIndicator(): Locator;
 
   constructor(readonly page: Page) {}
 

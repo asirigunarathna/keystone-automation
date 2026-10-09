@@ -1,0 +1,38 @@
+{
+  "screen": "TodoPage",
+  "elements": {
+    "newTodo": {
+      "status": "ok",
+      "count": 1,
+      "locator": "placeholder \"What needs to be done?\""
+    },
+    "items": {
+      "status": "absent-optional",
+      "count": 0,
+      "locator": "testId \"todo-item\""
+    },
+    "clearCompleted": {
+      "status": "absent-optional",
+      "count": 0,
+      "locator": "role button \"Clear completed\""
+    }
+  },
+  "testIds": [],
+  "aria": [
+    "- text: This is just a demo of TodoMVC for testing, not the",
+    "- link \"real TodoMVC app.\":",
+    "  - /url: https://todomvc.com/",
+    "- heading \"todos\" [level=1]",
+    "- textbox \"What needs to be done?\"",
+    "- contentinfo:",
+    "  - paragraph: Double-click to edit a todo",
+    "  - paragraph:",
+    "    - text: Created by",
+    "    - link \"Remo H. Jansen\":",
+    "      - /url: http://github.com/remojansen/",
+    "  - paragraph:",
+    "    - text: Part of",
+    "    - link \"TodoMVC\":",
+    "      - /url: http://todomvc.com"
+  ]
+}

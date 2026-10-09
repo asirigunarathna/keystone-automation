@@ -1,0 +1,22 @@
+{
+  "name": "JuiceShopHome",
+  "path": "./",
+  "ready": "closeWelcome",
+  "elements": {
+    "closeWelcome": {
+      "role": "button",
+      "name": "Close Welcome Banner",
+      "optional": true
+    },
+    "acceptCookies": {
+      "role": "button",
+      "name": "dismiss cookie message",
+      "optional": true
+    },
+    "openSearch": {
+      "role": "button",
+      "name": "Open search",
+      "optional": true
+    }
+  }
+}

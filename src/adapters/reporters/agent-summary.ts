@@ -28,6 +28,8 @@ export default class AgentSummaryReporter implements Reporter {
   private readonly layers: Record<string, { passed: number; failed: number; skipped: number }> = {};
   private readonly amber: string[] = [];
   private readonly known: string[] = [];
+  /** Locators healed in this run, as fix proposals (#111). */
+  private readonly heals = new Map<string, object>();
   /** One line per load case (perf module). */
   private readonly perf: string[] = [];
   /** Lens → pages inspected and findings (#74). */
@@ -73,6 +75,10 @@ export default class AgentSummaryReporter implements Reporter {
       l.red += red;
       l.amber += amber;
     }
+    for (const a of test.annotations.filter((x) => x.type === 'heal-proposal' && x.description)) {
+      const p = JSON.parse(a.description!) as { source?: string; element: string };
+      this.heals.set(`${p.source}#${p.element}`, p);
+    }
     for (const a of test.annotations.filter((x) => x.type === 'security' && x.description))
       if (this.perf.length < this.limits.maxFailures) this.perf.push(`security: ${a.description!}`);
     for (const a of test.annotations.filter((x) => x.type === 'perf' && x.description))
@@ -113,6 +119,7 @@ export default class AgentSummaryReporter implements Reporter {
       knownFailures: this.known,
       lenses: this.lenses,
       perf: this.perf,
+      healed: this.heals.size,
       requirements: [...this.requirements].map(([id, cases]) => ({
         id,
         status: cases.some((c) => c.outcome === 'unexpected')
@@ -127,6 +134,9 @@ export default class AgentSummaryReporter implements Reporter {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2));
     fs.writeFileSync(path.join(dir, 'summary.md'), toMarkdown(summary));
+    const proposals = path.join(dir, 'heal-proposals.json');
+    if (this.heals.size) fs.writeFileSync(proposals, JSON.stringify([...this.heals.values()], null, 2));
+    else fs.rmSync(proposals, { force: true });
     if (this.requirements.size)
       fs.writeFileSync(path.join(dir, 'traceability.md'), traceability(this.requirements));
     appendHistory(dir, {
@@ -226,6 +236,7 @@ function toMarkdown(s: {
   knownFailures: string[];
   lenses: Record<string, { pages: number; red: number; amber: number; enforced: boolean }>;
   perf: string[];
+  healed: number;
   requirements: { id: string; status: string; cases: number }[];
 }): string {
   const { passed, failed, flaky, skipped } = s.counts;
@@ -249,6 +260,11 @@ function toMarkdown(s: {
         .join(' · ')}`,
     );
   }
+  if (s.healed)
+    lines.push(
+      '',
+      `Healed locators: ${s.healed} — review and apply: npm run ui -- heal --apply (reports/heal-proposals.json)`,
+    );
   if (s.perf.length) lines.push('', 'Performance and security:', ...s.perf.map((p) => `- ${p}`));
   const lensNames = Object.keys(s.lenses).sort();
   if (lensNames.length) {

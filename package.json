@@ -41,6 +41,7 @@
     "api:preflight": "node scripts/api-impact.mjs --preflight",
     "api:client": "node scripts/api-client.mjs",
     "mcp": "node scripts/mcp-server.mjs",
+    "ui": "node scripts/ui.mjs",
     "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/pii-check.mjs && npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {
