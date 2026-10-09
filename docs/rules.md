@@ -4,7 +4,7 @@ Generated from `rules/*.json` by `npm run rules:doc`; edit the JSON, not this fi
 
 Each rule states when it applies (profile facts) and how Keystone enforces it. The framework generator selects the applicable rules for a client and writes them into that client's test strategy.
 
-**Automated:** 118 of 141 rules are enforced by lint, gate, check or scaffold; 23 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
+**Automated:** 119 of 141 rules are enforced by lint, gate, check or scaffold; 22 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
 
 ## STR · Strategy and governance
 
@@ -1091,7 +1091,7 @@ Every delivery includes onboarding, glossary, contributing guide and local-first
 
 - **Why:** A framework only the vendor can run is a liability.
 - **Applies:** always
-- **Enforced by:** doc — onboarding playbook (#62)
+- **Enforced by:** doc — onboarding playbook (#62); check — handover kit check in npm run verify (#399)
 
 ### DEL-005 — Upgrades are routine (should)
 
@@ -1300,7 +1300,6 @@ Rules enforced only by doc or review. Each needs a deterministic check; `must` r
 - AUT-009 — Automate by return, not by habit (must)
 - AUT-012 — Test tools are qualified where the standard requires (must)
 - DEL-001 — Assess before building (must)
-- DEL-004 — Teams can own it after handover (must)
 - DES-007 — Each technique states its coverage criterion (must)
 - DES-008 — Combinations are sampled, not enumerated (must)
 - LAY-001 — Test at the lowest effective level (must)

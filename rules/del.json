@@ -59,6 +59,10 @@
         {
           "kind": "doc",
           "ref": "onboarding playbook (#62)"
+        },
+        {
+          "kind": "check",
+          "ref": "handover kit check in npm run verify (#399)"
         }
       ]
     },
