@@ -4,7 +4,7 @@ Generated from `rules/*.json` by `npm run rules:doc`; edit the JSON, not this fi
 
 Each rule states when it applies (profile facts) and how Keystone enforces it. The framework generator selects the applicable rules for a client and writes them into that client's test strategy.
 
-**Automated:** 112 of 141 rules are enforced by lint, gate, check or scaffold; 29 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
+**Automated:** 116 of 141 rules are enforced by lint, gate, check or scaffold; 25 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
 
 ## STR · Strategy and governance
 
@@ -1146,7 +1146,7 @@ Compute, storage, network and token spend that changes no decision is treated an
 
 - **Why:** Cost compounds across clients and runs.
 - **Applies:** always
-- **Enforced by:** doc — docs/sustainability.md
+- **Enforced by:** doc — docs/sustainability.md; check — usage budgets in every run summary (#350)
 
 ### SUS-002 — Lean defaults (must)
 
@@ -1221,7 +1221,7 @@ Automation accounts and tokens have only the permissions their runs need.
 
 - **Why:** Over-privileged test accounts are prime targets.
 - **Applies:** always
-- **Enforced by:** review — assessment and onboarding
+- **Enforced by:** review — assessment and onboarding; check — workflow permissions check in npm run verify (#385)
 
 ### SEC-006 — Payment systems are scanned and penetration tested on schedule (must)
 
@@ -1250,7 +1250,7 @@ Scaffolding, generation, selection, classification and gates are scripts and rul
 
 - **Why:** Repeatable, auditable results are the product.
 - **Applies:** always
-- **Enforced by:** doc — ADR 0011; review — architecture review
+- **Enforced by:** doc — ADR 0011; review — architecture review; lint — model SDK imports banned outside src/adapters/ai (#385)
 
 ### AIG-002 — AI only by client opt-in (must)
 
@@ -1282,7 +1282,7 @@ Turning AI off never breaks a run; every AI-assisted step has a deterministic pa
 
 - **Why:** Dependence on a model is fragility.
 - **Applies:** any of ai-enabled
-- **Enforced by:** review — ADR 0011
+- **Enforced by:** review — ADR 0011; gate — verify and CI run every suite with AI off (#385)
 
 ### AIG-006 — Agents test like people, with a charter (should)
 
@@ -1297,8 +1297,6 @@ AI agents used for exploration or test generation work to a charter and budget, 
 
 Rules enforced only by doc or review. Each needs a deterministic check; `must` rules first.
 
-- AIG-001 — Deterministic by default (must)
-- AIG-005 — Deterministic fallback (must)
 - AUT-009 — Automate by return, not by habit (must)
 - AUT-012 — Test tools are qualified where the standard requires (must)
 - DEL-001 — Assess before building (must)
@@ -1309,9 +1307,7 @@ Rules enforced only by doc or review. Each needs a deterministic check; `must` r
 - LAY-001 — Test at the lowest effective level (must)
 - REQ-001 — Acceptance criteria are testable (must)
 - REQ-006 — The test basis is reviewed before it is built (must)
-- SEC-005 — Least privilege for automation (must)
 - STR-006 — Testing principles frame every plan (must)
-- SUS-001 — Waste is a defect (must)
 - AUT-011 — Tools are piloted before rollout (should)
 - DEL-008 — Distributed testing has one plan (should)
 - DES-005 — Exploratory sessions complement scripts (may)

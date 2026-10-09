@@ -15,6 +15,10 @@
         {
           "kind": "review",
           "ref": "architecture review"
+        },
+        {
+          "kind": "lint",
+          "ref": "model SDK imports banned outside src/adapters/ai (#385)"
         }
       ]
     },
@@ -76,6 +80,10 @@
         {
           "kind": "review",
           "ref": "ADR 0011"
+        },
+        {
+          "kind": "gate",
+          "ref": "verify and CI run every suite with AI off (#385)"
         }
       ],
       "appliesWhen": {

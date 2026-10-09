@@ -67,6 +67,10 @@
         {
           "kind": "review",
           "ref": "assessment and onboarding"
+        },
+        {
+          "kind": "check",
+          "ref": "workflow permissions check in npm run verify (#385)"
         }
       ]
     },
