@@ -34,6 +34,7 @@ export {
   RUN_TRIGGERS,
   RUN_TARGETS,
   DEFAULT_RUN_POLICY,
+  isMonitorRun,
   resolveRunPolicy,
   type RunPolicy,
   type RunPolicyEntry,

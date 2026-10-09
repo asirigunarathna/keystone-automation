@@ -294,3 +294,7 @@ Tools a client keeps report through Keystone's summary instead of separate dashb
 | `npm run import:results -- zap <zap.json> --fail-on high` | ZAP baseline JSON                                                                   |
 
 Run it after the Playwright run; cases land in `reports/imported/<name>.json` (results model) and the summary gains their counts, failures and an "Imported" line.
+
+## Synthetic monitors
+
+Tag read-only journeys `@monitor`; `RUN_TRIGGER=monitor` runs only those against the target environment (usually production) on a schedule (`templates/ci/monitor.yml`). Monitor runs are read-only by construction: the API client refuses POST, PUT, PATCH and DELETE (`MONITOR_READ_ONLY`) and pages abort non-GET requests, so a journey that tries to write fails instead of changing production. Results flow through the same summary, notifiers and trends, so a production regression reaches people the same way a test failure does.

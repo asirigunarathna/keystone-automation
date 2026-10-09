@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Synthetic monitors (#286): core 1.10.0 adds the `@monitor` suite tag, a `monitor` trigger selecting it and `isMonitorRun()`; in monitor runs the API client refuses writes and pages abort non-GET requests, so monitors never change production. `templates/ci/monitor.yml` runs them on a schedule with its cost stated. Demo: two read-only journeys run in monitor mode.
+
 - ADR 0014 (#71): runner-neutral core with runner bridges (native reporter, results import, planned Cypress and WebdriverIO bridges) on one contract (`openRun`, `recordCase`, `finish`), with a capability matrix per runner.
 
 - Usage budgets (#226): core 1.9.0 adds `sustainability.budgets` (run minutes, API calls per run, CI minutes per month); every summary ends with a usage line against them, warning at 80% and suggesting a local run at 100%. History records CI runs and API calls; the demo client carries a budget.

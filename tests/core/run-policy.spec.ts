@@ -14,6 +14,7 @@ test.describe('run policy (#80)', () => {
       'stage',
       'main',
       'nightly',
+      'monitor',
     ]);
   });
 
