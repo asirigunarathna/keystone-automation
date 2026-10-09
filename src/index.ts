@@ -7,9 +7,12 @@ import { test as apiTest } from './modules/api';
 import { test as apiLayersTest } from './modules/api-layers';
 import { test as authSessionTest } from './modules/auth-session';
 import { test as webTest } from './modules/web';
+import { guardKnownFailures } from './runner/known-failures';
 import { guardTags } from './runner/tag-guard';
 
-export const test = guardTags(mergeTests(apiTest, apiLayersTest, authSessionTest, webTest));
+export const test = guardKnownFailures(
+  guardTags(mergeTests(apiTest, apiLayersTest, authSessionTest, webTest)),
+);
 export { expect } from '@playwright/test';
 export type { Locator, Page } from '@playwright/test';
 export { z } from 'zod';
