@@ -32,7 +32,7 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "rules:doc": "node scripts/rules-doc.mjs",
+    "rules:doc": "node scripts/rules-doc.mjs && node scripts/kpis-doc.mjs",
     "pii:check": "node scripts/pii-check.mjs",
     "locators:report": "node scripts/locator-report.mjs",
     "flaky": "node scripts/flaky.mjs",
@@ -47,7 +47,7 @@
     "failures": "node scripts/failures.mjs",
     "trends": "node scripts/trends.mjs",
     "gate": "node scripts/gate.mjs",
-    "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/catalogue-doc.mjs --check && node scripts/skills.mjs eval && node scripts/pii-check.mjs && npm run lint && npm run typecheck && npm test"
+    "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/kpis-doc.mjs --check && node scripts/catalogue-doc.mjs --check && node scripts/skills.mjs eval && node scripts/pii-check.mjs && npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

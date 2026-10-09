@@ -17,7 +17,7 @@
           "ref": "PII pattern check (#264)"
         }
       ],
-      "sources": ["GDPR Art. 5"]
+      "sources": ["GDPR Art. 5", "HIPAA Privacy Rule"]
     },
     {
       "id": "DAT-002",
@@ -77,6 +77,23 @@
       "appliesWhen": {
         "any": ["multi-environment", "microservices"]
       }
+    },
+    {
+      "id": "DAT-006",
+      "level": "must",
+      "title": "No live cardholder data outside production",
+      "statement": "Primary account numbers and sensitive authentication data are never used in development or test; test card numbers come from the payment provider or are generated and marked as test data.",
+      "rationale": "Live card data in test environments brings them into PCI DSS scope and is a breach waiting to happen.",
+      "appliesWhen": {
+        "any": ["payments"]
+      },
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "PII pattern check, Luhn-valid card numbers (#264)"
+        }
+      ],
+      "sources": ["PCI DSS v4.0 req. 6.5"]
     }
   ]
 }

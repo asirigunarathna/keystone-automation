@@ -1,2 +1,2 @@
 /** Stable core contract. Changes here follow semver; breaking changes require an ADR. */
-export const CORE_API_VERSION = '1.10.0';
+export const CORE_API_VERSION = '1.11.0';

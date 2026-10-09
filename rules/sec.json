@@ -69,6 +69,49 @@
           "ref": "assessment and onboarding"
         }
       ]
+    },
+    {
+      "id": "SEC-006",
+      "level": "must",
+      "title": "Payment systems are scanned and penetration tested on schedule",
+      "statement": "Internal and external vulnerability scans run at least quarterly and after significant change; penetration tests, including segmentation tests, run at least annually and after significant change; findings are fixed and retested.",
+      "rationale": "PCI DSS requires it, and payment systems are the most attacked surface a client runs.",
+      "appliesWhen": {
+        "any": ["payments"]
+      },
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "security module (#45)"
+        },
+        {
+          "kind": "check",
+          "ref": "rule audit report (#392)"
+        }
+      ],
+      "sources": ["PCI DSS v4.0 req. 11.3 and 11.4"],
+      "measures": ["security-findings"]
+    },
+    {
+      "id": "SEC-007",
+      "level": "must",
+      "title": "Test evidence is attributable and tamper-evident",
+      "statement": "Test records for regulated releases carry who ran or approved them, when and against which version, are stored immutably with an audit trail, and approvals use controlled electronic signatures.",
+      "rationale": "Regulators accept electronic test evidence only when it is trustworthy, attributable and complete.",
+      "appliesWhen": {
+        "any": ["medical-device", "regulated"]
+      },
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "versioned client deliveries (#364)"
+        },
+        {
+          "kind": "check",
+          "ref": "rule audit report (#392)"
+        }
+      ],
+      "sources": ["FDA 21 CFR Part 11", "FDA 21 CFR Part 820", "IEC 62304"]
     }
   ]
 }

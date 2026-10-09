@@ -12,7 +12,8 @@
           "kind": "lint",
           "ref": "test-quality guard (#275)"
         }
-      ]
+      ],
+      "measures": ["mutation-score"]
     },
     {
       "id": "TQA-002",
@@ -106,7 +107,8 @@
       ],
       "sources": [
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — maintainability"
-      ]
+      ],
+      "measures": ["test-maintenance-ratio"]
     }
   ]
 }

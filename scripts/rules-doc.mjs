@@ -87,6 +87,8 @@ for (const area of ORDER.filter((a) => files[a])) {
       `- **Applies:** ${when(r.appliesWhen)}`,
     );
     lines.push(`- **Enforced by:** ${r.enforcement.map((e) => `${e.kind} — ${e.ref}`).join('; ')}`);
+    if (r.measures?.length)
+      lines.push(`- **Measured by:** ${r.measures.map((k) => `[${k}](kpis.md#${k})`).join(', ')}`);
     if (r.sources?.length) lines.push(`- **Sources:** ${r.sources.join('; ')}`);
     lines.push('');
   }

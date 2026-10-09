@@ -1,0 +1,567 @@
+{
+  "kpis": [
+    {
+      "id": "escaped-defects",
+      "family": "product",
+      "name": "Escaped defects",
+      "question": "How many defects reach users, and how severe are they?",
+      "formula": "defects found in production per release, by severity",
+      "better": "lower",
+      "target": "no critical; high trending down",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics", "ISO/IEC 25023"]
+    },
+    {
+      "id": "defect-density",
+      "family": "product",
+      "name": "Defect density",
+      "question": "Which components need more testing or redesign?",
+      "formula": "confirmed defects / size (KLOC, function points or delivered stories), per component",
+      "better": "lower",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": [
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics",
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles (defect clustering)",
+        "ISO/IEC 25023"
+      ]
+    },
+    {
+      "id": "open-defects-by-severity",
+      "family": "product",
+      "name": "Open defects by severity",
+      "question": "Is the release candidate fit to ship?",
+      "formula": "open confirmed defects at the release candidate, by severity",
+      "better": "lower",
+      "target": "no critical or high without an accepted risk",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#384"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — exit criteria"]
+    },
+    {
+      "id": "a11y-violations",
+      "family": "product",
+      "name": "Accessibility violations",
+      "question": "Can every user complete the key journeys?",
+      "formula": "WCAG A and AA violations per journey, by impact",
+      "better": "lower",
+      "target": "no serious or critical",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#28"
+      },
+      "sources": ["WCAG 2.2", "Advanced Software Testing Vol. 1, Test Analyst (Black) — accessibility"]
+    },
+    {
+      "id": "security-findings",
+      "family": "product",
+      "name": "Open security findings",
+      "question": "Is the attack surface under control?",
+      "formula": "open vulnerabilities by severity and age",
+      "better": "lower",
+      "target": "no high or critical at release",
+      "source": "run-history",
+      "keystone": {
+        "status": "built",
+        "ref": "npm run gate (high findings block)"
+      },
+      "sources": [
+        "OWASP Top 10",
+        "PCI DSS v4.0 req. 6 and 11",
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — security"
+      ]
+    },
+    {
+      "id": "perf-budget-compliance",
+      "family": "product",
+      "name": "Performance budget compliance",
+      "question": "Do journeys stay within their agreed response budgets?",
+      "formula": "measured journeys within their p95 or Web Vitals budget / measured journeys",
+      "better": "higher",
+      "target": "100%",
+      "source": "run-history",
+      "keystone": {
+        "status": "built",
+        "ref": "perf module budgets in the run summary"
+      },
+      "sources": [
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — performance efficiency",
+        "Google Web Vitals"
+      ]
+    },
+    {
+      "id": "requirement-coverage",
+      "family": "coverage",
+      "name": "Requirement coverage",
+      "question": "Which requirements are verified, failing or untested?",
+      "formula": "requirements with a passing tagged test / requirements in scope",
+      "better": "higher",
+      "target": "100% of must requirements",
+      "source": "run-history",
+      "keystone": {
+        "status": "built",
+        "ref": "traceability matrix (#104), npm run gate"
+      },
+      "sources": [
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring",
+        "ISO/IEC/IEEE 29119-3"
+      ]
+    },
+    {
+      "id": "risk-coverage",
+      "family": "coverage",
+      "name": "Risk coverage",
+      "question": "How much of the product risk has been mitigated by passing tests?",
+      "formula": "sum of risk scores whose mitigation tests passed / total risk score",
+      "better": "higher",
+      "target": "100% of high risks",
+      "source": "profile",
+      "keystone": {
+        "status": "planned",
+        "ref": "#381"
+      },
+      "sources": [
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — risk-based testing"
+      ]
+    },
+    {
+      "id": "test-execution-progress",
+      "family": "coverage",
+      "name": "Test execution progress",
+      "question": "Will testing finish against its exit criteria on time?",
+      "formula": "executed / planned and passed / planned cases per cycle",
+      "better": "higher",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control"]
+    },
+    {
+      "id": "automation-coverage",
+      "family": "coverage",
+      "name": "Regression automation coverage",
+      "question": "How much of the regression risk is checked on every change?",
+      "formula": "automated regression cases / regression cases in scope, weighted by risk",
+      "better": "higher",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#383"
+      },
+      "sources": [
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation"
+      ]
+    },
+    {
+      "id": "changed-code-coverage",
+      "family": "coverage",
+      "name": "Changed-code coverage",
+      "question": "Is new or changed code exercised by tests before it merges?",
+      "formula": "changed decisions (branches) exercised by tests / changed decisions",
+      "better": "higher",
+      "target": "80% decision coverage, raised by risk",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": [
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing",
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — white-box techniques"
+      ]
+    },
+    {
+      "id": "platform-coverage",
+      "family": "coverage",
+      "name": "Platform coverage",
+      "question": "Are the declared supported platforms actually tested?",
+      "formula": "declared platforms with a passing run / declared platforms",
+      "better": "higher",
+      "target": "100%",
+      "source": "profile",
+      "keystone": {
+        "status": "planned",
+        "ref": "#381"
+      },
+      "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability"]
+    },
+    {
+      "id": "defect-detection-percentage",
+      "family": "effectiveness",
+      "name": "Defect detection percentage (DDP)",
+      "question": "How good is testing at finding defects before users do?",
+      "formula": "defects found before release / (found before + found in production within 90 days)",
+      "better": "higher",
+      "target": "90% or better, tuned by risk",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics"]
+    },
+    {
+      "id": "phase-containment",
+      "family": "effectiveness",
+      "name": "Phase containment",
+      "question": "Where do defects leak from the phase that introduced them?",
+      "formula": "defects found in the phase they were introduced / defects introduced in that phase",
+      "better": "higher",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#384"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management", "IEEE 1044"]
+    },
+    {
+      "id": "review-effectiveness",
+      "family": "effectiveness",
+      "name": "Review effectiveness",
+      "question": "Do reviews find defects early enough to pay for themselves?",
+      "formula": "defects found by reviews / defects found before release",
+      "better": "higher",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#384"
+      },
+      "sources": ["ISO/IEC 20246", "Software Testing Foundations (Spillner, Linz, Schaefer) — reviews"]
+    },
+    {
+      "id": "defect-rejection-rate",
+      "family": "effectiveness",
+      "name": "Defect rejection rate",
+      "question": "Are defect reports accurate and reproducible?",
+      "formula": "reports rejected as not a defect or duplicate / all reports",
+      "better": "lower",
+      "target": "10% or less",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#384"
+      },
+      "sources": ["Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management"]
+    },
+    {
+      "id": "mutation-score",
+      "family": "effectiveness",
+      "name": "Mutation score",
+      "question": "Would the tests notice if critical logic were wrong?",
+      "formula": "killed mutants / viable mutants, on critical components",
+      "better": "higher",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Jia and Harman, mutation testing survey (2011)"]
+    },
+    {
+      "id": "defect-find-fix-trend",
+      "family": "defects",
+      "name": "Defect find and fix trend",
+      "question": "Is the product converging towards release quality?",
+      "formula": "new versus closed defects per period, by severity",
+      "better": "target",
+      "target": "closure at or above arrival in the final cycles",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control"]
+    },
+    {
+      "id": "defect-age",
+      "family": "defects",
+      "name": "Defect age",
+      "question": "Are important defects fixed quickly enough?",
+      "formula": "mean days open, by severity",
+      "better": "lower",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics"]
+    },
+    {
+      "id": "defect-reopen-rate",
+      "family": "defects",
+      "name": "Defect reopen rate",
+      "question": "Do fixes stick?",
+      "formula": "defects reopened after confirmation / defects closed",
+      "better": "lower",
+      "target": "5% or less",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management"]
+    },
+    {
+      "id": "failure-cause-mix",
+      "family": "defects",
+      "name": "Failure cause mix",
+      "question": "How much triage time goes on failures that are not product defects?",
+      "formula": "failures by cause (product, test, environment, data) / all failures",
+      "better": "lower",
+      "target": "non-product causes trending down",
+      "source": "run-history",
+      "keystone": {
+        "status": "built",
+        "ref": "npm run failures (#344)"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management"]
+    },
+    {
+      "id": "pass-rate",
+      "family": "automation",
+      "name": "Pass rate",
+      "question": "Is the suite stable for this trigger?",
+      "formula": "passed / executed cases per trigger",
+      "better": "higher",
+      "source": "run-history",
+      "keystone": {
+        "status": "built",
+        "ref": "npm run trends"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring"]
+    },
+    {
+      "id": "flaky-rate",
+      "family": "automation",
+      "name": "Flaky rate",
+      "question": "Can people trust a red build?",
+      "formula": "cases that passed only on retry / executed cases, over recent runs",
+      "better": "lower",
+      "target": "2% or less",
+      "source": "run-history",
+      "keystone": {
+        "status": "built",
+        "ref": "npm run trends, npm run gate --max-flaky-rate"
+      },
+      "sources": ["Google Testing Blog, flaky tests"]
+    },
+    {
+      "id": "feedback-time",
+      "family": "automation",
+      "name": "Feedback time",
+      "question": "How quickly does a change get a verdict?",
+      "formula": "duration from push to test verdict, per pipeline stage",
+      "better": "lower",
+      "target": "commit stage 10 minutes or less",
+      "source": "run-history",
+      "keystone": {
+        "status": "built",
+        "ref": "npm run trends (run duration)"
+      },
+      "sources": ["Continuous Delivery (Humble, Farley)", "DORA, Accelerate State of DevOps"]
+    },
+    {
+      "id": "quarantine-age",
+      "family": "automation",
+      "name": "Quarantine age",
+      "question": "Are quarantined tests fixed or deleted on time?",
+      "formula": "days each @quarantine test has been excluded",
+      "better": "lower",
+      "target": "14 days or less",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Keystone AGENTS.md quarantine rule"]
+    },
+    {
+      "id": "test-maintenance-ratio",
+      "family": "automation",
+      "name": "Test maintenance ratio",
+      "question": "Does automation cost more to keep than it returns?",
+      "formula": "test changes that repair existing tests / all test changes",
+      "better": "lower",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": [
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation"
+      ]
+    },
+    {
+      "id": "deployment-frequency",
+      "family": "delivery",
+      "name": "Deployment frequency",
+      "question": "How often does the team deliver value to production?",
+      "formula": "production deployments per period",
+      "better": "higher",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["DORA, Accelerate State of DevOps"]
+    },
+    {
+      "id": "lead-time-for-changes",
+      "family": "delivery",
+      "name": "Lead time for changes",
+      "question": "How long does a commit take to reach production?",
+      "formula": "median time from commit to production deployment",
+      "better": "lower",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["DORA, Accelerate State of DevOps"]
+    },
+    {
+      "id": "change-failure-rate",
+      "family": "delivery",
+      "name": "Change failure rate",
+      "question": "How often does a change break production?",
+      "formula": "deployments that need remediation / deployments",
+      "better": "lower",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["DORA, Accelerate State of DevOps"]
+    },
+    {
+      "id": "failed-deployment-recovery-time",
+      "family": "delivery",
+      "name": "Failed deployment recovery time",
+      "question": "How quickly is a failed change recovered?",
+      "formula": "median time from a failed deployment to recovery",
+      "better": "lower",
+      "source": "production",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["DORA, Accelerate State of DevOps"]
+    },
+    {
+      "id": "deployment-rework-rate",
+      "family": "delivery",
+      "name": "Deployment rework rate",
+      "question": "How much delivery is unplanned fixing?",
+      "formula": "unplanned deployments made to fix production issues / deployments",
+      "better": "lower",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["DORA, Accelerate State of DevOps"]
+    },
+    {
+      "id": "slo-attainment",
+      "family": "operations",
+      "name": "SLO attainment",
+      "question": "Is the service as reliable as users were promised?",
+      "formula": "SLO windows met / SLO windows, with error budget remaining",
+      "better": "higher",
+      "target": "error budget not exhausted",
+      "source": "production",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Google SRE, service level objectives"]
+    },
+    {
+      "id": "mean-time-to-detect",
+      "family": "operations",
+      "name": "Mean time to detect",
+      "question": "Do monitors find production failures before users do?",
+      "formula": "mean time from failure start to detection",
+      "better": "lower",
+      "source": "production",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Google SRE, monitoring"]
+    },
+    {
+      "id": "customer-reported-defects",
+      "family": "operations",
+      "name": "Customer-reported share",
+      "question": "Who finds production problems first?",
+      "formula": "production defects first reported by customers / production defects",
+      "better": "lower",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics"]
+    },
+    {
+      "id": "cost-of-quality",
+      "family": "cost",
+      "name": "Cost of quality",
+      "question": "Is testing paying for itself?",
+      "formula": "(prevention + appraisal) costs against (internal + external failure) costs",
+      "better": "target",
+      "target": "failure costs falling faster than appraisal costs rise",
+      "source": "engagement",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — business value of testing"]
+    },
+    {
+      "id": "test-effort-variance",
+      "family": "cost",
+      "name": "Test effort variance",
+      "question": "Are test estimates trustworthy?",
+      "formula": "(actual effort − estimated effort) / estimated effort",
+      "better": "target",
+      "target": "within ±15%",
+      "source": "engagement",
+      "keystone": {
+        "status": "planned",
+        "ref": "#391"
+      },
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — estimation"]
+    },
+    {
+      "id": "ci-compute-usage",
+      "family": "cost",
+      "name": "CI compute usage",
+      "question": "Is test execution within its compute budget?",
+      "formula": "CI minutes and storage per run against the budget",
+      "better": "lower",
+      "target": "within budget",
+      "source": "run-history",
+      "keystone": {
+        "status": "built",
+        "ref": "usage budgets in the run summary (#350)"
+      },
+      "sources": ["Keystone docs/sustainability.md"]
+    }
+  ]
+}

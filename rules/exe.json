@@ -12,7 +12,8 @@
           "kind": "check",
           "ref": "run policy (#80)"
         }
-      ]
+      ],
+      "sources": ["Continuous Delivery (Humble, Farley)"]
     },
     {
       "id": "EXE-002",
@@ -42,7 +43,8 @@
           "kind": "check",
           "ref": "maxFailures, pre-push order"
         }
-      ]
+      ],
+      "measures": ["feedback-time"]
     },
     {
       "id": "EXE-004",
@@ -59,7 +61,8 @@
           "kind": "lint",
           "ref": "@quarantine tag"
         }
-      ]
+      ],
+      "measures": ["flaky-rate", "quarantine-age"]
     },
     {
       "id": "EXE-005",

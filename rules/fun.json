@@ -30,7 +30,11 @@
           "ref": "run policy stage/pre-stage (#80)"
         }
       ],
-      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — test types"]
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test types",
+        "Continuous Delivery (Humble, Farley)"
+      ],
+      "measures": ["pass-rate"]
     },
     {
       "id": "FUN-003",
@@ -98,7 +102,8 @@
           "ref": "PR review"
         }
       ],
-      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — test types"]
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — test types"],
+      "measures": ["defect-reopen-rate"]
     },
     {
       "id": "FUN-007",
@@ -116,7 +121,8 @@
           "ref": "run policy (#80)"
         }
       ],
-      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — maintenance testing"]
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — maintenance testing"],
+      "measures": ["change-failure-rate"]
     },
     {
       "id": "FUN-008",
@@ -134,7 +140,8 @@
           "ref": "run trends (#61)"
         }
       ],
-      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles"]
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles"],
+      "measures": ["escaped-defects"]
     },
     {
       "id": "FUN-009",

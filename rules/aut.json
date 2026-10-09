@@ -16,7 +16,8 @@
           "kind": "scaffold",
           "ref": "domain structure (#105)"
         }
-      ]
+      ],
+      "measures": ["test-maintenance-ratio"]
     },
     {
       "id": "AUT-002",
@@ -130,7 +131,7 @@
       "id": "AUT-009",
       "level": "must",
       "title": "Automate by return, not by habit",
-      "statement": "A case is automated when it is repeated, stable, deterministic to check and worth its maintenance; one-off, volatile or judgement-heavy checks stay manual or exploratory, with the reason recorded.",
+      "statement": "A case is automated when it is repeated, stable, deterministic to check and worth its maintenance; one-off, volatile or judgement-heavy checks stay manual or exploratory, with the reason recorded. Cheap generation, by people or agents, does not change this: maintenance and run cost do.",
       "rationale": "Automation pays back only through repetition; automating everything multiplies maintenance.",
       "enforcement": [
         {
@@ -146,14 +147,15 @@
         "Software Testing Foundations (Spillner, Linz, Schaefer) — tool benefits and risks",
         "Advanced Software Testing Vol. 2, Test Manager (Black) — test tools",
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation"
-      ]
+      ],
+      "measures": ["automation-coverage"]
     },
     {
       "id": "AUT-010",
       "level": "should",
-      "title": "Data and actions are separated from scripts",
-      "statement": "Cases that share a flow are data-driven, and business actions are reusable keywords (framework steps), so analysts add cases without coding; recorded scripts are never kept as testware.",
-      "rationale": "Data-driven and keyword-driven designs cut maintenance and let domain experts contribute.",
+      "title": "Tests speak in domain actions and generated data",
+      "statement": "Tests are written in typed domain actions (screen and API objects, flows, fixtures) with data from factories and generators; table-driven cases are used where many inputs share one flow. Recorded scripts and spreadsheet keyword tables are not kept as testware, and people and agents author through the same actions.",
+      "rationale": "The intent of keyword- and data-driven design, separating what is tested from how, survives; typed code adds refactoring, review and safe agent authoring that tables cannot give.",
       "enforcement": [
         {
           "kind": "scaffold",
@@ -184,6 +186,27 @@
         "Software Testing Foundations (Spillner, Linz, Schaefer) — introducing a tool",
         "Advanced Software Testing Vol. 2, Test Manager (Black) — test tools"
       ]
+    },
+    {
+      "id": "AUT-012",
+      "level": "must",
+      "title": "Test tools are qualified where the standard requires",
+      "statement": "Tools whose output is relied on without further checking are assessed for their impact and validated or qualified to the standard (DO-330 tool qualification, ISO 26262-8 tool confidence level, FDA computer software assurance), with the assessment recorded.",
+      "rationale": "An unqualified tool can silently invalidate the evidence a certification depends on.",
+      "appliesWhen": {
+        "any": ["safety-critical", "medical-device"]
+      },
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "technology catalogue selection criteria (#198)"
+        },
+        {
+          "kind": "review",
+          "ref": "certification review"
+        }
+      ],
+      "sources": ["DO-330", "ISO 26262-8", "FDA computer software assurance guidance"]
     }
   ]
 }

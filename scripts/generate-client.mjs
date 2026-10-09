@@ -36,6 +36,10 @@ const FACTS = [
   'events',
   'ai-enabled',
   'frequent-releases',
+  'safety-critical',
+  'medical-device',
+  'payments',
+  'health-data',
 ];
 const kebab = z.string().regex(/^[a-z][a-z0-9-]*$/);
 

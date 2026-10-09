@@ -23,7 +23,8 @@
       "sources": [
         "Google Web Vitals",
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — performance efficiency"
-      ]
+      ],
+      "measures": ["perf-budget-compliance"]
     },
     {
       "id": "NFR-002",
@@ -40,7 +41,8 @@
       "appliesWhen": {
         "any": ["accessibility-required", "ui"]
       },
-      "sources": ["WCAG 2.2 AA", "Advanced Software Testing Vol. 1, Test Analyst (Black) — accessibility"]
+      "sources": ["WCAG 2.2 AA", "Advanced Software Testing Vol. 1, Test Analyst (Black) — accessibility"],
+      "measures": ["a11y-violations"]
     },
     {
       "id": "NFR-003",
@@ -60,7 +62,8 @@
       "sources": [
         "OWASP Top 10",
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — security"
-      ]
+      ],
+      "measures": ["security-findings"]
     },
     {
       "id": "NFR-004",
@@ -108,15 +111,15 @@
         }
       ],
       "appliesWhen": {
-        "any": ["regulated", "personal-data"]
+        "any": ["regulated", "personal-data", "health-data", "payments"]
       },
-      "sources": ["GDPR"]
+      "sources": ["GDPR", "HIPAA Security Rule", "PCI DSS v4.0", "GDPR Art. 25 and 32"]
     },
     {
       "id": "NFR-007",
       "level": "must",
       "title": "Every quality characteristic is decided",
-      "statement": "Each ISO 25010 characteristic (functional suitability, performance efficiency, compatibility, usability, reliability, security, maintainability, portability) is recorded as in scope with tests and targets, or out of scope with a reason.",
+      "statement": "Each ISO/IEC 25010:2023 characteristic (functional suitability, performance efficiency, compatibility, interaction capability, reliability, security, maintainability, flexibility, safety) is recorded as in scope with tests and targets, or out of scope with a reason.",
       "rationale": "An untested characteristic should be a decision, not an omission.",
       "enforcement": [
         {
@@ -131,7 +134,8 @@
       "sources": [
         "ISO/IEC 25010",
         "Advanced Software Testing Vol. 1, Test Analyst (Black) — quality characteristics",
-        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — quality characteristics"
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — quality characteristics",
+        "ISO/IEC 25010:2023"
       ]
     },
     {
@@ -151,7 +155,8 @@
       ],
       "sources": [
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — performance efficiency"
-      ]
+      ],
+      "measures": ["perf-budget-compliance"]
     },
     {
       "id": "NFR-009",
@@ -168,7 +173,8 @@
           "ref": "resilience testing (#115)"
         }
       ],
-      "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — reliability"]
+      "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — reliability"],
+      "measures": ["failed-deployment-recovery-time"]
     },
     {
       "id": "NFR-010",
@@ -189,7 +195,8 @@
           "ref": "runner projects per platform"
         }
       ],
-      "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability"]
+      "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability"],
+      "measures": ["platform-coverage"]
     },
     {
       "id": "NFR-011",
