@@ -108,6 +108,42 @@ test.describe('framework generator (#295)', () => {
     expect(fs.readFileSync(path.join(out, 'acme/ci/.gitlab-ci.yml'), 'utf8')).toContain("CLIENT: 'acme'");
   });
 
+  test('client overrides tune rules and packs, recorded with reason and owner (#361)', () => {
+    fs.mkdirSync(path.join(out, 'acme'), { recursive: true });
+    fs.writeFileSync(
+      path.join(out, 'acme/keystone.rules.json'),
+      JSON.stringify({
+        rules: [
+          {
+            id: 'AIG-002',
+            action: 'enable',
+            reason: 'Client wants supervised AI triage',
+            owner: 'Acme QA lead',
+          },
+        ],
+        packs: [
+          { key: 'visual-lens', action: 'add', reason: 'Brand sign-off on checkout', owner: 'Acme QA lead' },
+        ],
+      }),
+    );
+    generate(example, out);
+    const { decisions } = JSON.parse(fs.readFileSync(path.join(out, 'acme/keystone.decisions.json'), 'utf8'));
+    expect(decisions).toContainEqual({
+      kind: 'pack',
+      key: 'visual-lens',
+      why: 'override by Acme QA lead: Brand sign-off on checkout',
+    });
+    expect(decisions).toContainEqual({ kind: 'rule', key: 'LAY-003', why: 'facts: openapi' });
+    expect(decisions.find((d: { key: string }) => d.key === 'performance')).toMatchObject({
+      kind: 'tool',
+      value: 'jmeter',
+    });
+    expect(fs.readFileSync(path.join(out, 'acme/client.config.ts'), 'utf8')).toContain('visual: {}');
+    expect(fs.readFileSync(path.join(out, 'acme/TEST-STRATEGY.md'), 'utf8')).toContain(
+      '- rule AIG-002 enabled by Acme QA lead',
+    );
+  });
+
   test('is idempotent and never overwrites hand-written files', () => {
     generate(example, out);
     const config = path.join(out, 'acme/client.config.ts');

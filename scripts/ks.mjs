@@ -14,6 +14,7 @@
  * local; heavy and repeated runs belong on container, shared gates on cloud (execution rule).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -31,6 +32,22 @@ if (command === 'init') {
     cwd: root,
   });
   process.exit(r.status ?? 1);
+}
+// ks rules explain --client <c>: every setup decision with its reason (#361).
+if (command === 'rules') {
+  const client = argv[argv.indexOf('--client') + 1];
+  const file = path.join(root, 'clients', client ?? '', 'keystone.decisions.json');
+  if (argv[0] !== 'explain' || !client || !existsSync(file)) {
+    console.error('Usage: npm run ks -- rules explain --client <c>   (after npm run ks -- init)');
+    process.exit(1);
+  }
+  const { decisions } = JSON.parse(readFileSync(file, 'utf8'));
+  for (const kind of [...new Set(decisions.map((d) => d.kind))]) {
+    console.log(`\n${kind}`);
+    for (const d of decisions.filter((x) => x.kind === kind))
+      console.log(`  ${d.key}${d.value ? ` = ${d.value}` : ''} — ${d.why}`);
+  }
+  process.exit(0);
 }
 if (command !== 'run')
   fail(

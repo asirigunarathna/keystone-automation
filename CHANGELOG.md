@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Rule engine (#361, ADR 0015): the generator records every setup decision (packs, tools, rules) with the want, fact, kept tool or override behind it in `keystone.decisions.json` (reproducible, no timestamps); `npm run ks -- rules explain --client <c>` prints them; clients tune rules and packs in `keystone.rules.json` with a reason and an owner, applied on regeneration and listed as deviations in the strategy; lenses and modules follow the selected packs.
+
 - Test packs (#360, ADR 0015): `packs/*.json` and `packs/templates/` turn the generator's hard-coded scaffolds into reusable packs (web journeys, API L3, L0–L2 contract, L4 workflows, performance smoke, security baseline, lens and mobile-web configuration) selected from needs, wants, facts and kept tools; the test strategy lists each pack with its levels, types, scaffold count and rules.
 
 - ADR 0015, client delivery: versioned client release candidates recorded in the Keystone repo, a client framework scaffold on the Keystone library, test packs from needs and wants, a rule engine with explained decisions and client overrides, and a tester platform with a completion matrix (#360–#365). Delivery diagram and branching guide updated.
