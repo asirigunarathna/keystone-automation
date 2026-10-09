@@ -78,6 +78,8 @@ test.describe('KPI calculator (#391)', () => {
             cases: [
               { status: 'passed', tags: ['@domain:checkout'] },
               { status: 'failed', tags: ['@domain:accounts'] },
+              // A risk-tagged case decides its risk on its own: login passes despite the failing domain case.
+              { status: 'passed', tags: ['@domain:accounts', '@risk:login'] },
             ],
           },
         ],
@@ -94,7 +96,7 @@ test.describe('KPI calculator (#391)', () => {
     expect(k['flaky-rate']?.value).toBe(3.3);
     expect(k['feedback-time']?.value).toBe(5);
     expect(k['requirement-coverage']?.value).toBe(75);
-    expect(k['risk-coverage']).toEqual({ value: 50, unit: '%', detail: 'open: login, search' });
+    expect(k['risk-coverage']).toEqual({ value: 83.3, unit: '%', detail: 'open: search' }); // (15 + 10) / 30
   });
 
   test('without data a KPI is absent, never zero', async () => {

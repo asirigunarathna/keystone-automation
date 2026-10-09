@@ -4,7 +4,7 @@ Generated from `rules/*.json` by `npm run rules:doc`; edit the JSON, not this fi
 
 Each rule states when it applies (profile facts) and how Keystone enforces it. The framework generator selects the applicable rules for a client and writes them into that client's test strategy.
 
-**Automated:** 116 of 141 rules are enforced by lint, gate, check or scaffold; 25 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
+**Automated:** 118 of 141 rules are enforced by lint, gate, check or scaffold; 23 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
 
 ## STR · Strategy and governance
 
@@ -70,7 +70,7 @@ Each product risk has a likelihood and an impact score, an owner and a mitigatio
 
 - **Why:** A scored, living register turns "risk drives scope" into a priority order and a test depth per area.
 - **Applies:** always
-- **Enforced by:** scaffold — risk matrix in TEST-STRATEGY.md (#295); review — release readiness review; check — profile plan check, ks init --strict (#381)
+- **Enforced by:** scaffold — risk matrix in TEST-STRATEGY.md (#295); review — release readiness review; check — profile plan check, ks init --strict (#381); check — test design check: @risk traced to cases (#383)
 - **Measured by:** [defect-density](kpis.md#defect-density)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — risk and testing; Advanced Software Testing Vol. 1, Test Analyst (Black) — risk-based testing; Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing
 
@@ -238,7 +238,7 @@ Cases are derived with named techniques (equivalence classes, boundary values, d
 
 - **Why:** Technique-based design finds more defects with fewer cases and is reviewable.
 - **Applies:** always
-- **Enforced by:** doc — test design guide (#288); review — case review
+- **Enforced by:** doc — test design guide (#288); review — case review; check — test design check, npm run design (#383)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test design techniques; Advanced Software Testing Vol. 1, Test Analyst (Black) — test techniques; ISO/IEC/IEEE 29119-4
 
 ### DES-002 — Negative and boundary paths are covered (must)
@@ -317,7 +317,7 @@ High-risk areas get at least one specification-based and one experience-based te
 
 - **Why:** Each family of techniques finds different defects; combining them is how depth follows risk.
 - **Applies:** always
-- **Enforced by:** review — case review
+- **Enforced by:** review — case review; check — test design check, npm run design (#383)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — choosing techniques; Advanced Software Testing Vol. 1, Test Analyst (Black) — choosing techniques
 
 ## LAY · Test levels and layers
@@ -1301,7 +1301,6 @@ Rules enforced only by doc or review. Each needs a deterministic check; `must` r
 - AUT-012 — Test tools are qualified where the standard requires (must)
 - DEL-001 — Assess before building (must)
 - DEL-004 — Teams can own it after handover (must)
-- DES-001 — Use explicit design techniques (must)
 - DES-007 — Each technique states its coverage criterion (must)
 - DES-008 — Combinations are sampled, not enumerated (must)
 - LAY-001 — Test at the lowest effective level (must)
@@ -1311,7 +1310,6 @@ Rules enforced only by doc or review. Each needs a deterministic check; `must` r
 - AUT-011 — Tools are piloted before rollout (should)
 - DEL-008 — Distributed testing has one plan (should)
 - DES-005 — Exploratory sessions complement scripts (may)
-- DES-010 — Techniques are combined by risk (should)
 - LAY-006 — Structural coverage scales with criticality (should)
 - NFR-004 — Non-functional checks are lenses, not suites (should)
 - NFR-011 — Usability is evaluated with heuristics and users (should)

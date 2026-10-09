@@ -7,7 +7,7 @@ import { newOwner } from '../../data/owner.factory';
 test.describe('Owners API', () => {
   test(
     'lists owners that honour the contract',
-    { tag: ['@smoke', '@domain:owners', '@layer:L3', '@op:listOwners'] },
+    { tag: ['@smoke', '@domain:owners', '@layer:L3', '@op:listOwners', '@technique:contract'] },
     async ({ api }) => {
       const res = await ownersApi(api).listOwners();
       expect(res.body.length).toBeGreaterThan(0);
@@ -25,6 +25,8 @@ test.describe('Owners API', () => {
         '@op:addOwner',
         '@op:getOwner',
         '@op:deleteOwner',
+        '@technique:state-transition',
+        '@risk:owner-records',
       ],
     },
     async ({ api }) => {
@@ -42,7 +44,17 @@ test.describe('Owners API', () => {
 
   test(
     'updates an owner’s telephone',
-    { tag: ['@regression', '@domain:owners', '@layer:L3', '@op:addOwner', '@op:updateOwner'] },
+    {
+      tag: [
+        '@regression',
+        '@domain:owners',
+        '@layer:L3',
+        '@op:addOwner',
+        '@op:updateOwner',
+        '@technique:equivalence-partitioning',
+        '@risk:owner-records',
+      ],
+    },
     async ({ api, cleanup }) => {
       const owners = ownersApi(api);
       const draft = newOwner();
@@ -61,7 +73,16 @@ test.describe('Owners API', () => {
 
   test(
     'rejects an owner without required fields',
-    { tag: ['@regression', '@domain:owners', '@layer:L3', '@op:addOwner'] },
+    {
+      tag: [
+        '@regression',
+        '@domain:owners',
+        '@layer:L3',
+        '@op:addOwner',
+        '@technique:equivalence-partitioning',
+        '@risk:owner-records',
+      ],
+    },
     async ({ api }) => {
       const res = await ownersApi(api).addOwner({
         body: { firstName: '', lastName: 'X' },

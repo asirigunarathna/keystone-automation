@@ -12,6 +12,32 @@ export const SUITE_TAGS = ['@smoke', '@sanity', '@regression', '@e2e', '@monitor
 /** Control tags change how a case is treated, not which suite it is in. */
 export const CONTROL_TAGS = ['@quarantine'] as const;
 
+/**
+ * Test design techniques by family (#383, rules DES-001, DES-010): `@technique:<name>`. Families follow
+ * the testing books: specification-based (black-box), structure-based (white-box) and experience-based.
+ */
+export const TECHNIQUE_FAMILIES = {
+  specification: [
+    'equivalence-partitioning',
+    'boundary-value',
+    'decision-table',
+    'cause-effect',
+    'state-transition',
+    'pairwise',
+    'classification-tree',
+    'use-case',
+    'domain-analysis',
+    'contract',
+    'property-based',
+    'metamorphic',
+    'operational-profile',
+  ],
+  structure: ['statement', 'decision', 'condition', 'mc-dc', 'path', 'data-flow'],
+  experience: ['error-guessing', 'checklist', 'exploratory', 'attack', 'defect-taxonomy'],
+} as const;
+export type TechniqueFamily = keyof typeof TECHNIQUE_FAMILIES;
+const TECHNIQUES: readonly string[] = Object.values(TECHNIQUE_FAMILIES).flat();
+
 /** Prefixed tags (`@<prefix>:<value>`) and the values each accepts. */
 export const TAG_PREFIXES = {
   /** Feature suite: `@feature:checkout`. Counts as a suite tag. */
@@ -26,6 +52,10 @@ export const TAG_PREFIXES = {
   tc: /^[A-Za-z][A-Za-z0-9._-]*$/,
   /** API operation the case exercises (OpenAPI operationId): `@op:getPetById` (#75). */
   op: /^[A-Za-z][A-Za-z0-9._-]*$/,
+  /** Design technique that derived the case: `@technique:boundary-value` (#383). */
+  technique: new RegExp(`^(${TECHNIQUES.join('|')})$`),
+  /** Product risk the case mitigates, an id from the profile plan: `@risk:payment-failure` (#383). */
+  risk: /^[a-z][a-z0-9-]*$/,
 } as const satisfies Record<string, RegExp>;
 
 export type TagPrefix = keyof typeof TAG_PREFIXES;

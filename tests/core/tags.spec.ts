@@ -6,6 +6,10 @@ test.describe('tag taxonomy (ADR 0009)', () => {
     expect(tagProblems(['@smoke', '@regression', '@domain:orders', '@req:ORD-12', '@tc:TC-310'])).toEqual([]);
     expect(tagProblems(['@feature:checkout', '@layer:L4'])).toEqual([]);
     expect(tagProblems(['@e2e', '@quarantine'])).toEqual([]);
+    expect(tagProblems(['@regression', '@technique:boundary-value', '@risk:payment-failure'])).toEqual([]);
+    expect(tagProblems(['@regression', '@technique:guesswork'])).toEqual([
+      { tag: '@technique:guesswork', reason: 'invalid value for @technique' },
+    ]);
   });
 
   test('requires a suite tag', () => {

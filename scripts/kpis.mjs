@@ -56,13 +56,17 @@ export function computeKpis({ summary, results, history = [], defects, plan, tod
   const risks = plan?.risks ?? [];
   if (risks.length && results) {
     const cases = (results.suites ?? []).flatMap((s) => s.cases ?? []);
-    const mitigated = (domain) => {
-      const mine = cases.filter((c) => (c.tags ?? []).includes(`@domain:${domain}`));
+    // Cases tagged @risk:<id> mitigate that risk (#383); untagged risks fall back to their domain.
+    const mitigated = (r) => {
+      const tagged = cases.filter((c) => (c.tags ?? []).includes(`@risk:${r.id}`));
+      const mine = tagged.length
+        ? tagged
+        : cases.filter((c) => (c.tags ?? []).includes(`@domain:${r.domain}`));
       return mine.length > 0 && mine.every((c) => ['passed', 'flaky', 'skipped'].includes(c.status));
     };
     const score = (r) => r.likelihood * r.impact;
     const total = risks.reduce((a, r) => a + score(r), 0);
-    const covered = risks.filter((r) => mitigated(r.domain));
+    const covered = risks.filter((r) => mitigated(r));
     set(
       'risk-coverage',
       pct(

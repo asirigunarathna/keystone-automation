@@ -5,10 +5,12 @@ export {
   SUITE_TAGS,
   CONTROL_TAGS,
   TAG_PREFIXES,
+  TECHNIQUE_FAMILIES,
   tagProblems,
   assertValidTags,
   type TagPrefix,
   type TagProblem,
+  type TechniqueFamily,
 } from './tags';
 export {
   knownFailureSchema,
