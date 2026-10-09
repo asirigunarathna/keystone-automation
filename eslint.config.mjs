@@ -23,8 +23,31 @@ const NO_POSITIONAL = {
   message: 'No positional CSS: use role, label or test id (AUT-002).',
 };
 
+// Deterministic by default (ADR 0011, rule AIG-001): no model SDK outside an opt-in AI adapter.
+const MODEL_SDKS = {
+  group: [
+    '@anthropic-ai/*',
+    'openai',
+    'openai/*',
+    '@azure/openai',
+    '@google/generative-ai',
+    '@google/genai',
+    '@aws-sdk/client-bedrock*',
+    '@mistralai/*',
+    'cohere-ai',
+    'groq-sdk',
+    'ollama',
+    'langchain',
+    'langchain/*',
+    '@langchain/*',
+    'llamaindex',
+    'ai',
+  ],
+  message:
+    'No model calls here (AIG-001, ADR 0011): AI lives only in an opt-in adapter under src/adapters/ai.',
+};
 const restrict = (group, message) => ({
-  'no-restricted-imports': ['error', { patterns: [{ group, message }] }],
+  'no-restricted-imports': ['error', { patterns: [{ group, message }, MODEL_SDKS] }],
 });
 
 export default tseslint.config(
@@ -87,6 +110,7 @@ export default tseslint.config(
               message: 'Clients use the public API only: import from "@framework".',
             },
             { group: ['**/ui/**'], message: 'Tests call flows, never ui objects directly (AUT-001).' },
+            MODEL_SDKS,
           ],
         },
       ],
@@ -107,6 +131,7 @@ export default tseslint.config(
               group: ['**/flows/**', '**/tests/**'],
               message: 'ui objects sit below flows and tests (AUT-001).',
             },
+            MODEL_SDKS,
           ],
         },
       ],
@@ -114,6 +139,7 @@ export default tseslint.config(
   },
   {
     files: ['scripts/**/*.mjs', 'templates/cli/*.mjs'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [MODEL_SDKS] }] },
     languageOptions: {
       globals: {
         process: 'readonly',

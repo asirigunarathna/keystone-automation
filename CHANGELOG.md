@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Governance checks (#385): lint bans model SDK imports (Anthropic, OpenAI, Azure OpenAI, Google, Bedrock, Mistral, Cohere, Groq, Ollama, LangChain, LlamaIndex, Vercel AI) in core, modules, adapters, clients, scripts and the CLI, leaving AI to an opt-in adapter under `src/adapters/ai` (AIG-001); `scripts/governance-check.mjs` in verify fails any GitHub Actions workflow without top-level least-privilege permissions or with write-all (SEC-005). The monitor workflow template now declares `contents: read`. Manual-only `must` rules drop to 11.
+
 - Rule audit (#392): `npm run ks -- rules audit --client <c> --release <v>` classifies every applicable `must` rule as evidenced (a release artefact passes; failing evidence wins), reviewed (`reviews.json`), by control (pipeline-enforced) or nonconformance, and writes an audit record with a sign-off block; `--strict` fails on nonconformances. See `docs/audit.md`.
 
 - KPI calculator (#391): `npm run kpis` (`npx keystone kpis`) computes pass rate, flaky rate, feedback time, requirement coverage, risk coverage (risk scores of domains whose cases all passed), escaped and open defects by severity, defect detection percentage, phase containment, review effectiveness, rejection and reopen rates, defect age and the find/fix trend, from run results, history, `defects.json` and the profile plan; writes `reports/kpis.md` and `reports/kpis.json` beside the plan's targets. 18 of 37 catalogue KPIs are now built; delivery, operations, code-level and engagement KPIs follow in #396.
