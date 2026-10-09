@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Mobile web (#53, #27): ADR 0013 selects Playwright device emulation for mobile web and Appium 2 + WebdriverIO for native and hybrid (scored against Maestro, Detox, Espresso/XCUITest). New experimental `mobile` module adds one project per device profile running the client's web journeys filtered by tag; catalogue gains `mobile-web` (built); the generator configures it when wanted. Demo smoke journeys run on Pixel 7 and iPhone 15 emulation. Native support waits for a device runtime choice.
+
 ## [0.5.0] — 2026-10-09
 
 Non-functional (M3). Core API 1.7.0, web module 1.4.0.

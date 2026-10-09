@@ -30,6 +30,18 @@ if (hasModule('web')) {
     if (scan) projects.push({ ...scan, name: 'ui-scan', metadata: { module: 'web' } });
   }
 }
+if (hasModule('mobile')) {
+  // Typed locally: client exports without the mobile module must still typecheck this file.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { mobileProjects } = require('./src/modules/mobile') as {
+    mobileProjects: (c: typeof config, o: { testDir: string }) => Project[];
+  };
+  if (
+    (config.modules.mobile as { enabled?: boolean } | undefined)?.enabled !== false &&
+    config.modules.mobile
+  )
+    projects.push(...mobileProjects(config, { testDir: clientDir }));
+}
 if (config.api) {
   projects.push({
     name: 'api',
