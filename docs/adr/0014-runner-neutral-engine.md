@@ -32,7 +32,7 @@ Bridges by depth:
 | Counts, failures, summary, gate    | yes                 | yes                      | yes               |
 | Tags, run policy selection         | yes                 | runner's own selection   | —                 |
 | Steps with expected vs actual      | yes                 | no (JUnit has no steps)  | —                 |
-| Requirement traceability           | yes (`@req`, `@tc`) | when names carry ids     | —                 |
+| Requirement traceability           | yes (`@req`, `@tc`) | —                        | —                 |
 | Metrics with budgets               | yes                 | —                        | yes               |
 | Lenses, healing, network control   | yes                 | —                        | —                 |
 | Issue bundles, triage, known fixes | yes                 | failures only            | failures only     |
