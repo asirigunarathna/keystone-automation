@@ -50,6 +50,17 @@ export {
   type LensFinding,
   type LensSettings,
 } from './lenses';
+export {
+  FAILURE_CATEGORIES,
+  classifyFailure,
+  failureSignature,
+  failureKbEntrySchema,
+  loadFailureKb,
+  knownFix,
+  type FailureCategory,
+  type FailureInput,
+  type FailureKbEntry,
+} from './failures';
 export { createLogger, type Logger, type LogLevel } from './logger';
 export { deepMerge, type DeepPartial } from './util/merge';
 export {
