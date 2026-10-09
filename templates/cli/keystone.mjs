@@ -15,6 +15,7 @@ const TOOLS = {
   failures: ['failures.mjs', 'record and list known fixes'],
   'known-failures': ['known-failures.mjs', 'review the known-failures registry'],
   design: ['design-check.mjs', 'test design: techniques and risks in high-risk domains'],
+  deploy: ['deploy-record.mjs', 'record a deployment or recovery for the DORA keys'],
   kpis: ['kpis.mjs', 'KPIs from runs, history, defect records and the plan'],
   defects: ['defects.mjs', 'check defect records: lifecycle, severity, priority, root cause'],
   import: ['import-results.mjs', 'import JUnit, k6 or ZAP results into the summary'],

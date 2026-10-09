@@ -1,10 +1,10 @@
 # QA KPI catalogue
 
-Generated from `catalogue/kpis.json` by `npm run rules:doc`; edit the JSON, not this file. 37 KPIs in 8 families; Keystone computes 18 today, the rest are planned on the cards named.
+Generated from `catalogue/kpis.json` by `npm run rules:doc`; edit the JSON, not this file. 37 KPIs in 8 families; Keystone computes 33, 3 need figures the engagement reports, 1 planned on the card named.
 
 Each KPI answers one question and measures at least one rule ([rule base](rules.md)). Engagements pick a balanced set (REP-009) in the profile plan, set targets and owners, and review them at every release. Targets are starting points to tune per client.
 
-`npm run kpis -- --client <name>` (`npx keystone kpis`) computes the built KPIs from run results, run history, defect records (`defects.json`, [defect records](defects.md)) and the profile plan, and writes `reports/kpis.md` with each value beside its target.
+`npm run kpis -- --client <name>` (`npx keystone kpis`) computes the built KPIs from run results, suite and `@monitor` run history, deployment events, defect records (`defects.json`, [defect records](defects.md)), the profile plan and git, plus imported lcov (`--lcov --base`) and Stryker (`--mutation`) reports, and writes `reports/kpis.md` beside each target. Pipelines record deployments for the DORA keys with `npm run deploy -- --client <c> --env production --status success|failed|restored [--kind fix]` (`npx keystone deploy`).
 
 ## Product quality
 
@@ -24,7 +24,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** confirmed defects / size (KLOC, function points or delivered stories), per component
 - **Better:** lower
-- **Data:** defect-tracker · **Keystone:** planned — #396
+- **Data:** defect-tracker · **Keystone:** reported — engagement reports size (KLOC, function points or stories) per component
 - **Measures rules:** REP-007, STR-007
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics; Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles (defect clustering); ISO/IEC 25023
 
@@ -54,7 +54,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** open vulnerabilities by severity and age
 - **Better:** lower · **Starting target:** no high or critical at release
-- **Data:** run-history · **Keystone:** built — npm run gate (high findings block)
+- **Data:** run-history · **Keystone:** built — npm run gate (high findings block); npm run kpis (#396)
 - **Measures rules:** NFR-003, SEC-006
 - **Sources:** OWASP Top 10; PCI DSS v4.0 req. 6 and 11; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — security
 
@@ -96,7 +96,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** executed / planned and passed / planned cases per cycle
 - **Better:** higher
-- **Data:** run-history · **Keystone:** planned — #396
+- **Data:** run-history · **Keystone:** built — npm run kpis (#396)
 - **Measures rules:** STR-008
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control
 
@@ -106,7 +106,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** automated regression cases / regression cases in scope, weighted by risk
 - **Better:** higher
-- **Data:** run-history · **Keystone:** planned — #383
+- **Data:** run-history · **Keystone:** reported — engagement reports the regression cases in scope, manual ones included
 - **Measures rules:** AUT-009
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation
 
@@ -116,7 +116,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** changed decisions (branches) exercised by tests / changed decisions
 - **Better:** higher · **Starting target:** 80% decision coverage, raised by risk
-- **Data:** ci · **Keystone:** planned — #396
+- **Data:** ci · **Keystone:** built — npm run kpis --lcov --base (#396)
 - **Measures rules:** LAY-006, LAY-010
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing; Software Testing Foundations (Spillner, Linz, Schaefer) — white-box techniques
 
@@ -126,7 +126,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** declared platforms with a passing run / declared platforms
 - **Better:** higher · **Starting target:** 100%
-- **Data:** profile · **Keystone:** planned — #396
+- **Data:** profile · **Keystone:** built — npm run kpis (#396)
 - **Measures rules:** NFR-010
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability
 
@@ -178,7 +178,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** killed mutants / viable mutants, on critical components
 - **Better:** higher
-- **Data:** ci · **Keystone:** planned — #396
+- **Data:** ci · **Keystone:** built — npm run kpis --mutation, Stryker report (#396)
 - **Measures rules:** TQA-001
 - **Sources:** Jia and Harman, mutation testing survey (2011)
 
@@ -262,7 +262,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** days each @quarantine test has been excluded
 - **Better:** lower · **Starting target:** 14 days or less
-- **Data:** run-history · **Keystone:** planned — #396
+- **Data:** run-history · **Keystone:** built — npm run kpis, git history (#396)
 - **Measures rules:** DEF-002, EXE-004
 - **Sources:** Keystone AGENTS.md quarantine rule
 
@@ -272,7 +272,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** test changes that repair existing tests / all test changes
 - **Better:** lower
-- **Data:** ci · **Keystone:** planned — #396
+- **Data:** ci · **Keystone:** built — npm run kpis, git history (#396)
 - **Measures rules:** AUT-001, TQA-007
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation
 
@@ -284,7 +284,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** production deployments per period
 - **Better:** higher
-- **Data:** ci · **Keystone:** planned — #396
+- **Data:** ci · **Keystone:** built — npm run deploy + npm run kpis (#396)
 - **Measures rules:** REP-010
 - **Sources:** DORA, Accelerate State of DevOps
 
@@ -294,7 +294,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** median time from commit to production deployment
 - **Better:** lower
-- **Data:** ci · **Keystone:** planned — #396
+- **Data:** ci · **Keystone:** built — npm run deploy + npm run kpis (#396)
 - **Measures rules:** REP-010
 - **Sources:** DORA, Accelerate State of DevOps
 
@@ -304,7 +304,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** deployments that need remediation / deployments
 - **Better:** lower
-- **Data:** ci · **Keystone:** planned — #396
+- **Data:** ci · **Keystone:** built — npm run deploy + npm run kpis (#396)
 - **Measures rules:** FUN-007, REP-010
 - **Sources:** DORA, Accelerate State of DevOps
 
@@ -314,7 +314,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** median time from a failed deployment to recovery
 - **Better:** lower
-- **Data:** production · **Keystone:** planned — #396
+- **Data:** production · **Keystone:** built — npm run deploy + npm run kpis (#396)
 - **Measures rules:** NFR-009, REP-010
 - **Sources:** DORA, Accelerate State of DevOps
 
@@ -324,7 +324,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** unplanned deployments made to fix production issues / deployments
 - **Better:** lower
-- **Data:** ci · **Keystone:** planned — #396
+- **Data:** ci · **Keystone:** built — npm run deploy + npm run kpis (#396)
 - **Measures rules:** REP-010
 - **Sources:** DORA, Accelerate State of DevOps
 
@@ -336,7 +336,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** SLO windows met / SLO windows, with error budget remaining
 - **Better:** higher · **Starting target:** error budget not exhausted
-- **Data:** production · **Keystone:** planned — #396
+- **Data:** production · **Keystone:** built — npm run kpis, @monitor runs (#396)
 - **Measures rules:** STR-005
 - **Sources:** Google SRE, service level objectives
 
@@ -346,7 +346,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** mean time from failure start to detection
 - **Better:** lower
-- **Data:** production · **Keystone:** planned — #396
+- **Data:** production · **Keystone:** built — npm run kpis, @monitor runs (#396)
 - **Measures rules:** STR-005
 - **Sources:** Google SRE, monitoring
 
@@ -356,7 +356,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** production defects first reported by customers / production defects
 - **Better:** lower
-- **Data:** defect-tracker · **Keystone:** planned — #396
+- **Data:** defect-tracker · **Keystone:** built — npm run kpis, defects.json reportedBy (#396)
 - **Measures rules:** LAY-008
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics
 
@@ -368,7 +368,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** (prevention + appraisal) costs against (internal + external failure) costs
 - **Better:** target · **Starting target:** failure costs falling faster than appraisal costs rise
-- **Data:** engagement · **Keystone:** planned — #396
+- **Data:** engagement · **Keystone:** reported — engagement reports prevention, appraisal and failure costs
 - **Measures rules:** REP-008
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — business value of testing
 
@@ -378,7 +378,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 
 - **Formula:** (actual effort − estimated effort) / estimated effort
 - **Better:** target · **Starting target:** within ±15%
-- **Data:** engagement · **Keystone:** planned — #396
+- **Data:** engagement · **Keystone:** built — npm run kpis, plan estimation actuals (#396)
 - **Measures rules:** DEL-006
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — estimation
 

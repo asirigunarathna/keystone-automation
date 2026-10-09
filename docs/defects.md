@@ -6,18 +6,19 @@ Rules DEF-006 to DEF-008: every defect follows one lifecycle, carries severity a
 
 Keep records in `defects.json`, or export them from the tracker (Jira, Azure Boards, GitHub Issues) mapped to the same fields:
 
-| Field                     | Values                                                                                       | Rule    |
-| ------------------------- | -------------------------------------------------------------------------------------------- | ------- |
-| `id`, `title`, `opened`   | tracker key, summary, `YYYY-MM-DD`                                                           | —       |
-| `state`                   | new, open, deferred, rejected, fixed, confirmed, closed                                      | DEF-006 |
-| `owner`                   | person or role owning the current state                                                      | DEF-006 |
-| `reason`                  | why it was rejected or deferred                                                              | DEF-006 |
-| `closed`, `reopened`      | close date; times reopened                                                                   | DEF-006 |
-| `severity`                | critical, high, medium, low (set by testing)                                                 | DEF-007 |
-| `priority`                | p1–p4 (set by the business in triage)                                                        | DEF-007 |
-| `foundIn`, `introducedIn` | requirements, design, code, unit-test, integration-test, system-test, acceptance, production | DEF-008 |
-| `rootCause`               | requirements, design, code, configuration, data, environment, test, third-party              | DEF-008 |
-| `review`                  | link to the blameless review of an escaped high or critical defect                           | DEF-008 |
+| Field                     | Values                                                                                       | Rule                        |
+| ------------------------- | -------------------------------------------------------------------------------------------- | --------------------------- |
+| `id`, `title`, `opened`   | tracker key, summary, `YYYY-MM-DD`                                                           | —                           |
+| `state`                   | new, open, deferred, rejected, fixed, confirmed, closed                                      | DEF-006                     |
+| `owner`                   | person or role owning the current state                                                      | DEF-006                     |
+| `reason`                  | why it was rejected or deferred                                                              | DEF-006                     |
+| `closed`, `reopened`      | close date; times reopened                                                                   | DEF-006                     |
+| `severity`                | critical, high, medium, low (set by testing)                                                 | DEF-007                     |
+| `priority`                | p1–p4 (set by the business in triage)                                                        | DEF-007                     |
+| `foundIn`, `introducedIn` | requirements, design, code, unit-test, integration-test, system-test, acceptance, production | DEF-008                     |
+| `rootCause`               | requirements, design, code, configuration, data, environment, test, third-party              | DEF-008                     |
+| `review`                  | link to the blameless review of an escaped high or critical defect                           | DEF-008                     |
+| `reportedBy`              | customer, monitoring, testing, support (who found a production defect first)                 | customer-reported share KPI |
 
 ## Check
 

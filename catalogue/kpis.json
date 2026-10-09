@@ -24,8 +24,8 @@
       "better": "lower",
       "source": "defect-tracker",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "reported",
+        "ref": "engagement reports size (KLOC, function points or stories) per component"
       },
       "sources": [
         "Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics",
@@ -74,7 +74,7 @@
       "source": "run-history",
       "keystone": {
         "status": "built",
-        "ref": "npm run gate (high findings block)"
+        "ref": "npm run gate (high findings block); npm run kpis (#396)"
       },
       "sources": [
         "OWASP Top 10",
@@ -145,8 +145,8 @@
       "better": "higher",
       "source": "run-history",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run kpis (#396)"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control"]
     },
@@ -159,8 +159,8 @@
       "better": "higher",
       "source": "run-history",
       "keystone": {
-        "status": "planned",
-        "ref": "#383"
+        "status": "reported",
+        "ref": "engagement reports the regression cases in scope, manual ones included"
       },
       "sources": [
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation"
@@ -176,8 +176,8 @@
       "target": "80% decision coverage, raised by risk",
       "source": "ci",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run kpis --lcov --base (#396)"
       },
       "sources": [
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing",
@@ -194,8 +194,8 @@
       "target": "100%",
       "source": "profile",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run kpis (#396)"
       },
       "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability"]
     },
@@ -266,8 +266,8 @@
       "better": "higher",
       "source": "ci",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run kpis --mutation, Stryker report (#396)"
       },
       "sources": ["Jia and Harman, mutation testing survey (2011)"]
     },
@@ -384,8 +384,8 @@
       "target": "14 days or less",
       "source": "run-history",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run kpis, git history (#396)"
       },
       "sources": ["Keystone AGENTS.md quarantine rule"]
     },
@@ -398,8 +398,8 @@
       "better": "lower",
       "source": "ci",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run kpis, git history (#396)"
       },
       "sources": [
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation"
@@ -414,8 +414,8 @@
       "better": "higher",
       "source": "ci",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run deploy + npm run kpis (#396)"
       },
       "sources": ["DORA, Accelerate State of DevOps"]
     },
@@ -428,8 +428,8 @@
       "better": "lower",
       "source": "ci",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run deploy + npm run kpis (#396)"
       },
       "sources": ["DORA, Accelerate State of DevOps"]
     },
@@ -442,8 +442,8 @@
       "better": "lower",
       "source": "ci",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run deploy + npm run kpis (#396)"
       },
       "sources": ["DORA, Accelerate State of DevOps"]
     },
@@ -456,8 +456,8 @@
       "better": "lower",
       "source": "production",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run deploy + npm run kpis (#396)"
       },
       "sources": ["DORA, Accelerate State of DevOps"]
     },
@@ -470,8 +470,8 @@
       "better": "lower",
       "source": "ci",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run deploy + npm run kpis (#396)"
       },
       "sources": ["DORA, Accelerate State of DevOps"]
     },
@@ -485,8 +485,8 @@
       "target": "error budget not exhausted",
       "source": "production",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run kpis, @monitor runs (#396)"
       },
       "sources": ["Google SRE, service level objectives"]
     },
@@ -499,8 +499,8 @@
       "better": "lower",
       "source": "production",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run kpis, @monitor runs (#396)"
       },
       "sources": ["Google SRE, monitoring"]
     },
@@ -513,8 +513,8 @@
       "better": "lower",
       "source": "defect-tracker",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run kpis, defects.json reportedBy (#396)"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics"]
     },
@@ -528,8 +528,8 @@
       "target": "failure costs falling faster than appraisal costs rise",
       "source": "engagement",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "reported",
+        "ref": "engagement reports prevention, appraisal and failure costs"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — business value of testing"]
     },
@@ -543,8 +543,8 @@
       "target": "within ±15%",
       "source": "engagement",
       "keystone": {
-        "status": "planned",
-        "ref": "#396"
+        "status": "built",
+        "ref": "npm run kpis, plan estimation actuals (#396)"
       },
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — estimation"]
     },

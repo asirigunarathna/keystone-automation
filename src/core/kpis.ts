@@ -47,8 +47,14 @@ export const kpiSchema = z.strictObject({
   /** A starting target an engagement tunes; absent when only the trend matters. */
   target: z.string().optional(),
   source: z.enum(KPI_SOURCES),
-  /** built: Keystone computes it today (ref names the command); planned: ref names the card. */
-  keystone: z.strictObject({ status: z.enum(['built', 'planned']), ref: z.string().min(2) }),
+  /**
+   * built: Keystone computes it today (ref names the command); reported: needs client figures Keystone
+   * cannot derive, so the engagement reports it (ref says what); planned: ref names the card.
+   */
+  keystone: z.strictObject({
+    status: z.enum(['built', 'reported', 'planned']),
+    ref: z.string().min(2),
+  }),
   sources: z.array(z.string()).min(1),
 });
 export type Kpi = z.output<typeof kpiSchema>;
