@@ -129,6 +129,10 @@
         {
           "kind": "review",
           "ref": "strategy review"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
         }
       ],
       "sources": [
@@ -193,6 +197,10 @@
         {
           "kind": "check",
           "ref": "runner projects per platform"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
         }
       ],
       "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability"],

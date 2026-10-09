@@ -85,6 +85,10 @@
         {
           "kind": "review",
           "ref": "engagement assessment (#76)"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
         }
       ],
       "sources": [
@@ -144,6 +148,10 @@
         {
           "kind": "review",
           "ref": "engagement assessment (#76)"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
         }
       ],
       "sources": [

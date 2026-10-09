@@ -147,6 +147,10 @@
         {
           "kind": "review",
           "ref": "release readiness review"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
         }
       ],
       "sources": [

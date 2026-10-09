@@ -138,6 +138,10 @@
         {
           "kind": "scaffold",
           "ref": "quality goals in TEST-STRATEGY.md (#381)"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
         }
       ],
       "sources": [
