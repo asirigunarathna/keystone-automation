@@ -1,0 +1,10 @@
+{
+  "key": "mobile-web",
+  "name": "Mobile web profiles",
+  "capability": "mobile-web",
+  "levels": ["UI system"],
+  "types": ["compatibility"],
+  "rules": [],
+  "scaffolds": [],
+  "needsFacts": []
+}

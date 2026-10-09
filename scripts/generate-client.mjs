@@ -197,113 +197,76 @@ ${envs}
 `;
 }
 
-function scaffolds(p, created) {
-  const clientDir = path.join(outRoot, p.client);
-  for (const d of p.domains) {
-    const base = path.join(clientDir, 'domains', d.name);
-    const kinds = new Set(d.systems.map((n) => p.systems.find((s) => s.name === n)?.kind));
-    const tags = SUITES_BY_RISK[d.risk].split(' ');
-    const Name = d.name.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase());
-    for (const dir of ['ui', 'flows', 'api', 'data'])
-      writeOnce(path.join(base, dir, '.gitkeep'), '', created);
-    if (kinds.has('web')) {
-      for (const j of d.journeys.length ? d.journeys : [`${d.name} smoke`]) {
-        const slug = j
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '');
-        writeOnce(
-          path.join(base, 'tests/web', `${slug}.scaffold.ts`),
-          `// Scaffold (not run): rename to ${slug}.spec.ts once flows exist and the assertion is real (TQA-001).
-import { expect, test } from '@framework';
-// import { ${Name}Flow } from '../../flows/${d.name}.flow';
+/** Test packs (#360, ADR 0015): reusable units of test design, selected from needs and wants. */
+function loadPacks() {
+  const dir = path.join(root, 'packs');
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(path.join(dir, f), 'utf8')))
+    .sort((a, b) => a.key.localeCompare(b.key));
+}
 
-test('${j}', { tag: [${tags.map((t) => `'${t}'`).join(', ')}, '@domain:${d.name}'] }, async ({ openPage }) => {
-  // const flow = await ${Name}Flow.open(openPage);
-  // await flow.<business action>();
-  // await expect(flow.<observable state>).<outcome>;
-  expect(openPage).toBeDefined();
-});
-`,
-          created,
-        );
+/** Packs whose capability is wanted, covered by Keystone (not a kept client tool) and whose facts hold. */
+function selectPacks(p, facts) {
+  return loadPacks().filter((pack) => {
+    const cap = caps.find((c) => c.key === pack.capability);
+    return (
+      cap &&
+      p.wants.includes(cap.key) &&
+      usesKeystone(cap, p.constraints.existingTools) &&
+      pack.needsFacts.every((f) => facts.has(f))
+    );
+  });
+}
+
+const fill = (text, vars) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? `{{${k}}}`);
+
+/** Writes every selected pack's scaffolds, once each; returns the scaffold count per pack. */
+function scaffolds(p, facts, created) {
+  const clientDir = path.join(outRoot, p.client);
+  const kindsOf = (d) => new Set(d.systems.map((n) => p.systems.find((s) => s.name === n)?.kind));
+  for (const d of p.domains)
+    for (const dir of ['ui', 'flows', 'api', 'data'])
+      writeOnce(path.join(clientDir, 'domains', d.name, dir, '.gitkeep'), '', created);
+  const counts = {};
+  for (const pack of selectPacks(p, facts)) {
+    counts[pack.key] = 0;
+    for (const sc of pack.scaffolds) {
+      const template = readFileSync(path.join(root, 'packs/templates', pack.key, sc.template), 'utf8');
+      const domains = p.domains.filter((d) => kindsOf(d).has(sc.kind));
+      const targets = sc.each === 'first-domain' ? domains.slice(0, 1) : domains;
+      for (const d of targets) {
+        const system = d.systems.find((n) => p.systems.find((s) => s.name === n)?.kind === sc.kind) ?? '';
+        const base = {
+          domain: d.name,
+          Domain: d.name.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase()),
+          system,
+          tags: SUITES_BY_RISK[d.risk]
+            .split(' ')
+            .map((t) => `'${t}'`)
+            .join(', '),
+        };
+        const items =
+          sc.each === 'journey'
+            ? (d.journeys.length ? d.journeys : [`${d.name} smoke`]).map((j) => ({
+                ...base,
+                journey: j,
+                slug: j
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, '-')
+                  .replace(/^-|-$/g, ''),
+              }))
+            : [base];
+        for (const vars of items)
+          if (writeOnce(path.join(clientDir, fill(sc.path, vars)), fill(template, vars), created))
+            counts[pack.key]++;
       }
     }
-    const secCap = caps.find((c) => c.key === 'security');
-    const firstWeb = p.domains.find((x) =>
-      x.systems.some((n) => p.systems.find((s) => s.name === n)?.kind === 'web'),
-    );
-    if (d === firstWeb && p.wants.includes('security') && usesKeystone(secCap, p.constraints.existingTools)) {
-      // One passive ZAP baseline per web front end (#45); deeper security tests are written per domain.
-      writeOnce(
-        path.join(base, 'tests/security', 'baseline.scaffold.ts'),
-        `// Scaffold (not run): rename to baseline.spec.ts; agree failOn and any accepted risks (with expiry) first.
-import { expect, test } from '@framework';
-
-test('${d.name} has no high-risk findings in the ZAP baseline', { tag: ['@regression', '@domain:${d.name}'] }, async ({ security }) => {
-  const alerts = await security.baseline();
-  expect(alerts.filter((a) => a.risk === 'high')).toEqual([]);
-});
-`,
-        created,
-      );
-    }
-    const perfCap = caps.find((c) => c.key === 'performance');
-    if (
-      kinds.has('api') &&
-      p.wants.includes('performance') &&
-      usesKeystone(perfCap, p.constraints.existingTools)
-    ) {
-      // Load starter (ADR 0012): a k6 script per API domain and a case that runs it with budgets.
-      writeOnce(
-        path.join(clientDir, 'perf', `${d.name}-browse.js`),
-        `// k6 starter (not tuned): replace the request with the domain's busiest read path.
-import http from 'k6/http';
-import { check, sleep } from 'k6';
-
-export const options = { thresholds: { checks: ['rate>0.99'] } };
-
-export default function () {
-  const res = http.get(\`\${__ENV.BASE_URL}/<resource>\`);
-  check(res, { 'status 200': (r) => r.status === 200 });
-  sleep(0.5);
-}
-`,
-        created,
-      );
-      writeOnce(
-        path.join(base, 'tests/perf', `${d.name}-load.scaffold.ts`),
-        `// Scaffold (not run): rename to ${d.name}-load.spec.ts once perf/${d.name}-browse.js calls a real path.
-import { expect, test } from '@framework';
-
-test('${d.name} stays fast under smoke load', { tag: ['@regression', '@domain:${d.name}'] }, async ({ perf }) => {
-  const result = await perf.run('${d.name}-browse', { budgets: { p95: 800, errorRate: 0.01 } });
-  expect(result.requests).toBeGreaterThan(0);
-});
-`,
-        created,
-      );
-    }
-    if (kinds.has('api')) {
-      writeOnce(
-        path.join(base, 'tests/api', `${d.name}.scaffold.ts`),
-        `// Scaffold (not run): rename to ${d.name}.spec.ts with a real contract and outcome (TQA-001).
-import { expect, test } from '@framework';
-// import { ${Name}Schema } from '../../api/${d.name}.schema';
-
-test('${d.name} resource honours its contract', { tag: [${tags.map((t) => `'${t}'`).join(', ')}, '@domain:${d.name}', '@layer:L3'] }, async ({ api }) => {
-  // const res = await api.get('/<resource>', { schema: ${Name}Schema, expectStatus: 200 });
-  // expect(res.body.<field>).<outcome>;
-  expect(api).toBeDefined();
-});
-`,
-        created,
-      );
-    }
   }
+  return counts;
 }
 
-function strategy(p, facts, rules, caps) {
+function strategy(p, facts, rules, caps, packCounts = {}) {
   const wanted = caps.filter((c) => p.wants.includes(c.key));
   const unknown = p.wants.filter((w) => !caps.some((c) => c.key === w));
   const applicable = rules.filter((r) => applies(r, facts));
@@ -364,6 +327,20 @@ function strategy(p, facts, rules, caps) {
     );
   }
   const gaps = wanted.filter((c) => c.status !== 'built');
+  const packs = loadPacks().filter((k) => k.key in packCounts);
+  lines.push(
+    '',
+    '## Test packs',
+    '',
+    'Generated from the needs and wants above; testers complete the scaffolds (`.scaffold.ts` → `.spec.ts`).',
+    '',
+    '| Pack | Levels | Types | Scaffolds | Rules |',
+    '| --- | --- | --- | --- | --- |',
+    ...packs.map(
+      (k) =>
+        `| ${k.name} | ${k.levels.join(', ')} | ${k.types.join(', ')} | ${k.scaffolds.length ? packCounts[k.key] : 'configuration'} | ${k.rules.join(', ') || '—'} |`,
+    ),
+  );
   lines.push('', '## Gaps between wants and what is built', '');
   lines.push(
     gaps.length
@@ -456,8 +433,8 @@ writeOnce(
   `import { test as base } from '@framework';\n\n/** Client-wide fixtures (roles, sessions, shared data). */\nexport const test = base.extend({});\nexport { expect } from '@framework';\n`,
   created,
 );
-scaffolds(p, created);
-writeFileSync(path.join(clientDir, 'TEST-STRATEGY.md'), strategy(p, facts, rules, caps));
+const packCounts = scaffolds(p, facts, created);
+writeFileSync(path.join(clientDir, 'TEST-STRATEGY.md'), strategy(p, facts, rules, caps, packCounts));
 
 console.log(
   `${p.client}: ${created.length} files created, strategy and keystone.json written (${modules.join(', ') || 'no built modules'})`,

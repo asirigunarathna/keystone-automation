@@ -1,0 +1,17 @@
+{
+  "key": "security-baseline",
+  "name": "Security baseline",
+  "capability": "security",
+  "levels": ["System"],
+  "types": ["security"],
+  "rules": [],
+  "scaffolds": [
+    {
+      "each": "first-domain",
+      "kind": "web",
+      "path": "domains/{{domain}}/tests/security/baseline.scaffold.ts",
+      "template": "baseline.scaffold.ts"
+    }
+  ],
+  "needsFacts": []
+}

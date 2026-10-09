@@ -1,0 +1,10 @@
+{
+  "key": "accessibility-lens",
+  "name": "Accessibility lens",
+  "capability": "accessibility",
+  "levels": ["UI lens"],
+  "types": ["accessibility"],
+  "rules": [],
+  "scaffolds": [],
+  "needsFacts": []
+}

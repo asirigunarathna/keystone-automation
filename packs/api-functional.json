@@ -1,0 +1,17 @@
+{
+  "key": "api-functional",
+  "name": "API business rules (L3)",
+  "capability": "api-functional",
+  "levels": ["API L3"],
+  "types": ["functional", "regression"],
+  "rules": ["LAY-003", "TQA-001"],
+  "scaffolds": [
+    {
+      "each": "domain",
+      "kind": "api",
+      "path": "domains/{{domain}}/tests/api/{{domain}}.scaffold.ts",
+      "template": "rules.scaffold.ts"
+    }
+  ],
+  "needsFacts": []
+}
