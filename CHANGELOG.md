@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- ADR 0015, client delivery: versioned client release candidates recorded in the Keystone repo, a client framework scaffold on the Keystone library, test packs from needs and wants, a rule engine with explained decisions and client overrides, and a tester platform with a completion matrix (#360–#365). Delivery diagram and branching guide updated.
+
 - Delivery diagram (#79): `docs/diagrams/delivery.svg` (archgram, animated) from card to client repo, each edge backed by the workflow, hook or script that makes it; linked from the branching guide.
 
 ### Fixed
