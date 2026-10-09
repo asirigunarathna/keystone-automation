@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Test-quality guard (eslint-plugin-playwright + tautology rule) on client and framework tests: no hollow, tautological, focused, skipped, conditional or clock-waiting tests; missing awaits and non-web-first assertions fail lint (TQA-001, TQA-002, AUT-004).
+
 - Proving ground (`clients/proving-ground`, generated from its profile): Juice Shop search journeys and PetClinic owners/vets API tests (contract, create-read-delete with own data, negative) against the compose systems under test; runs natively or in the container on the SUT network; CI job at shared gates only (PRs into stage, stage/main pushes, nightly).
 
 - Profile-driven framework generator: `npm run ks -- init --profile <file>` turns a client profile (facts, systems, domains with risk, wanted capabilities, constraints, environments, cadence) into `clients/<name>/` — domain structure with scaffolds, `client.config.ts`, `keystone.json` and a generated `TEST-STRATEGY.md` (applicable rules, test matrix, tools with reasons, gaps). Capability catalogue as data in `catalogue/capabilities.json`; deterministic and idempotent.
