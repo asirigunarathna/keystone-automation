@@ -140,7 +140,7 @@ The framework exposes itself to agents, never the reverse; the core holds no mod
 | Non-functional | Lenses over the same journeys                                       | Page-ready and API timing budgets; render, a11y and responsive lenses built (#74)                    |
 | Agents         | Any MCP-capable assistant, supervised                               | MCP server built; AI features only through the supervised gateway (#279, planned)                    |
 
-The core contracts (config, lifecycle, results model, ports, rules) are runner-neutral; Playwright coupling lives in `src/runner` and module fixtures, which is where other runners plug in.
+The core contracts (config, lifecycle, results model, ports, rules) are runner-neutral; Playwright coupling lives in `src/runner` and module fixtures, which is where other runners plug in. Bridge contract and capability matrix per runner: [ADR 0014](adr/0014-runner-neutral-engine.md).
 
 ## Any stack under test
 
