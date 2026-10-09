@@ -33,3 +33,7 @@ Add `"env": { "KEYSTONE_MCP_ALLOW_RUN": "true" }` only when the owner allows age
 - Anything an agent writes is a proposal: a pull request that passes the same format, lint, tag, test-quality and review gates as human work (AIG-003).
 - Agents follow `AGENTS.md`: read narrowly, read summaries, run the smallest scope, never start a `proposed` card.
 - Model, budget and audit for AI features live behind the supervised AI gateway (#279), not in Keystone's core.
+
+## Skills
+
+`skills/<name>/SKILL.md` packages Keystone practice for any coding agent (authoring a case, triaging a failure). Each skill has a trust level (`draft` → `reviewed` → `trusted`) and `evals.json`; `npm run verify` fails when a skill cites a command, rule, file or export that no longer exists, or when its worked example breaks the gates. Point the client's agent at the skill files; `node scripts/skills.mjs list` shows what is available.
