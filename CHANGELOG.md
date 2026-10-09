@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Module `auth-session` 1.0.0 (experimental): sign in once per role and reuse the stored session (`signedIn('<role>')` gives a fresh, isolated page); roles register their login in `shared/fixtures`; credentials from `AUTH_<ROLE>_USERNAME`/`_PASSWORD` through the secrets providers; sessions cached under `.auth/` for `maxAgeMinutes`. Proving ground signs in to Juice Shop as admin; `Page` and `Locator` types exported from `@framework`.
+
 - Run history and flaky detector: the summary reporter appends failed and flaky cases per run to `reports/history.jsonl` (capped at 200 runs); `npm run flaky` lists cases that passed only on retry in at least `--min` of the last `--runs` runs and can open quarantine cards (`--cards`).
 
 - Locator strategy (#108): lint keeps locators in ui objects only and rejects XPath and positional CSS; module `web` 1.2.0 with `modules.web.testIdAttribute` applied to every browser project; `docs/locator-strategy.md` with the test-id contract for developers; `npm run locators:report` ranks locators STABLE/FRAGILE/GAP for front-end teams.

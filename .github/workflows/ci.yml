@@ -134,6 +134,9 @@ jobs:
       - name: Start systems under test
         run: node scripts/sut.mjs up
       - name: Proving ground
+        env:
+          AUTH_ADMIN_USERNAME: ${{ secrets.PG_AUTH_ADMIN_USERNAME }}
+          AUTH_ADMIN_PASSWORD: ${{ secrets.PG_AUTH_ADMIN_PASSWORD }}
         run: |
           case "${{ github.event_name }}:${{ github.ref_name }}" in
             schedule:*) trigger=nightly ;;
