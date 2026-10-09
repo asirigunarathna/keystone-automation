@@ -12,7 +12,7 @@ test.describe('QA/QE rule base (#294)', () => {
     const rules = loadRules();
     expect(new Set(rules.map((r) => r.area))).toEqual(new Set(Object.keys(RULE_AREAS)));
     expect(new Set(rules.map((r) => r.id)).size).toBe(rules.length);
-    expect(rules.length).toBeGreaterThanOrEqual(125);
+    expect(rules.length).toBeGreaterThanOrEqual(141);
     expect(rules.filter((r) => r.level === 'must').length).toBeGreaterThan(rules.length / 2);
   });
 

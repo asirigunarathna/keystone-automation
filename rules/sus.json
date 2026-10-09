@@ -38,7 +38,8 @@
           "kind": "check",
           "ref": "usage budgets (#226)"
         }
-      ]
+      ],
+      "measures": ["ci-compute-usage"]
     },
     {
       "id": "SUS-004",

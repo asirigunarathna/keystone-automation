@@ -26,7 +26,8 @@
           "kind": "check",
           "ref": "known-failures registry (#256)"
         }
-      ]
+      ],
+      "measures": ["quarantine-age"]
     },
     {
       "id": "DEF-003",
@@ -39,7 +40,8 @@
           "kind": "check",
           "ref": "failure classification (#277)"
         }
-      ]
+      ],
+      "measures": ["failure-cause-mix"]
     },
     {
       "id": "DEF-004",
@@ -56,7 +58,8 @@
       "sources": [
         "Software Testing Foundations (Spillner, Linz, Schaefer) — incident management",
         "IEEE 1044"
-      ]
+      ],
+      "measures": ["defect-rejection-rate"]
     },
     {
       "id": "DEF-005",
@@ -75,7 +78,7 @@
       "id": "DEF-006",
       "level": "must",
       "title": "Defects follow one lifecycle",
-      "statement": "Defects move through defined states (new, open, deferred, rejected, fixed, confirmed, closed) with an owner in each state; rejecting or deferring a defect needs a reason.",
+      "statement": "Defects move through defined states (new, open, deferred, rejected, fixed, confirmed, closed) with an owner in each state; rejecting or deferring needs a reason. A defect fixed within the story that introduced it may skip the record; every escaped defect is recorded.",
       "rationale": "A shared lifecycle keeps status honest and measurable across teams.",
       "enforcement": [
         {
@@ -90,8 +93,10 @@
       "sources": [
         "Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management",
         "Advanced Software Testing Vol. 2, Test Manager (Black) — defect management",
-        "IEEE 1044"
-      ]
+        "IEEE 1044",
+        "ISO/IEC/IEEE 29119-3"
+      ],
+      "measures": ["defect-age"]
     },
     {
       "id": "DEF-007",
@@ -108,13 +113,14 @@
       "sources": [
         "Software Testing Foundations (Spillner, Linz, Schaefer) — incident management",
         "Advanced Software Testing Vol. 2, Test Manager (Black) — defect management"
-      ]
+      ],
+      "measures": ["open-defects-by-severity"]
     },
     {
       "id": "DEF-008",
       "level": "should",
       "title": "Root cause and phase are recorded",
-      "statement": "Closed defects record their root cause, the phase where they were introduced and the phase where they were found; defect detection percentage and phase containment are reviewed per release.",
+      "statement": "Escaped and critical defects get a blameless root-cause review; closed defects record root cause, phase introduced and phase found, and detection percentage and phase containment are reviewed per release.",
       "rationale": "Root-cause data shows where prevention pays and where testing leaks.",
       "enforcement": [
         {
@@ -126,7 +132,8 @@
           "ref": "release retrospective"
         }
       ],
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management", "IEEE 1044"]
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management", "IEEE 1044"],
+      "measures": ["escaped-defects", "defect-detection-percentage", "phase-containment"]
     }
   ]
 }

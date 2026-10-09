@@ -19,7 +19,8 @@
       ],
       "sources": [
         "Software Testing Foundations (Spillner, Linz, Schaefer) — test design techniques",
-        "Advanced Software Testing Vol. 1, Test Analyst (Black) — test techniques"
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — test techniques",
+        "ISO/IEC/IEEE 29119-4"
       ]
     },
     {
@@ -85,8 +86,8 @@
     {
       "id": "DES-006",
       "level": "must",
-      "title": "Expected results come from an oracle",
-      "statement": "Every case takes its expected result from a source independent of the implementation (specification, model, reference calculation or a previously approved version); output captured from the system under test is never accepted as expected without review.",
+      "title": "Expected results come from an independent oracle",
+      "statement": "Every check takes its expected result from a source independent of the implementation: a specification or contract (OpenAPI, schemas), a model or reference implementation, invariants and metamorphic relations, an approved baseline, or production signals (SLOs). Output captured from the system is never accepted without review, and an AI judge is only a supervised adapter whose verdicts a person approves.",
       "rationale": "A test that compares the system with itself can detect change but not wrongness.",
       "enforcement": [
         {
@@ -121,14 +122,15 @@
       ],
       "sources": [
         "Software Testing Foundations (Spillner, Linz, Schaefer) — black-box techniques",
-        "Advanced Software Testing Vol. 1, Test Analyst (Black) — specification-based techniques"
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — specification-based techniques",
+        "ISO/IEC/IEEE 29119-4"
       ]
     },
     {
       "id": "DES-008",
       "level": "must",
       "title": "Combinations are sampled, not enumerated",
-      "statement": "Parameter, configuration and environment combinations are selected with pairwise or classification-tree techniques, and combinations known to be risky are added explicitly.",
+      "statement": "Parameter, configuration and environment combinations are selected with pairwise or classification-tree techniques, value spaces are explored with property-based generation, and combinations known to be risky are added explicitly.",
       "rationale": "Exhaustive testing is impossible, and most interaction defects involve two factors.",
       "enforcement": [
         {

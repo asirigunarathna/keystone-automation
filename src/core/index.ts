@@ -30,6 +30,7 @@ export {
   type RuleArea,
   type ProfileFact,
 } from './rules';
+export { KPI_FAMILIES, KPI_SOURCES, KPIS_FILE, kpiSchema, loadKpis, type Kpi, type KpiFamily } from './kpis';
 export {
   RUN_TRIGGERS,
   RUN_TARGETS,

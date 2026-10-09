@@ -110,14 +110,17 @@
       ],
       "sources": [
         "Software Testing Foundations (Spillner, Linz, Schaefer) — white-box techniques",
-        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing"
-      ]
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing",
+        "DO-178C",
+        "ISO 26262-6"
+      ],
+      "measures": ["changed-code-coverage"]
     },
     {
       "id": "LAY-007",
       "level": "should",
-      "title": "Integration is incremental",
-      "statement": "Integration follows a stated order (top-down, bottom-up, by business flow or by availability) using stubs and drivers; big-bang integration is avoided.",
+      "title": "Integration is incremental and contract-first",
+      "statement": "Integration follows a stated order (by business flow, top-down, bottom-up or by availability); service boundaries are checked with consumer-driven contracts and virtualised dependencies in the pipeline, on ephemeral environments where possible; big-bang integration is avoided.",
       "rationale": "Incremental integration localises interface defects; big-bang integration hides them.",
       "appliesWhen": {
         "any": ["api", "microservices", "events"]
@@ -134,7 +137,7 @@
       "id": "LAY-008",
       "level": "must",
       "title": "Acceptance involves the people who carry the risk",
-      "statement": "User, operational (backup, restore, recovery, maintenance), contractual and regulatory acceptance testing are planned with the business and operations owners, who make the acceptance decision.",
+      "statement": "User, operational (backup, restore, recovery, monitoring, progressive rollout), contractual and regulatory acceptance are planned with the business and operations owners, who make the acceptance decision; for continuous delivery, acceptance includes verifying the change in production behind flags or canaries.",
       "rationale": "A system without known defects can still fail to meet its users’ needs; only the people carrying the risk can accept it.",
       "enforcement": [
         {
@@ -148,8 +151,60 @@
       ],
       "sources": [
         "Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles",
-        "Software Testing Foundations (Spillner, Linz, Schaefer) — test levels"
-      ]
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test levels",
+        "IEEE 1012"
+      ],
+      "measures": ["customer-reported-defects"]
+    },
+    {
+      "id": "LAY-009",
+      "level": "must",
+      "title": "Fast checks gate every commit",
+      "statement": "Every commit runs static analysis, unit, component and contract tests in a commit stage that gives a verdict in minutes; slower suites run at merge, stage and release gates under the run policy.",
+      "rationale": "Shift-left only works when the earliest feedback is fast enough that people wait for it.",
+      "enforcement": [
+        {
+          "kind": "gate",
+          "ref": "run policy (#80) and pre-push gate"
+        },
+        {
+          "kind": "check",
+          "ref": "run trends: feedback time (#61)"
+        }
+      ],
+      "sources": [
+        "Continuous Delivery (Humble, Farley)",
+        "DORA, Accelerate State of DevOps",
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — static analysis"
+      ],
+      "measures": ["feedback-time"]
+    },
+    {
+      "id": "LAY-010",
+      "level": "must",
+      "title": "Structural coverage meets the standard",
+      "statement": "Safety-related code reaches the structural coverage its standard demands for its level (for example MC/DC for DO-178C level A, decision coverage for level B, statement coverage for level C; the ISO 26262-6 and IEC 62304 expectations per ASIL or class), with uncovered code justified.",
+      "rationale": "Certification depends on demonstrated coverage, not on test counts.",
+      "appliesWhen": {
+        "any": ["safety-critical", "medical-device"]
+      },
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "changed-code coverage KPI (#391)"
+        },
+        {
+          "kind": "review",
+          "ref": "certification review"
+        }
+      ],
+      "sources": [
+        "DO-178C",
+        "ISO 26262-6",
+        "IEC 62304",
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing"
+      ],
+      "measures": ["changed-code-coverage"]
     }
   ]
 }

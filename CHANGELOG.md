@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- QA standards, agile delivery and KPI catalogue (#386, #390): core 1.11.0 adds profile facts `safety-critical`, `medical-device`, `payments` and `health-data`, an optional `measures` link on rules, and `loadKpis()` for `catalogue/kpis.json` (37 KPIs: book metrics such as DDP, defect density and find/fix trends, DORA keys, automation health, operations and cost), rendered to `docs/kpis.md`. 16 rules from IEEE 730 and 1012, ISO/IEC/IEEE 12207 and 29119, CMMI, IEC 62304 and FDA 21 CFR 11/820, ISO 26262, DO-178C, PCI DSS, HIPAA, the Agile Manifesto, Scrum, SAFe and continuous delivery; 18 book rules restated for agile, DevOps and agentic delivery (typed domain actions instead of keyword tables, independent oracles, ISO/IEC 25010:2023). Every KPI measures at least one rule, checked in verify.
+
 - Rule base from the testing books (#380): 45 rules from Software Testing Foundations and Advanced Software Testing Vols 1–3 (principles, risk register, entry and exit criteria, static testing, oracles, coverage criteria, quality characteristics, defect lifecycle, estimation, residual-risk reporting, closure), with the books as sources. `docs/rules.md` shows automation coverage and an automation backlog; a test ratchet keeps manual-only `must` rules from growing.
 
 - Library publishing (#33, #58): `@asirigunarathna/keystone-runtime` publishes to GitHub Packages on release tags (`publish-runtime.yml`, version must match the tag); generated client frameworks depend on it as `@keystone/runtime` through an npm alias and read the registry token from `KEYSTONE_PACKAGES_TOKEN` in `.npmrc`.
