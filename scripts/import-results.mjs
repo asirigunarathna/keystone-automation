@@ -12,8 +12,8 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { projectRoot as root } from './lib/project.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
 const [format, file, ...argv] = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
 if (!['junit', 'k6', 'zap'].includes(format) || !file) {

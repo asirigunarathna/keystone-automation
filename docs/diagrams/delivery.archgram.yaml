@@ -18,8 +18,15 @@ nodes:
   - {
       id: clientpath,
       kind: file,
-      label: Client delivery,
-      note: 'being redesigned (IP protection)',
+      label: Client delivery record,
+      note: 'deliveries/<client>/, tag delivery/<client>/vX.Y.Z',
+      frame: ip,
+    }
+  - {
+      id: clientrepo,
+      kind: storage,
+      label: Client framework repo,
+      note: 'test packs on @keystone/runtime',
       variant: external,
     }
 frames:
@@ -33,7 +40,11 @@ edges:
   - { from: prestage, to: stage, label: PR dev → stage }
   - { from: stage, to: gate, label: PR stage → main }
   - { from: gate, to: main, label: GO or CONDITIONAL }
-  - { from: main, to: clientpath, label: 'versioned per client (planned)', style: dashed }
+  - { from: main, to: clientpath, label: 'ks delivery release' }
+  - { from: clientpath, to: clientrepo, label: 'ks delivery build' }
 flows:
-  - { name: a card becomes a release, steps: [card, prepush, dev, prestage, stage, gate, main] }
+  - {
+      name: a card reaches a client,
+      steps: [card, prepush, dev, prestage, stage, gate, main, clientpath, clientrepo],
+    }
   - { name: a NO-GO verdict, steps: [stage, gate], stop: gate }

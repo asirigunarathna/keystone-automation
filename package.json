@@ -23,7 +23,6 @@
     "test:container": "node scripts/container.mjs",
     "report": "playwright show-report reports/html",
     "new:client": "node scripts/new-client.mjs",
-    "client:export": "node scripts/export-client.mjs",
     "sut:up": "node scripts/sut.mjs up",
     "sut:status": "node scripts/sut.mjs status",
     "sut:down": "node scripts/sut.mjs down",

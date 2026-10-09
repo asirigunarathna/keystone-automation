@@ -76,7 +76,7 @@ src/
 clients/
   _template/       Scaffold for new clients
   demo/            Reference client (TodoMVC + JSONPlaceholder)
-scripts/           new-client, client:export, hooks
+scripts/           generator, deliveries, tools, hooks
 tests/core/        Tests of the framework itself (ship with every client export)
 tests/modules/     Module self-tests (IP repo only)
 docs/              Architecture, branching, sustainability, ADRs, extension guide
@@ -85,14 +85,14 @@ AGENTS.md          Rules for contributors and coding agents
 
 ## Commands
 
-| Command                 | Purpose                                         |
-| ----------------------- | ----------------------------------------------- |
-| `npm run verify`        | lint + typecheck + all tests                    |
-| `npm run test:core`     | framework self-tests only                       |
-| `npm run test:web/api`  | one capability                                  |
-| `npm run test:changed`  | only specs affected by the diff vs `origin/dev` |
-| `npm run new:client`    | scaffold a client from template                 |
-| `npm run client:export` | deliver a pruned harness to a client repo       |
+| Command                    | Purpose                                                        |
+| -------------------------- | -------------------------------------------------------------- |
+| `npm run verify`           | lint + typecheck + all tests                                   |
+| `npm run test:core`        | framework self-tests only                                      |
+| `npm run test:web/api`     | one capability                                                 |
+| `npm run test:changed`     | only specs affected by the diff vs `origin/dev`                |
+| `npm run new:client`       | scaffold a client from template                                |
+| `npm run ks -- delivery …` | versioned client deliveries on the Keystone library (ADR 0015) |
 
 Reports: `reports/summary.md` (read this first), `reports/html`, `reports/junit.xml`, traces on failure in `reports/artifacts`.
 

@@ -5,8 +5,8 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { projectRoot as root } from './lib/project.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
 const DIRS = ['clients', 'tests', 'compose', 'catalogue'];
 const EXT = /\.(ts|js|mjs|json|ya?ml|md|csv|har|txt)$/;
 const RESERVED = /@(?:[\w-]+\.)*(?:example\.(?:com|org|net)|[\w-]+\.(?:test|invalid|example)|localhost)$/i;

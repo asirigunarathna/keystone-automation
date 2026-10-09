@@ -11,8 +11,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
 const [command, ...argv] = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
 
@@ -25,8 +25,7 @@ const walk = (dir, match, out = []) => {
   }
   return out;
 };
-export const screenFiles = (client) =>
-  walk(path.join(root, 'clients', client), (f) => f.endsWith('.screen.json'));
+export const screenFiles = (client) => walk(workspaceOf(client), (f) => f.endsWith('.screen.json'));
 
 const constName = (name) => `${name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase()}_SCREEN`;
 const describe = (d) =>

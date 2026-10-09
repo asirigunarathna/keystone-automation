@@ -6,7 +6,7 @@
  *   npm run build:runtime [-- --pack]
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -39,9 +39,31 @@ const manifest = {
   // For consumers on classic "node" module resolution, which ignores "exports" for types.
   typesVersions: { '*': { playwright: ['runner/config.d.ts'] } },
   peerDependencies: deps(['@playwright/test']),
-  dependencies: deps(['zod', 'dotenv', 'pngjs', '@axe-core/playwright']),
+  dependencies: deps(['zod', 'dotenv', 'pngjs', '@axe-core/playwright', '@modelcontextprotocol/sdk']),
+  bin: { keystone: 'cli/keystone.mjs' },
 };
 writeFileSync(path.join(out, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+// The client-side tools (npx keystone <tool>); generator, rules, packs and deliveries stay in the IP repo.
+const CLI_TOOLS = [
+  'gate',
+  'trends',
+  'flaky',
+  'failures',
+  'known-failures',
+  'import-results',
+  'platform',
+  'ui',
+  'record',
+  'locator-report',
+  'pii-check',
+  'sut',
+  'mcp-server',
+];
+mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
+for (const t of CLI_TOOLS)
+  copyFileSync(path.join(root, 'scripts', `${t}.mjs`), path.join(out, 'cli', `${t}.mjs`));
+copyFileSync(path.join(root, 'scripts/lib/project.mjs'), path.join(out, 'cli/lib/project.mjs'));
+copyFileSync(path.join(root, 'templates/cli/keystone.mjs'), path.join(out, 'cli/keystone.mjs'));
 writeFileSync(
   path.join(out, 'LICENSE'),
   readFileSync(path.join(root, 'templates/LICENSE-keystone.txt'), 'utf8'),

@@ -10,8 +10,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
 const [command, ...argv] = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
 const [from, client, domain, name] = [opt('from'), opt('client'), opt('domain'), opt('name')];
@@ -100,7 +100,10 @@ const firstAct = actions.find((a) => a.kind === 'act') ?? actions[0];
 const optional = new Set(Object.keys(elements));
 optional.delete(firstAct.key);
 
-const base = path.join(outRoot, client, 'domains', domain);
+// --out writes elsewhere (tests); otherwise into the client's workspace in either layout.
+const base = opt('out')
+  ? path.join(outRoot, client, 'domains', domain)
+  : path.join(workspaceOf(client), 'domains', domain);
 const screenFile = path.join(base, 'ui', `${slug(screenName.replace(/Page$/, ''))}.screen.json`);
 const written = [];
 const write = (file, text, once = false) => {
@@ -203,7 +206,7 @@ write(
   true,
 );
 if (!opt('out'))
-  spawnSync('node', [path.join(root, 'scripts/ui.mjs'), 'gen', '--client', client], {
+  spawnSync('node', [path.join(import.meta.dirname, 'ui.mjs'), 'gen', '--client', client], {
     cwd: root,
     stdio: 'ignore',
   });
