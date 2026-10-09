@@ -54,6 +54,8 @@ export const defectSchema = z.strictObject({
   opened: date,
   closed: date.optional(),
   reopened: z.number().int().min(0).default(0),
+  /** Who found it first in production: customer-reported share (#396). */
+  reportedBy: z.enum(['customer', 'monitoring', 'testing', 'support']).optional(),
   /** Link to the blameless root-cause review of an escaped or critical defect. */
   review: z.string().min(3).optional(),
 });

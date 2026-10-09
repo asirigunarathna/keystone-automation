@@ -39,6 +39,7 @@
     "known-failures": "node scripts/known-failures.mjs",
     "defects": "node scripts/defects.mjs",
     "kpis": "node scripts/kpis.mjs",
+    "deploy": "node scripts/deploy-record.mjs",
     "design": "node scripts/design-check.mjs",
     "api:impact": "node scripts/api-impact.mjs",
     "api:preflight": "node scripts/api-impact.mjs --preflight",

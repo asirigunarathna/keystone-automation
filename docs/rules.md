@@ -1053,7 +1053,7 @@ Deployment frequency, lead time for changes, change failure rate, failed deploym
 
 - **Why:** Speed and stability move together in high performers; testing that only adds time is a cost, not a control.
 - **Applies:** any of frequent-releases
-- **Enforced by:** check — KPIs from CI adapters (#391)
+- **Enforced by:** check — deployment events and KPI calculator, npm run deploy and npm run kpis (#396)
 - **Measured by:** [deployment-frequency](kpis.md#deployment-frequency), [lead-time-for-changes](kpis.md#lead-time-for-changes), [change-failure-rate](kpis.md#change-failure-rate), [failed-deployment-recovery-time](kpis.md#failed-deployment-recovery-time), [deployment-rework-rate](kpis.md#deployment-rework-rate)
 - **Sources:** DORA, Accelerate State of DevOps; Continuous Delivery (Humble, Farley)
 

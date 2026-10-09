@@ -73,7 +73,13 @@ export const planSchema = z.strictObject({
   roles: z.strictObject({ strategy: owner, triage: owner, acceptance: z.array(owner).min(1) }).optional(),
   kpis: z.array(z.strictObject({ id: kebab, target: z.string().min(1), owner })).default([]),
   estimation: z
-    .strictObject({ methods: z.array(z.string().min(3)).min(2), assumptions: z.string().min(10) })
+    .strictObject({
+      methods: z.array(z.string().min(3)).min(2),
+      assumptions: z.string().min(10),
+      /** Estimate and actual test effort in days: test-effort-variance (#396). */
+      estimateDays: z.number().positive().optional(),
+      actualDays: z.number().nonnegative().optional(),
+    })
     .optional(),
 });
 

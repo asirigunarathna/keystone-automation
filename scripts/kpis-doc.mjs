@@ -31,16 +31,16 @@ const rules = existsSync(rulesDir)
       .flatMap((f) => JSON.parse(readFileSync(path.join(rulesDir, f), 'utf8')).rules)
   : [];
 const measuring = (id) => rules.filter((r) => r.measures?.includes(id)).map((r) => r.id);
-const builtCount = kpis.filter((k) => k.keystone.status === 'built').length;
+const count = (s) => kpis.filter((k) => k.keystone.status === s).length;
 
 const lines = [
   '# QA KPI catalogue',
   '',
-  `Generated from \`catalogue/kpis.json\` by \`npm run rules:doc\`; edit the JSON, not this file. ${kpis.length} KPIs in ${new Set(kpis.map((k) => k.family)).size} families; Keystone computes ${builtCount} today, the rest are planned on the cards named.`,
+  `Generated from \`catalogue/kpis.json\` by \`npm run rules:doc\`; edit the JSON, not this file. ${kpis.length} KPIs in ${new Set(kpis.map((k) => k.family)).size} families; Keystone computes ${count('built')}, ${count('reported')} need figures the engagement reports, ${count('planned')} planned on the card named.`,
   '',
   'Each KPI answers one question and measures at least one rule ([rule base](rules.md)). Engagements pick a balanced set (REP-009) in the profile plan, set targets and owners, and review them at every release. Targets are starting points to tune per client.',
   '',
-  '`npm run kpis -- --client <name>` (`npx keystone kpis`) computes the built KPIs from run results, run history, defect records (`defects.json`, [defect records](defects.md)) and the profile plan, and writes `reports/kpis.md` with each value beside its target.',
+  '`npm run kpis -- --client <name>` (`npx keystone kpis`) computes the built KPIs from run results, suite and `@monitor` run history, deployment events, defect records (`defects.json`, [defect records](defects.md)), the profile plan and git, plus imported lcov (`--lcov --base`) and Stryker (`--mutation`) reports, and writes `reports/kpis.md` beside each target. Pipelines record deployments for the DORA keys with `npm run deploy -- --client <c> --env production --status success|failed|restored [--kind fix]` (`npx keystone deploy`).',
 ];
 for (const [family, name] of Object.entries(FAMILIES)) {
   const list = kpis.filter((k) => k.family === family);

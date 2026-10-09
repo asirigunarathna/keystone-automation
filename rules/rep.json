@@ -175,7 +175,7 @@
       "enforcement": [
         {
           "kind": "check",
-          "ref": "KPIs from CI adapters (#391)"
+          "ref": "deployment events and KPI calculator, npm run deploy and npm run kpis (#396)"
         }
       ],
       "sources": ["DORA, Accelerate State of DevOps", "Continuous Delivery (Humble, Farley)"],
