@@ -6,7 +6,8 @@ import { FrameworkError } from './errors';
  */
 
 /** Suite tags: which run a case belongs to. Every client case carries at least one (or a @feature tag). */
-export const SUITE_TAGS = ['@smoke', '@sanity', '@regression', '@e2e'] as const;
+/** @monitor: a read-only journey also run on a schedule against production (#286). */
+export const SUITE_TAGS = ['@smoke', '@sanity', '@regression', '@e2e', '@monitor'] as const;
 
 /** Control tags change how a case is treated, not which suite it is in. */
 export const CONTROL_TAGS = ['@quarantine'] as const;
