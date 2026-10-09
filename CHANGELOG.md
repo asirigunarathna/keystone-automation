@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Lenses (#74): core 1.7.0 adds the lens contract (`registerLens`, `enabledLenses`, `lenses` config with `enforce` and `options`, `KEYSTONE_LENSES` for ad hoc report-mode runs); `openPage` runs enabled lenses on every page a journey opens; the summary shows one line per lens. New experimental modules: `render` (TTFB, FCP, LCP, CLS metrics with budgets, #26), `a11y` (axe-core WCAG A/AA, #28), `responsive` (viewport matrix, horizontal scroll and off-screen controls, #25). The generator turns wanted lens capabilities into lenses in report mode; the demo journey reports functional, render, a11y and responsive results from one spec.
+
 ## [0.4.0] — 2026-10-09
 
 API depth and agents (M2). Core API 1.6.0, results model 1.1.0.

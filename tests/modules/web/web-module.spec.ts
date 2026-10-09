@@ -117,7 +117,9 @@ test.describe('web module', () => {
 
       const metrics = testInfo.attachments
         .filter((a) => a.contentType === METRIC_CONTENT_TYPE)
-        .map((a) => JSON.parse(a.body!.toString()) as Metric);
+        .map((a) => JSON.parse(a.body!.toString()) as Metric)
+        // Lenses enabled by the client config add their own metrics (#74); page-ready is recorded once.
+        .filter((m) => m.name === PAGE_READY_METRIC);
       expect(metrics).toHaveLength(1);
       expect(metrics[0]).toMatchObject({ name: PAGE_READY_METRIC, unit: 'ms' });
       expect(metrics[0]!.value).toBeGreaterThanOrEqual(0);

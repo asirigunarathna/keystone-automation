@@ -73,19 +73,19 @@ Clients can also switch a module off: `modules: { web: { enabled: false } }`, or
 
 ## Capability map
 
-| Module     | Type           | Basis                                         | Status               |
-| ---------- | -------------- | --------------------------------------------- | -------------------- |
-| web        | functional     | Playwright (reference module pattern)         | built                |
-| api        | functional     | Playwright `APIRequestContext` + zod/OpenAPI  | built                |
-| api-layers | functional     | L0 stability → L4 business, OpenAPI-driven    | built (experimental) |
-| mobile     | functional     | Appium (native) · Playwright emulation (web)  | planned              |
-| perf       | non-functional | k6 for load; API timing budgets in-suite      | planned              |
-| responsive | non-functional | Playwright viewport matrix + layout asserts   | planned              |
-| render     | non-functional | Web Vitals / Navigation Timing via Playwright | planned              |
-| a11y       | non-functional | @axe-core/playwright                          | planned              |
-| visual     | functional     | Playwright snapshots                          | planned              |
-| data       | support        | factories / fixtures for test data            | planned              |
-| auth       | support        | storageState reuse per role (`auth-session`)  | built (experimental) |
+| Module     | Type           | Basis                                         | Status                     |
+| ---------- | -------------- | --------------------------------------------- | -------------------------- |
+| web        | functional     | Playwright (reference module pattern)         | built                      |
+| api        | functional     | Playwright `APIRequestContext` + zod/OpenAPI  | built                      |
+| api-layers | functional     | L0 stability → L4 business, OpenAPI-driven    | built (experimental)       |
+| mobile     | functional     | Appium (native) · Playwright emulation (web)  | planned                    |
+| perf       | non-functional | k6 for load; API timing budgets in-suite      | planned                    |
+| responsive | non-functional | Playwright viewport matrix + layout asserts   | built (experimental, lens) |
+| render     | non-functional | Web Vitals / Navigation Timing via Playwright | built (experimental, lens) |
+| a11y       | non-functional | @axe-core/playwright                          | built (experimental, lens) |
+| visual     | functional     | Playwright snapshots                          | planned                    |
+| data       | support        | factories / fixtures for test data            | planned                    |
+| auth       | support        | storageState reuse per role (`auth-session`)  | built (experimental)       |
 
 ### API layers (carried over from qa-automation-2.0)
 
@@ -137,7 +137,7 @@ The framework exposes itself to agents, never the reverse; the core holds no mod
 | -------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Runners        | Playwright, Cypress, Selenium/WebDriver, Appium, k6… per engagement | Playwright for UI and API; others planned through runner bridges (#71–#73) and results import (#199) |
 | Results        | One results model from every tool                                   | Produced by the Playwright runner bridge                                                             |
-| Non-functional | Lenses over the same journeys                                       | Page-ready and API timing metrics with budgets; lenses planned (#74)                                 |
+| Non-functional | Lenses over the same journeys                                       | Page-ready and API timing budgets; render, a11y and responsive lenses built (#74)                    |
 | Agents         | Any MCP-capable assistant, supervised                               | MCP server built; AI features only through the supervised gateway (#279, planned)                    |
 
 The core contracts (config, lifecycle, results model, ports, rules) are runner-neutral; Playwright coupling lives in `src/runner` and module fixtures, which is where other runners plug in.

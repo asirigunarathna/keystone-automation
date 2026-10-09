@@ -7,6 +7,13 @@ export default defineClientConfig({
     api: { baseUrl: 'https://jsonplaceholder.typicode.com' },
     modules: { web: { pageReadyBudgetMs: 5_000 } },
     adapters: { 'github-actions': {}, 'json-results': {} },
+    // One journey, many results (#74): render and responsive are enforced; a11y reports while the
+    // public demo site's contrast issue is out of our control.
+    lenses: {
+      render: { enforce: true, options: { budgets: { lcp: 4_000, ttfb: 1_500 } } },
+      responsive: { enforce: true },
+      a11y: {},
+    },
   },
   environments: {
     dev: {},

@@ -189,3 +189,25 @@ Playwright with TypeScript is the default. A client on Cypress or Selenium keeps
 | Integrations (CI, reports, agents, test management) | `src/adapters` | enabled in `client.config.ts`    |
 | Screens, flows, data, test cases                    | —              | `clients/<name>/domains`         |
 | Environments, secrets, run policy                   | schema only    | `client.config.ts`, `.env.<env>` |
+
+## Lenses: one journey, many results
+
+A lens is a non-functional check that runs over the functional journeys you already have, on every page a journey opens (`openPage`). No separate suites, no duplicated tests (#74).
+
+| Lens         | Module       | Checks                                                                                    | Red                | Amber               |
+| ------------ | ------------ | ----------------------------------------------------------------------------------------- | ------------------ | ------------------- |
+| `render`     | `render`     | TTFB, FCP, LCP, CLS per page as metrics with budgets (defaults 800 ms, 1.8 s, 2.5 s, 0.1) | metric over budget | —                   |
+| `a11y`       | `a11y`       | axe-core, WCAG 2.0/2.1 A and AA                                                           | critical, serious  | moderate, minor     |
+| `responsive` | `responsive` | viewport matrix (375, 768, 1440 px): horizontal scroll, controls pushed off-screen        | horizontal scroll  | off-screen controls |
+
+Turn lenses on in the client config; red findings fail the journey only when the lens is enforced:
+
+```ts
+lenses: {
+  render: { enforce: true, options: { budgets: { lcp: 2_000 } } },
+  responsive: { enforce: true, options: { viewports: [{ name: 'mobile', width: 360, height: 740 }] } },
+  a11y: { options: { exclude: ['#third-party-widget'] } }, // report only
+},
+```
+
+For a one-off look without changing config: `KEYSTONE_LENSES=a11y,render npm run test:web` (report mode). The summary shows one line per lens (`Lenses: a11y 4 pages (2 red (report only), 1 amber) · render 4 pages (clean)`), findings appear as amber or failures, and render values land in the results model as metrics. Start in report mode, fix or register the baseline, then enforce. Automated accessibility rules cover part of WCAG only; manual audits remain part of the strategy.

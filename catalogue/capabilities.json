@@ -49,7 +49,7 @@
     },
     {
       "key": "api-layers",
-      "name": "API layers L0\u2013L2 from OpenAPI",
+      "name": "API layers L0–L2 from OpenAPI",
       "testTypes": ["stability", "coverage", "contract"],
       "level": "Contract",
       "defaultTool": "Generated from OpenAPI (zod/Ajv)",
@@ -109,7 +109,7 @@
       "name": "Page rendering (Web Vitals)",
       "testTypes": ["render"],
       "level": "UI lens",
-      "defaultTool": "Playwright + web-vitals; Lighthouse CI",
+      "defaultTool": "Playwright (Navigation Timing, Web Vitals observers); Lighthouse CI",
       "alternatives": [
         {
           "tool": "webpagetest",
@@ -117,7 +117,7 @@
         }
       ],
       "module": "render",
-      "status": "planned",
+      "status": "built",
       "card": "#26",
       "needsFacts": ["ui"]
     },
@@ -134,7 +134,7 @@
         }
       ],
       "module": "a11y",
-      "status": "planned",
+      "status": "built",
       "card": "#28",
       "needsFacts": ["ui"]
     },
@@ -146,7 +146,7 @@
       "defaultTool": "Playwright viewport matrix",
       "alternatives": [],
       "module": "responsive",
-      "status": "planned",
+      "status": "built",
       "card": "#25",
       "needsFacts": ["ui"]
     },
