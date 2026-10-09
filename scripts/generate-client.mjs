@@ -140,6 +140,14 @@ function writeOnce(file, content, created) {
   return true;
 }
 
+/** CI system → adapter (directory and config name) and pipeline template. */
+const CI = {
+  'github-actions': { dir: 'ci/github-actions', name: 'github-actions' },
+  'azure-devops': { dir: 'ci/azure-devops', name: 'azure-devops', template: 'azure-pipelines.yml' },
+  gitlab: { dir: 'ci/gitlab', name: 'gitlab-ci', template: '.gitlab-ci.yml' },
+  jenkins: { dir: 'ci/jenkins', name: 'jenkins', template: 'Jenkinsfile' },
+};
+
 function clientConfig(p, facts) {
   const web = p.systems.find((s) => s.kind === 'web');
   const api = p.systems.find((s) => s.kind === 'api');
@@ -179,7 +187,7 @@ export default defineClientConfig({
   name: '${p.client}',
   defaults: {
 ${fallback}${apiFallback}    modules: { ${modules.join(', ')} },
-    adapters: { 'json-results': {}${p.constraints.ci === 'github-actions' ? ", 'github-actions': {}" : ''} },
+    adapters: { 'json-results': {}${CI[p.constraints.ci] ? `, '${CI[p.constraints.ci].name}': {}` : ''} },
     runPolicy: { main: { tags: ${mainTags}, target: 'cloud' } },
 ${lensLine}  },
   environments: {
@@ -429,7 +437,16 @@ const modules = [
       .map((c) => c.module),
   ]),
 ].sort();
-const adapters = ['reporters/json', ...(p.constraints.ci === 'github-actions' ? ['ci/github-actions'] : [])];
+const adapters = ['reporters/json', ...(CI[p.constraints.ci] ? [CI[p.constraints.ci].dir] : [])];
+// The client's pipeline (shared gates only), placed at the client repo root by the export.
+if (CI[p.constraints.ci]?.template) {
+  const t = CI[p.constraints.ci].template;
+  writeOnce(
+    path.join(clientDir, 'ci', t),
+    readFileSync(path.join(root, 'templates/ci', t), 'utf8').replaceAll('{{CLIENT}}', p.client),
+    created,
+  );
+}
 const ksFile = path.join(clientDir, 'keystone.json');
 if (force || !existsSync(ksFile))
   writeFileSync(ksFile, `${JSON.stringify({ modules, adapters }, null, 2)}\n`);

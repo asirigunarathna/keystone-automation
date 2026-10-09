@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- CI and notifier adapters (#31, #30): CI context for Azure DevOps, GitLab CI and Jenkins; Slack and Teams notifiers (webhooks from secrets, failures only by default, Adaptive Card for Teams); pipeline templates for GitLab, Azure Pipelines and Jenkins running the shared gates only. The generator selects the CI adapter and template from the profile; the export places the pipeline at the client repo root.
+
 - Failure triage (#277, #278): core 1.8.0 adds `classifyFailure` (environment, data, test, product, flaky, unknown by ordered rules) and a failure knowledge base (`failure-kb.json`, `knownFix` with similarity confidence); the summary shows `cause:` and `known fix (n% match)` per failure; `npm run failures -- learn|list` records fixes with redacted error text.
 
 - Issue bundles (#29): reporter adapter `issue-bundle` writes one ready-to-file defect bundle per failed case to `reports/issues/` (fingerprint, requirement and case ids, failing step with expected vs actual, bounded error, evidence paths, reproduce command, ready known-failures entry) plus an index; capped by `maxBundles`. Enabled on the proving ground.
