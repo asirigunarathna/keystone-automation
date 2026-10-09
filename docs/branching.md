@@ -34,6 +34,7 @@ Rules:
 
 - No direct pushes to `dev`, `stage`, `main`.
 - Promotions (`dev → stage`, `stage → main`) use a merge commit so the branches stay aligned; features are squash-merged.
+- Every promotion carries the release gate verdict (`npm run gate`, #276): NO-GO blocks it; CONDITIONAL needs the release owner to accept each listed risk in the release ticket.
 - `main` is tagged on every merge (`vX.Y.Z`, SemVer of the package; `CORE_API_VERSION` moves independently and only for core changes).
 - IP branches never contain real client folders: only `clients/_template` and `clients/demo` (CI enforces this).
 

@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Release gate (#276): `npm run gate` gives GO, CONDITIONAL (risks to accept: flaky cases or rate, open known defects, amber findings, healed locators, partial coverage) or NO-GO (failed cases, failing requirements, high security findings, interrupted run) in `reports/gate.md`; NO-GO exits 1. The CI proving-ground job runs it, so a no-go blocks promotion, and adds the verdict to the job summary.
+
 - Run trends (#61): `npm run trends` turns `reports/history.jsonl` (now with run duration) into `reports/trends.md`: green runs, case pass and flaky rates, duration change, last runs and the most unstable cases. CI carries the history between runs in the Actions cache and adds the trends to the job summary.
 
 - CI and notifier adapters (#31, #30): CI context for Azure DevOps, GitLab CI and Jenkins; Slack and Teams notifiers (webhooks from secrets, failures only by default, Adaptive Card for Teams); pipeline templates for GitLab, Azure Pipelines and Jenkins running the shared gates only. The generator selects the CI adapter and template from the profile; the export places the pipeline at the client repo root.
