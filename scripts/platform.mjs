@@ -8,13 +8,13 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
 const [command, sub, ...rest] = process.argv.slice(2);
 const argv = [sub, ...rest];
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
 const client = opt('client');
-const clientDir = path.join(root, 'clients', client ?? '');
+const clientDir = workspaceOf(client ?? '');
 const die = (msg) => {
   console.error(msg);
   process.exit(1);
@@ -43,7 +43,11 @@ if (command === 'pack' && sub === 'add') {
   // Regenerate: new scaffolds are added, nothing a tester wrote is overwritten.
   const res = spawnSync(
     'node',
-    [path.join(root, 'scripts/generate-client.mjs'), '--profile', path.join(clientDir, 'profile.json')],
+    [
+      path.join(import.meta.dirname, 'generate-client.mjs'),
+      '--profile',
+      path.join(clientDir, 'profile.json'),
+    ],
     { cwd: root, encoding: 'utf8' },
   );
   if (res.status !== 0) die(res.stderr);

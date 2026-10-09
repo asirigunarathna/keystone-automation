@@ -11,8 +11,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { projectRoot as root } from './lib/project.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
 const cli = process.env.CONTAINER_CLI || 'docker';
 const file = [process.env.SUT_COMPOSE, 'compose/sut.yaml', 'compose/proving-ground.yaml']
   .filter(Boolean)

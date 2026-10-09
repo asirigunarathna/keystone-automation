@@ -47,7 +47,7 @@ jobs:
           echo "CLIENT=$client" >> "$GITHUB_ENV"
 
       - name: Keep client work off IP branches
-        if: contains(fromJSON('["main","stage","dev"]'), env.BRANCH) && hashFiles('scripts/export-client.mjs') != ''
+        if: contains(fromJSON('["main","stage","dev"]'), env.BRANCH) && hashFiles('scripts/generate-client.mjs') != ''
         run: |
           extra=$(ls clients | grep -vxE '_template|demo|proving-ground' || true)
           if [ -n "$extra" ]; then echo "Client folders on an IP branch: $extra"; exit 1; fi
@@ -94,20 +94,19 @@ jobs:
           fi
 
       # A minimal web-only export must build and pass its self-tests on its own (IP repo only).
-      - name: Client export check
-        if: hashFiles('scripts/export-client.mjs') != ''
+      # ADR 0015: clients get a generated framework on the Keystone library, never Keystone source.
+      - name: Client framework check
         run: |
-          # On PRs, only when the change can affect an export.
+          # On PRs, only when the change can affect the library, the generator or the tools.
           if [ "${{ github.event_name }}" = "pull_request" ] \
-            && ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(src|scripts|tests/core)/|^package'; then
-            echo "export check skipped: no src, scripts, tests/core or package changes"; exit 0
+            && ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(src|scripts|templates|packs|catalogue)/|^package'; then
+            echo "client framework check skipped: no library, generator or tool changes"; exit 0
           fi
-          out="$RUNNER_TEMP/export-check"
-          npm run -s new:client -- export-check
-          node scripts/export-client.mjs export-check "$out"
-          rm -rf clients/export-check
-          ln -s "$PWD/node_modules" "$out/node_modules"
-          cd "$out" && npx tsc --noEmit && npx playwright test --project=framework --reporter=dot
+          npm run -s build:runtime -- --pack
+          repo="$RUNNER_TEMP/acme-test-automation"
+          node scripts/generate-client.mjs --profile catalogue/profile.example.json --repo "$repo" \
+            --runtime "file:$PWD/dist/keystone-runtime-$(node -p 'require("./package.json").version').tgz"
+          cd "$repo" && npm install --no-audit --no-fund && npx tsc --noEmit && npx keystone matrix --client acme
 
       - name: Summary
         if: ${{ !cancelled() }}

@@ -9,8 +9,8 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
 const [command, ...argv] = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
 const client = opt('client');
@@ -18,7 +18,7 @@ if (!client || !['learn', 'list'].includes(command)) {
   console.error('Usage: npm run failures -- learn|list --client <c> [--failure <n> --fix "<text>"]');
   process.exit(1);
 }
-const kbFile = path.join(root, 'clients', client, 'failure-kb.json');
+const kbFile = path.join(workspaceOf(client), 'failure-kb.json');
 const kb = existsSync(kbFile) ? JSON.parse(readFileSync(kbFile, 'utf8')) : [];
 
 const redact = (s) =>

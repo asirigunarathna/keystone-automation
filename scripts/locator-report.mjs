@@ -10,8 +10,8 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { clientDir as workspaceOf, projectRoot as root, singleClient } from './lib/project.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
 const only = process.argv.includes('--client')
   ? process.argv[process.argv.indexOf('--client') + 1]
   : undefined;
@@ -33,12 +33,12 @@ function* uiFiles(dir) {
   }
 }
 
-const clients = readdirSync(path.join(root, 'clients')).filter(
-  (c) => !c.startsWith('_') && (!only || c === only),
-);
+const clients = singleClient
+  ? ['']
+  : readdirSync(path.join(root, 'clients')).filter((c) => !c.startsWith('_') && (!only || c === only));
 const rows = [];
 for (const client of clients) {
-  for (const file of uiFiles(path.join(root, 'clients', client))) {
+  for (const file of uiFiles(workspaceOf(client))) {
     readFileSync(file, 'utf8')
       .split('\n')
       .forEach((line, i) => {

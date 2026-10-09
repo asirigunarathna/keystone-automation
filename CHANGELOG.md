@@ -4,7 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Removed
+
+- `client:export` and client branches (#365, ADR 0015): clients receive a generated framework repository on `@keystone/runtime`; CI's export check is replaced by a client framework check (build and pack the library, generate a client repository, install, typecheck, run `npx keystone matrix`).
+
 ### Added
+
+- `npx keystone <tool>` in `@keystone/runtime` (#365): gate, trends, flaky, failures, known-failures, import, matrix, ui, record, locators, pii, sut and mcp run inside client framework repositories (`scripts/lib/project.mjs` resolves either layout); MCP runs fall back to Playwright when `ks` is absent.
 
 - Versioned client deliveries (#364, ADR 0015): `npm run ks -- delivery init | release | build | list` keeps each client's release candidates in `deliveries/<client>/` (profile, optional rule overrides, `delivery.json` with Keystone version, packs, decisions and profile digests, `CHANGELOG.md`), refuses non-increasing versions, tags `delivery/<client>/vX.Y.Z` locally (pushing stays the owner's call) and rebuilds any release into a client framework repository, reporting whether the decisions still match the record.
 
