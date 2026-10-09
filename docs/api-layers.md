@@ -50,3 +50,7 @@ Rules LAY-002 and LAY-003: when a system has an OpenAPI spec, L0–L2 are genera
 - `domains/<domain>/tests/api/<operationId>.scaffold.ts` — an L3 starter with its `@op` tag, created once and not run until renamed to `.spec.ts` with a real assertion.
 
 Hand-written L3/L4 tests then hold only business rules; contracts come from the spec. Override `expectStatus` (and `schema: undefined`) only to document a known spec mismatch, with a comment.
+
+## Stateful workflows (L4, generated)
+
+`defineApiWorkflows(test, { name, domain, include })` derives create chains from the spec (#281): a `{param}` in a create path means "create the parent first", so `POST /owners` → `POST /owners/{ownerId}/pets` → `POST /owners/{ownerId}/pets/{petId}/visits` becomes one case. Each chain creates every resource with valid, run-unique data (sample values respect each field's `pattern`; reference objects such as a pet type come from their list endpoint), checks every response against its contract, reads each resource back, then deletes in reverse order. Workflows create data, so they run only when the spec allows writes (`specs.<name>.allowWrites`, or the module-wide `allowWrites`); never against production. They complement, not replace, hand-written business journeys.

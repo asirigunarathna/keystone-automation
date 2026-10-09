@@ -95,7 +95,10 @@ export function defineApiLayers(
           `${layer} ${op.key} (${label})`,
           { tag: ['@regression', `@layer:${layer}`, ...domainTag] },
           async ({ playwright }) => {
-            test.skip(writes && !options.allowWrites, 'write operation: allowWrites is off');
+            test.skip(
+              writes && !(source.allowWrites ?? options.allowWrites),
+              'write operation: allowWrites is off',
+            );
             test.skip(layer === 'L0' && stability.skip(op.key), 'known unstable route (L0 guard)');
             const res = await execute(playwright, op);
             const info = test.info();

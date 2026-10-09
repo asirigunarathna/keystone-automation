@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Stateful API workflows (#281): `defineApiWorkflows` generates L4 create chains from OpenAPI path parameters with contract checks, read-back and reverse cleanup; reference data from list endpoints; unique sample values now respect field patterns; per-spec `allowWrites`. Proving ground: PetClinic `addOwner → addPetToOwner → addVisitToOwner` generated and passing, no data left behind.
+
 - Release gate (#276): `npm run gate` gives GO, CONDITIONAL (risks to accept: flaky cases or rate, open known defects, amber findings, healed locators, partial coverage) or NO-GO (failed cases, failing requirements, high security findings, interrupted run) in `reports/gate.md`; NO-GO exits 1. The CI proving-ground job runs it, so a no-go blocks promotion, and adds the verdict to the job summary.
 
 - Run trends (#61): `npm run trends` turns `reports/history.jsonl` (now with run duration) into `reports/trends.md`: green runs, case pass and flaky rates, duration change, last runs and the most unstable cases. CI carries the history between runs in the Actions cache and adds the trends to the job summary.

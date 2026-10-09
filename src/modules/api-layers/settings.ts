@@ -15,6 +15,8 @@ export const apiLayersOptionsSchema = z.strictObject({
         /** Base URL of the API; defaults to the spec's first server resolved against the spec URL. */
         baseUrl: z.url().optional(),
         headers: z.record(z.string(), z.string()).default({}),
+        /** Overrides the module-wide allowWrites for this API only. */
+        allowWrites: z.boolean().optional(),
       }),
     )
     .default({}),
