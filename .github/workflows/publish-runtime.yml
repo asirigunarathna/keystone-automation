@@ -1,0 +1,22 @@
+# Publishes @keystone/runtime (#33, ADR 0015) to GitHub Packages when a release is tagged on main.
+name: publish-runtime
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm, registry-url: https://npm.pkg.github.com }
+      - run: npm ci
+      - name: Version matches the tag
+        run: test "v$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME}"
+      - run: npm run -s build:runtime
+      - run: npm publish
+        working-directory: dist/runtime
+        env: { NODE_AUTH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }

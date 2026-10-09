@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Library publishing (#33, #58): `@asirigunarathna/keystone-runtime` publishes to GitHub Packages on release tags (`publish-runtime.yml`, version must match the tag); generated client frameworks depend on it as `@keystone/runtime` through an npm alias and read the registry token from `KEYSTONE_PACKAGES_TOKEN` in `.npmrc`.
+
 - `npx keystone <tool>` in `@keystone/runtime` (#365): gate, trends, flaky, failures, known-failures, import, matrix, ui, record, locators, pii, sut and mcp run inside client framework repositories (`scripts/lib/project.mjs` resolves either layout); MCP runs fall back to Playwright when `ks` is absent.
 
 - Versioned client deliveries (#364, ADR 0015): `npm run ks -- delivery init | release | build | list` keeps each client's release candidates in `deliveries/<client>/` (profile, optional rule overrides, `delivery.json` with Keystone version, packs, decisions and profile digests, `CHANGELOG.md`), refuses non-increasing versions, tags `delivery/<client>/vX.Y.Z` locally (pushing stays the owner's call) and rebuilds any release into a client framework repository, reporting whether the decisions still match the record.

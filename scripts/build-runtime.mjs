@@ -6,7 +6,7 @@
  *   npm run build:runtime [-- --pack]
  */
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -25,7 +25,9 @@ const deps = (names) =>
       .map((n) => [n, pkg.dependencies?.[n] ?? pkg.devDependencies?.[n]]),
   );
 const manifest = {
-  name: '@keystone/runtime',
+  // Published under the registry's scope (#58); clients import it as @keystone/runtime via an npm alias.
+  name: pkg.keystoneRuntime?.package ?? '@keystone/runtime',
+  publishConfig: pkg.keystoneRuntime ? { registry: pkg.keystoneRuntime.registry } : undefined,
   version: pkg.version,
   description: 'Keystone test automation library: core, modules, adapters and runner (ADR 0015).',
   license: 'SEE LICENSE IN LICENSE',
@@ -69,4 +71,12 @@ writeFileSync(
   readFileSync(path.join(root, 'templates/LICENSE-keystone.txt'), 'utf8'),
 );
 console.log(`built @keystone/runtime ${pkg.version} → ${path.relative(root, out)}`);
-if (process.argv.includes('--pack')) run('npm', ['pack', '--pack-destination', '..'], out);
+if (process.argv.includes('--pack')) {
+  // A stable file name whatever the registry scope: dist/keystone-runtime-<version>.tgz.
+  const packed = execFileSync('npm', ['pack', '--pack-destination', '..'], { cwd: out, encoding: 'utf8' })
+    .trim()
+    .split('\n')
+    .at(-1);
+  renameSync(path.join(root, 'dist', packed), path.join(root, 'dist', `keystone-runtime-${pkg.version}.tgz`));
+  console.log(`packed dist/keystone-runtime-${pkg.version}.tgz`);
+}
