@@ -14,6 +14,7 @@ const TOOLS = {
   flaky: ['flaky.mjs', 'cases flaky across recent runs'],
   failures: ['failures.mjs', 'record and list known fixes'],
   'known-failures': ['known-failures.mjs', 'review the known-failures registry'],
+  defects: ['defects.mjs', 'check defect records: lifecycle, severity, priority, root cause'],
   import: ['import-results.mjs', 'import JUnit, k6 or ZAP results into the summary'],
   matrix: ['platform.mjs', 'test pack completion by domain and level', ['matrix']],
   ui: ['ui.mjs', 'screen definitions: gen, scan, heal'],

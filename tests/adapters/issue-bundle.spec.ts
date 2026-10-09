@@ -66,6 +66,10 @@ test('a failed case becomes a ready-to-file bundle with step, reproduce and know
     'CLIENT=acme TEST_ENV=staging npx playwright test -g "Checkout › pays with a saved card"',
   );
   expect(md).toContain('"bug": "<issue link>"');
+  // DEF-007: severity suggested from the suite, priority left to triage; DEF-008: phase found.
+  expect(md).toContain('| Severity | high (suggested; testing confirms) |');
+  expect(md).toContain('| Priority | set by the business in triage (DEF-007) |');
+  expect(md).toContain('"foundIn": "system-test"');
 });
 
 test('the same defect keeps its fingerprint when only numbers change', () => {

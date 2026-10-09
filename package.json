@@ -37,6 +37,7 @@
     "locators:report": "node scripts/locator-report.mjs",
     "flaky": "node scripts/flaky.mjs",
     "known-failures": "node scripts/known-failures.mjs",
+    "defects": "node scripts/defects.mjs",
     "api:impact": "node scripts/api-impact.mjs",
     "api:preflight": "node scripts/api-impact.mjs --preflight",
     "api:client": "node scripts/api-client.mjs",

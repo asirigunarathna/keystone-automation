@@ -11,6 +11,10 @@ function failedStep(steps: StepResult[]): StepResult | undefined {
   return undefined;
 }
 
+/** A starting severity from the suite tags; testing confirms it, triage sets priority (DEF-007). */
+export const suggestedSeverity = (c: CaseResult) =>
+  (c.tags ?? []).some((t) => t === '@smoke' || t === '@e2e' || t === '@monitor') ? 'high' : 'medium';
+
 const firstLine = (s = '') => s.split('\n').find((l) => l.trim()) ?? '';
 /** Same case + same first error line → same defect, so repeated failures update one bundle. */
 export const fingerprint = (c: CaseResult) =>
@@ -39,6 +43,9 @@ export function bundle(run: RunResult, suiteName: string, c: CaseResult, maxErro
     `| Run | ${run.id} · ${run.finishedAt}${run.ci?.runUrl ? ` · ${run.ci.runUrl}` : ''} |`,
     `| Commit | ${run.ci?.commit ?? '—'} (${run.ci?.branch ?? 'local'}) |`,
     `| Retries | ${c.retries} |`,
+    `| Severity | ${suggestedSeverity(c)} (suggested; testing confirms) |`,
+    '| Priority | set by the business in triage (DEF-007) |',
+    `| Found in | system-test (${run.env}) |`,
     '',
     '## What happened',
     '',
@@ -60,6 +67,26 @@ export function bundle(run: RunResult, suiteName: string, c: CaseResult, maxErro
     '## Evidence',
     '',
     ...(evidence.length ? evidence : ['- none captured (see sustainability.artifacts)']),
+    '',
+    '## Defect record',
+    '',
+    'When filed, record it in the tracker or `defects.json` with these fields (DEF-006 to DEF-008; `npm run defects` checks them):',
+    '',
+    '```json',
+    JSON.stringify(
+      {
+        id: fingerprint(c),
+        title: `${c.title} fails on ${run.env}`,
+        state: 'new',
+        owner: '<triage owner>',
+        severity: suggestedSeverity(c),
+        foundIn: 'system-test',
+        opened: run.finishedAt.slice(0, 10),
+      },
+      null,
+      2,
+    ),
+    '```',
     '',
     '## If this is a known product defect',
     '',
