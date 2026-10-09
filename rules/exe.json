@@ -1,0 +1,78 @@
+{
+  "area": "EXE",
+  "rules": [
+    {
+      "id": "EXE-001",
+      "level": "must",
+      "title": "Run policy decides what runs where",
+      "statement": "Which cases run on each trigger (pre-push, PR, stage, main, nightly) is declared in the run policy, not in workflow files.",
+      "rationale": "Policy as config keeps selection consistent and auditable.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "run policy (#80)"
+        }
+      ]
+    },
+    {
+      "id": "EXE-002",
+      "level": "must",
+      "title": "Local first, cloud for shared gates",
+      "statement": "Heavy and repeated runs happen locally in containers; CI runs only shared gates.",
+      "rationale": "Cloud minutes and quotas are finite; local runs are free and fast.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "ADR 0010"
+        },
+        {
+          "kind": "gate",
+          "ref": "pre-push gate"
+        }
+      ]
+    },
+    {
+      "id": "EXE-003",
+      "level": "must",
+      "title": "Fail fast and stop early",
+      "statement": "Runs stop after a failure budget and run cheap checks before expensive ones.",
+      "rationale": "A broken build should cost seconds, not an hour.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "maxFailures, pre-push order"
+        }
+      ]
+    },
+    {
+      "id": "EXE-004",
+      "level": "must",
+      "title": "Flaky tests are quarantined and fixed",
+      "statement": "Tests passing only on retry are quarantined with a card and fixed or deleted within two weeks.",
+      "rationale": "Flakiness destroys trust in every result.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "flaky detector (#109)"
+        },
+        {
+          "kind": "lint",
+          "ref": "@quarantine tag"
+        }
+      ]
+    },
+    {
+      "id": "EXE-005",
+      "level": "should",
+      "title": "Results are identical across targets",
+      "statement": "The same selection gives the same results locally, in containers and in CI, from pinned images and versions.",
+      "rationale": "If results depend on the machine, they prove nothing.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "runner image pinned to lockfile (#219)"
+        }
+      ]
+    }
+  ]
+}

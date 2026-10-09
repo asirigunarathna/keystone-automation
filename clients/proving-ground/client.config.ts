@@ -1,0 +1,27 @@
+import { defineClientConfig } from '@framework';
+
+// Generated once by the framework generator from profile.json; edit freely afterwards.
+export default defineClientConfig({
+  name: 'proving-ground',
+  defaults: {
+    web: { baseUrl: 'https://example.invalid/' },
+    api: { baseUrl: 'https://example.invalid/' },
+    modules: { web: { pageReadyBudgetMs: 4000 }, api: { requestBudgetMs: 1500, maxCapturedExchanges: 5 } },
+    adapters: { 'json-results': {}, 'github-actions': {} },
+    runPolicy: { main: { tags: ['@smoke'], target: 'cloud' } },
+  },
+  environments: {
+    local: {
+      web: { baseUrl: 'http://localhost:3000/' },
+      api: { baseUrl: 'http://localhost:9966/petclinic/api/' },
+      modules: {
+        'api-layers': { specs: { petstore: { url: 'http://localhost:8080/api/v3/openapi.json' } } },
+      },
+    },
+    'sut-network': {
+      web: { baseUrl: 'http://juiceshop:3000/' },
+      api: { baseUrl: 'http://petclinic:9966/petclinic/api/' },
+      modules: { 'api-layers': { specs: { petstore: { url: 'http://petstore:8080/api/v3/openapi.json' } } } },
+    },
+  },
+});

@@ -1,7 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { CORE_API_VERSION, PROJECT_ROOT, defineModule, FrameworkError, listModules, useModule } from '../../src/core';
+import {
+  CORE_API_VERSION,
+  PROJECT_ROOT,
+  defineModule,
+  FrameworkError,
+  listModules,
+  useModule,
+} from '../../src/core';
 import { moduleSettingsSchema } from '../../src/core/config/schema';
 import { isValidRange, satisfies } from '../../src/core/lifecycle/semver';
 

@@ -1,0 +1,85 @@
+{
+  "area": "FUN",
+  "rules": [
+    {
+      "id": "FUN-001",
+      "level": "must",
+      "title": "Smoke proves deployability",
+      "statement": "A small @smoke suite proves each environment is usable after every deploy, in minutes.",
+      "rationale": "Fast signal stops wasted downstream runs on broken environments.",
+      "enforcement": [
+        {
+          "kind": "lint",
+          "ref": "@smoke tag"
+        },
+        {
+          "kind": "gate",
+          "ref": "run policy pr/main (#80)"
+        }
+      ]
+    },
+    {
+      "id": "FUN-002",
+      "level": "must",
+      "title": "Regression is selective and complete at gates",
+      "statement": "Regression runs fully at the QA gate and selectively (affected cases) earlier.",
+      "rationale": "Full runs everywhere waste time; selective runs everywhere miss risk.",
+      "enforcement": [
+        {
+          "kind": "gate",
+          "ref": "run policy stage/pre-stage (#80)"
+        }
+      ]
+    },
+    {
+      "id": "FUN-003",
+      "level": "must",
+      "title": "Assertions check outcomes, not steps",
+      "statement": "Tests assert business outcomes and observable state, not only that actions completed.",
+      "rationale": "Step-only tests pass while the product is wrong.",
+      "enforcement": [
+        {
+          "kind": "lint",
+          "ref": "test-quality guard (#275)"
+        },
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ]
+    },
+    {
+      "id": "FUN-004",
+      "level": "should",
+      "title": "Roles and permissions are tested",
+      "statement": "Each user role's allowed and forbidden actions are tested on critical domains.",
+      "rationale": "Authorization defects are common and costly.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "auth sessions per role (#42)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["ui", "api"]
+      },
+      "sources": ["OWASP ASVS V4"]
+    },
+    {
+      "id": "FUN-005",
+      "level": "should",
+      "title": "Mobile behaviour is tested on real constraints",
+      "statement": "Mobile journeys run on representative devices or emulators, including network and permission states.",
+      "rationale": "Desktop success says little about mobile reality.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "mobile module (#27)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["mobile"]
+      }
+    }
+  ]
+}

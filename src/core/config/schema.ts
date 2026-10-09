@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isValidRange } from '../lifecycle/semver';
+import { runPolicySchema } from '../run-policy';
 import type { DeepPartial } from '../util/merge';
 
 export const webSettingsSchema = z.object({
@@ -59,6 +60,8 @@ export const settingsSchema = z.object({
   /** Keyed by adapter name; only listed adapters take part in a run. */
   adapters: z.record(z.string(), adapterSettingsSchema).default({}),
   sustainability: sustainabilitySettingsSchema.default(sustainabilitySettingsSchema.parse({})),
+  /** Per trigger: which tags run and on which target; overlays DEFAULT_RUN_POLICY (#80). */
+  runPolicy: runPolicySchema.optional(),
 });
 
 export const frameworkConfigSchema = settingsSchema.extend({

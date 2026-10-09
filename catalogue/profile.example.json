@@ -1,0 +1,54 @@
+{
+  "client": "acme",
+  "summary": "Online retailer: customer web shop and an order API with an OpenAPI spec; payments are business critical and personal data is processed.",
+  "facts": ["performance-critical", "personal-data", "accessibility-required"],
+  "environments": ["dev", "qa", "stage"],
+  "systems": [
+    {
+      "name": "shop",
+      "kind": "web",
+      "urls": {
+        "dev": "https://dev.shop.example.com/",
+        "qa": "https://qa.shop.example.com/",
+        "stage": "https://stage.shop.example.com/"
+      }
+    },
+    {
+      "name": "orders-api",
+      "kind": "api",
+      "urls": {
+        "dev": "https://dev.api.example.com/",
+        "qa": "https://qa.api.example.com/",
+        "stage": "https://stage.api.example.com/"
+      },
+      "openapi": "https://qa.api.example.com/openapi.json"
+    }
+  ],
+  "domains": [
+    {
+      "name": "checkout",
+      "risk": "high",
+      "systems": ["shop", "orders-api"],
+      "journeys": ["Pay with a saved card", "Pay as a guest"]
+    },
+    {
+      "name": "catalogue",
+      "risk": "medium",
+      "systems": ["shop", "orders-api"],
+      "journeys": ["Search and filter products"]
+    },
+    { "name": "accounts", "risk": "low", "systems": ["shop"], "journeys": ["Update profile"] }
+  ],
+  "wants": [
+    "web-functional",
+    "api-functional",
+    "api-layers",
+    "performance",
+    "render",
+    "accessibility",
+    "security",
+    "compatibility"
+  ],
+  "constraints": { "existingTools": ["jmeter"], "ci": "github-actions", "aiEnabled": false },
+  "cadence": "daily"
+}

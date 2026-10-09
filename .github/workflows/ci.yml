@@ -1,9 +1,13 @@
 name: ci
 
+# Shared gates only (ADR 0010): cheap checks on PRs, full suites on stage, main and nightly.
+# Pushes to dev are merges of PRs already checked; heavy and repeated runs stay local.
 on:
   push:
-    branches: [main, stage, dev, '*-main', '*-stage', '*-dev']
+    branches: [main, stage, '*-main', '*-stage']
     paths-ignore: ['**/*.md', 'docs/**']
+  schedule:
+    - cron: '30 2 * * *' # nightly full suite on the default branch
   pull_request:
     branches: [main, stage, dev, '*-main', '*-stage', '*-dev']
     paths-ignore: ['**/*.md', 'docs/**']
@@ -11,6 +15,7 @@ on:
     inputs:
       client: { description: Client folder under clients/ (blank = auto), default: '' }
       env: { description: TEST_ENV, default: dev }
+      trigger: { description: Run-policy trigger (stage, nightly, main, ...), default: stage }
 
 # A newer push supersedes an in-flight run of the same ref.
 concurrency:
@@ -44,12 +49,13 @@ jobs:
       - name: Keep client work off IP branches
         if: contains(fromJSON('["main","stage","dev"]'), env.BRANCH) && hashFiles('scripts/export-client.mjs') != ''
         run: |
-          extra=$(ls clients | grep -vxE '_template|demo' || true)
+          extra=$(ls clients | grep -vxE '_template|demo|proving-ground' || true)
           if [ -n "$extra" ]; then echo "Client folders on an IP branch: $extra"; exit 1; fi
 
       - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
+      - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
 
@@ -60,19 +66,32 @@ jobs:
           key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
 
-      # PRs run only specs affected by the diff; branch pushes run everything.
+      # The run policy (#80) selects cases per trigger; PRs also run only what the diff affects.
       - name: Test
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            npx playwright test --only-changed="origin/${{ github.base_ref }}"
+          case "${{ github.event_name }}:$BRANCH" in
+            pull_request:*) trigger=pr ;;
+            schedule:*) trigger=nightly ;;
+            workflow_dispatch:*) trigger="${{ inputs.trigger || 'stage' }}" ;;
+            *:main|*:*-main) trigger=main ;;
+            *) trigger=stage ;;
+          esac
+          echo "run trigger: $trigger"
+          if [ "$trigger" = pr ]; then
+            RUN_TRIGGER=pr npx playwright test --only-changed="origin/${{ github.base_ref }}"
           else
-            npx playwright test
+            RUN_TRIGGER=$trigger npx playwright test
           fi
 
       # A minimal web-only export must build and pass its self-tests on its own (IP repo only).
       - name: Client export check
         if: hashFiles('scripts/export-client.mjs') != ''
         run: |
+          # On PRs, only when the change can affect an export.
+          if [ "${{ github.event_name }}" = "pull_request" ] \
+            && ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(src|scripts|tests/core)/|^package'; then
+            echo "export check skipped: no src, scripts, tests/core or package changes"; exit 0
+          fi
           out="$RUNNER_TEMP/export-check"
           npm run -s new:client -- export-check
           node scripts/export-client.mjs export-check "$out"
@@ -91,3 +110,46 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ failure() }}
         with: { name: reports, path: reports/, retention-days: 7 }
+
+  # QA gate (ADR 0008, #82): the proving ground against real systems under test, started from the
+  # same compose file used locally. Shared gates only: PRs into stage, stage/main pushes, nightly.
+  proving-ground:
+    if: >-
+      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.base_ref == 'stage') ||
+      (github.event_name == 'push' && (github.ref_name == 'stage' || github.ref_name == 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - name: Start systems under test
+        run: node scripts/sut.mjs up
+      - name: Proving ground
+        env:
+          AUTH_ADMIN_USERNAME: ${{ secrets.PG_AUTH_ADMIN_USERNAME }}
+          AUTH_ADMIN_PASSWORD: ${{ secrets.PG_AUTH_ADMIN_PASSWORD }}
+        run: |
+          case "${{ github.event_name }}:${{ github.ref_name }}" in
+            schedule:*) trigger=nightly ;;
+            push:main) trigger=main ;;
+            *) trigger=stage ;;
+          esac
+          CLIENT=proving-ground TEST_ENV=local RUN_TRIGGER=$trigger npx playwright test --project=api --project=web-chromium
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: '[ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - uses: actions/upload-artifact@v6
+        if: ${{ failure() }}
+        with: { name: proving-ground-reports, path: reports/, retention-days: 7 }
+      - name: Stop systems under test
+        if: ${{ always() }}
+        run: node scripts/sut.mjs down

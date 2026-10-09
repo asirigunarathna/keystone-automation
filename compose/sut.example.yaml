@@ -1,0 +1,15 @@
+# Template for a client's systems under test (ADR 0010). Copy to compose/sut.yaml, then
+# `npm run sut:up`. Pin image versions; add a readiness probe per service below.
+name: client-sut
+
+services:
+  app:
+    image: registry.example.com/client/app:1.2.3
+    ports: ['8081:8080']
+    mem_limit: 512m
+    environment:
+      APP_ENV: test
+
+# The URL each system answers with 200 once it can take requests.
+x-keystone-probes:
+  app: http://localhost:8081/health

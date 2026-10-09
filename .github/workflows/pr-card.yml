@@ -1,0 +1,23 @@
+name: pr-card
+
+# Every PR traces back to a card on the board.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  card:
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: PR references a card
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s' "$BODY" | grep -Eiq '(closes|fixes|resolves|part of|refs) #[0-9]+'; then exit 0; fi
+          echo "Add 'Closes #<card>' or 'Part of #<card>' to the PR description."
+          exit 1

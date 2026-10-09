@@ -1,0 +1,78 @@
+{
+  "area": "DES",
+  "rules": [
+    {
+      "id": "DES-001",
+      "level": "must",
+      "title": "Use explicit design techniques",
+      "statement": "Cases are derived with named techniques (equivalence classes, boundary values, decision tables, state transitions, pairwise) recorded in the case.",
+      "rationale": "Technique-based design finds more defects with fewer cases and is reviewable.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "test design guide (#288)"
+        },
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ],
+      "sources": ["ISTQB Foundation 4.2"]
+    },
+    {
+      "id": "DES-002",
+      "level": "must",
+      "title": "Negative and boundary paths are covered",
+      "statement": "Every input-bearing operation has negative and boundary cases, not only the happy path.",
+      "rationale": "Most defects live at edges and in error handling.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "negative/boundary generation (#280)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["api", "ui"]
+      }
+    },
+    {
+      "id": "DES-003",
+      "level": "must",
+      "title": "One case, many suites",
+      "statement": "A case is written once and tagged into every suite it belongs to; suites are never copies.",
+      "rationale": "Copies diverge; one source keeps maintenance linear.",
+      "enforcement": [
+        {
+          "kind": "lint",
+          "ref": "tag guard (ADR 0009)"
+        }
+      ]
+    },
+    {
+      "id": "DES-004",
+      "level": "should",
+      "title": "Business journeys are end-to-end",
+      "statement": "Critical business journeys are covered end to end across UI, API and data.",
+      "rationale": "Integration defects hide between layers that each pass alone.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "@e2e journeys per domain (#295)"
+        }
+      ]
+    },
+    {
+      "id": "DES-005",
+      "level": "may",
+      "title": "Exploratory sessions complement scripts",
+      "statement": "Time-boxed exploratory sessions with charters run on new or risky features and are recorded.",
+      "rationale": "Scripts confirm the known; exploration finds the unknown.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "exploratory sessions (#288)"
+        }
+      ]
+    }
+  ]
+}

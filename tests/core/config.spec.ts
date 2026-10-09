@@ -1,6 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { deepMerge, FrameworkError, loadConfig, resetConfigCache } from '../../src/core';
 
+/** Runs fn with one environment variable set, then restores it (keeps tests free of conditionals). */
+function withEnv(key: string, value: string, fn: () => void): void {
+  const previous = process.env[key];
+  process.env[key] = value;
+  try {
+    fn();
+  } finally {
+    if (previous === undefined) delete process.env[key];
+    else process.env[key] = previous;
+  }
+}
+
 test.describe('configuration', () => {
   test.afterEach(() => {
     delete process.env.WEB_BASE_URL;
@@ -28,14 +40,9 @@ test.describe('configuration', () => {
   });
 
   test('fails clearly for an unknown client', () => {
-    const previous = process.env.CLIENT;
-    process.env.CLIENT = 'does-not-exist';
-    resetConfigCache();
-    try {
+    withEnv('CLIENT', 'does-not-exist', () => {
+      resetConfigCache();
       expect(() => loadConfig()).toThrow(FrameworkError);
-    } finally {
-      if (previous === undefined) delete process.env.CLIENT;
-      else process.env.CLIENT = previous;
-    }
+    });
   });
 });

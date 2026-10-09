@@ -1,0 +1,288 @@
+/**
+ * Keystone board (GitHub Project) operations over the gh CLI. Shared by the local CLI
+ * (scripts/board.mjs) and the Actions event handler (scripts/board-sync.mjs).
+ */
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+export const root = path.resolve(import.meta.dirname, '../..');
+export const board = JSON.parse(readFileSync(path.join(root, '.github/board.json'), 'utf8'));
+export const STATUSES = Object.keys(board.fields.status.options);
+export const TRACKS = Object.keys(board.fields.track.options);
+
+export const gh = (...args) => execFileSync('gh', args, { cwd: root, encoding: 'utf8' }).trim();
+const graphql = (query, vars = {}) => {
+  const args = ['api', 'graphql', '-f', `query=${query}`];
+  for (const [k, v] of Object.entries(vars)) args.push(typeof v === 'number' ? '-F' : '-f', `${k}=${v}`);
+  return JSON.parse(gh(...args)).data;
+};
+
+export function option(field, name) {
+  const id = board.fields[field].options[name];
+  if (!id)
+    throw new Error(
+      `Unknown ${field} "${name}". Use one of: ${Object.keys(board.fields[field].options).join(', ')}`,
+    );
+  return id;
+}
+
+/** The card's board item, adding the issue to the board when it is not on it yet. */
+export function cardItem(number) {
+  const [owner, name] = board.repo.split('/');
+  const data = graphql(
+    `
+      query ($owner: String!, $name: String!, $number: Int!) {
+        repository(owner: $owner, name: $name) {
+          issueOrPullRequest(number: $number) {
+            __typename
+            ... on Issue {
+              id
+              state
+              labels(first: 30) {
+                nodes {
+                  name
+                }
+              }
+              body
+              projectItems(first: 10) {
+                nodes {
+                  id
+                  project {
+                    id
+                  }
+                  status: fieldValueByName(name: "Status") {
+                    ... on ProjectV2ItemFieldSingleSelectValue {
+                      name
+                    }
+                  }
+                  summary: fieldValueByName(name: "Summary") {
+                    ... on ProjectV2ItemFieldTextValue {
+                      text
+                    }
+                  }
+                  track: fieldValueByName(name: "Track") {
+                    ... on ProjectV2ItemFieldSingleSelectValue {
+                      name
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    `,
+    { owner, name, number },
+  );
+  const issue = data.repository.issueOrPullRequest;
+  if (!issue || issue.__typename !== 'Issue') return undefined;
+  let item = issue.projectItems.nodes.find((n) => n.project.id === board.projectId);
+  if (!item) {
+    const id = gh(
+      'project',
+      'item-add',
+      String(board.projectNumber),
+      '--owner',
+      board.owner,
+      '--url',
+      `https://github.com/${board.repo}/issues/${number}`,
+      '--format',
+      'json',
+      '--jq',
+      '.id',
+    );
+    item = { id, status: null, summary: null, track: null };
+  }
+  return {
+    number,
+    itemId: item.id,
+    state: issue.state,
+    body: issue.body ?? '',
+    labels: issue.labels.nodes.map((l) => l.name),
+    status: item.status?.name ?? null,
+    summary: item.summary?.text ?? null,
+    track: item.track?.name ?? null,
+  };
+}
+
+export function setField(itemId, field, value) {
+  const args = [
+    'project',
+    'item-edit',
+    '--id',
+    itemId,
+    '--project-id',
+    board.projectId,
+    '--field-id',
+    board.fields[field].id,
+  ];
+  if (board.fields[field].options) args.push('--single-select-option-id', option(field, value));
+  else args.push('--text', value);
+  gh(...args);
+}
+
+/** Makes `child` a sub-issue of `parent` (workstream → card → tech task). */
+export function attachChild(parent, child) {
+  const id = gh('api', `repos/${board.repo}/issues/${child}`, '--jq', '.id');
+  gh('api', '-X', 'POST', `repos/${board.repo}/issues/${parent}/sub_issues`, '-F', `sub_issue_id=${id}`);
+}
+
+/** Records that `number` cannot finish before `blocker` (GitHub issue dependencies). */
+export function blockedBy(number, blocker) {
+  const id = gh('api', `repos/${board.repo}/issues/${blocker}`, '--jq', '.id');
+  gh(
+    'api',
+    '-X',
+    'POST',
+    `repos/${board.repo}/issues/${number}/dependencies/blocked_by`,
+    '-F',
+    `issue_id=${id}`,
+  );
+}
+
+const slug = (t) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .split('-')
+    .slice(0, 5)
+    .join('-');
+const BUILDS = /module|adapter|generator|runner/;
+const kindOf = (labels) =>
+  labels.some((l) => BUILDS.test(l))
+    ? 'feat'
+    : labels.includes('type:docs')
+      ? 'docs'
+      : labels.some((l) => /type:(job|infra|config)/.test(l))
+        ? 'ci'
+        : 'feat';
+
+/** The delivery-ticket row for a card: its branch, merge target and release (#205). */
+export function deliveryRow(number, { title, labels, milestone }) {
+  const release = milestone?.match(/\((\d+\.\d+\.\d+)\)/)?.[1] ?? 'unscheduled';
+  return `| #${number} | \`${kindOf(labels)}/${number}-${slug(title)}\` | dev (squash) | ${release} | |`;
+}
+
+/** Adds a row to a delivery ticket body before its "Done when" line; unchanged if the card is listed. */
+export function withDeliveryRow(body, number, row) {
+  if (body.includes(`| #${number} |`)) return body;
+  return body.includes('\n\n**Done when:**')
+    ? body.replace('\n\n**Done when:**', `\n${row}\n\n**Done when:**`)
+    : `${body}\n${row}`;
+}
+
+export function syncPlan(number, parent, { title, labels, milestone }) {
+  const synced = [];
+  const kids = JSON.parse(gh('api', `repos/${board.repo}/issues/${parent}/sub_issues`));
+  const delivery = kids.find((k) => k.labels.some((l) => l.name === 'delivery'));
+  if (delivery) {
+    const body = gh('api', `repos/${board.repo}/issues/${delivery.number}`, '--jq', '.body');
+    const updated = withDeliveryRow(body, number, deliveryRow(number, { title, labels, milestone }));
+    if (updated !== body)
+      gh('api', '-X', 'PATCH', `repos/${board.repo}/issues/${delivery.number}`, '-f', `body=${updated}`);
+    blockedBy(delivery.number, number);
+    synced.push(`delivery #${delivery.number}`);
+  }
+  if (milestone && milestone !== 'Backlog') {
+    const releases = JSON.parse(
+      gh('api', `repos/${board.repo}/issues?labels=release&state=open&per_page=50`),
+    ).filter((i) => i.milestone?.title === milestone);
+    for (const r of releases) {
+      blockedBy(r.number, number);
+      synced.push(`release #${r.number}`);
+    }
+  }
+  return synced;
+}
+
+export function setStatus(number, status) {
+  const card = cardItem(number);
+  if (!card) return undefined;
+  if (card.status !== status) setField(card.itemId, 'status', status);
+  return card;
+}
+
+/** All board items (issues and PRs) with their field values. */
+export function listItems() {
+  return JSON.parse(
+    gh(
+      'project',
+      'item-list',
+      String(board.projectNumber),
+      '--owner',
+      board.owner,
+      '--limit',
+      '500',
+      '--format',
+      'json',
+    ),
+  ).items;
+}
+
+/** Bird's-eye roadmap as Markdown: Now, then each milestone in order, Backlog last. */
+export function renderRoadmap() {
+  const items = listItems();
+  const milestones = JSON.parse(gh('api', `repos/${board.repo}/milestones?state=all&per_page=100`));
+  const cards = items.filter((i) => i.content?.type === 'Issue');
+  const count = (list, s) => list.filter((i) => i.status === s).length;
+  const row = (i) => {
+    const types =
+      i.labels
+        ?.filter((l) => l.startsWith('type:'))
+        .map((l) => l.slice(5))
+        .join(', ') ?? '';
+    const flag = i.labels?.includes('proposed') ? ' 🟧 proposed' : '';
+    return `| [#${i.content.number}](${i.content.url}) | ${i.status ?? '—'} | ${i.summary ?? i.title}${flag} | ${types} | ${i.track ?? '—'} |`;
+  };
+  const table = (list) => [
+    '| Card | Status | Summary | Type | Track |',
+    '| ---- | ------ | ------- | ---- | ----- |',
+    ...[...list]
+      .sort(
+        (a, b) =>
+          STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) || a.content.number - b.content.number,
+      )
+      .map(row),
+  ];
+
+  const now = cards.filter((i) => ['In Progress', 'In Review', 'Hold'].includes(i.status));
+  const lines = [
+    '# Roadmap',
+    '',
+    `Generated from the [Keystone board](${board.url}). Card statuses on the board are live; this summary is rebuilt every six hours (\`npm run roadmap\` for an up-to-the-minute local copy).`,
+    '',
+    `**${cards.length} cards** · ${STATUSES.map((s) => `${s} ${count(cards, s)}`).join(' · ')}`,
+    '',
+    '## Now',
+    '',
+    ...(now.length ? table(now) : ['Nothing in progress.']),
+  ];
+  // M1…Mn in order, then anything unnumbered (Backlog) last.
+  const rank = (t) => (/^M\d/.test(t) ? t : `~${t}`);
+  for (const m of milestones.sort((a, b) => (rank(a.title) < rank(b.title) ? -1 : 1))) {
+    const list = cards.filter((i) => i.milestone?.title === m.title);
+    if (!list.length) continue;
+    lines.push('', `## ${m.title} — ${count(list, 'Done')}/${list.length} done`, '');
+    if (m.description) lines.push(m.description, '');
+    lines.push(...table(list));
+  }
+  const loose = cards.filter((i) => !i.milestone?.title);
+  if (loose.length) lines.push('', '## No milestone', '', ...table(loose));
+  lines.push(
+    '',
+    '## Legend',
+    '',
+    '- **Status:** Not Started → In Progress → In Review → Hold → Done.',
+    '- **Track:** Product (capabilities) · Platform (core, adapters, infra) · Delivery (client engagements) · Governance (rules, research, releases).',
+    '- **Type:** architecture, module-new, module-update, adapter, refactor, design-pattern, structure, config, research, selection, docs, infra, process, test, release.',
+    '- 🟧 **proposed:** suggested by the agent, awaiting owner approval.',
+  );
+  return `${lines.join('\n')}\n`;
+}
+
+export function publishRoadmap(markdown = renderRoadmap()) {
+  gh('project', 'edit', String(board.projectNumber), '--owner', board.owner, '--readme', markdown);
+  return markdown;
+}

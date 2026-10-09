@@ -2,11 +2,22 @@
 
 ## Add a client
 
+**Preferred: generate it from a profile.** Describe the client's needs and wants in a profile (`catalogue/profile.example.json` shows every field), then:
+
+```bash
+npm run ks -- init --profile <profile.json>
+```
+
+The generator applies the QA/QE rule base and the capability catalogue and writes `clients/<name>/`: domain folders with `.scaffold.ts` starters (not run until renamed to `.spec.ts`), `client.config.ts`, `keystone.json` and `TEST-STRATEGY.md` (applicable rules, test matrix, tools with reasons, gaps). It is deterministic and safe to re-run: hand-written files are never overwritten.
+
+Manual alternative:
+
 1. `npm run new:client -- <name>` (on the `<name>-dev` branch, see [branching.md](branching.md))
 1. Select modules and adapters in `clients/<name>/keystone.json`.
 1. Set URLs per environment in `clients/<name>/client.config.ts`.
 1. Put secrets in `clients/<name>/.env.<env>` (git-ignored).
 1. Add page objects (`extends BasePage`), schemas (`z.object`) and tests (`import { test, expect } from '@framework'`).
+1. Tag every test per [ADR 0009](adr/0009-tags-suites-and-layers.md): at least one suite tag (`@smoke`, `@sanity`, `@regression`, `@e2e`, `@feature:<name>`), plus `@domain:<name>`, `@layer:L0`–`L4`, `@req:<id>`, `@tc:<id>` where they apply. Unknown or missing tags fail the test before it runs.
 1. Client-specific fixtures: `export const test = base.extend({ ... })` inside the client folder — e.g. override `apiAuth` with `bearerToken(...)`.
 
 ## Add a module
