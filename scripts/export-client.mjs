@@ -9,7 +9,7 @@
  * untouched, so work the client has done since the first export is kept.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { composeIndex } from './lib/compose-index.mjs';
 
@@ -102,7 +102,12 @@ SHARED.forEach(copy);
 modules.forEach((m) => copy(`src/modules/${m}`));
 for (const a of adapters)
   copy(existsSync(path.join(root, 'src/adapters', a)) ? `src/adapters/${a}` : `src/adapters/${a}.ts`);
+// Notifiers share one message format.
+if (adapters.some((a) => a.startsWith('notifiers/'))) copy('src/adapters/notifiers/message.ts');
 if (!frameworkOnly) copy(`clients/${name}`);
+// A generated pipeline (clients/<name>/ci/) belongs at the client repo root.
+const ciDir = path.join(root, 'clients', name, 'ci');
+if (existsSync(ciDir)) for (const f of readdirSync(ciDir)) cpSync(path.join(ciDir, f), path.join(target, f));
 
 writeFileSync(path.join(target, 'src/index.ts'), composeIndex(modules));
 // The runner bridge imports src/adapters to register them; list only the registry adapters that were copied.

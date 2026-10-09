@@ -89,6 +89,18 @@ test.describe('framework generator (#295)', () => {
     );
   });
 
+  test('the client CI system selects its adapter and pipeline template (#31)', () => {
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.constraints.ci = 'gitlab';
+    const file = path.join(out, 'profile.json');
+    fs.writeFileSync(file, JSON.stringify(profile));
+    generate(file, out);
+    expect(JSON.parse(fs.readFileSync(path.join(out, 'acme/keystone.json'), 'utf8')).adapters).toContain(
+      'ci/gitlab',
+    );
+    expect(fs.readFileSync(path.join(out, 'acme/ci/.gitlab-ci.yml'), 'utf8')).toContain("CLIENT: 'acme'");
+  });
+
   test('is idempotent and never overwrites hand-written files', () => {
     generate(example, out);
     const config = path.join(out, 'acme/client.config.ts');
