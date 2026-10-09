@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Generated API clients (#255): `npm run api:client` turns an OpenAPI spec into typed zod schemas and one function per operation on the api client (`<domain>.generated.ts`) plus an L3 scaffold per operation with its `@op` tag. Proving-ground owners tests now use the generated PetClinic client; the hand-written schema is gone. Surfaced a PetClinic spec defect (delete documents 200, server answers 204).
+
 - Contract-change impact (#75): `@op:<operationId>` tag (ADR 0009 amended, additive); `npm run api:impact` diffs two OpenAPI versions (operations, parameters, required fields, response codes and fields) into breaking vs additive changes mapped to the tests that declare each operation; `npm run api:preflight` fails fast on stale operation keys. Proving-ground PetClinic tests declare their operations.
 
 - Core 1.6.0: known-failures registry (`clients/<client>/known-failures.json`: case, envs, bug, reason, reviewer, expiry) applied to every client test by `@framework` — registered cases run as expected failures, so a fixed defect turns red with a clear message; the summary lists known failures; `npm run known-failures -- --client <name>` writes disabled candidates from run history. Proving ground enables Petstore L2 with its two upstream defects registered; `docs/known-failures.md`.

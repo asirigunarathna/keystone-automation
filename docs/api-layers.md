@@ -41,3 +41,12 @@ Rules LAY-002 and LAY-003: when a system has an OpenAPI spec, L0–L2 are genera
 - Declare which operations a hand-written L3/L4 case exercises with `@op:<operationId>` tags.
 - `npm run api:preflight -- --spec <file|url> --client <name>` fails fast when a tagged operation was renamed or removed (#268).
 - `npm run api:impact -- --old <spec> --new <spec> --client <name>` lists operations added, removed or changed, marks breaking ones, and names the tests affected (`reports/api-impact.md`); `--fail-on-breaking` makes it a gate.
+
+## Generated clients for L3 and L4
+
+`npm run api:client -- --spec <file|url> --client <name> --domain <domain> [--tag <tag>] [--strip-prefix /api]` writes:
+
+- `domains/<domain>/api/<domain>.generated.ts` — zod schemas for the spec's components and one typed function per operation (`ownersApi(api).getOwner(id)`), validating 2xx bodies; regenerate it, never edit it (AUT-006).
+- `domains/<domain>/tests/api/<operationId>.scaffold.ts` — an L3 starter with its `@op` tag, created once and not run until renamed to `.spec.ts` with a real assertion.
+
+Hand-written L3/L4 tests then hold only business rules; contracts come from the spec. Override `expectStatus` (and `schema: undefined`) only to document a known spec mismatch, with a comment.

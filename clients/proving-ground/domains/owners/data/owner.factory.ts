@@ -1,4 +1,6 @@
-import type { NewOwner } from '../api/owner.schema';
+import type { Owner } from '../api/owners.generated';
+
+export type NewOwner = Omit<Owner, 'id' | 'pets'>;
 
 let sequence = 0;
 
