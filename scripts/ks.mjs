@@ -33,6 +33,13 @@ if (command === 'init') {
   });
   process.exit(r.status ?? 1);
 }
+// Tester platform (#362): ks pack add | ks case new | ks matrix.
+if (['pack', 'case', 'matrix'].includes(command)) {
+  const r = spawnSync('node', [path.join(root, 'scripts/platform.mjs'), command, ...argv], {
+    stdio: 'inherit',
+  });
+  process.exit(r.status ?? 1);
+}
 // ks rules explain --client <c>: every setup decision with its reason (#361).
 if (command === 'rules') {
   const client = argv[argv.indexOf('--client') + 1];
