@@ -110,6 +110,8 @@ export default tseslint.config(
         console: 'readonly',
         fetch: 'readonly',
         AbortSignal: 'readonly',
+        AbortController: 'readonly',
+        clearTimeout: 'readonly',
         setTimeout: 'readonly',
       },
     },
