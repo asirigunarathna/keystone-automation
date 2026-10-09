@@ -116,6 +116,7 @@ Status moves itself ([board-sync](../.github/workflows/board-sync.yml)): branch 
 Every working session keeps one **handoff card** in the backlog (label it in the title: "Next session: …"), so work resumes cleanly even when a session ends without notice:
 
 - Create it when the session starts substantial work (or reuse the open one), status Not Started, milestone of the current work.
+- **Publish it together with every summary given to the owner**: the chat summary and the card carry the same content, written in the same step.
 - **Update it after every merged pull request**: what was built (cards and PRs), what is in progress, decisions needed from the owner, and the next steps in order. A session that ends abruptly loses at most one change of context.
 - When the owner says "next session", "close" or similar, finalise it: the summary, the decisions to discuss, the first card to pick up.
 - The next session starts by reading the handoff card (after `npm run roadmap`), discusses it with the owner, then closes it as Done once its decisions are recorded on their cards.

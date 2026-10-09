@@ -15,7 +15,7 @@ Keystone is reusable test automation IP: one stable core, versioned capability m
   - close an issue → Done; close as not planned → removed from the board; reopen → In Progress
   - Hold is the only manual move: `npm run board -- status <n> Hold`.
 - **PRs reference their card**; the `pr-card` check rejects PRs without one (Dependabot excepted).
-- **Session handoff card:** keep one "Next session: …" card current — update it after every merged PR (built, in progress, owner decisions, next steps) so an unannounced end loses nothing; finalise it when the owner closes the session; start the next session from it (docs/work-policy.md).
+- **Session handoff card:** keep one "Next session: …" card current — write it in the same step as every summary given to the owner (same content) and after every merged PR (built, in progress, owner decisions, next steps) so an unannounced end loses nothing; finalise it when the owner closes the session; start the next session from it (docs/work-policy.md).
 - **End-of-session reconciliation:** before stopping, update every card touched to the final agreed scope and an honest status (docs/work-policy.md).
 - **Agent suggestions** are cards with the `proposed` label in the right milestone. The owner accepts by removing the label or by starting the work (which removes it); agents never start a proposed card on their own.
 - Board: https://github.com/users/asirigunarathna/projects/1 · IDs in `.github/board.json`.
