@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { FullResult, Reporter, TestCase, TestResult } from '@playwright/test/reporter';
-import { loadConfig, PROJECT_ROOT } from '@core';
+import { CLIENTS_DIR, classifyFailure, knownFix, loadConfig, loadFailureKb, PROJECT_ROOT } from '@core';
 
 interface Failure {
   title: string;
@@ -9,6 +9,9 @@ interface Failure {
   location: string;
   error: string;
   trace?: string;
+  /** Most likely cause (#277) and a fix recorded for a similar failure (#278). */
+  cause?: string;
+  fix?: { text: string; confidence: number };
   /** The failing step with its expected and actual result (#106). */
   step?: { title: string; expected?: string; actual: string };
 }
@@ -23,6 +26,7 @@ const ANSI = /\u001b\[[0-9;]*m/g;
  */
 export default class AgentSummaryReporter implements Reporter {
   private readonly limits = loadConfig().sustainability.agentSummary;
+  private readonly kb = loadFailureKb(path.join(CLIENTS_DIR, loadConfig().client, 'failure-kb.json'));
   private readonly counts = { passed: 0, failed: 0, flaky: 0, skipped: 0 };
   /** Results per API layer (@layer:L0…L4) and amber findings (reported, not failing). */
   private readonly layers: Record<string, { passed: number; failed: number; skipped: number }> = {};
@@ -171,7 +175,11 @@ export default class AgentSummaryReporter implements Reporter {
           .map((a) => JSON.parse(a.description!) as { title: string; expected: string })
           .find((a) => a.title === failedStep.title)?.expected
       : undefined;
+    const { category, reason } = classifyFailure({ error: raw, outcome: test.outcome() });
+    const fix = knownFix(this.kb, raw);
     return {
+      cause: `${category} — ${reason}`,
+      fix: fix && { text: fix.fix, confidence: fix.confidence },
       // titlePath = [root, project, file, ...describes, title]; project and file are reported separately.
       title: test.titlePath().slice(3).join(' › '),
       project: test.parent.project()?.name ?? '',
@@ -288,7 +296,10 @@ function toMarkdown(s: {
     );
   }
   for (const f of s.failures) {
-    lines.push('', `### ${f.title} [${f.project}]`, f.location, '```', f.error, '```');
+    lines.push('', `### ${f.title} [${f.project}]`, f.location);
+    if (f.cause) lines.push(`cause: ${f.cause}`);
+    if (f.fix) lines.push(`known fix (${Math.round(f.fix.confidence * 100)}% match): ${f.fix.text}`);
+    lines.push('```', f.error, '```');
     if (f.step) {
       lines.push(
         `step: ${f.step.title}${f.step.expected ? ` — expected: ${f.step.expected}` : ''} — actual: ${f.step.actual}`,

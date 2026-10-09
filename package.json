@@ -43,6 +43,7 @@
     "mcp": "node scripts/mcp-server.mjs",
     "ui": "node scripts/ui.mjs",
     "import:results": "node scripts/import-results.mjs",
+    "failures": "node scripts/failures.mjs",
     "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/pii-check.mjs && npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {

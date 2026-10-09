@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Failure triage (#277, #278): core 1.8.0 adds `classifyFailure` (environment, data, test, product, flaky, unknown by ordered rules) and a failure knowledge base (`failure-kb.json`, `knownFix` with similarity confidence); the summary shows `cause:` and `known fix (n% match)` per failure; `npm run failures -- learn|list` records fixes with redacted error text.
+
 - Issue bundles (#29): reporter adapter `issue-bundle` writes one ready-to-file defect bundle per failed case to `reports/issues/` (fingerprint, requirement and case ids, failing step with expected vs actual, bounded error, evidence paths, reproduce command, ready known-failures entry) plus an index; capped by `maxBundles`. Enabled on the proving ground.
 
 - Results import (#199): `npm run import:results -- junit|k6|zap <file>` converts other tools' results (Cypress, Selenium, JMeter, Newman, pytest via JUnit; k6 summaries; ZAP reports) into results-model suites under `reports/imported/` and merges counts and failures into the run summary. Shipped in client exports; the generated strategy points kept tools to it.
