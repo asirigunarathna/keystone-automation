@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Network control (#112): web module 1.3.0 adds the `network` fixture: `mock` (json, status, latency), `fail` (connection errors) and `har` (replay from `clients/<client>/network/<name>.har`, record with `KEYSTONE_HAR_UPDATE=1`, missing recording is an error, unmatched requests aborted); recordings are scrubbed of cookies and auth headers on write. Proving ground: Juice Shop search with a mocked service and with replayed traffic.
+
 - Data module (#43, experimental): `defineFactory` builds typed, run-unique synthetic data with overrides and refuses real-looking emails (DAT-001); `TEST_VALUES` holds policy-approved values; the `cleanup` fixture runs undo steps after each test in reverse order and reports failures as amber. The generator adds `data` to every framework. Proving-ground owners use it; a new update journey found PetClinic answering 204 where its spec documents 200.
 
 - Visual lens (#44): module `visual` compares each page at page-ready with its reviewed baseline in the client workspace (per platform and project); pixel diff with threshold and `maxDiffPixelRatio`, masks, expected/actual/diff attachments; missing baselines are created as amber; `KEYSTONE_VISUAL_UPDATE=1` refreshes after a reviewed change. No ESM-only dependencies (Node 20 safe).
