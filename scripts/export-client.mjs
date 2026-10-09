@@ -75,6 +75,7 @@ const SHARED = [
   'scripts/container.mjs',
   'scripts/ks.mjs',
   'scripts/failures.mjs',
+  'scripts/gate.mjs',
   'scripts/import-results.mjs',
   'scripts/mcp-server.mjs',
   'scripts/ui.mjs',

@@ -156,6 +156,13 @@ jobs:
             *) trigger=stage ;;
           esac
           CLIENT=proving-ground TEST_ENV=local RUN_TRIGGER=$trigger npx playwright test --project=api --project=web-chromium
+      # Go / conditional / no-go with reasons (#276); a no-go blocks the promotion.
+      - name: Release gate
+        if: ${{ !cancelled() }}
+        run: |
+          node scripts/gate.mjs --client proving-ground; status=$?
+          cat reports/gate.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
       - name: Summary
         if: ${{ !cancelled() }}
         run: '[ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true'
