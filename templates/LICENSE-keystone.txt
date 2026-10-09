@@ -1,0 +1,15 @@
+Keystone Test Automation Framework — Licence
+Copyright (c) {{YEAR}} {{OWNER}}. All rights reserved.
+
+TEMPLATE — to be reviewed by counsel before use in any engagement.
+
+1. Grant. The licensee may use, run, copy and modify the Keystone framework files delivered with
+   this repository solely for testing the licensee's own systems.
+2. Restrictions. The licensee may not distribute, sublicense, sell, publish or otherwise make the
+   Keystone framework files available to any third party, nor use them to provide services to third
+   parties, without the copyright holder's written consent.
+3. Client work. Files under clients/<licensee>/ and artefacts generated for the licensee belong to
+   the licensee and are not restricted by this licence.
+4. Ownership. All rights in the Keystone framework not expressly granted remain with the copyright
+   holder.
+5. No warranty. The framework is provided "as is", without warranty of any kind.

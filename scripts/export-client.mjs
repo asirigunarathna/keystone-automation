@@ -60,7 +60,9 @@ const SHARED = [
   'docs/execution.md',
   'docs/agents.md',
   'docs/api-layers.md',
+  'docs/contributing.md',
   'docs/extending.md',
+  'docs/glossary.md',
   'docs/known-failures.md',
   'docs/locator-strategy.md',
   'docs/sustainability.md',
@@ -135,6 +137,25 @@ const lock = {
   modules,
   adapters,
 };
+// Licence and notice in every delivery (#57, docs/engagement/delivery-terms.md).
+const owner = (() => {
+  try {
+    return git('config', 'user.name') || 'the Keystone owner';
+  } catch {
+    return 'the Keystone owner'; // CI runners have no git identity
+  }
+})();
+const year = String(new Date().getFullYear());
+writeFileSync(
+  path.join(target, 'LICENSE'),
+  readFileSync(path.join(root, 'templates/LICENSE-keystone.txt'), 'utf8')
+    .replaceAll('{{OWNER}}', owner)
+    .replaceAll('{{YEAR}}', year),
+);
+writeFileSync(
+  path.join(target, 'NOTICE'),
+  `Built on Keystone ${pkg.version} (core API ${core}) — Copyright (c) ${year} ${owner}.\nFramework files are licensed under LICENSE; clients/${name}/ belongs to ${name}.\n`,
+);
 writeFileSync(path.join(target, 'keystone.lock.json'), `${JSON.stringify(lock, null, 2)}\n`);
 
 if (!existsSync(path.join(target, 'README.md'))) {

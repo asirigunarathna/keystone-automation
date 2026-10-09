@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Engagement kit (#76, #62, #57): `docs/engagement/assessment.md` (scored dimensions, testability score, decisions → profile), `docs/engagement/onboarding.md` (13 steps, rule-linked), `docs/glossary.md` and `docs/contributing.md` (shipped in exports), `docs/engagement/delivery-terms.md` and `templates/LICENSE-keystone.txt` (counsel-review template); every export now carries `LICENSE` and `NOTICE`.
+
 - MCP server for agents (#23): `npm run mcp` (stdio) with read-only tools `keystone_summary`, `keystone_failures`, `keystone_traceability`, `keystone_list_tests`, and `keystone_run` disabled unless `KEYSTONE_MCP_ALLOW_RUN=true` (ADR 0011); bounded responses; `docs/agents.md` with the registration snippet; shipped in client exports.
 
 - Traceability (#103, #104, #106): results model 1.1.0 records `testCaseId` and `requirements` per case (from `@tc`/`@req`) and `expected`/`actual` per step; `step(title, expected, body)` exported from `@framework`; the summary lists failing requirements and writes `reports/traceability.md`; a failure names its failing step with expected vs actual and a ready replay command.
