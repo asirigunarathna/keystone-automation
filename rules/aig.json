@@ -19,6 +19,10 @@
         {
           "kind": "lint",
           "ref": "model SDK imports banned outside src/adapters/ai (#385)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ]
     },

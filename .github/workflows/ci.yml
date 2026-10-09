@@ -106,7 +106,7 @@ jobs:
           repo="$RUNNER_TEMP/acme-test-automation"
           node scripts/generate-client.mjs --profile catalogue/profile.example.json --repo "$repo" \
             --runtime "file:$PWD/dist/keystone-runtime-$(node -p 'require("./package.json").version').tgz"
-          cd "$repo" && npm install --no-audit --no-fund && npx tsc --noEmit && npx keystone matrix --client acme
+          cd "$repo" && npm install --no-audit --no-fund && npx tsc --noEmit && npm run lint && npx keystone matrix --client acme
 
       - name: Summary
         if: ${{ !cancelled() }}

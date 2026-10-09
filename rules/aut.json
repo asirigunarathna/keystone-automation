@@ -15,6 +15,10 @@
         {
           "kind": "scaffold",
           "ref": "domain structure (#105)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ],
       "measures": ["test-maintenance-ratio"]
@@ -29,6 +33,10 @@
         {
           "kind": "lint",
           "ref": "locator rule (#108)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ],
       "appliesWhen": {
@@ -45,6 +53,10 @@
         {
           "kind": "lint",
           "ref": "no raw selectors outside ui objects (#108)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ],
       "appliesWhen": {
@@ -61,6 +73,10 @@
         {
           "kind": "lint",
           "ref": "ban waitForTimeout (#109)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ],
       "appliesWhen": {

@@ -167,6 +167,14 @@ test.describe('framework generator (#295)', () => {
     expect(fs.readFileSync(path.join(repo, 'ONBOARDING.md'), 'utf8')).toContain(
       'npx keystone design --client acme',
     );
+    // #406: the repo lints with Keystone's preset on the toolchain Keystone is proven with.
+    expect(pkg.scripts.verify).toBe('npm run lint && npm run typecheck && npm test');
+    expect(pkg.devDependencies.eslint).toBe(
+      JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'package.json'), 'utf8')).devDependencies.eslint,
+    );
+    expect(fs.readFileSync(path.join(repo, 'eslint.config.mjs'), 'utf8')).toContain(
+      "from '@keystone/runtime/eslint'",
+    );
     // The registry token comes from the environment, never the repository (#58).
     expect(fs.readFileSync(path.join(repo, '.npmrc'), 'utf8')).toContain('${KEYSTONE_PACKAGES_TOKEN}');
   });
