@@ -36,6 +36,7 @@
     "pii:check": "node scripts/pii-check.mjs",
     "locators:report": "node scripts/locator-report.mjs",
     "flaky": "node scripts/flaky.mjs",
+    "known-failures": "node scripts/known-failures.mjs",
     "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/pii-check.mjs && npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {

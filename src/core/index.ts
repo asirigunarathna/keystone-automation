@@ -11,6 +11,13 @@ export {
   type TagProblem,
 } from './tags';
 export {
+  knownFailureSchema,
+  knownFailuresFileSchema,
+  loadKnownFailures,
+  matchKnownFailure,
+  type KnownFailure,
+} from './known-failures';
+export {
   RULE_AREAS,
   RULE_LEVELS,
   ENFORCEMENT_KINDS,

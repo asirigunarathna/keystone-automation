@@ -1,0 +1,22 @@
+{
+  "failures": [
+    {
+      "case": "L2 loginUser (GET /user/login)",
+      "contains": true,
+      "envs": ["*"],
+      "bug": "upstream swagger-petstore: text body declared as application/json",
+      "reason": "Petstore answers /user/login with plain text while declaring JSON; we do not own the system.",
+      "reviewedBy": "keystone-maintainers (pending owner review)",
+      "expires": "2026-12-31"
+    },
+    {
+      "case": "L2 logoutUser (GET /user/logout)",
+      "contains": true,
+      "envs": ["*"],
+      "bug": "upstream swagger-petstore: text body declared as application/json",
+      "reason": "Petstore answers /user/logout with plain text while declaring JSON; we do not own the system.",
+      "reviewedBy": "keystone-maintainers (pending owner review)",
+      "expires": "2026-12-31"
+    }
+  ]
+}

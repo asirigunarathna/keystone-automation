@@ -25,6 +25,7 @@ export default class AgentSummaryReporter implements Reporter {
   /** Results per API layer (@layer:L0…L4) and amber findings (reported, not failing). */
   private readonly layers: Record<string, { passed: number; failed: number; skipped: number }> = {};
   private readonly amber: string[] = [];
+  private readonly known: string[] = [];
   private readonly failures: Failure[] = [];
   /** Failed and flaky cases of this run, for the run history (flaky detection, trends). */
   private readonly unstable: { key: string; outcome: string }[] = [];
@@ -45,6 +46,10 @@ export default class AgentSummaryReporter implements Reporter {
       if (outcome === 'skipped') l.skipped++;
       else if (outcome === 'unexpected') l.failed++;
       else l.passed++;
+    }
+    for (const a of test.annotations.filter((x) => x.type === 'known-failure')) {
+      if (this.known.length < this.limits.maxFailures)
+        this.known.push(`${test.titlePath().slice(3).join(' › ')} — ${a.description}`);
     }
     for (const a of test.annotations.filter((x) => x.type === 'amber')) {
       if (this.amber.length < this.limits.maxFailures)
@@ -75,6 +80,7 @@ export default class AgentSummaryReporter implements Reporter {
       omittedFailures: Math.max(0, this.counts.failed - this.failures.length),
       layers: this.layers,
       amber: this.amber,
+      knownFailures: this.known,
     };
     const dir = path.join(PROJECT_ROOT, 'reports');
     fs.mkdirSync(dir, { recursive: true });
@@ -92,7 +98,16 @@ export default class AgentSummaryReporter implements Reporter {
   }
 
   private describe(test: TestCase, result: TestResult): Failure {
-    const raw = (result.error?.message ?? result.error?.value ?? 'Unknown error').replace(ANSI, '');
+    const fixedKnownFailure =
+      result.status === 'passed' && test.expectedStatus === 'failed'
+        ? 'Registered as a known failure but passed: the defect looks fixed — remove its entry from known-failures.json (DEF-002).'
+        : undefined;
+    const raw = (
+      fixedKnownFailure ??
+      result.error?.message ??
+      result.error?.value ??
+      'Unknown error'
+    ).replace(ANSI, '');
     const error =
       raw.length > this.limits.maxErrorChars ? `${raw.slice(0, this.limits.maxErrorChars)}…` : raw;
     const trace = result.attachments.find((a) => a.name === 'trace')?.path;
@@ -128,6 +143,7 @@ function toMarkdown(s: {
   omittedFailures: number;
   layers: Record<string, { passed: number; failed: number; skipped: number }>;
   amber: string[];
+  knownFailures: string[];
 }): string {
   const { passed, failed, flaky, skipped } = s.counts;
   const lines = [
@@ -144,6 +160,13 @@ function toMarkdown(s: {
     );
   }
   if (s.amber.length) lines.push('', 'Amber (reported, not failing):', ...s.amber.map((a) => `- ${a}`));
+  if (s.knownFailures.length) {
+    lines.push(
+      '',
+      'Known failures (registered, ran as expected failures):',
+      ...s.knownFailures.map((k) => `- ${k}`),
+    );
+  }
   for (const f of s.failures) {
     lines.push('', `### ${f.title} [${f.project}]`, f.location, '```', f.error, '```');
     if (f.trace) lines.push(`trace: ${f.trace}`);
