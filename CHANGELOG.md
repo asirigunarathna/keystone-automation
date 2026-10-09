@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Locator strategy (#108): lint keeps locators in ui objects only and rejects XPath and positional CSS; module `web` 1.2.0 with `modules.web.testIdAttribute` applied to every browser project; `docs/locator-strategy.md` with the test-id contract for developers; `npm run locators:report` ranks locators STABLE/FRAGILE/GAP for front-end teams.
+
 - Test data policy (`docs/test-data-policy.md`) and `npm run pii:check` in `verify`: emails outside reserved test domains, Luhn-valid card numbers and IBANs are rejected in clients, tests, compose and catalogue (line opt-out `pii-allow: <reason>` after review); both ship in client exports.
 
 - Test-quality guard (eslint-plugin-playwright + tautology rule) on client and framework tests: no hollow, tautological, focused, skipped, conditional or clock-waiting tests; missing awaits and non-web-first assertions fail lint (TQA-001, TQA-002, AUT-004).

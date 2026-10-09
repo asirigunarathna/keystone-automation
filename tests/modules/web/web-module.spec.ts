@@ -52,7 +52,7 @@ async function serveGreeting(page: Page): Promise<void> {
 
 test.describe('web module', () => {
   test('registers as a stable, versioned module', () => {
-    expect(webModule).toMatchObject({ name: 'web', status: 'stable', version: '1.1.0' });
+    expect(webModule).toMatchObject({ name: 'web', status: 'stable', version: '1.2.0' });
   });
 
   test('contributes one project per known browser, tagged for the results model', () => {
@@ -64,9 +64,19 @@ test.describe('web module', () => {
     expect(projects[1]).toMatchObject({
       testDir: 'clients/x/tests/web',
       metadata: { module: 'web', layer: 'webkit' },
-      use: { baseURL: ORIGIN, headless: true, actionTimeout: 5_000 },
+      use: { baseURL: ORIGIN, headless: true, actionTimeout: 5_000, testIdAttribute: 'data-testid' },
     });
     expect(webProjects({ ...base, web: undefined }, { testDir: 'x' })).toEqual([]);
+  });
+
+  test('applies the client-agreed test-id attribute to every browser project', () => {
+    const projects = webProjects(
+      { ...base, modules: { web: { enabled: true, testIdAttribute: 'data-qa' } } },
+      { testDir: 'clients/x', browsers: ['chromium', 'firefox'] },
+    );
+    expect(projects.map((p) => (p.use as { testIdAttribute?: string } | undefined)?.testIdAttribute)).toEqual(
+      ['data-qa', 'data-qa'],
+    );
   });
 
   test('is blocked when the client switches the module off', () => {
@@ -76,7 +86,11 @@ test.describe('web module', () => {
   });
 
   test('validates module options from client config', () => {
-    expect(resolveWebConfig(base).options).toEqual({ enabled: true, captureDomOnFailure: true });
+    expect(resolveWebConfig(base).options).toEqual({
+      enabled: true,
+      captureDomOnFailure: true,
+      testIdAttribute: 'data-testid',
+    });
     expect(
       resolveWebConfig({ ...base, modules: { web: { enabled: true, pageReadyBudgetMs: 2_000 } } }).options,
     ).toMatchObject({ pageReadyBudgetMs: 2_000 });
