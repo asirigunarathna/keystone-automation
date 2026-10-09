@@ -43,6 +43,7 @@ test.describe('framework generator (#295)', () => {
       'a11y',
       'api',
       'api-layers',
+      'data',
       'render',
       'web',
     ]);

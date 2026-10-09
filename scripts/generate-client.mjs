@@ -354,9 +354,11 @@ const created = [];
 mkdirSync(clientDir, { recursive: true });
 writeFileSync(path.join(clientDir, 'profile.json'), `${JSON.stringify(p, null, 2)}\n`);
 const modules = [
-  ...new Set(
-    caps.filter((c) => p.wants.includes(c.key) && c.status === 'built' && c.module).map((c) => c.module),
-  ),
+  ...new Set([
+    // Support module every framework needs: factories and cleanup (DAT-001, DAT-002).
+    'data',
+    ...caps.filter((c) => p.wants.includes(c.key) && c.status === 'built' && c.module).map((c) => c.module),
+  ]),
 ].sort();
 const adapters = ['reporters/json', ...(p.constraints.ci === 'github-actions' ? ['ci/github-actions'] : [])];
 const ksFile = path.join(clientDir, 'keystone.json');

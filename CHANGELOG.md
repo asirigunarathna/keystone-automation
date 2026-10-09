@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Data module (#43, experimental): `defineFactory` builds typed, run-unique synthetic data with overrides and refuses real-looking emails (DAT-001); `TEST_VALUES` holds policy-approved values; the `cleanup` fixture runs undo steps after each test in reverse order and reports failures as amber. The generator adds `data` to every framework. Proving-ground owners use it; a new update journey found PetClinic answering 204 where its spec documents 200.
+
 - Visual lens (#44): module `visual` compares each page at page-ready with its reviewed baseline in the client workspace (per platform and project); pixel diff with threshold and `maxDiffPixelRatio`, masks, expected/actual/diff attachments; missing baselines are created as amber; `KEYSTONE_VISUAL_UPDATE=1` refreshes after a reviewed change. No ESM-only dependencies (Node 20 safe).
 
 - Lenses (#74): core 1.7.0 adds the lens contract (`registerLens`, `enabledLenses`, `lenses` config with `enforce` and `options`, `KEYSTONE_LENSES` for ad hoc report-mode runs); `openPage` runs enabled lenses on every page a journey opens; the summary shows one line per lens. New experimental modules: `render` (TTFB, FCP, LCP, CLS metrics with budgets, #26), `a11y` (axe-core WCAG A/AA, #28), `responsive` (viewport matrix, horizontal scroll and off-screen controls, #25). The generator turns wanted lens capabilities into lenses in report mode; the demo journey reports functional, render, a11y and responsive results from one spec.
