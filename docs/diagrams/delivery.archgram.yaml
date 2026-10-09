@@ -4,8 +4,8 @@ description: >-
   A board card names a feat branch; the local pre-push gate runs before the pull request into dev,
   which needs a card reference. A full pre-stage run on the owner's machine precedes the promotion to
   stage, where the proving ground and the release gate decide; a GO or CONDITIONAL verdict promotes to
-  main, a NO-GO blocks it. Releases merge into client branches, and client:export delivers the client
-  repo with a licence, a notice and a lock file. Board status follows the branches and pull requests.
+  main as a tagged Keystone release, a NO-GO blocks it. How a release reaches a client is being
+  redesigned to protect the IP; board status follows the branches and pull requests.
 direction: down
 nodes:
   - { id: card, kind: file, label: Board card, note: 'status follows git (board-sync)', tech: github }
@@ -14,14 +14,12 @@ nodes:
   - { id: prestage, kind: check, label: Pre-stage run, note: full regression on OrbStack, frame: laptop }
   - { id: stage, kind: storage, label: stage, note: release candidate, frame: ip }
   - { id: gate, kind: check, label: Proving ground + release gate, note: GO / CONDITIONAL / NO-GO, frame: ip }
-  - { id: main, kind: storage, label: main, note: tagged release, frame: ip }
-  - { id: clientbr, kind: storage, label: Client branches, note: '<client>-dev / -stage / -main', frame: ip }
-  - { id: export, kind: script, label: client:export, note: 'modules, LICENSE, NOTICE, lock', frame: laptop }
+  - { id: main, kind: storage, label: main, note: tagged Keystone release, frame: ip }
   - {
-      id: clientrepo,
-      kind: storage,
-      label: Client repo,
-      note: the client's own CI runs shared gates,
+      id: clientpath,
+      kind: file,
+      label: Client delivery,
+      note: 'being redesigned (IP protection)',
       variant: external,
     }
 frames:
@@ -35,12 +33,7 @@ edges:
   - { from: prestage, to: stage, label: PR dev → stage }
   - { from: stage, to: gate, label: PR stage → main }
   - { from: gate, to: main, label: GO or CONDITIONAL }
-  - { from: main, to: clientbr, label: merge the release }
-  - { from: clientbr, to: export }
-  - { from: export, to: clientrepo, label: framework + client workspace }
+  - { from: main, to: clientpath, label: redesign pending, style: dashed }
 flows:
-  - {
-      name: a card reaches a client,
-      steps: [card, prepush, dev, prestage, stage, gate, main, clientbr, export, clientrepo],
-    }
+  - { name: a card becomes a release, steps: [card, prepush, dev, prestage, stage, gate, main] }
   - { name: a NO-GO verdict, steps: [stage, gate], stop: gate }
