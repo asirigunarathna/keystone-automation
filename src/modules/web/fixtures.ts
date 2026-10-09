@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { test as base, type Page, type TestInfo } from '@playwright/test';
-import { attachMetric, loadConfig, useModule } from '@core';
+import { attachMetric, enabledLenses, FrameworkError, loadConfig, useModule } from '@core';
 import type { BasePage } from './base-page';
 import { webModule } from './module';
 import { resolveWebConfig, type ResolvedWebConfig } from './settings';
@@ -38,6 +38,9 @@ export const test = base.extend<WebFixtures>({
   },
   openPage: async ({ page, webConfig }, use, testInfo) => {
     const { pageReadyBudgetMs, captureDomOnFailure } = webConfig.options;
+    const config = loadConfig();
+    const lenses = enabledLenses(config);
+    const red: string[] = [];
     await use(async (PageObject) => {
       const pageObject = new PageObject(page);
       const started = performance.now();
@@ -48,8 +51,31 @@ export const test = base.extend<WebFixtures>({
         unit: 'ms',
         budget: pageReadyBudgetMs === undefined ? undefined : { max: pageReadyBudgetMs },
       });
+      // Lenses (#74): non-functional checks over the page the journey just opened.
+      for (const { lens, settings } of lenses) {
+        useModule(lens.module, config);
+        const label = PageObject.name;
+        const findings = await lens.inspect({ page, label, testInfo, options: settings.options });
+        const reds = findings.filter((f) => f.level === 'red').length;
+        testInfo.annotations.push({
+          type: 'lens',
+          description: JSON.stringify({
+            lens: lens.name,
+            page: label,
+            red: reds,
+            amber: findings.length - reds,
+            enforced: settings.enforce,
+          }),
+        });
+        for (const f of findings) {
+          const message = `${lens.name} · ${label}: ${f.message}`;
+          if (f.level === 'red' && settings.enforce) red.push(message);
+          else testInfo.annotations.push({ type: 'amber', description: message });
+        }
+      }
       return pageObject;
     });
     if (captureDomOnFailure && testInfo.status !== testInfo.expectedStatus) await captureDom(page, testInfo);
+    if (red.length) throw new FrameworkError(`Lens findings:\n${red.join('\n')}`, 'LENS_RED');
   },
 });

@@ -3,15 +3,20 @@
  * Composed from the selected modules: one import and one export line per module.
  */
 import { mergeTests } from '@playwright/test';
+import { test as a11yTest } from './modules/a11y';
 import { test as apiTest } from './modules/api';
 import { test as apiLayersTest } from './modules/api-layers';
 import { test as authSessionTest } from './modules/auth-session';
+import { test as renderTest } from './modules/render';
+import { test as responsiveTest } from './modules/responsive';
 import { test as webTest } from './modules/web';
 import { guardKnownFailures } from './runner/known-failures';
 import { guardTags } from './runner/tag-guard';
 
 export const test = guardKnownFailures(
-  guardTags(mergeTests(apiTest, apiLayersTest, authSessionTest, webTest)),
+  guardTags(
+    mergeTests(a11yTest, apiTest, apiLayersTest, authSessionTest, renderTest, responsiveTest, webTest),
+  ),
 );
 export { expect } from '@playwright/test';
 export type { Locator, Page } from '@playwright/test';
@@ -19,7 +24,10 @@ export { z } from 'zod';
 
 export * from './core';
 export { step } from './runner/steps';
+export * from './modules/a11y';
 export * from './modules/api';
 export * from './modules/api-layers';
 export * from './modules/auth-session';
+export * from './modules/render';
+export * from './modules/responsive';
 export * from './modules/web';

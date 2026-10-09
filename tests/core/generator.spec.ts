@@ -40,10 +40,16 @@ test.describe('framework generator (#295)', () => {
       fs.existsSync(path.join(client, 'domains/checkout/tests/web/pay-with-a-saved-card.scaffold.ts')),
     ).toBe(true);
     expect(JSON.parse(fs.readFileSync(path.join(client, 'keystone.json'), 'utf8')).modules).toEqual([
+      'a11y',
       'api',
       'api-layers',
+      'render',
       'web',
     ]);
+    // Wanted lenses are on in report mode (#74).
+    expect(fs.readFileSync(path.join(client, 'client.config.ts'), 'utf8')).toContain(
+      'lenses: { render: {}, a11y: {} }',
+    );
   });
 
   test('selects rules by profile facts and keeps the client’s existing tools', () => {

@@ -28,6 +28,9 @@ export default class AgentSummaryReporter implements Reporter {
   private readonly layers: Record<string, { passed: number; failed: number; skipped: number }> = {};
   private readonly amber: string[] = [];
   private readonly known: string[] = [];
+  /** Lens → pages inspected and findings (#74). */
+  private readonly lenses: Record<string, { pages: number; red: number; amber: number; enforced: boolean }> =
+    {};
   /** Requirement id → cases covering it, with their outcome (traceability, #104). */
   private readonly requirements = new Map<string, { title: string; outcome: string }[]>();
   private readonly failures: Failure[] = [];
@@ -55,6 +58,18 @@ export default class AgentSummaryReporter implements Reporter {
       if (outcome === 'skipped') l.skipped++;
       else if (outcome === 'unexpected') l.failed++;
       else l.passed++;
+    }
+    for (const a of test.annotations.filter((x) => x.type === 'lens' && x.description)) {
+      const { lens, red, amber, enforced } = JSON.parse(a.description!) as {
+        lens: string;
+        red: number;
+        amber: number;
+        enforced: boolean;
+      };
+      const l = (this.lenses[lens] ??= { pages: 0, red: 0, amber: 0, enforced });
+      l.pages++;
+      l.red += red;
+      l.amber += amber;
     }
     for (const a of test.annotations.filter((x) => x.type === 'known-failure')) {
       if (this.known.length < this.limits.maxFailures)
@@ -90,6 +105,7 @@ export default class AgentSummaryReporter implements Reporter {
       layers: this.layers,
       amber: this.amber,
       knownFailures: this.known,
+      lenses: this.lenses,
       requirements: [...this.requirements].map(([id, cases]) => ({
         id,
         status: cases.some((c) => c.outcome === 'unexpected')
@@ -201,6 +217,7 @@ function toMarkdown(s: {
   layers: Record<string, { passed: number; failed: number; skipped: number }>;
   amber: string[];
   knownFailures: string[];
+  lenses: Record<string, { pages: number; red: number; amber: number; enforced: boolean }>;
   requirements: { id: string; status: string; cases: number }[];
 }): string {
   const { passed, failed, flaky, skipped } = s.counts;
@@ -221,6 +238,19 @@ function toMarkdown(s: {
       '',
       `API layers: ${layerNames
         .map((l) => `${l} ${s.layers[l]!.passed}✓ ${s.layers[l]!.failed}✗ ${s.layers[l]!.skipped}–`)
+        .join(' · ')}`,
+    );
+  }
+  const lensNames = Object.keys(s.lenses).sort();
+  if (lensNames.length) {
+    lines.push(
+      '',
+      `Lenses: ${lensNames
+        .map((n) => {
+          const l = s.lenses[n]!;
+          const red = `${l.red} red${l.enforced ? '' : ' (report only)'}`;
+          return `${n} ${l.pages} page${l.pages === 1 ? '' : 's'} (${l.red || l.amber ? `${red}, ${l.amber} amber` : 'clean'})`;
+        })
         .join(' · ')}`,
     );
   }

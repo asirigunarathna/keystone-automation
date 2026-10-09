@@ -1,4 +1,4 @@
 {
-  "modules": ["web", "api"],
+  "modules": ["web", "api", "a11y", "render", "responsive"],
   "adapters": ["ci/github-actions", "reporters/json"]
 }

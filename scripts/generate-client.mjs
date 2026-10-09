@@ -153,6 +153,18 @@ function clientConfig(p, facts) {
   if (api) modules.push(`api: { requestBudgetMs: ${perf ? 800 : 1_500}, maxCapturedExchanges: 5 }`);
   const fallback = web ? `    web: { baseUrl: 'https://example.invalid/' },\n` : '';
   const apiFallback = api ? `    api: { baseUrl: 'https://example.invalid/' },\n` : '';
+  // Lenses over journeys (#74): wanted and built, report-only until the baseline is clean (then enforce).
+  const LENS_FOR = { render: 'render', accessibility: 'a11y', responsive: 'responsive' };
+  const lenses = web
+    ? Object.entries(LENS_FOR)
+        .filter(
+          ([want]) => p.wants.includes(want) && caps.some((c) => c.key === want && c.status === 'built'),
+        )
+        .map(([, lens]) => `${lens}: {}`)
+    : [];
+  const lensLine = lenses.length
+    ? `    // Lenses report first; set enforce: true per lens once its baseline is clean.\n    lenses: { ${lenses.join(', ')} },\n`
+    : '';
   const mainTags = p.cadence === 'continuous' ? `['@smoke']` : `['@smoke', '@e2e']`;
   return `import { defineClientConfig } from '@framework';
 
@@ -163,7 +175,7 @@ export default defineClientConfig({
 ${fallback}${apiFallback}    modules: { ${modules.join(', ')} },
     adapters: { 'json-results': {}${p.constraints.ci === 'github-actions' ? ", 'github-actions': {}" : ''} },
     runPolicy: { main: { tags: ${mainTags}, target: 'cloud' } },
-  },
+${lensLine}  },
   environments: {
 ${envs}
   },
