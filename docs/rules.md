@@ -939,7 +939,7 @@ Defects move through defined states (new, open, deferred, rejected, fixed, confi
 
 - **Why:** A shared lifecycle keeps status honest and measurable across teams.
 - **Applies:** always
-- **Enforced by:** doc — defect workflow in TEST-STRATEGY.md; scaffold — issue bundles (#29)
+- **Enforced by:** doc — defect workflow in TEST-STRATEGY.md; scaffold — issue bundles (#29); check — defect record check, npm run defects (#384)
 - **Measured by:** [defect-age](kpis.md#defect-age)
 - **Sources:** Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management; Advanced Software Testing Vol. 2, Test Manager (Black) — defect management; IEEE 1044; ISO/IEC/IEEE 29119-3
 
@@ -949,7 +949,7 @@ Severity (impact on the system) is set by testing; priority (order of fixing) is
 
 - **Why:** Merging them hides either the business urgency or the technical impact.
 - **Applies:** always
-- **Enforced by:** review — defect triage; check — profile plan check, ks init --strict (#381)
+- **Enforced by:** review — defect triage; check — profile plan check, ks init --strict (#381); check — defect record check, npm run defects (#384)
 - **Measured by:** [open-defects-by-severity](kpis.md#open-defects-by-severity)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — incident management; Advanced Software Testing Vol. 2, Test Manager (Black) — defect management
 
@@ -959,7 +959,7 @@ Escaped and critical defects get a blameless root-cause review; closed defects r
 
 - **Why:** Root-cause data shows where prevention pays and where testing leaks.
 - **Applies:** always
-- **Enforced by:** check — failure classification (#277); review — release retrospective
+- **Enforced by:** check — failure classification (#277); review — release retrospective; check — defect record check, npm run defects (#384)
 - **Measured by:** [escaped-defects](kpis.md#escaped-defects), [defect-detection-percentage](kpis.md#defect-detection-percentage), [phase-containment](kpis.md#phase-containment)
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect management; IEEE 1044
 

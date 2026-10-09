@@ -52,6 +52,7 @@ const CLI_TOOLS = [
   'flaky',
   'failures',
   'known-failures',
+  'defects',
   'import-results',
   'platform',
   'ui',

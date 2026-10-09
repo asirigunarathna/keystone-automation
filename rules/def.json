@@ -88,6 +88,10 @@
         {
           "kind": "scaffold",
           "ref": "issue bundles (#29)"
+        },
+        {
+          "kind": "check",
+          "ref": "defect record check, npm run defects (#384)"
         }
       ],
       "sources": [
@@ -112,6 +116,10 @@
         {
           "kind": "check",
           "ref": "profile plan check, ks init --strict (#381)"
+        },
+        {
+          "kind": "check",
+          "ref": "defect record check, npm run defects (#384)"
         }
       ],
       "sources": [
@@ -134,6 +142,10 @@
         {
           "kind": "review",
           "ref": "release retrospective"
+        },
+        {
+          "kind": "check",
+          "ref": "defect record check, npm run defects (#384)"
         }
       ],
       "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management", "IEEE 1044"],
