@@ -2,7 +2,7 @@
 
 ![A board card names a feat branch; the local pre-push gate precedes the PR into dev; a local pre-stage run precedes promotion to stage, where the proving ground and the release gate decide; GO or CONDITIONAL promotes to main as a tagged Keystone release, NO-GO blocks. Each client receives a versioned release candidate: a generated scaffold with test packs on the Keystone library.](diagrams/delivery.svg)
 
-> **Client track: see [ADR 0015](adr/0015-client-delivery.md).** Clients receive versioned release candidates (a generated scaffold with test packs on the Keystone library), recorded under `deliveries/<client>/`. Until that ships (#360–#365), do not create `<client>-*` branches here or export to a client.
+> **Client track ([ADR 0015](adr/0015-client-delivery.md)).** Client deliveries are versioned release candidates in `deliveries/<client>/`: `npm run ks -- delivery init`, then `delivery release --version x.y.z --notes …` per delivery (local tag `delivery/<client>/vX.Y.Z`), and `delivery build --repo <dir>` to produce the client framework repository on the Keystone library. Do not create `<client>-*` branches here or export Keystone source to a client.
 
 Two tracks share one rule: changes flow **dev → stage → main**, newest to most stable, and only by pull request.
 
