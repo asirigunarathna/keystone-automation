@@ -1,0 +1,24 @@
+# For the APPLICATION's repository (#261): after a successful deployment, start Keystone's
+# verification of that environment in the {{CLIENT}} test repository. Copy the job below into the
+# application's deploy workflow (it needs the deploy job's environment name).
+#
+# Token: a fine-grained token limited to {{REPO}} with "Actions: read and write" only, stored in
+# the application repository as the secret KEYSTONE_DISPATCH_TOKEN. Nothing else is shared.
+#
+# Other CI systems call the same GitHub API after their deploy step:
+#   curl -fsS -X POST -H "Authorization: Bearer $KEYSTONE_DISPATCH_TOKEN" \
+#     -H "Accept: application/vnd.github+json" \
+#     https://api.github.com/repos/{{REPO}}/actions/workflows/keystone-deploy.yml/dispatches \
+#     -d '{"ref":"main","inputs":{"env":"qa","service":"shop","commit":"<sha>","version":"<build>"}}'
+jobs:
+  keystone-verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.KEYSTONE_DISPATCH_TOKEN }}
+        run: >-
+          gh workflow run keystone-deploy.yml --repo {{REPO}} --ref main
+          -f env=qa -f service=${{ github.event.repository.name }}
+          -f commit=${{ github.sha }} -f version=${{ github.run_number }}

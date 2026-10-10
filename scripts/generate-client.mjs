@@ -860,6 +860,24 @@ if (ciEntry?.template && (repoDir || !ciEntry.repoPath)) {
     created,
   );
 }
+// Deploy-triggered verification (#261): the client repo's workflow and the job application repos copy.
+if (repoDir && p.constraints.ci === 'github-actions') {
+  const projects = [
+    ...(p.systems.some((s) => s.kind === 'web') ? ['--project=web-chromium'] : []),
+    ...(p.systems.some((s) => s.kind === 'api') ? ['--project=api'] : []),
+  ].join(' ');
+  const render = (t) =>
+    readFileSync(path.join(root, 'templates/ci', t), 'utf8')
+      .replaceAll('{{CLIENT}}', p.client)
+      .replaceAll('{{REPO}}', `<owner>/${path.basename(repoDir)}`)
+      .replaceAll('{{CI_PROJECTS}}', projects);
+  writeOnce(
+    path.join(repoDir, '.github/workflows/keystone-deploy.yml'),
+    render('keystone-deploy.yml'),
+    created,
+  );
+  writeOnce(path.join(repoDir, 'ci/after-deploy.yml'), render('after-deploy.yml'), created);
+}
 const ksFile = path.join(clientDir, 'keystone.json');
 if (force || !existsSync(ksFile))
   writeFileSync(ksFile, `${JSON.stringify({ modules, adapters }, null, 2)}\n`);
