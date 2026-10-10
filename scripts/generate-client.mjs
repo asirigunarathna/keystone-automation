@@ -70,8 +70,14 @@ const SECRET_PROVIDERS = {
       '      <secret id> > AUTH_ADMIN_PASSWORD',
     ],
   },
+  infisical: {
+    title: 'Infisical',
+    example: '/<folder>/<SECRET_NAME>',
+    env: ['INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN }}'],
+    steps: ['- run: npm install -g @infisical/cli'],
+  },
   'hashicorp-vault': {
-    title: 'HashiCorp Vault',
+    title: 'OpenBao or HashiCorp Vault',
     example: '<path>#password',
     permissions: OIDC,
     env: ['VAULT_ADDR: ${{ vars.VAULT_ADDR }}'],
@@ -166,11 +172,22 @@ export const profileSchema = z.strictObject({
     .strictObject({
       existingTools: z.array(z.string()).default([]),
       ci: z
-        .enum(['github-actions', 'azure-devops', 'gitlab', 'jenkins', 'bitbucket', 'none'])
+        .enum([
+          'github-actions',
+          'gitea',
+          'forgejo',
+          'azure-devops',
+          'gitlab',
+          'jenkins',
+          'bitbucket',
+          'none',
+        ])
         .default('github-actions'),
       aiEnabled: z.boolean().default(false),
       // Real browsers and devices (#116, #27); none = emulation and local Appium only.
       deviceCloud: z.enum(['none', 'browserstack', 'saucelabs', 'lambdatest']).default('none'),
+      // Where people hear about failed runs (ADR 0017: open source first).
+      notifications: z.enum(['none', 'mattermost', 'ntfy', 'webhook', 'slack', 'teams']).default('none'),
       // Where the team keeps its test cases and wants results mirrored (#117).
       testManagement: z
         .enum(['none', 'kiwi-tcms', 'testlink', 'qase', 'xray', 'testrail', 'azure-test-plans'])
@@ -183,6 +200,7 @@ export const profileSchema = z.strictObject({
       ci: 'github-actions',
       aiEnabled: false,
       deviceCloud: 'none',
+      notifications: 'none',
       testManagement: 'none',
       secrets: 'env',
     }),
@@ -262,9 +280,31 @@ const CI = {
     // GitHub reads workflows only from here, so a client repo gets it in place (#168).
     repoPath: '.github/workflows/keystone.yml',
   },
+  // Open-source forges run GitHub-compatible workflows from their own folder (ADR 0017).
+  gitea: {
+    dir: 'ci/gitea-actions',
+    name: 'gitea-actions',
+    template: 'github-actions.yml',
+    repoPath: '.gitea/workflows/keystone.yml',
+  },
+  forgejo: {
+    dir: 'ci/gitea-actions',
+    name: 'gitea-actions',
+    template: 'github-actions.yml',
+    repoPath: '.forgejo/workflows/keystone.yml',
+  },
   'azure-devops': { dir: 'ci/azure-devops', name: 'azure-devops', template: 'azure-pipelines.yml' },
   gitlab: { dir: 'ci/gitlab', name: 'gitlab-ci', template: '.gitlab-ci.yml' },
   jenkins: { dir: 'ci/jenkins', name: 'jenkins', template: 'Jenkinsfile' },
+};
+
+/** Notifiers: the secret each reads (ADR 0017: open source first). */
+const NOTIFIERS = {
+  mattermost: { title: 'Mattermost', secret: 'MATTERMOST_WEBHOOK_URL' },
+  ntfy: { title: 'ntfy', secret: 'NTFY_TOPIC' },
+  webhook: { title: 'a webhook', secret: 'WEBHOOK_URL (and WEBHOOK_SECRET to sign)' },
+  slack: { title: 'Slack', secret: 'SLACK_WEBHOOK_URL' },
+  teams: { title: 'Microsoft Teams', secret: 'TEAMS_WEBHOOK_URL' },
 };
 
 /** Test management tools (#117): the options each needs; results mirror there after every run. */
@@ -310,7 +350,12 @@ function adapterConfig(p) {
   ];
   const provider = SECRETS[p.constraints.secrets];
   const tm = TEST_MANAGEMENT[p.constraints.testManagement];
-  if (!provider.example && !tm) return `{ ${entries.join(', ')} }`;
+  const notifier = NOTIFIERS[p.constraints.notifications];
+  if (!provider.example && !tm && !notifier) return `{ ${entries.join(', ')} }`;
+  if (notifier)
+    entries.push(
+      `// Failed runs to ${notifier.title}; set the secret ${notifier.secret}, then enable.\n      '${p.constraints.notifications}': { enabled: false }`,
+    );
   if (tm)
     entries.push(
       `// Results to ${tm.title} against the case keys in @tc tags (or options.ids); secrets ${tm.secrets}.\n      '${p.constraints.testManagement}': { enabled: false, options: ${tm.options} }`,
@@ -816,6 +861,7 @@ const adapters = [
   ...(TEST_MANAGEMENT[p.constraints.testManagement]
     ? [`test-management/${p.constraints.testManagement}`]
     : []),
+  ...(NOTIFIERS[p.constraints.notifications] ? [`notifiers/${p.constraints.notifications}`] : []),
 ];
 // The client's pipeline (shared gates only): in place in a client repo, under ci/ otherwise.
 const ciEntry = CI[p.constraints.ci];
@@ -861,7 +907,14 @@ if (ciEntry?.template && (repoDir || !ciEntry.repoPath)) {
   );
 }
 // Deploy-triggered verification (#261): the client repo's workflow and the job application repos copy.
-if (repoDir && p.constraints.ci === 'github-actions') {
+// Gitea and Forgejo run the same deploy workflow from their folder; cleanup uses GitHub's API only.
+const WORKFLOWS = {
+  'github-actions': '.github/workflows',
+  gitea: '.gitea/workflows',
+  forgejo: '.forgejo/workflows',
+};
+if (repoDir && WORKFLOWS[p.constraints.ci]) {
+  const workflows = WORKFLOWS[p.constraints.ci];
   const projects = [
     ...(p.systems.some((s) => s.kind === 'web') ? ['--project=web-chromium'] : []),
     ...(p.systems.some((s) => s.kind === 'api') ? ['--project=api'] : []),
@@ -871,14 +924,12 @@ if (repoDir && p.constraints.ci === 'github-actions') {
       .replaceAll('{{CLIENT}}', p.client)
       .replaceAll('{{REPO}}', `<owner>/${path.basename(repoDir)}`)
       .replaceAll('{{CI_PROJECTS}}', projects);
-  writeOnce(
-    path.join(repoDir, '.github/workflows/keystone-deploy.yml'),
-    render('keystone-deploy.yml'),
-    created,
-  );
-  writeOnce(path.join(repoDir, 'ci/after-deploy.yml'), render('after-deploy.yml'), created);
-  // Weekly storage cleanup (#262): old artifacts and unused caches, run history kept.
-  writeOnce(path.join(repoDir, '.github/workflows/keystone-cleanup.yml'), render('cleanup.yml'), created);
+  writeOnce(path.join(repoDir, workflows, 'keystone-deploy.yml'), render('keystone-deploy.yml'), created);
+  if (p.constraints.ci === 'github-actions') {
+    writeOnce(path.join(repoDir, 'ci/after-deploy.yml'), render('after-deploy.yml'), created);
+    // Weekly storage cleanup (#262): old artifacts and unused caches, run history kept.
+    writeOnce(path.join(repoDir, '.github/workflows/keystone-cleanup.yml'), render('cleanup.yml'), created);
+  }
 }
 const ksFile = path.join(clientDir, 'keystone.json');
 if (force || !existsSync(ksFile))

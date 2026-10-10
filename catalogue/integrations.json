@@ -1,0 +1,332 @@
+{
+  "$comment": "Integration options per category (ADR 0017). Every category keeps at least one built open-source or free option; a category waiting for one names its card and reason in pending. Licence: open-source, free-tier (a lasting free plan, never a trial), commercial.",
+  "categories": [
+    {
+      "key": "secrets",
+      "name": "Secrets",
+      "options": [
+        {
+          "adapter": "hashicorp-vault",
+          "tool": "OpenBao or HashiCorp Vault (KV over HTTPS)",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#32"
+        },
+        {
+          "adapter": "infisical",
+          "tool": "Infisical",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#461"
+        },
+        {
+          "adapter": "macos-keychain",
+          "tool": "macOS Keychain (laptops)",
+          "licence": "free-tier",
+          "status": "built",
+          "card": "#32"
+        },
+        {
+          "adapter": "bitwarden",
+          "tool": "Bitwarden Secrets Manager",
+          "licence": "free-tier",
+          "status": "built",
+          "card": "#32"
+        },
+        {
+          "adapter": "onepassword",
+          "tool": "1Password",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#32"
+        },
+        {
+          "adapter": "aws-secrets-manager",
+          "tool": "AWS Secrets Manager",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#32"
+        },
+        {
+          "adapter": "azure-key-vault",
+          "tool": "Azure Key Vault",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#32"
+        },
+        {
+          "adapter": "gcp-secret-manager",
+          "tool": "Google Cloud Secret Manager",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#32"
+        }
+      ]
+    },
+    {
+      "key": "test-management",
+      "name": "Test management",
+      "options": [
+        {
+          "adapter": "kiwi-tcms",
+          "tool": "Kiwi TCMS",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#117"
+        },
+        {
+          "adapter": "testlink",
+          "tool": "TestLink",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#117"
+        },
+        { "adapter": "qase", "tool": "Qase", "licence": "free-tier", "status": "built", "card": "#117" },
+        {
+          "adapter": "xray",
+          "tool": "Jira Xray",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#117"
+        },
+        {
+          "adapter": "testrail",
+          "tool": "TestRail",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#117"
+        },
+        {
+          "adapter": "azure-test-plans",
+          "tool": "Azure Test Plans",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#117"
+        }
+      ]
+    },
+    {
+      "key": "notifications",
+      "name": "Notifications",
+      "options": [
+        {
+          "adapter": "mattermost",
+          "tool": "Mattermost (and Rocket.Chat)",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#461"
+        },
+        { "adapter": "ntfy", "tool": "ntfy", "licence": "open-source", "status": "built", "card": "#461" },
+        {
+          "adapter": "webhook",
+          "tool": "Any HTTP endpoint (n8n, Node-RED)",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#461"
+        },
+        { "adapter": "slack", "tool": "Slack", "licence": "free-tier", "status": "built", "card": "#30" },
+        {
+          "adapter": "teams",
+          "tool": "Microsoft Teams",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#30"
+        }
+      ]
+    },
+    {
+      "key": "ci",
+      "name": "Continuous integration",
+      "options": [
+        {
+          "adapter": "jenkins",
+          "tool": "Jenkins",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#31"
+        },
+        {
+          "adapter": "gitlab-ci",
+          "tool": "GitLab CI (CE)",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#31"
+        },
+        {
+          "adapter": "gitea-actions",
+          "tool": "Gitea and Forgejo Actions",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#461"
+        },
+        {
+          "adapter": "github-actions",
+          "tool": "GitHub Actions",
+          "licence": "free-tier",
+          "status": "built",
+          "card": "#31"
+        },
+        {
+          "adapter": "azure-devops",
+          "tool": "Azure Pipelines",
+          "licence": "free-tier",
+          "status": "built",
+          "card": "#31"
+        }
+      ]
+    },
+    {
+      "key": "results",
+      "name": "Results and defects",
+      "options": [
+        {
+          "adapter": "json-results",
+          "tool": "Keystone results model (JSON), Playwright HTML and JUnit",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#29"
+        },
+        {
+          "adapter": "issue-bundle",
+          "tool": "Tool-neutral defect bundles (any tracker)",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#29"
+        }
+      ]
+    },
+    {
+      "key": "mailbox",
+      "name": "Email and one-time codes",
+      "options": [
+        {
+          "adapter": "mailpit",
+          "tool": "Mailpit",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#260"
+        },
+        {
+          "adapter": "mailosaur",
+          "tool": "Mailosaur",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#260"
+        }
+      ]
+    },
+    {
+      "key": "devices",
+      "name": "Devices and real browsers",
+      "options": [
+        {
+          "adapter": "mobile",
+          "tool": "Playwright device emulation and local Appium (module)",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#27"
+        },
+        {
+          "adapter": "browserstack",
+          "tool": "BrowserStack",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#116"
+        },
+        {
+          "adapter": "saucelabs",
+          "tool": "Sauce Labs",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#116"
+        },
+        {
+          "adapter": "lambdatest",
+          "tool": "LambdaTest",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#116"
+        }
+      ]
+    },
+    {
+      "key": "deploy-triggers",
+      "name": "Deploy triggers",
+      "options": [
+        {
+          "template": "templates/ci/.gitlab-ci.yml",
+          "tool": "GitLab pipeline trigger",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#261"
+        },
+        {
+          "template": "templates/ci/Jenkinsfile",
+          "tool": "Jenkins buildWithParameters",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#261"
+        },
+        {
+          "template": "templates/client/DEPLOY-TRIGGERS.md",
+          "tool": "Argo CD notifications, Gitea/Forgejo dispatch",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#261"
+        },
+        {
+          "template": "templates/ci/keystone-deploy.yml",
+          "tool": "GitHub Actions workflow_dispatch",
+          "licence": "free-tier",
+          "status": "built",
+          "card": "#261"
+        }
+      ]
+    },
+    {
+      "key": "data-sources",
+      "name": "Database checks",
+      "options": [
+        {
+          "adapter": "postgres",
+          "tool": "PostgreSQL",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#118"
+        },
+        {
+          "adapter": "mysql",
+          "tool": "MySQL and MariaDB",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#118"
+        },
+        {
+          "adapter": "mongodb",
+          "tool": "MongoDB and FerretDB",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#118"
+        }
+      ],
+      "pending": {
+        "card": "#118",
+        "reason": "Data-source port and drivers are the next card; built open source first."
+      }
+    },
+    {
+      "key": "ai-authoring",
+      "name": "AI-assisted authoring (client opt-in)",
+      "options": [
+        {
+          "tool": "OpenCode, Continue, Goose, Cline with local models (Ollama)",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#46"
+        },
+        { "tool": "Claude Code, Codex, Copilot", "licence": "commercial", "status": "planned", "card": "#46" }
+      ],
+      "pending": { "card": "#46", "reason": "Agent setup for client repositories follows the data sources." }
+    }
+  ]
+}

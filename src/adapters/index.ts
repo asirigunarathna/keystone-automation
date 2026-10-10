@@ -1,5 +1,6 @@
 /** Shared adapters. Importing this registers them; client config decides which take part in a run. */
 export { azureDevOps } from './ci/azure-devops';
+export { giteaActions } from './ci/gitea-actions';
 export { githubActions } from './ci/github-actions';
 export { gitlabCi } from './ci/gitlab';
 export { jenkins } from './ci/jenkins';
@@ -8,8 +9,11 @@ export { lambdatest } from './device-clouds/lambdatest';
 export { saucelabs } from './device-clouds/saucelabs';
 export { mailosaur } from './mailboxes/mailosaur';
 export { mailpit } from './mailboxes/mailpit';
+export { mattermostNotifier } from './notifiers/mattermost';
+export { ntfyNotifier } from './notifiers/ntfy';
 export { slackNotifier } from './notifiers/slack';
 export { teamsNotifier } from './notifiers/teams';
+export { webhookNotifier } from './notifiers/webhook';
 export { azureTestPlansReporter } from './test-management/azure-test-plans';
 export { kiwiTcmsReporter } from './test-management/kiwi-tcms';
 export { qaseReporter } from './test-management/qase';
@@ -24,4 +28,5 @@ export { azureKeyVault } from './secrets/azure-key-vault';
 export { bitwardenSecrets } from './secrets/bitwarden';
 export { gcpSecretManager } from './secrets/gcp-secret-manager';
 export { hashicorpVault } from './secrets/hashicorp-vault';
+export { infisicalSecrets } from './secrets/infisical';
 export { macosKeychain } from './secrets/macos-keychain';

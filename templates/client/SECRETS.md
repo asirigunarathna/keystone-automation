@@ -23,13 +23,14 @@ adapters: {
 | --------------------------- | --------------------- | ----------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
 | 1Password                   | `onepassword`         | `op://<vault>/<item>/<field>`                   | `op` CLI, signed in by the app    | service account scoped to one vault: `OP_SERVICE_ACCOUNT_TOKEN`                 |
 | Bitwarden Secrets Manager   | `bitwarden`           | `<secret id>` or `<secret id>#<json field>`     | `bws` CLI with `BWS_ACCESS_TOKEN` | `bitwarden/sm-action` loads the secrets into the job environment                |
-| HashiCorp Vault             | `hashicorp-vault`     | `<path>#<field>` (KV v2; `kvVersion: 1` for v1) | `vault login`, `VAULT_TOKEN`      | `hashicorp/vault-action` with JWT/OIDC, `exportToken: true`                     |
+| Infisical (open source)     | `infisical`           | `NAME` or `/folder/NAME`                        | `infisical login`                 | machine identity token in `INFISICAL_TOKEN`; CLI from npm `@infisical/cli`      |
+| OpenBao or HashiCorp Vault  | `hashicorp-vault`     | `<path>#<field>` (KV v2; `kvVersion: 1` for v1) | `vault login`, `VAULT_TOKEN`      | `hashicorp/vault-action` with JWT/OIDC, `exportToken: true`                     |
 | AWS Secrets Manager         | `aws-secrets-manager` | `<name or ARN>` or `<name>#<json field>`        | `aws sso login`, `profile` option | `aws-actions/configure-aws-credentials` assumes a role through OIDC             |
 | Azure Key Vault             | `azure-key-vault`     | `<name>` or `<vault>/<name>` (`vault` option)   | `az login`                        | `azure/login` with OIDC federated credentials                                   |
 | Google Cloud Secret Manager | `gcp-secret-manager`  | `<name>` or `<name>@<version>`, `#<json field>` | `gcloud auth login`               | `google-github-actions/auth` with Workload Identity Federation                  |
 | macOS Keychain              | `macos-keychain`      | `<service>` or `<service>/<account>`            | built in, nothing to install      | not available: the same keys come from repository secrets as environment values |
 
-Options per adapter: `onepassword` → `account`; `bitwarden` → `serverUrl` (EU or self-hosted); `hashicorp-vault` → `address` (or `VAULT_ADDR`), `mount` (default `secret`), `kvVersion`, `namespace`, `tokenSecret` (default `VAULT_TOKEN`); `aws-secrets-manager` → `region`, `profile`; `azure-key-vault` → `vault`; `gcp-secret-manager` → `project`.
+Open source first (ADR 0017): OpenBao, Infisical and the macOS Keychain cost nothing; Bitwarden has a lasting free plan. Options per adapter: `infisical` → `env`, `projectId`, `domain` (self-hosted); `onepassword` → `account`; `bitwarden` → `serverUrl` (EU or self-hosted); `hashicorp-vault` → `address` (or `VAULT_ADDR`), `mount` (default `secret`), `kvVersion`, `namespace`, `tokenSecret` (default `VAULT_TOKEN`); `aws-secrets-manager` → `region`, `profile`; `azure-key-vault` → `vault`; `gcp-secret-manager` → `project`.
 
 ## Turn it on
 

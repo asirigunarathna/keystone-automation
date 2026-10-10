@@ -273,6 +273,39 @@ test.describe('framework generator (#295)', () => {
     );
   });
 
+  test('open-source choices: Gitea Actions, Infisical and Mattermost (ADR 0017)', () => {
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    Object.assign(profile.constraints, {
+      ci: 'gitea',
+      secrets: 'infisical',
+      notifications: 'mattermost',
+      testManagement: 'kiwi-tcms',
+    });
+    const file = path.join(out, 'profile.json');
+    fs.writeFileSync(file, JSON.stringify(profile));
+    const repo = path.join(out, 'acme-oss');
+    const res = spawnSync('node', [script, '--profile', file, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(fs.readFileSync(path.join(repo, '.gitea/workflows/keystone.yml'), 'utf8')).toContain(
+      '# - run: npm install -g @infisical/cli',
+    );
+    expect(fs.existsSync(path.join(repo, '.gitea/workflows/keystone-deploy.yml'))).toBe(true);
+    expect(fs.existsSync(path.join(repo, '.github'))).toBe(false);
+    expect(JSON.parse(fs.readFileSync(path.join(repo, 'keystone.json'), 'utf8')).adapters).toEqual(
+      expect.arrayContaining([
+        'ci/gitea-actions',
+        'secrets/infisical',
+        'notifiers/mattermost',
+        'test-management/kiwi-tcms',
+      ]),
+    );
+    const config = fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8');
+    expect(config).toContain("'gitea-actions': {}");
+    expect(config).toContain("'mattermost': { enabled: false }");
+  });
+
   test('is idempotent and never overwrites hand-written files', () => {
     generate(example, out);
     const config = path.join(out, 'acme/client.config.ts');

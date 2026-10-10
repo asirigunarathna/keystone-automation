@@ -50,6 +50,7 @@ Generated from code by `node scripts/catalogue-doc.mjs` (checked in `npm run ver
 | Adapter               | Kind         | Select in keystone.json            | Status       | What it does                                                                                              |
 | --------------------- | ------------ | ---------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------- |
 | `azure-devops`        | ci           | `ci/azure-devops`                  | experimental | Detects Azure Pipelines runs (branch, commit, reason, build URL).                                         |
+| `gitea-actions`       | ci           | `ci/gitea-actions`                 | experimental | Detects Gitea and Forgejo Actions runs (open source forges; GitHub-compatible workflows).                 |
 | `github-actions`      | ci           | `ci/github-actions`                | experimental | Detects GitHub Actions runs (branch, commit, trigger, run URL).                                           |
 | `gitlab-ci`           | ci           | `ci/gitlab`                        | experimental | Detects GitLab CI runs (branch, commit, pipeline source, job URL).                                        |
 | `jenkins`             | ci           | `ci/jenkins`                       | experimental | Detects Jenkins runs (branch, commit, build URL).                                                         |
@@ -58,8 +59,11 @@ Generated from code by `node scripts/catalogue-doc.mjs` (checked in `npm run ver
 | `saucelabs`           | device-cloud | `device-clouds/saucelabs`          | experimental | Sauce Labs real devices and emulators (Appium); regional data centres.                                    |
 | `mailosaur`           | mailbox      | `mailboxes/mailosaur`              | experimental | Mailosaur cloud inboxes (<server>.mailosaur.net) for shared environments that send real email.            |
 | `mailpit`             | mailbox      | `mailboxes/mailpit`                | experimental | Mailpit local email catcher (HTTP API); for systems under test sending to its SMTP port.                  |
+| `mattermost`          | notifier     | `notifiers/mattermost`             | experimental | Run outcome to Mattermost (open source) or Rocket.Chat via an incoming webhook; failures only by default. |
+| `ntfy`                | notifier     | `notifiers/ntfy`                   | experimental | Run outcome as a push notification through ntfy (open source); failures only by default.                  |
 | `slack`               | notifier     | `notifiers/slack`                  | experimental | Run outcome to Slack via an incoming webhook; failures only by default.                                   |
 | `teams`               | notifier     | `notifiers/teams`                  | experimental | Run outcome to Teams as an Adaptive Card; failures only by default.                                       |
+| `webhook`             | notifier     | `notifiers/webhook`                | experimental | Run outcome as signed JSON to any HTTP endpoint (n8n, Node-RED, internal services).                       |
 | `issue-bundle`        | reporter     | `reporters/issue-bundle`           | experimental | Writes a ready-to-file defect bundle per failed case: context, failing step, evidence, reproduce command. |
 | `json-results`        | reporter     | `reporters/json`                   | experimental | Writes the normalized results model to a JSON file.                                                       |
 | `aws-secrets-manager` | secrets      | `secrets/aws-secrets-manager`      | experimental | AWS Secrets Manager (name or ARN, #field for JSON) through the AWS CLI; OIDC roles in CI.                 |
@@ -67,6 +71,7 @@ Generated from code by `node scripts/catalogue-doc.mjs` (checked in `npm run ver
 | `bitwarden`           | secrets      | `secrets/bitwarden`                | experimental | Bitwarden Secrets Manager secret ids through the bws CLI; machine account tokens in CI.                   |
 | `gcp-secret-manager`  | secrets      | `secrets/gcp-secret-manager`       | experimental | Google Cloud Secret Manager (name@version, #field for JSON) through gcloud; workload identity in CI.      |
 | `hashicorp-vault`     | secrets      | `secrets/hashicorp-vault`          | experimental | HashiCorp Vault KV v1/v2 (path#field) over HTTPS; short-lived tokens from OIDC/JWT in CI.                 |
+| `infisical`           | secrets      | `secrets/infisical`                | experimental | Infisical (open source) secrets through its CLI; machine identities in CI.                                |
 | `macos-keychain`      | secrets      | `secrets/macos-keychain`           | experimental | macOS Keychain generic passwords (service or service/account) for local development.                      |
 | `onepassword`         | secrets      | `secrets/onepassword`              | experimental | 1Password secret references (op://vault/item/field) through the op CLI; service accounts in CI.           |
 | `azure-test-plans`    | reporter     | `test-management/azure-test-plans` | experimental | Results to Azure Test Plans against the test points of a plan and suite.                                  |
