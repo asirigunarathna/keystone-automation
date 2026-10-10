@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Fixed
+
+- Runner container target (#410): perf and security projects, which start their own containers (k6, ZAP), are left out of runner-container runs and run natively, instead of failing; mounting the host's container socket would grant root-equivalent access (SEC-005). HAR replays move the recording's system origin to the running environment's, so a recording made against localhost replays against juiceshop:3000. The failure classifier labels a missing container runtime as environment, not product. Found in the 0.6.0 pre-stage gate.
+
 ## [0.6.1] — 2026-10-10
 
 Dress-rehearsal fixes (#83): the first client delivery on the published library exposed five defects, fixed here. Library: design check and release gate; generator: client CI workflow, delivery runtime alias, first install.

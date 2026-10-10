@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { expect } from '@playwright/test';
-import { scrubHar, test } from '../../../src/modules/web';
+import { rehostHar, scrubHar, test } from '../../../src/modules/web';
 
 const ORIGIN = 'http://keystone.test/';
 const fetchFrom = (page: import('@playwright/test').Page, url: string) =>
@@ -54,4 +54,28 @@ test('recordings are scrubbed of cookies and auth headers before commit', ({}, t
   expect(e.request.headers.map((h: { name: string }) => h.name)).toEqual(['Accept']);
   expect(e.response.headers.map((h: { name: string }) => h.name)).toEqual(['Content-Type']);
   expect(e.request.cookies).toEqual([]);
+});
+
+test('recordings replay against the environment that runs them (#410)', ({}, testInfo) => {
+  const file = testInfo.outputPath('search.har');
+  const req = (url: string) => ({ request: { url, headers: [] }, response: { headers: [] } });
+  fs.writeFileSync(
+    file,
+    JSON.stringify({
+      log: {
+        entries: [
+          req('http://localhost:3000/rest/products/search?q=apple'),
+          req('http://localhost:3000/assets/apple.jpg'),
+          req('https://cdn.example.org/font.woff'),
+        ],
+      },
+    }),
+  );
+  const moved = JSON.parse(fs.readFileSync(rehostHar(file, 'http://juiceshop:3000'), 'utf8'));
+  expect(moved.log.entries.map((e: { request: { url: string } }) => e.request.url)).toEqual([
+    'http://juiceshop:3000/rest/products/search?q=apple',
+    'http://juiceshop:3000/assets/apple.jpg',
+    'https://cdn.example.org/font.woff',
+  ]);
+  expect(rehostHar(file, 'http://localhost:3000')).toBe(file); // same origin: the recording itself
 });

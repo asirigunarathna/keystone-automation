@@ -51,7 +51,11 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       testMatch: '**/tests/api/**/*.spec.ts',
       metadata: { module: 'api' },
     });
-  if (hasModule('perf') && config.api)
+  // Perf and security start their own containers (k6, ZAP). In the runner container they would need
+  // the host's container socket, root-equivalent access we do not grant (#410, SEC-005): there they
+  // are left out, and run natively (npm run ks -- run --target local).
+  const inRunner = Boolean(process.env.KEYSTONE_RUNNER_CONTAINER);
+  if (hasModule('perf') && config.api && !inRunner)
     // Load cases run one at a time, so one load test never skews another's numbers (ADR 0012).
     projects.push({
       name: 'perf',
@@ -60,7 +64,7 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       fullyParallel: false,
       metadata: { module: 'perf' },
     });
-  if (hasModule('security') && (config.web || config.api))
+  if (hasModule('security') && (config.web || config.api) && !inRunner)
     // Security baselines run one at a time: each spiders the target for a bounded time.
     projects.push({
       name: 'security',
