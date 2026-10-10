@@ -78,7 +78,11 @@ test('without cloud credentials the cloud projects are left out with a warning',
   console.warn = (m: string) => warnings.push(m);
   try {
     const projects = await withEnv(
-      { BROWSERSTACK_USERNAME: undefined, BROWSERSTACK_ACCESS_KEY: undefined },
+      {
+        BROWSERSTACK_USERNAME: undefined,
+        BROWSERSTACK_ACCESS_KEY: undefined,
+        KEYSTONE_CLOUD_WARNED: undefined,
+      },
       () =>
         mobileProjects(config({ cloud: { adapter: 'browserstack', browsers: [{ browser: 'chrome' }] } }), {
           testDir: 'clients/acme',
