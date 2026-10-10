@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { apiLayersModule, contractChecker } from '../../../src/modules/api-layers';
+import { apiLayersModule, contractChecker, operationsFor } from '../../../src/modules/api-layers';
 import { loadSpec } from '../../../src/modules/api-layers/openapi';
 import { requestParts, sample } from '../../../src/modules/api-layers/samples';
 
@@ -42,6 +42,18 @@ const doc = {
 const responses = doc.paths['/items/{id}'].get.responses;
 
 test.describe('api-layers module (#22)', () => {
+  test('domains sharing one spec each declare their own operations (#429)', () => {
+    const ops = [
+      { path: '/pet' },
+      { path: '/pet/{petId}' },
+      { path: '/store/order' },
+      { path: '/user/login' },
+    ];
+    expect(operationsFor(ops, /^\/store\//).map((o) => o.path)).toEqual(['/store/order']);
+    expect(operationsFor(ops, /^\/pet/).map((o) => o.path)).toEqual(['/pet', '/pet/{petId}']);
+    expect(operationsFor(ops)).toHaveLength(4);
+  });
+
   test('is registered as experimental', () => {
     expect(apiLayersModule).toMatchObject({ name: 'api-layers', status: 'experimental' });
   });

@@ -632,7 +632,15 @@ if (ciEntry?.template && (repoDir || !ciEntry.repoPath)) {
     readFileSync(path.join(root, 'templates/ci', t), 'utf8')
       .replaceAll('{{CLIENT}}', p.client)
       .replaceAll('{{ENV}}', p.environments[0])
-      .replaceAll('{{PLAYWRIGHT}}', createRequire(import.meta.url)('@playwright/test/package.json').version),
+      .replaceAll('{{PLAYWRIGHT}}', createRequire(import.meta.url)('@playwright/test/package.json').version)
+      // The projects shared CI runs: browser and API; perf and security stay local (#429).
+      .replaceAll(
+        '{{CI_PROJECTS}}',
+        [
+          ...(p.systems.some((s) => s.kind === 'web') ? ['--project=web-chromium'] : []),
+          ...(p.systems.some((s) => s.kind === 'api') ? ['--project=api'] : []),
+        ].join(' '),
+      ),
     created,
   );
 }
