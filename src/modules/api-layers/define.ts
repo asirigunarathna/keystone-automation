@@ -63,8 +63,12 @@ export function defineApiLayers(
     options.stabilityMode,
   );
 
-  const execute = async (playwright: PlaywrightWorkerArgs['playwright'], op: Operation) => {
-    const parts = requestParts(spec.doc, op, run);
+  const execute = async (playwright: PlaywrightWorkerArgs['playwright'], op: Operation, layer: ApiLayer) => {
+    // Write cases get their own identifiers (#431): unique per run, worker, operation and layer.
+    const seed = SAFE.has(op.method)
+      ? undefined
+      : `${run}-${process.env.TEST_WORKER_INDEX ?? 0}-${op.key}-${layer}`;
+    const parts = requestParts(spec.doc, op, run, seed);
     const bodySchema = op.requestBody?.content?.['application/json']?.schema;
     const ctx: APIRequestContext = await playwright.request.newContext({
       baseURL: spec.baseUrl.endsWith('/') ? spec.baseUrl : `${spec.baseUrl}/`,
@@ -75,7 +79,7 @@ export function defineApiLayers(
         method: op.method.toUpperCase(),
         params: parts.query,
         headers: parts.headers,
-        data: bodySchema ? sample(spec.doc, bodySchema, run) : undefined,
+        data: bodySchema ? sample(spec.doc, bodySchema, run, '', 0, seed) : undefined,
       });
       const text = await res.text();
       const contentType = res.headers()['content-type'] ?? '';
@@ -109,7 +113,7 @@ export function defineApiLayers(
               'write operation: allowWrites is off',
             );
             test.skip(layer === 'L0' && stability.skip(op.key), 'known unstable route (L0 guard)');
-            const res = await execute(playwright, op);
+            const res = await execute(playwright, op, layer);
             const info = test.info();
             if (layer === 'L0') {
               if (res.status >= 500 && stability.mode === 'discovery') {

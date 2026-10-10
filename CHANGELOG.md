@@ -10,6 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- Generated API write cases (#431): L0–L2 cases for write operations send numeric identifiers (body fields and path parameters) unique to the run, worker, operation and layer, so they never modify the spec's example records other tests read and never collide in parallel; read cases keep the examples. Contract breaks with a non-JSON body are classified as product failures. Found by Acme's testers with writes on (#83). api-layers 1.3.0.
 - Runner container target (#410): perf and security projects, which start their own containers (k6, ZAP), are left out of runner-container runs and run natively, instead of failing; mounting the host's container socket would grant root-equivalent access (SEC-005). HAR replays move the recording's system origin to the running environment's, so a recording made against localhost replays against juiceshop:3000. The failure classifier labels a missing container runtime as environment, not product. Found in the 0.6.0 pre-stage gate.
 
 ## [0.6.1] — 2026-10-10
