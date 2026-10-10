@@ -34,7 +34,7 @@ const swagger = {
         parameters: [
           { name: 'body', in: 'body', required: true, schema: { $ref: '#/definitions/CreateRepoOption' } },
         ],
-        responses: { '201': { description: 'Created', schema: { $ref: '#/definitions/Repository' } } },
+        responses: { '201': { $ref: '#/responses/Repository' } },
       },
     },
     '/repos/{owner}/{repo}/releases/{id}/assets': {
@@ -62,7 +62,10 @@ const swagger = {
     User: { type: 'object', properties: { login: { type: 'string' } } },
     CreateRepoOption: { type: 'object', required: ['name'], properties: { name: { type: 'string' } } },
   },
-  responses: { notFound: { description: 'Not found' } },
+  responses: {
+    notFound: { description: 'Not found' },
+    Repository: { description: 'Repository', schema: { $ref: '#/definitions/Repository' } },
+  },
   securityDefinitions: { Token: { type: 'apiKey', name: 'Authorization', in: 'header' } },
 };
 
@@ -165,6 +168,16 @@ test('the typed-client generator reads Swagger 2.0', ({}, info) => {
     const generated = fs.readFileSync(path.join(out, 'domains/repos/api/repos.generated.ts'), 'utf8');
     expect(generated).toContain('export const RepositorySchema = z.object(');
     expect(generated).toContain('repoGet: (owner: string | number, repo: string | number');
+    // Three operations: a small API gets a starter for each.
+    expect(fs.readdirSync(path.join(out, 'domains/repos/tests/api')).sort()).toEqual([
+      'createCurrentUserRepo.scaffold.ts',
+      'repoCreateReleaseAttachment.scaffold.ts',
+      'repoGet.scaffold.ts',
+    ]);
+    // A shared response ($ref) keeps its schema in the generated call.
+    expect(generated).toContain(
+      'api.post(`user/repos`, { schema: RepositorySchema, expectStatus: 201, ...options })',
+    );
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
   }

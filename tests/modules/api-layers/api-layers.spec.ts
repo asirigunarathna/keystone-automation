@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { apiLayersModule, contractChecker, layerTags, operationsFor } from '../../../src/modules/api-layers';
+import { resolveResponse } from '../../../src/modules/api-layers/contract';
 import { loadSpec } from '../../../src/modules/api-layers/openapi';
 import { caseNumber, requestParts, sample } from '../../../src/modules/api-layers/samples';
 
@@ -118,6 +119,31 @@ test.describe('api-layers module (#22)', () => {
       code: 'missing_response_schema',
     });
     expect(check(responses, 404, undefined, 'text/plain')).toEqual([]);
+  });
+
+  test('shared responses ($ref into components) are validated, not reported as missing (#465)', () => {
+    const withShared = {
+      ...doc,
+      components: {
+        ...doc.components,
+        responses: {
+          Item: {
+            description: 'An item',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/Item' } } },
+          },
+        },
+      },
+    };
+    const check = contractChecker(withShared);
+    const shared = { '200': { $ref: '#/components/responses/Item' } };
+    expect(check(shared, 200, { id: 1, name: 'x' }, 'application/json')).toEqual([]);
+    expect(check(shared, 200, { id: 'one' }, 'application/json')[0]).toMatchObject({
+      level: 'red',
+      code: 'schema_mismatch',
+    });
+    expect(resolveResponse(withShared, { $ref: '#/components/responses/Missing' })).toEqual({
+      $ref: '#/components/responses/Missing',
+    });
   });
 
   test('samples are deterministic, typed and unique where fields usually are', () => {
