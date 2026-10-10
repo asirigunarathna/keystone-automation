@@ -4,6 +4,23 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.6.2] — 2026-10-10
+
+Client teams finish packs on real systems (#83, #170): what Acme's testers needed to complete their API, web, security and load packs against Juice Shop and Swagger Petstore, locally and in CI. api-layers module 1.3.0.
+
+### Added
+
+- Client teams finish API packs without Keystone source (#429): `defineApiLayers` takes `include` (operation path) so domains sharing one spec each declare their part (api-layers 1.2.0); `npx keystone api-client` generates typed API clients and L3 starters inside a client repo; the client GitHub Actions workflow runs like the proving ground (plain runner, browsers installed, systems started from the team's `compose/sut.yaml`, browser and API projects only, perf and security local). Found when Acme's testers started finishing packs (#83).
+
+### Fixed
+
+- Quarantine age KPI (#439) looks for `@quarantine` in test files only; guides that mention the tag no longer count as quarantined tests. Found in Acme's KPI report (#83).
+- Generated API layer cases (#437) carry `@technique:contract`, so high-risk domains using API layers pass the design check without hand-tagging. Found by Acme's testers (#83).
+- Client lint preset (#435): k6 perf scripts in client repos lint cleanly; the preset declares `__ENV`, `__VU` and `__ITER` for `perf/**/*.js`, and Keystone's own config takes them from the preset. Found by Acme's testers (#83).
+- Generated API workflows (#433): L4 chains include only create operations with a JSON body (or none), so an upload is never chained; a failing step reports the response text instead of crashing on a non-JSON body. Found by Acme's testers (#83).
+- Generated API write cases (#431): L0–L2 cases for write operations send numeric identifiers (body fields and path parameters) unique to the run, worker, operation and layer, so they never modify the spec's example records other tests read and never collide in parallel; read cases keep the examples. Contract breaks with a non-JSON body are classified as product failures. Found by Acme's testers with writes on (#83). api-layers 1.3.0.
+- Runner container target (#410): perf and security projects, which start their own containers (k6, ZAP), are left out of runner-container runs and run natively, instead of failing; mounting the host's container socket would grant root-equivalent access (SEC-005). HAR replays move the recording's system origin to the running environment's, so a recording made against localhost replays against juiceshop:3000. The failure classifier labels a missing container runtime as environment, not product. Found in the 0.6.0 pre-stage gate.
+
 ## [0.6.1] — 2026-10-10
 
 Dress-rehearsal fixes (#83): the first client delivery on the published library exposed five defects, fixed here. Library: design check and release gate; generator: client CI workflow, delivery runtime alias, first install.

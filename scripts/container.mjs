@@ -37,6 +37,8 @@ if (fresh) {
 
 const sutNetwork = 'keystone-sut_default';
 const network = quiet(['network', 'inspect', sutNetwork]).status === 0 ? ['--network', sutNetwork] : [];
+// Perf and security lenses run natively, not in the runner (#410): they start their own containers.
+console.log('runner container: perf and security projects run natively (npm run ks -- run --target local)');
 const env = ['CLIENT', 'TEST_ENV', 'BROWSERS', 'WEB_BASE_URL', 'API_BASE_URL', 'LOG_LEVEL', 'RUN_TRIGGER']
   .filter((k) => process.env[k])
   .flatMap((k) => ['-e', `${k}=${process.env[k]}`]);
@@ -50,6 +52,8 @@ const result = spawnSync(
     '--ipc=host',
     ...network,
     ...env,
+    '-e',
+    'KEYSTONE_RUNNER_CONTAINER=1',
     '-v',
     `${root}:/work`,
     '-v',

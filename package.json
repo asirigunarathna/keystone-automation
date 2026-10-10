@@ -1,6 +1,6 @@
 {
   "name": "keystone",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "private": true,
   "description": "Keystone: one stable test automation core with pluggable modules and adapters, customized per client engagement.",
   "engines": {

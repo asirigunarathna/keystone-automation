@@ -4,7 +4,8 @@
  *   npm run api:client -- --spec <file|url> --client <name> --domain <domain>
  *                         [--tag <openapi tag>] [--strip-prefix /api] [--name <base>]
  *
- * Writes into clients/<client>/domains/<domain>/:
+ * Writes into clients/<client>/domains/<domain>/ (the repo root in a client framework repo; there
+ * run it as npx keystone api-client):
  *   api/<name>.generated.ts      zod schemas for the spec's components and one typed function per
  *                                operation on the api client — regenerated freely, never edited
  *   tests/api/<op>.scaffold.ts   an L3 starter per operation with its @op tag — created once,
@@ -12,8 +13,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-
-const root = path.resolve(import.meta.dirname, '..');
+import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
 const argv = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
 const [source, client, domain] = [opt('spec'), opt('client'), opt('domain')];
@@ -167,7 +167,8 @@ for (const o of ops) {
 }
 lines.push('});', '');
 
-const dir = path.join(root, 'clients', client, 'domains', domain);
+// clients/<client>/ in the Keystone repo, the repository root in a client framework repo (#429).
+const dir = path.join(workspaceOf(client), 'domains', domain);
 mkdirSync(path.join(dir, 'api'), { recursive: true });
 const generated = path.join(dir, 'api', `${base}.generated.ts`);
 writeFileSync(generated, lines.join('\n'));

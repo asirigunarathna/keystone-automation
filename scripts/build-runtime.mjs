@@ -58,6 +58,7 @@ const CLI_TOOLS = [
   'kpis',
   'deploy-record',
   'design-check',
+  'api-client',
   'import-results',
   'platform',
   'ui',

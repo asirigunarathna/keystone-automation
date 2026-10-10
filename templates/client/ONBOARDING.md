@@ -4,22 +4,23 @@ For anyone joining the {{CLIENT}} test team. Work through it in order; each step
 
 ## Day one: run it and read it
 
-| #   | Do                                                                                                   | Command or file                                                                                                              |
-| --- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Install, then commit the `package-lock.json` the first install creates, so every later run is pinned | `npm ci && npx playwright install chromium`                                                                                  |
-| 2   | Start the systems under test locally, if the strategy lists them                                     | `npx keystone sut up` (then `npx keystone sut status`)                                                                       |
-| 3   | Run one case                                                                                         | `npx playwright test -g "<case title>"`                                                                                      |
-| 4   | Read the result the way the team does                                                                | `reports/summary.md` first; open the HTML report (`npm run report`) or a trace only for a failure the summary cannot explain |
-| 5   | Read why the suite looks the way it does                                                             | `TEST-STRATEGY.md`: risks, entry and exit criteria, quality characteristics, KPIs, applicable rules                          |
+| #   | Do                                                                                                                                                      | Command or file                                                                                                              |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Install, then commit the `package-lock.json` the first install creates, so every later run is pinned                                                    | `npm ci && npx playwright install chromium`                                                                                  |
+| 2   | Start the systems under test locally, if the strategy lists them (declare them in `compose/sut.yaml` with `x-keystone-probes`; CI starts the same file) | `npx keystone sut up` (then `npx keystone sut status`)                                                                       |
+| 3   | Run one case                                                                                                                                            | `npx playwright test -g "<case title>"`                                                                                      |
+| 4   | Read the result the way the team does                                                                                                                   | `reports/summary.md` first; open the HTML report (`npm run report`) or a trace only for a failure the summary cannot explain |
+| 5   | Read why the suite looks the way it does                                                                                                                | `TEST-STRATEGY.md`: risks, entry and exit criteria, quality characteristics, KPIs, applicable rules                          |
 
 ## Week one: add a case
 
 1. Pick a test condition from the strategy's risk register or a story's acceptance examples.
-2. Put each part in its layer: locators in `domains/<domain>/ui/`, business actions in `flows/`, API clients in `api/`, data factories in `data/`, the case in `tests/web|api/`.
-3. Tag it (see [CONTRIBUTING.md](CONTRIBUTING.md)): suite, domain, requirement and, in high-risk domains, the design technique and the risk it mitigates.
-4. Finish a generated scaffold the same way: rename `.scaffold.ts` to `.spec.ts` only once its flow and assertion are real.
-5. Run locally, then `npm run verify` before you push.
-6. Once every high-risk domain has its cases, set the repository variable `KEYSTONE_DESIGN_STRICT=true` so CI fails on any new design finding.
+2. For API cases, generate the typed client once per spec: `npx keystone api-client --spec <openapi url or file> --client {{CLIENT}} --domain <domain>` (calls and schemas come from the spec, so tests carry only business rules).
+3. Put each part in its layer: locators in `domains/<domain>/ui/`, business actions in `flows/`, API clients in `api/`, data factories in `data/`, the case in `tests/web|api/`.
+4. Tag it (see [CONTRIBUTING.md](CONTRIBUTING.md)): suite, domain, requirement and, in high-risk domains, the design technique and the risk it mitigates.
+5. Finish a generated scaffold the same way: rename `.scaffold.ts` to `.spec.ts` only once its flow and assertion are real.
+6. Run locally, then `npm run verify` before you push.
+7. Once every high-risk domain has its cases, set the repository variable `KEYSTONE_DESIGN_STRICT=true` so CI fails on any new design finding.
 
 ## The quality loop
 
