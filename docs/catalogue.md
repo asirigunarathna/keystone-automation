@@ -67,5 +67,8 @@ Generated from code by `node scripts/catalogue-doc.mjs` (checked in `npm run ver
 | `macos-keychain`      | secrets      | `secrets/macos-keychain`           | experimental | macOS Keychain generic passwords (service or service/account) for local development.                      |
 | `onepassword`         | secrets      | `secrets/onepassword`              | experimental | 1Password secret references (op://vault/item/field) through the op CLI; service accounts in CI.           |
 | `azure-test-plans`    | reporter     | `test-management/azure-test-plans` | experimental | Results to Azure Test Plans against the test points of a plan and suite.                                  |
+| `kiwi-tcms`           | reporter     | `test-management/kiwi-tcms`        | experimental | Results to Kiwi TCMS (open source): a run in a plan and build, one execution per case.                    |
+| `qase`                | reporter     | `test-management/qase`             | experimental | Results to Qase (free plan): a run with the mapped cases and their results.                               |
+| `testlink`            | reporter     | `test-management/testlink`         | experimental | Results to TestLink (open source) through its XML-RPC API, per test plan and build.                       |
 | `testrail`            | reporter     | `test-management/testrail`         | experimental | Results to TestRail: a run with the mapped cases and one result each.                                     |
 | `xray`                | reporter     | `test-management/xray`             | experimental | Results to Jira Xray (Cloud or Data Center) as a Test Execution against Jira test keys.                   |

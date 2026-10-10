@@ -172,7 +172,9 @@ export const profileSchema = z.strictObject({
       // Real browsers and devices (#116, #27); none = emulation and local Appium only.
       deviceCloud: z.enum(['none', 'browserstack', 'saucelabs', 'lambdatest']).default('none'),
       // Where the team keeps its test cases and wants results mirrored (#117).
-      testManagement: z.enum(['none', 'xray', 'testrail', 'azure-test-plans']).default('none'),
+      testManagement: z
+        .enum(['none', 'kiwi-tcms', 'testlink', 'qase', 'xray', 'testrail', 'azure-test-plans'])
+        .default('none'),
       // Where the team keeps test secrets (#32); env = CI secrets and a local .env only.
       secrets: z.enum(Object.keys(SECRETS)).default('env'),
     })
@@ -267,6 +269,22 @@ const CI = {
 
 /** Test management tools (#117): the options each needs; results mirror there after every run. */
 const TEST_MANAGEMENT = {
+  // Open source and free first (ADR 0017); commercial tools beside them.
+  'kiwi-tcms': {
+    title: 'Kiwi TCMS',
+    options: `{ url: 'https://<kiwi host>', planId: 0, buildId: 0 }`,
+    secrets: 'KIWI_USERNAME, KIWI_PASSWORD',
+  },
+  testlink: {
+    title: 'TestLink',
+    options: `{ url: 'https://<testlink host>', testPlanId: 0, buildName: '<build>' }`,
+    secrets: 'TESTLINK_DEV_KEY',
+  },
+  qase: {
+    title: 'Qase',
+    options: `{ projectCode: '<PROJECT>' }`,
+    secrets: 'QASE_API_TOKEN',
+  },
   xray: {
     title: 'Jira Xray',
     options: `{ projectKey: '<JIRA project>' }`,
