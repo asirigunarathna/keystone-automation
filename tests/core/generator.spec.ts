@@ -168,7 +168,7 @@ test.describe('framework generator (#295)', () => {
     // DEL-004: the handover kit ships with every delivery, filled in for the client (#399).
     // Argo CD templates keep their own {{.app…}} placeholders; Keystone's are filled in.
     expect(fs.readFileSync(path.join(repo, 'DEPLOY-TRIGGERS.md'), 'utf8')).not.toMatch(/\{\{[A-Z_]+\}\}/);
-    for (const doc of ['ONBOARDING.md', 'CONTRIBUTING.md', 'GLOSSARY.md', 'SECRETS.md'])
+    for (const doc of ['ONBOARDING.md', 'CONTRIBUTING.md', 'GLOSSARY.md', 'SECRETS.md', 'AGENTS.md'])
       expect(fs.readFileSync(path.join(repo, doc), 'utf8'), doc).not.toContain('{{');
     expect(fs.readFileSync(path.join(repo, 'ONBOARDING.md'), 'utf8')).toContain(
       'npx keystone design --client acme',

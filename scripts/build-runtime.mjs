@@ -72,6 +72,7 @@ const CLI_TOOLS = [
   'deploy-record',
   'ci-cleanup',
   'env-config',
+  'agents-init',
   'design-check',
   'api-client',
   'import-results',

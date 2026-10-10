@@ -49,6 +49,7 @@ const TOOLS = {
   pii: ['pii-check.mjs', 'scan for real personal data'],
   sut: ['sut.mjs', 'start, check or stop the systems under test'],
   mcp: ['mcp-server.mjs', 'MCP server for supervised agents'],
+  agents: ['agents-init.mjs', 'connect your coding agent: MCP, Playwright test agents, rules'],
 };
 const [tool, ...args] = process.argv.slice(2);
 const verdict = licenceVerdict();
