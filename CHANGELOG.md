@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 ### Added
 
 - Client teams finish API packs without Keystone source (#429): `defineApiLayers` takes `include` (operation path) so domains sharing one spec each declare their part (api-layers 1.2.0); `npx keystone api-client` generates typed API clients and L3 starters inside a client repo; the client GitHub Actions workflow runs like the proving ground (plain runner, browsers installed, systems started from the team's `compose/sut.yaml`, browser and API projects only, perf and security local). Found when Acme's testers started finishing packs (#83).
+
 ### Fixed
 
 - Runner container target (#410): perf and security projects, which start their own containers (k6, ZAP), are left out of runner-container runs and run natively, instead of failing; mounting the host's container socket would grant root-equivalent access (SEC-005). HAR replays move the recording's system origin to the running environment's, so a recording made against localhost replays against juiceshop:3000. The failure classifier labels a missing container runtime as environment, not product. Found in the 0.6.0 pre-stage gate.
