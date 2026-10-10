@@ -9,5 +9,6 @@
    - in high-risk domains: `@technique:<name>` (for example `boundary-value`, `decision-table`, `state-transition`, `error-guessing`) and `@risk:<id>` from the strategy's risk register
 5. **Assert outcomes from an independent oracle** (the specification, a contract, a reference value), never the system's own output or a literal; no fixed waits; no focused or skipped tests.
 6. **Use generated test data** from the data factories; never real personal or card data.
-7. **Known defects** go in `known-failures.json` with a bug link, reviewer and expiry; never as skips. Flaky cases get `@quarantine` and a ticket, and are fixed or deleted within two weeks.
-8. **Before you push:** `npm run verify` and `npx keystone design --client {{CLIENT}}`. Open a pull request that names its ticket; it merges when its checks are green.
+7. **Check what the system stored** where the journey's result lives in a database: `(await db('orders')).query('SELECT status FROM orders WHERE id = $1', [id])`, with the source enabled under a data-source adapter (`postgres`, `mysql`, `mongodb`) and its connection URL in the secrets chain. Sessions are read-only; poll with `expect.poll` when the system writes asynchronously.
+8. **Known defects** go in `known-failures.json` with a bug link, reviewer and expiry; never as skips. Flaky cases get `@quarantine` and a ticket, and are fixed or deleted within two weeks.
+9. **Before you push:** `npm run verify` and `npx keystone design --client {{CLIENT}}`. Open a pull request that names its ticket; it merges when its checks are green.
