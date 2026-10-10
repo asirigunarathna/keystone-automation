@@ -71,6 +71,7 @@ const CLI_TOOLS = [
   'kpis',
   'deploy-record',
   'ci-cleanup',
+  'env-config',
   'design-check',
   'api-client',
   'import-results',

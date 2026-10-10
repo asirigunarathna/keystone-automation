@@ -7,6 +7,12 @@ import { enforceLicence } from './licence-check';
 import '../adapters';
 
 type WebModule = typeof import('../modules/web');
+
+/**
+ * A runner task's file: source in the Keystone repo, compiled in the published library — never
+ * its .d.ts, which Playwright would try to load as a test (#455).
+ */
+const TASK = (name: string) => [`${name}.task.ts`, `${name}.task.js`];
 type MobileModule = {
   mobileProjects: (c: ReturnType<typeof loadConfig>, o: { testDir: string }) => Project[];
 };
@@ -40,10 +46,18 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
     projects.push(...webProjects(config, { testDir: clientDir, browsers }));
     // UI scan (#110): only when asked (npm run ui -- scan), never part of a suite.
     if (process.env.KEYSTONE_UI_SCAN) {
-      const [scan] = webProjects(config, { testDir: __dirname, testMatch: 'ui-scan.task.*' });
+      const [scan] = webProjects(config, { testDir: __dirname, testMatch: TASK('ui-scan') });
       if (scan) projects.push({ ...scan, name: 'ui-scan', metadata: { module: 'web' } });
     }
   }
+  // Environment check and secret sync (#263): only when asked (npx keystone env), never in a suite.
+  if (process.env.KEYSTONE_ENV_TASK)
+    projects.push({
+      name: 'keystone-env',
+      testDir: __dirname,
+      testMatch: TASK('env'),
+      metadata: { module: 'core' },
+    });
   if (hasModule('mobile') && config.modules.mobile && config.modules.mobile.enabled !== false) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { mobileProjects } = require(modulePath('mobile')) as MobileModule;

@@ -37,6 +37,7 @@ const TOOLS = {
   'api-client': ['api-client.mjs', 'typed API client and L3 starters from an OpenAPI spec'],
   design: ['design-check.mjs', 'test design: techniques and risks in high-risk domains'],
   deploy: ['deploy-record.mjs', 'record a deployment or recovery for the DORA keys'],
+  env: ['env-config.mjs', 'environment drift check and vault → CI secret sync'],
   cleanup: ['ci-cleanup.mjs', 'remove old CI artifacts and caches (GitHub Actions)'],
   kpis: ['kpis.mjs', 'KPIs from runs, history, defect records and the plan'],
   defects: ['defects.mjs', 'check defect records: lifecycle, severity, priority, root cause'],
