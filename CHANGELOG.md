@@ -10,6 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- Quarantine age KPI (#439) looks for `@quarantine` in test files only; guides that mention the tag no longer count as quarantined tests. Found in Acme's KPI report (#83).
 - Generated API layer cases (#437) carry `@technique:contract`, so high-risk domains using API layers pass the design check without hand-tagging. Found by Acme's testers (#83).
 - Client lint preset (#435): k6 perf scripts in client repos lint cleanly; the preset declares `__ENV`, `__VU` and `__ITER` for `perf/**/*.js`, and Keystone's own config takes them from the preset. Found by Acme's testers (#83).
 - Generated API workflows (#433): L4 chains include only create operations with a JSON body (or none), so an upload is never chained; a failing step reports the response text instead of crashing on a non-JSON body. Found by Acme's testers (#83).

@@ -67,6 +67,10 @@ export function changedBranchCoverage(lcov, diff) {
   return { taken, total };
 }
 
+/** Git pathspec for a client's test files: only tests can be quarantined, not guides that name the tag (#439). */
+export const testFilesSpec = (clientRel) =>
+  clientRel === '.' || !clientRel ? ':(glob)**/*.spec.ts' : `:(glob)${clientRel}/**/*.spec.ts`;
+
 /** Stryker mutation score: detected (killed, timeout) over detected plus survived and no coverage. */
 export function mutationScore(report) {
   const mutants = Object.values(report.files ?? {}).flatMap((f) => f.mutants ?? []);
@@ -414,7 +418,7 @@ function main() {
   // In a client framework repo the client is the repo root; pathspecs must still be valid.
   const clientRel = path.relative(root, dir) || '.';
   const testsSpec = clientRel === '.' ? ':(glob)**/tests/**' : `:(glob)${clientRel}/**/tests/**`;
-  const quarantined = git('grep', '-l', '@quarantine', '--', clientRel)
+  const quarantined = git('grep', '-l', '@quarantine', '--', testFilesSpec(clientRel))
     .split('\n')
     .filter(Boolean)
     .map((file) => ({
