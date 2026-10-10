@@ -16,6 +16,11 @@ on:
       client: { description: Client folder under clients/ (blank = auto), default: '' }
       env: { description: TEST_ENV, default: dev }
       trigger: { description: Run-policy trigger (stage, nightly, main, ...), default: stage }
+      runner:
+        description: 'Where the test job runs: hosted, or local (npm run runner -- up, #223)'
+        type: choice
+        options: [hosted, local]
+        default: hosted
 
 # A newer push supersedes an in-flight run of the same ref.
 concurrency:
@@ -27,7 +32,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # A local runner only on an explicit dispatch (#223); pushes, PRs and schedules stay hosted.
+    runs-on: ${{ inputs.runner == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     timeout-minutes: 20
     env:
       TEST_ENV: ${{ inputs.env || 'dev' }}

@@ -78,6 +78,20 @@ On a 16 GB fanless laptop: two Playwright workers, one pod for the systems under
 | Testcontainers                                                                        | Works with OrbStack unchanged; with Podman set `DOCKER_HOST` to the Podman socket                                                       |
 | Podman instead                                                                        | `brew install podman && podman machine init --cpus 3 --memory 4096 --disk-size 30 && podman machine start`, then `CONTAINER_CLI=podman` |
 
+## GitHub orchestrates, this machine computes (#223)
+
+A run can be started from GitHub and executed here, at no hosted-minute cost:
+
+```sh
+npm run runner -- up --jobs 1     # one ephemeral runner in a container, takes one job, then goes
+gh workflow run ci.yml -f runner=local -f trigger=stage
+npm run runner -- down            # stop containers, remove registrations
+```
+
+- Only the `test` job of `ci.yml`, and only on a dispatch with `runner: local`; pushes, pull requests and schedules stay on hosted runners.
+- Ephemeral runners (one job, then removed), no container socket mounted, private repositories only (the script refuses public ones). Registration tokens come from your `gh` session and reach the container through its environment, never argv or files.
+- The proving-ground job starts systems under test with containers, so it stays hosted, or runs locally with `npm run ks -- run`.
+
 ## Client repositories
 
 Every client export ships the same kit: `Containerfile`, `npm run test:container`, `npm run sut:up` with `compose/sut.example.yaml` to describe the client's own systems under test (copy to `compose/sut.yaml`, add `x-keystone-probes`), the pre-push gate and this guide. Verified on a fictional client: the exported suite runs in the runner container in 4 s warm.
