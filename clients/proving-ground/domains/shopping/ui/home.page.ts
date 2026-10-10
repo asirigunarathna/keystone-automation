@@ -11,8 +11,9 @@ export class JuiceShopHome extends JuiceShopHomeBase {
     await this.acceptCookies.click();
   }
 
+  /** Opens the search box when it is closed; a second search reuses the open box. */
   async search(term: string): Promise<void> {
-    await this.openSearch.click();
+    if (!(await this.searchBox.isVisible())) await this.openSearch.click();
     await this.searchBox.fill(term);
     await this.searchBox.press('Enter');
   }
