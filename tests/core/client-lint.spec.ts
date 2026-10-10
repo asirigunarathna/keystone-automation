@@ -72,4 +72,12 @@ test.describe('client repo lint preset (#406)', () => {
     const found = await lint('domains/checkout/tests/web/pay.scaffold.ts', "test('pays', async () => {});\n");
     expect(found.every((m) => m.startsWith('null: File ignored'))).toBe(true);
   });
+
+  test('knows the k6 runtime globals in perf scripts (#435)', async () => {
+    const found = await lint(
+      'perf/checkout.js',
+      'export default function () { return [__ENV.BASE_URL, __VU, __ITER]; }\n',
+    );
+    expect(found.filter((m) => m.startsWith('no-undef'))).toEqual([]);
+  });
 });
