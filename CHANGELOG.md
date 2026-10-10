@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.6.1] — 2026-10-10
+
+Dress-rehearsal fixes (#83): the first client delivery on the published library exposed five defects, fixed here. Library: design check and release gate; generator: client CI workflow, delivery runtime alias, first install.
+
 ### Added
 
 - Client CI for GitHub Actions (#168): generated client repos on GitHub Actions get `.github/workflows/keystone.yml` with the shared gates (install with the built-in token once the package grants the repo read access, or a `KEYSTONE_PACKAGES_TOKEN` secret; lint, typecheck, design check reported on every run and strict on main, tests by run policy, release gate on main) and least-privilege permissions. Found in the Acme dress rehearsal (#83): GitHub clients previously got no pipeline.
