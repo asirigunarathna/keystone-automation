@@ -35,6 +35,8 @@ For anyone joining the {{CLIENT}} test team. Work through it in order; each step
 
 ## Upgrades
 
+The library runs with your licence, `keystone.licence`, issued by Keystone and committed in this repository; `npx keystone licence` shows its client, state and expiry. Every run warns 30 days before it expires; ask your Keystone contact to renew.
+
 Keystone ships as `@keystone/runtime`. Raise it in `package.json` when a new version is released, run `npm run verify`, and read the library changelog for anything to adopt.
 
 Words you will meet are in [GLOSSARY.md](GLOSSARY.md).

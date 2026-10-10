@@ -2,11 +2,22 @@
  * Builds the Keystone library (#33, ADR 0015): src → dist/runtime as compiled JavaScript with type
  * declarations, internal path aliases rewritten, and a package manifest for @keystone/runtime.
  * `--pack` also writes the tarball (dist/keystone-runtime-<version>.tgz) for local installs.
+ * The build is locked (ADR 0016): scripts minified with names kept, no source maps, and
+ * build-info.json carrying the licence public keys, so runs need a valid client licence.
+ * `--test-public-key <pem>` adds a throwaway key (kid "test") for CI checks; never used to publish.
  *
- *   npm run build:runtime [-- --pack]
+ *   npm run build:runtime [-- --pack] [-- --test-public-key <pem>]
  */
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -75,6 +86,32 @@ copyFileSync(path.join(root, 'scripts/lib/project.mjs'), path.join(out, 'cli/lib
 mkdirSync(path.join(out, 'lint'), { recursive: true });
 copyFileSync(path.join(root, 'templates/lint/client.mjs'), path.join(out, 'lint/client.mjs'));
 copyFileSync(path.join(root, 'templates/cli/keystone.mjs'), path.join(out, 'cli/keystone.mjs'));
+// Locked build (ADR 0016): minify every shipped script, keep names for supportable stack traces,
+// ship no source maps.
+const { transformSync } = await import('esbuild');
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)],
+  );
+for (const file of walk(out)) {
+  if (file.endsWith('.map')) rmSync(file);
+  else if (/\.(m?js)$/.test(file)) {
+    const { code } = transformSync(readFileSync(file, 'utf8'), {
+      loader: 'js',
+      minify: true,
+      keepNames: true,
+    });
+    writeFileSync(file, code);
+  }
+}
+const publicKeys = JSON.parse(readFileSync(path.join(root, 'licence/public-keys.json'), 'utf8'));
+const testKey = process.argv.includes('--test-public-key')
+  ? { test: readFileSync(process.argv[process.argv.indexOf('--test-public-key') + 1], 'utf8') }
+  : {};
+writeFileSync(
+  path.join(out, 'build-info.json'),
+  `${JSON.stringify({ locked: true, version: pkg.version, publicKeys: { ...publicKeys, ...testKey } }, null, 2)}\n`,
+);
 writeFileSync(
   path.join(out, 'LICENSE'),
   readFileSync(path.join(root, 'templates/LICENSE-keystone.txt'), 'utf8'),
