@@ -81,7 +81,13 @@
           "status": "built",
           "card": "#117"
         },
-        { "adapter": "qase", "tool": "Qase", "licence": "free-tier", "status": "built", "card": "#117" },
+        {
+          "adapter": "qase",
+          "tool": "Qase",
+          "licence": "free-tier",
+          "status": "built",
+          "card": "#117"
+        },
         {
           "adapter": "xray",
           "tool": "Jira Xray",
@@ -116,7 +122,13 @@
           "status": "built",
           "card": "#461"
         },
-        { "adapter": "ntfy", "tool": "ntfy", "licence": "open-source", "status": "built", "card": "#461" },
+        {
+          "adapter": "ntfy",
+          "tool": "ntfy",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#461"
+        },
         {
           "adapter": "webhook",
           "tool": "Any HTTP endpoint (n8n, Node-RED)",
@@ -124,7 +136,13 @@
           "status": "built",
           "card": "#461"
         },
-        { "adapter": "slack", "tool": "Slack", "licence": "free-tier", "status": "built", "card": "#30" },
+        {
+          "adapter": "slack",
+          "tool": "Slack",
+          "licence": "free-tier",
+          "status": "built",
+          "card": "#30"
+        },
         {
           "adapter": "teams",
           "tool": "Microsoft Teams",
@@ -291,28 +309,24 @@
           "adapter": "postgres",
           "tool": "PostgreSQL",
           "licence": "open-source",
-          "status": "planned",
+          "status": "built",
           "card": "#118"
         },
         {
           "adapter": "mysql",
           "tool": "MySQL and MariaDB",
           "licence": "open-source",
-          "status": "planned",
+          "status": "built",
           "card": "#118"
         },
         {
           "adapter": "mongodb",
           "tool": "MongoDB and FerretDB",
           "licence": "open-source",
-          "status": "planned",
+          "status": "built",
           "card": "#118"
         }
-      ],
-      "pending": {
-        "card": "#118",
-        "reason": "Data-source port and drivers are the next card; built open source first."
-      }
+      ]
     },
     {
       "key": "ai-authoring",
@@ -324,9 +338,17 @@
           "status": "planned",
           "card": "#46"
         },
-        { "tool": "Claude Code, Codex, Copilot", "licence": "commercial", "status": "planned", "card": "#46" }
+        {
+          "tool": "Claude Code, Codex, Copilot",
+          "licence": "commercial",
+          "status": "planned",
+          "card": "#46"
+        }
       ],
-      "pending": { "card": "#46", "reason": "Agent setup for client repositories follows the data sources." }
+      "pending": {
+        "card": "#46",
+        "reason": "Agent setup for client repositories follows the data sources."
+      }
     }
   ]
 }

@@ -133,6 +133,7 @@ The framework exposes itself to agents, never the reverse; the core holds no mod
 | test-management/kiwi-tcms, testlink (open source), qase (free plan), xray, testrail, azure-test-plans                                          | reporter     | experimental (#117)            |
 | mailboxes/mailpit, mailosaur                                                                                                                   | mailbox      | experimental (#260)            |
 | secrets/hashicorp-vault (OpenBao), infisical, macos-keychain, bitwarden, onepassword, aws-secrets-manager, azure-key-vault, gcp-secret-manager | secrets      | experimental (#32, #461)       |
+| data-sources/postgres, mysql, mongodb                                                                                                          | data-source  | experimental (#118)            |
 | notifiers/mattermost, ntfy, webhook                                                                                                            | notifier     | experimental (#461)            |
 | ci/gitea-actions (Gitea, Forgejo)                                                                                                              | ci           | experimental (#461)            |
 | ci/azure-devops, gitlab                                                                                                                        | ci           | planned                        |

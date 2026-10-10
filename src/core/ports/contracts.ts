@@ -128,6 +128,28 @@ export interface Mailbox {
   clear(to: string): Promise<void>;
 }
 
+/** One row or document a data source returns. */
+export type DataRow = Record<string, unknown>;
+
+/** An open connection to one data store, for checking what the system stored (#118). */
+export interface DataSession {
+  /** SQL stores: one parameterised statement; read-only unless the adapter allows writes. */
+  query?(statement: string, params?: unknown[]): Promise<DataRow[]>;
+  /** Document stores: matching documents of a collection, bounded. */
+  find?(
+    collection: string,
+    filter: Record<string, unknown>,
+    options?: { limit?: number },
+  ): Promise<DataRow[]>;
+  close(): Promise<void>;
+}
+
+/** Databases a test may check, by source name (options.sources of the adapter). */
+export interface DataSourceProvider {
+  readonly sources: readonly string[];
+  open(source: string): Promise<DataSession>;
+}
+
 export interface PortMap {
   reporter: Reporter;
   notifier: Notifier;
@@ -137,6 +159,7 @@ export interface PortMap {
   agent: AgentToolset;
   'device-cloud': DeviceCloud;
   mailbox: Mailbox;
+  'data-source': DataSourceProvider;
 }
 export type PortKind = keyof PortMap;
 export const PORT_KINDS = [
@@ -148,6 +171,7 @@ export const PORT_KINDS = [
   'agent',
   'device-cloud',
   'mailbox',
+  'data-source',
 ] as const satisfies readonly PortKind[];
 
 /** What an adapter receives when it is created for a run. */
