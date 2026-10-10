@@ -1,0 +1,10 @@
+{
+  "key": "responsive-lens",
+  "name": "Responsive lens",
+  "capability": "responsive",
+  "levels": ["UI lens"],
+  "types": ["responsive"],
+  "rules": [],
+  "scaffolds": [],
+  "needsFacts": []
+}

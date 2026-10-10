@@ -17,7 +17,12 @@
           "ref": "engagement assessment (#76)"
         }
       ],
-      "sources": ["ISTQB Foundation 5.2"]
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — risk and testing",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing",
+        "ISO/IEC/IEEE 29119-2"
+      ],
+      "measures": ["risk-coverage"]
     },
     {
       "id": "STR-002",
@@ -31,7 +36,11 @@
           "ref": "TEST-STRATEGY.md generated (#295)"
         }
       ],
-      "sources": ["ISO/IEC/IEEE 29119-3"]
+      "sources": [
+        "ISO/IEC/IEEE 29119-3",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test strategies and plans",
+        "IEEE 730"
+      ]
     },
     {
       "id": "STR-003",
@@ -66,7 +75,8 @@
           "kind": "gate",
           "ref": "pr-card check"
         }
-      ]
+      ],
+      "sources": ["Agile Manifesto", "Scrum Guide"]
     },
     {
       "id": "STR-005",
@@ -87,7 +97,241 @@
       "appliesWhen": {
         "any": ["frequent-releases", "performance-critical"]
       },
-      "sources": ["DORA"]
+      "sources": ["DORA", "Shift-left testing", "Continuous Delivery (Humble, Farley)"],
+      "measures": ["slo-attainment", "mean-time-to-detect"]
+    },
+    {
+      "id": "STR-006",
+      "level": "must",
+      "title": "Testing principles frame every plan",
+      "statement": "Plans assume the seven testing principles: testing shows the presence of defects, not their absence; exhaustive testing is impossible; test early; defects cluster; repeated tests lose their power; testing depends on context; a defect-free system can still fail its users.",
+      "rationale": "The principles explain why scope is risk-based, why suites are refreshed and why acceptance needs users; plans that ignore them overpromise.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md approach"
+        },
+        {
+          "kind": "review",
+          "ref": "strategy review"
+        }
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles"]
+    },
+    {
+      "id": "STR-007",
+      "level": "must",
+      "title": "Product risks are scored, owned and re-assessed",
+      "statement": "Each product risk has a likelihood and an impact score, an owner and a mitigation (test level, technique and depth); the register is re-assessed every release and whenever defects cluster.",
+      "rationale": "A scored, living register turns \"risk drives scope\" into a priority order and a test depth per area.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "risk matrix in TEST-STRATEGY.md (#295)"
+        },
+        {
+          "kind": "review",
+          "ref": "release readiness review"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        },
+        {
+          "kind": "check",
+          "ref": "test design check: @risk traced to cases (#383)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — risk and testing",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — risk-based testing",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing"
+      ],
+      "measures": ["defect-density"]
+    },
+    {
+      "id": "STR-008",
+      "level": "must",
+      "title": "Entry and exit criteria per level",
+      "statement": "Each test level and release states measurable entry criteria (build, environment and data ready) and exit criteria (risk and requirement coverage, open defects by severity, pass rate); starting and stopping are decided against them.",
+      "rationale": "Without criteria, when to start and stop testing is negotiated under deadline pressure instead of decided.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md quality goals"
+        },
+        {
+          "kind": "gate",
+          "ref": "release quality gate (#276)"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test planning and estimation",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test planning",
+        "ISO/IEC/IEEE 29119-2"
+      ],
+      "measures": ["open-defects-by-severity", "test-execution-progress", "defect-find-fix-trend"]
+    },
+    {
+      "id": "STR-009",
+      "level": "should",
+      "title": "The strategy blends named approaches",
+      "statement": "The strategy names its mix of approaches (analytical by risk or requirements, model-based, methodical with checklists, process-compliant, reactive and exploratory, consultative, regression-averse) and why each fits the context.",
+      "rationale": "No single approach suits a whole system; naming the mix makes the trade-offs reviewable.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md approach"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        }
+      ],
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test strategies"]
+    },
+    {
+      "id": "STR-010",
+      "level": "should",
+      "title": "Test independence matches risk",
+      "statement": "Independence scales with risk and integrity level: in agile teams through pairing, peer review and tester-designed acceptance tests; a separate test team for high risk; independent verification and validation (IEEE 1012) where the integrity level or a regulator requires it.",
+      "rationale": "Authors share their own blind spots; independence finds different defects but costs coordination, so it is applied where it pays.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "case review and PR review"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — independence of testing",
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test organisation",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test team organisation",
+        "IEEE 1012"
+      ]
+    },
+    {
+      "id": "STR-011",
+      "level": "should",
+      "title": "The test process improves from measurement",
+      "statement": "The test process is assessed periodically, against a reference model (TMMi, TPI NEXT, CMMI) or analytically from KPIs and retrospectives, and each improvement is planned, piloted and verified.",
+      "rationale": "Improvement driven by evidence sticks; ad hoc change repeats old problems.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "engagement assessment (#76)"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/work-policy.md"
+        }
+      ],
+      "sources": [
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test process improvement",
+        "CMMI",
+        "DORA, Accelerate State of DevOps"
+      ]
+    },
+    {
+      "id": "STR-012",
+      "level": "must",
+      "title": "A QA plan covers product and process assurance",
+      "statement": "Each engagement has a QA plan stating product assurance (what is verified and validated, against which criteria) and process assurance (how conformance to the agreed process is checked), with nonconformances tracked to closure.",
+      "rationale": "Testing the product without checking the process lets the same defects return; a plan makes both auditable.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "TEST-STRATEGY.md (#295)"
+        },
+        {
+          "kind": "check",
+          "ref": "rule audit report (#392)"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        }
+      ],
+      "sources": ["IEEE 730", "ISO/IEC/IEEE 29119-2", "CMMI — process and product quality assurance"]
+    },
+    {
+      "id": "STR-013",
+      "level": "must",
+      "title": "Conformance is audited from evidence",
+      "statement": "Every applicable must rule shows evidence for each release: the output of its automated enforcement, or a recorded review for rules still enforced by people. Missing evidence is a nonconformance with an owner and a due date.",
+      "rationale": "Conformance that is asserted rather than evidenced does not survive an audit or a regulator.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "rule audit report (#392)"
+        },
+        {
+          "kind": "gate",
+          "ref": "release quality gate (#276)"
+        }
+      ],
+      "sources": ["IEEE 730", "CMMI — process and product quality assurance", "ISO 19011"]
+    },
+    {
+      "id": "STR-014",
+      "level": "must",
+      "title": "Integrity level sets verification rigour",
+      "statement": "The system integrity level (IEEE 1012) or safety class (IEC 62304 class A–C, ISO 26262 ASIL A–D, DO-178C level A–E) is recorded per component and sets the required activities, structural coverage, independence and documentation.",
+      "rationale": "Rigour proportional to consequence is what safety standards certify; under- or over-testing both fail.",
+      "appliesWhen": {
+        "any": ["safety-critical", "medical-device"]
+      },
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "strategy review"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        }
+      ],
+      "sources": ["IEEE 1012", "IEC 62304", "ISO 26262", "DO-178C"]
+    },
+    {
+      "id": "STR-015",
+      "level": "should",
+      "title": "QA maps onto the lifecycle in use",
+      "statement": "Verification, validation, configuration management and quality assurance responsibilities are mapped onto the client's lifecycle (plan-driven, Scrum, SAFe or continuous delivery), so every process step has its quality activity and owner.",
+      "rationale": "The same QA practice applies in every lifecycle; only where and by whom it happens changes.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md lifecycle"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        }
+      ],
+      "sources": ["ISO/IEC/IEEE 12207", "ISO/IEC/IEEE 29119-2"]
+    },
+    {
+      "id": "STR-016",
+      "level": "must",
+      "title": "Quality is owned by the whole team",
+      "statement": "Testers work inside delivery teams; developers own unit and integration tests; a story is done only when its tests are automated, traced to it and passing in the pipeline; quality specialists own the strategy, risk analysis and test design, and coach the team.",
+      "rationale": "Quality added after development is slow and expensive; embedded, shared ownership is what makes continuous testing work.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "traceability matrix (#104)"
+        },
+        {
+          "kind": "gate",
+          "ref": "pr-card check and pre-push gate"
+        }
+      ],
+      "sources": ["Agile Manifesto", "Scrum Guide", "SAFe — built-in quality"],
+      "measures": ["requirement-coverage"]
     }
   ]
 }

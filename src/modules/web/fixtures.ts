@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { test as base, type Page, type TestInfo } from '@playwright/test';
-import { attachMetric, enabledLenses, FrameworkError, loadConfig, useModule } from '@core';
+import { attachMetric, enabledLenses, FrameworkError, isMonitorRun, loadConfig, useModule } from '@core';
 import type { BasePage } from './base-page';
 import { webModule } from './module';
 import { networkControl, type NetworkControl } from './network';
@@ -48,6 +48,13 @@ export const test = base.extend<WebFixtures>({
     const config = loadConfig();
     const lenses = enabledLenses(config);
     const red: string[] = [];
+    // Monitor runs (#286) are read-only: the page may read, never write.
+    if (isMonitorRun())
+      await page.route('**/*', (route) =>
+        ['GET', 'HEAD', 'OPTIONS'].includes(route.request().method())
+          ? route.fallback()
+          : route.abort('blockedbyclient'),
+      );
     await use(async (PageObject) => {
       const pageObject = new PageObject(page);
       const started = performance.now();

@@ -20,7 +20,11 @@
       "appliesWhen": {
         "any": ["performance-critical", "ui"]
       },
-      "sources": ["Google Web Vitals"]
+      "sources": [
+        "Google Web Vitals",
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — performance efficiency"
+      ],
+      "measures": ["perf-budget-compliance"]
     },
     {
       "id": "NFR-002",
@@ -37,7 +41,8 @@
       "appliesWhen": {
         "any": ["accessibility-required", "ui"]
       },
-      "sources": ["WCAG 2.2 AA"]
+      "sources": ["WCAG 2.2 AA", "Advanced Software Testing Vol. 1, Test Analyst (Black) — accessibility"],
+      "measures": ["a11y-violations"]
     },
     {
       "id": "NFR-003",
@@ -54,7 +59,11 @@
       "appliesWhen": {
         "any": ["api", "ui"]
       },
-      "sources": ["OWASP Top 10"]
+      "sources": [
+        "OWASP Top 10",
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — security"
+      ],
+      "measures": ["security-findings"]
     },
     {
       "id": "NFR-004",
@@ -84,7 +93,10 @@
       "appliesWhen": {
         "any": ["microservices", "performance-critical"]
       },
-      "sources": ["Release It! (Nygard)"]
+      "sources": [
+        "Release It! (Nygard)",
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — reliability"
+      ]
     },
     {
       "id": "NFR-006",
@@ -99,9 +111,117 @@
         }
       ],
       "appliesWhen": {
-        "any": ["regulated", "personal-data"]
+        "any": ["regulated", "personal-data", "health-data", "payments"]
       },
-      "sources": ["GDPR"]
+      "sources": ["GDPR", "HIPAA Security Rule", "PCI DSS v4.0", "GDPR Art. 25 and 32"]
+    },
+    {
+      "id": "NFR-007",
+      "level": "must",
+      "title": "Every quality characteristic is decided",
+      "statement": "Each ISO/IEC 25010:2023 characteristic (functional suitability, performance efficiency, compatibility, interaction capability, reliability, security, maintainability, flexibility, safety) is recorded as in scope with tests and targets, or out of scope with a reason.",
+      "rationale": "An untested characteristic should be a decision, not an omission.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "TEST-STRATEGY.md (#295)"
+        },
+        {
+          "kind": "review",
+          "ref": "strategy review"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        }
+      ],
+      "sources": [
+        "ISO/IEC 25010",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — quality characteristics",
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — quality characteristics",
+        "ISO/IEC 25010:2023"
+      ]
+    },
+    {
+      "id": "NFR-008",
+      "level": "must",
+      "title": "Load models follow operational profiles",
+      "statement": "Load, stress, scalability and endurance tests use workloads derived from production usage (transaction mix, volumes, peaks and growth), and each test type has its own pass criteria.",
+      "rationale": "Unrealistic load proves nothing about behaviour in production.",
+      "appliesWhen": {
+        "any": ["performance-critical"]
+      },
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "perf module (#24)"
+        }
+      ],
+      "sources": [
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — performance efficiency"
+      ],
+      "measures": ["perf-budget-compliance"]
+    },
+    {
+      "id": "NFR-009",
+      "level": "should",
+      "title": "Recovery is rehearsed",
+      "statement": "Backup and restore, failover and disaster recovery are tested against recovery time and recovery point objectives, with fault injection where the architecture allows it.",
+      "rationale": "Recoverability is only known once it has been exercised.",
+      "appliesWhen": {
+        "any": ["regulated", "microservices", "performance-critical"]
+      },
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "resilience testing (#115)"
+        }
+      ],
+      "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — reliability"],
+      "measures": ["failed-deployment-recovery-time"]
+    },
+    {
+      "id": "NFR-010",
+      "level": "should",
+      "title": "Supported platforms are declared and sampled",
+      "statement": "Supported browsers, devices, operating systems and versions are declared, and the test matrix samples them by usage share and risk; installation and upgrade paths are tested where software is installed.",
+      "rationale": "Compatibility and portability defects only appear on the platforms actually tested.",
+      "appliesWhen": {
+        "any": ["ui", "mobile"]
+      },
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md platforms"
+        },
+        {
+          "kind": "check",
+          "ref": "runner projects per platform"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        }
+      ],
+      "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability"],
+      "measures": ["platform-coverage"]
+    },
+    {
+      "id": "NFR-011",
+      "level": "should",
+      "title": "Usability is evaluated with heuristics and users",
+      "statement": "Key journeys get a heuristic or checklist-based usability review, and high-impact journeys are tried by representative users; findings are logged as defects.",
+      "rationale": "Automation checks behaviour, not whether people can use it.",
+      "appliesWhen": {
+        "any": ["ui", "mobile"]
+      },
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "usability review"
+        }
+      ],
+      "sources": ["Advanced Software Testing Vol. 1, Test Analyst (Black) — usability"]
     }
   ]
 }

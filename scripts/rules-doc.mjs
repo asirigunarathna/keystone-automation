@@ -63,12 +63,17 @@ const when = (w) =>
         .filter(Boolean)
         .join('; ');
 const all = Object.values(files).flat();
+// Automated enforcement runs in Keystone; doc and review rely on people (#380).
+const AUTOMATED = new Set(['lint', 'gate', 'check', 'scaffold']);
+const manual = all.filter((r) => !r.enforcement.some((e) => AUTOMATED.has(e.kind)));
 const lines = [
   '# QA/QE rule base',
   '',
   `Generated from \`rules/*.json\` by \`npm run rules:doc\`; edit the JSON, not this file. ${all.length} rules in ${Object.keys(files).length} areas — must ${all.filter((r) => r.level === 'must').length}, should ${all.filter((r) => r.level === 'should').length}, may ${all.filter((r) => r.level === 'may').length}.`,
   '',
   "Each rule states when it applies (profile facts) and how Keystone enforces it. The framework generator selects the applicable rules for a client and writes them into that client's test strategy.",
+  '',
+  `**Automated:** ${all.length - manual.length} of ${all.length} rules are enforced by lint, gate, check or scaffold; ${manual.length} still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).`,
 ];
 for (const area of ORDER.filter((a) => files[a])) {
   lines.push('', `## ${area} · ${NAMES[area]}`, '');
@@ -82,10 +87,22 @@ for (const area of ORDER.filter((a) => files[a])) {
       `- **Applies:** ${when(r.appliesWhen)}`,
     );
     lines.push(`- **Enforced by:** ${r.enforcement.map((e) => `${e.kind} — ${e.ref}`).join('; ')}`);
+    if (r.measures?.length)
+      lines.push(`- **Measured by:** ${r.measures.map((k) => `[${k}](kpis.md#${k})`).join(', ')}`);
     if (r.sources?.length) lines.push(`- **Sources:** ${r.sources.join('; ')}`);
     lines.push('');
   }
 }
+lines.push(
+  '',
+  '## Automation backlog',
+  '',
+  'Rules enforced only by doc or review. Each needs a deterministic check; `must` rules first.',
+  '',
+  ...manual
+    .sort((a, b) => (a.level === b.level ? a.id.localeCompare(b.id) : a.level === 'must' ? -1 : 1))
+    .map((r) => `- ${r.id} — ${r.title} (${r.level})`),
+);
 const text = `${lines
   .join('\n')
   .replace(/\n{3,}/g, '\n\n')

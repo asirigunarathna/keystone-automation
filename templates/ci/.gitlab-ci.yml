@@ -1,0 +1,17 @@
+# Keystone shared gates for GitLab CI (heavy and repeated runs stay local: docs/execution.md).
+image: mcr.microsoft.com/playwright:v1.63.0-noble
+variables:
+  CLIENT: '{{CLIENT}}'
+  npm_config_cache: '$CI_PROJECT_DIR/.npm'
+cache:
+  key: { files: [package-lock.json] }
+  paths: [.npm/]
+pr-checks:
+  rules: [{ if: $CI_PIPELINE_SOURCE == "merge_request_event" }]
+  script: [npm ci, RUN_TRIGGER=pr npm test]
+  artifacts:
+    { when: always, expire_in: 7 days, paths: [reports/summary.md, reports/summary.json, reports/issues/] }
+stage-gate:
+  rules: [{ if: $CI_COMMIT_BRANCH =~ /-stage$|^stage$/ }]
+  script: [npm ci, RUN_TRIGGER=stage npm test]
+  artifacts: { when: always, expire_in: 14 days, paths: [reports/] }

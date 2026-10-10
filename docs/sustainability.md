@@ -20,7 +20,7 @@ Keystone treats waste as a defect: compute, storage, network and AI tokens spent
 | Flaky noise                                                                     | `@quarantine` excluded from gates, fixed or deleted within two weeks                                                                                                                            | `sustainability.skipQuarantined`                |
 | Dependency churn                                                                | Monthly grouped Dependabot updates                                                                                                                                                              | `.github/dependabot.yml`                        |
 | Browser downloads                                                               | Chromium only by default; cache Playwright browsers in CI                                                                                                                                       | `BROWSERS`, CI                                  |
-| Shipping unused capability                                                      | Client exports contain only the modules in `keystone.json`                                                                                                                                      | `scripts/export-client.mjs`                     |
+| Shipping unused capability                                                      | Client frameworks load only the modules their configuration and `keystone.json` select                                                                                                          | `src/runner/config.ts`, `keystone.json`         |
 | GitHub API quota (5,000 GraphQL points per hour, shared with the owner's tools) | Board-sync events touch only the cards they name; the roadmap readme is rebuilt every six hours, drift repair daily; agents poll CI over REST at 30 s or slower, never `gh pr checks` in a loop | `.github/workflows/board-sync.yml`, `AGENTS.md` |
 
 ## Configuring per client
@@ -44,3 +44,7 @@ Any agent wired into a client's ecosystem (MCP server, CI bot, chat assistant) m
 2. Fetch a trace, screenshot or log only for a specific failure, and only on request.
 3. Be read-only by default; runs against shared or production environments need explicit client config.
 4. Never loop: one triage pass per failure per run.
+
+## Usage budgets
+
+Set `sustainability.budgets` per client (`runMinutes`, `apiCallsPerRun`, `ciMinutesPerMonth`). Every `summary.md` ends with `Usage: run 2 min of 10 min (20%) · API calls 34 of 500 (7%) · CI this month 37 min of 2000 min (2%)`; at 80% it warns, at 100% it points to the local container target. CI minutes are summed from `reports/history.jsonl`, which CI carries between runs.

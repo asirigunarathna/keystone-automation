@@ -7,7 +7,7 @@ import { newOwner } from '../../data/owner.factory';
 test.describe('Owners API', () => {
   test(
     'lists owners that honour the contract',
-    { tag: ['@smoke', '@domain:owners', '@layer:L3', '@op:listOwners'] },
+    { tag: ['@smoke', '@domain:owners', '@layer:L3', '@op:listOwners', '@technique:contract'] },
     async ({ api }) => {
       const res = await ownersApi(api).listOwners();
       expect(res.body.length).toBeGreaterThan(0);
@@ -25,6 +25,8 @@ test.describe('Owners API', () => {
         '@op:addOwner',
         '@op:getOwner',
         '@op:deleteOwner',
+        '@technique:state-transition',
+        '@risk:owner-records',
       ],
     },
     async ({ api }) => {
@@ -42,7 +44,17 @@ test.describe('Owners API', () => {
 
   test(
     'updates an owner’s telephone',
-    { tag: ['@regression', '@domain:owners', '@layer:L3', '@op:addOwner', '@op:updateOwner'] },
+    {
+      tag: [
+        '@regression',
+        '@domain:owners',
+        '@layer:L3',
+        '@op:addOwner',
+        '@op:updateOwner',
+        '@technique:equivalence-partitioning',
+        '@risk:owner-records',
+      ],
+    },
     async ({ api, cleanup }) => {
       const owners = ownersApi(api);
       const draft = newOwner();
@@ -61,7 +73,16 @@ test.describe('Owners API', () => {
 
   test(
     'rejects an owner without required fields',
-    { tag: ['@regression', '@domain:owners', '@layer:L3', '@op:addOwner'] },
+    {
+      tag: [
+        '@regression',
+        '@domain:owners',
+        '@layer:L3',
+        '@op:addOwner',
+        '@technique:equivalence-partitioning',
+        '@risk:owner-records',
+      ],
+    },
     async ({ api }) => {
       const res = await ownersApi(api).addOwner({
         body: { firstName: '', lastName: 'X' },
@@ -71,4 +92,30 @@ test.describe('Owners API', () => {
       expect(JSON.stringify(res.body)).toContain('telephone');
     },
   );
+
+  // Error guessing (DES-009, DES-010): telephone numbers as people actually type them, which the
+  // spec forbids (digits only). Fictional numbers (DAT-001).
+  for (const telephone of ['+44 20 7946 0000', '020-7946-0000', '0207946O000']) {
+    test(
+      `rejects a telephone typed as "${telephone}"`,
+      {
+        tag: [
+          '@regression',
+          '@domain:owners',
+          '@layer:L3',
+          '@op:addOwner',
+          '@technique:error-guessing',
+          '@risk:owner-records',
+        ],
+      },
+      async ({ api }) => {
+        const res = await ownersApi(api).addOwner({
+          body: { ...newOwner(), telephone },
+          expectStatus: 400,
+          schema: undefined,
+        });
+        expect(JSON.stringify(res.body)).toContain('telephone');
+      },
+    );
+  }
 });

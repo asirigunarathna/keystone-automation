@@ -6,7 +6,9 @@ const SEARCH = '**/rest/products/search?q=*';
 test.describe('Search products with controlled network (#112)', () => {
   test(
     'shows what the search service returns',
-    { tag: ['@regression', '@domain:shopping', '@req:SHOP-2'] },
+    {
+      tag: ['@regression', '@domain:shopping', '@req:SHOP-2', '@technique:contract', '@risk:search-results'],
+    },
     async ({ openPage, network }) => {
       await network.mock(SEARCH, {
         json: {
@@ -30,7 +32,15 @@ test.describe('Search products with controlled network (#112)', () => {
 
   test(
     'replays recorded search traffic',
-    { tag: ['@regression', '@domain:shopping', '@req:SHOP-1'] },
+    {
+      tag: [
+        '@regression',
+        '@domain:shopping',
+        '@req:SHOP-1',
+        '@technique:equivalence-partitioning',
+        '@risk:search-results',
+      ],
+    },
     async ({ openPage, network }) => {
       // Recorded from the proving ground with KEYSTONE_HAR_UPDATE=1; replays without the search service.
       await network.har('search-apple', { url: SEARCH });

@@ -1,0 +1,50 @@
+archgram: 1
+title: Keystone delivery model
+description: >-
+  A board card names a feat branch; the local pre-push gate runs before the pull request into dev,
+  which needs a card reference. A full pre-stage run on the owner's machine precedes the promotion to
+  stage, where the proving ground and the release gate decide; a GO or CONDITIONAL verdict promotes to
+  main as a tagged Keystone release, a NO-GO blocks it. Each client receives a versioned release
+  candidate: a generated scaffold with test packs on the Keystone library (ADR 0015).
+direction: down
+nodes:
+  - { id: card, kind: file, label: Board card, note: 'status follows git (board-sync)', tech: github }
+  - { id: prepush, kind: check, label: Pre-push gate, note: 'lint, types, affected tests', frame: laptop }
+  - { id: dev, kind: storage, label: dev, note: PR checks + card reference, frame: ip }
+  - { id: prestage, kind: check, label: Pre-stage run, note: full regression on OrbStack, frame: laptop }
+  - { id: stage, kind: storage, label: stage, note: release candidate, frame: ip }
+  - { id: gate, kind: check, label: Proving ground + release gate, note: GO / CONDITIONAL / NO-GO, frame: ip }
+  - { id: main, kind: storage, label: main, note: tagged Keystone release, frame: ip }
+  - {
+      id: clientpath,
+      kind: file,
+      label: Client delivery record,
+      note: 'deliveries/<client>/, tag delivery/<client>/vX.Y.Z',
+      frame: ip,
+    }
+  - {
+      id: clientrepo,
+      kind: storage,
+      label: Client framework repo,
+      note: 'test packs on @keystone/runtime',
+      variant: external,
+    }
+frames:
+  - { id: laptop, label: "Owner's machine (local-first)" }
+  - { id: ip, label: Keystone IP repo (GitHub) }
+edges:
+  - { from: card, to: prepush, label: 'feat/<card> branch' }
+  - { from: prepush, to: dev, label: 'PR with Closes #card' }
+  - { from: dev, to: card, label: In Review → Done, style: dashed }
+  - { from: dev, to: prestage, label: before promoting }
+  - { from: prestage, to: stage, label: PR dev → stage }
+  - { from: stage, to: gate, label: PR stage → main }
+  - { from: gate, to: main, label: GO or CONDITIONAL }
+  - { from: main, to: clientpath, label: 'ks delivery release' }
+  - { from: clientpath, to: clientrepo, label: 'ks delivery build' }
+flows:
+  - {
+      name: a card reaches a client,
+      steps: [card, prepush, dev, prestage, stage, gate, main, clientpath, clientrepo],
+    }
+  - { name: a NO-GO verdict, steps: [stage, gate], stop: gate }

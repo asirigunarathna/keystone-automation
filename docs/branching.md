@@ -1,5 +1,9 @@
 # Branching and delivery
 
+![A board card names a feat branch; the local pre-push gate precedes the PR into dev; a local pre-stage run precedes promotion to stage, where the proving ground and the release gate decide; GO or CONDITIONAL promotes to main as a tagged Keystone release, NO-GO blocks. Each client receives a versioned release candidate: a generated scaffold with test packs on the Keystone library.](diagrams/delivery.svg)
+
+> **Client track ([ADR 0015](adr/0015-client-delivery.md)).** Client deliveries are versioned release candidates in `deliveries/<client>/`: `npm run ks -- delivery init`, then `delivery release --version x.y.z --notes …` per delivery (local tag `delivery/<client>/vX.Y.Z`), and `delivery build --repo <dir>` to produce the client framework repository on the Keystone library. Do not create `<client>-*` branches here or export Keystone source to a client.
+
 Two tracks share one rule: changes flow **dev → stage → main**, newest to most stable, and only by pull request.
 
 **Default branch: `dev`.** Card PRs target it, so GitHub links each PR to its cards (`Closes #n`) and closes them on merge; `main` is the release branch and carries the tags.
@@ -34,62 +38,28 @@ Rules:
 
 - No direct pushes to `dev`, `stage`, `main`.
 - Promotions (`dev → stage`, `stage → main`) use a merge commit so the branches stay aligned; features are squash-merged.
+- Every promotion carries the release gate verdict (`npm run gate`, #276): NO-GO blocks it; CONDITIONAL needs the release owner to accept each listed risk in the release ticket.
 - `main` is tagged on every merge (`vX.Y.Z`, SemVer of the package; `CORE_API_VERSION` moves independently and only for core changes).
 - IP branches never contain real client folders: only `clients/_template` and `clients/demo` (CI enforces this).
 
-## Client engagements
+## Client engagements (ADR 0015)
 
-```mermaid
-gitGraph
-  commit id: "v0.3.0" tag: "v0.3.0"
-  branch acme-main
-  branch acme-stage
-  branch acme-dev
-  checkout acme-dev
-  commit id: "select modules, config"
-  commit id: "pages, tests"
-  checkout acme-stage
-  merge acme-dev
-  checkout acme-main
-  merge acme-stage id: "export → acme repo"
+Clients never get Keystone source or branches of this repository. Each client gets a **client framework repository** generated from their needs and wants, with Keystone as a versioned library (`@keystone/runtime`), and every delivery is a versioned release candidate recorded here:
+
+```sh
+npm run ks -- delivery init --client acme --profile acme-profile.json          # once per client
+npm run ks -- delivery release --client acme --version 1.0.0 --notes "…"       # per delivery: record + local tag delivery/acme/v1.0.0
+npm run ks -- delivery build --client acme --version 1.0.0 --repo ../acme-test-automation
 ```
 
-| Branch            | Created from             | Purpose                                        |
-| ----------------- | ------------------------ | ---------------------------------------------- |
-| `<client>-main`   | an IP `main` release tag | what has been delivered to the client          |
-| `<client>-stage`  | `<client>-main`          | client release candidate                       |
-| `<client>-dev`    | `<client>-main`          | client integration; feature branches land here |
-| `<client>/feat-*` | `<client>-dev`           | one change each                                |
+| Where                                | What lives there                                                                                                              |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Keystone repo `deliveries/<client>/` | profile, rule overrides, `delivery.json` (versions, packs, decision digests), `CHANGELOG.md`; tags `delivery/<client>/vX.Y.Z` |
+| Client framework repo                | the client's workspace, tests and pipeline; `@keystone/runtime` in `package.json`                                             |
 
-Start an engagement:
-
-```bash
-git switch main && git pull
-git switch -c acme-main && git push -u origin acme-main
-git switch -c acme-stage && git push -u origin acme-stage
-git switch -c acme-dev && git push -u origin acme-dev
-npm run new:client -- acme        # edit clients/acme/keystone.json to select modules
-```
-
-Flow: `<client>/feat-*` → `<client>-dev` → `<client>-stage` → `<client>-main`.
-
-Upgrading a client to a new IP release: merge the IP `main` tag into `<client>-dev`, then promote as usual.
-
-Improvements found during client work that belong in the IP are re-done on a `feat/*` branch from IP `dev`. Client branches are **never** merged into IP `dev`, `stage` or `main`.
-
-## Delivering into the client's repository
-
-The client's own repository (in their organisation) receives an **export**, not a git merge. A merge would carry the full IP history, every module and every other commit; the export carries only core, the modules and adapters selected in `clients/<client>/keystone.json`, and that client's folder.
-
-```bash
-git switch acme-main
-npm run client:export -- acme ../acme-test-automation              # first delivery
-npm run client:export -- acme ../acme-test-automation --framework-only   # later IP upgrades
-```
-
-Then, in the client repository: `npm ci && npm run verify`, commit, and push under your own identity. `keystone.lock.json` records the Keystone version, core API version, source commit and selected modules for traceability.
-
-The client repository uses the same `dev → stage → main` flow. Their team and their AI agents build test suites in `clients/<client>`; `src/` and `tests/core` are framework-owned and only change through `--framework-only` refreshes.
+- Upgrades: raise the `@keystone/runtime` version in the client repo; record the delivery with `delivery release`. Client-written tests are never regenerated or overwritten.
+- In the client repo, testers use `npx keystone <tool>` (gate, trends, flaky, failures, import, matrix, ui, record, sut, mcp).
+- `clients/` in this repository holds Keystone's own demo and proving ground only; CI rejects any other client folder on IP branches.
 
 ## Repository settings (set once on GitHub)
 

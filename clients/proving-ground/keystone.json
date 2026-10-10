@@ -1,4 +1,4 @@
 {
   "modules": ["api", "api-layers", "auth-session", "data", "perf", "security", "web"],
-  "adapters": ["reporters/json", "ci/github-actions"]
+  "adapters": ["ci/github-actions", "reporters/issue-bundle", "reporters/json"]
 }

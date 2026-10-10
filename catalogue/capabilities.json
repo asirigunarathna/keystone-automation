@@ -196,6 +196,23 @@
       "card": "#45"
     },
     {
+      "key": "mobile-web",
+      "name": "Mobile web (device emulation)",
+      "testTypes": ["smoke", "regression"],
+      "level": "UI lens",
+      "defaultTool": "Playwright device emulation (ADR 0013)",
+      "alternatives": [
+        {
+          "tool": "browserstack",
+          "when": "real-device browsers"
+        }
+      ],
+      "module": "mobile",
+      "status": "built",
+      "card": "#27",
+      "needsFacts": ["ui"]
+    },
+    {
       "key": "mobile",
       "name": "Mobile native and hybrid",
       "testTypes": ["smoke", "regression"],

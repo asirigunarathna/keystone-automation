@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
-import { CLIENTS_DIR, FrameworkError, loadConfig } from '@core';
+import { clientRoot, FrameworkError, loadConfig } from '@core';
 
 /** Set to record (or re-record) HAR files from the real system: KEYSTONE_HAR_UPDATE=1. */
 export const HAR_UPDATE_ENV = 'KEYSTONE_HAR_UPDATE';
@@ -32,7 +32,7 @@ export interface NetworkControl {
 }
 
 export const harPath = (client: string, name: string): string =>
-  path.join(CLIENTS_DIR, client, 'network', `${name}.har`);
+  path.join(clientRoot(client), 'network', `${name}.har`);
 
 const SENSITIVE = /^(cookie|set-cookie|authorization|proxy-authorization|x-api-key|x-auth-token)$/i;
 

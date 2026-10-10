@@ -1,0 +1,10 @@
+{
+  "key": "render-lens",
+  "name": "Render lens",
+  "capability": "render",
+  "levels": ["UI lens"],
+  "types": ["render"],
+  "rules": [],
+  "scaffolds": [],
+  "needsFacts": []
+}

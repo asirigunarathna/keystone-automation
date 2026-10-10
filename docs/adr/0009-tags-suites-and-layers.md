@@ -3,6 +3,7 @@
 - Status: accepted
 - Date: 2026-10-08
 - Amended 2026-10-09: `@op:<operationId>` added (additive) so API tests declare the operations they exercise (#75)
+- Amended 2026-10-09: `@technique:<name>` and `@risk:<id>` added (additive, core 1.12.0) so cases show how they were designed and which product risk they mitigate (#383, rules DES-001, DES-010, STR-007)
 
 ## Context
 
@@ -13,13 +14,15 @@ Clients need smoke, sanity, feature, regression and end-to-end runs, API layers 
 - A test case is written once and **tagged** into every suite it belongs to. Suites are selections, never copies.
 - The taxonomy lives in core (`src/core/tags.ts`, runner-neutral):
 
-| Kind         | Tags                                                          | Rule                                                |
-| ------------ | ------------------------------------------------------------- | --------------------------------------------------- |
-| Suite        | `@smoke`, `@sanity`, `@regression`, `@e2e`, `@feature:<name>` | At least one per client case                        |
-| Control      | `@quarantine`                                                 | Excluded from gates (sustainability)                |
-| Layer        | `@layer:L0` … `@layer:L4`                                     | At most one                                         |
-| Domain       | `@domain:<name>`                                              | At most one; matches `domains/<name>` in the client |
-| Traceability | `@req:<id>`, `@tc:<id>`, `@op:<operationId>`                  | Any number                                          |
+| Kind         | Tags                                                                                            | Rule                                                                                                                                      |
+| ------------ | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Suite        | `@smoke`, `@sanity`, `@regression`, `@e2e`, `@feature:<name>`                                   | At least one per client case                                                                                                              |
+| Control      | `@quarantine`                                                                                   | Excluded from gates (sustainability)                                                                                                      |
+| Layer        | `@layer:L0` … `@layer:L4`                                                                       | At most one                                                                                                                               |
+| Domain       | `@domain:<name>`                                                                                | At most one; matches `domains/<name>` in the client                                                                                       |
+| Traceability | `@req:<id>`, `@tc:<id>`, `@op:<operationId>`                                                    | Any number                                                                                                                                |
+| Design       | `@technique:<name>` (specification, structure or experience family; list in `src/core/tags.ts`) | Required on cases in high-risk domains; a high-risk domain combines a specification- and an experience-based technique (`npm run design`) |
+| Risk         | `@risk:<id>` (an id from the profile plan's risk register)                                      | Any number; every risk scoring 12 or more has a case                                                                                      |
 
 - Names are kebab-case (`feature`, `domain`); ids start with a letter and may use letters, digits, `.`, `_`, `-`.
 - Every client test runs through a guard composed into `@framework` (`src/runner/tag-guard.ts`): a case with an unknown, malformed or missing suite tag fails before its body runs, naming each problem (`TAG_INVALID`). Framework self-tests are not guarded.

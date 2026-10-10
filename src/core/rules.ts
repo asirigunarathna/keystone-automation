@@ -50,6 +50,10 @@ export const PROFILE_FACTS = [
   'events',
   'ai-enabled',
   'frequent-releases',
+  'safety-critical',
+  'medical-device',
+  'payments',
+  'health-data',
 ] as const;
 export type ProfileFact = (typeof PROFILE_FACTS)[number];
 
@@ -65,6 +69,8 @@ export const ruleSchema = z.strictObject({
   appliesWhen: z.strictObject({ any: z.array(fact).optional(), all: z.array(fact).optional() }).optional(),
   enforcement: z.array(z.strictObject({ kind: z.enum(ENFORCEMENT_KINDS), ref: z.string().min(2) })).min(1),
   sources: z.array(z.string()).default([]),
+  /** KPI ids from catalogue/kpis.json that measure whether the rule is working (#390). */
+  measures: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).default([]),
 });
 export type Rule = z.output<typeof ruleSchema> & { area: RuleArea };
 

@@ -15,6 +15,14 @@
         {
           "kind": "review",
           "ref": "architecture review"
+        },
+        {
+          "kind": "lint",
+          "ref": "model SDK imports banned outside src/adapters/ai (#385)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ]
     },
@@ -76,11 +84,39 @@
         {
           "kind": "review",
           "ref": "ADR 0011"
+        },
+        {
+          "kind": "gate",
+          "ref": "verify and CI run every suite with AI off (#385)"
         }
       ],
       "appliesWhen": {
         "any": ["ai-enabled"]
       }
+    },
+    {
+      "id": "AIG-006",
+      "level": "should",
+      "title": "Agents test like people, with a charter",
+      "statement": "AI agents used for exploration or test generation work to a charter and budget, act through the framework actions, leave the same evidence as a person, and send findings through normal triage and review.",
+      "rationale": "Agentic testing is useful only when its output is as traceable and reviewable as a tester’s.",
+      "appliesWhen": {
+        "any": ["ai-enabled"]
+      },
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "supervised AI gateway (#279)"
+        },
+        {
+          "kind": "gate",
+          "ref": "PR review, test-quality guard (#275)"
+        }
+      ],
+      "sources": [
+        "Keystone ADR 0011",
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — experience-based techniques"
+      ]
     }
   ]
 }

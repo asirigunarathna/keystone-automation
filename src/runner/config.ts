@@ -1,0 +1,108 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { defineConfig, type PlaywrightTestConfig, type Project } from '@playwright/test';
+import { clientRoot, loadConfig, PROJECT_ROOT, resolveRunPolicy, SINGLE_CLIENT } from '../core';
+
+type WebModule = typeof import('../modules/web');
+type MobileModule = {
+  mobileProjects: (c: ReturnType<typeof loadConfig>, o: { testDir: string }) => Project[];
+};
+
+/**
+ * Keystone's Playwright configuration, for the Keystone repo and for client frameworks that use
+ * Keystone as a library (ADR 0015): `export default defineKeystoneConfig();`
+ * Projects come from the client's configuration and the modules present; paths resolve from the
+ * project root and from this library, so the same config works in both layouts.
+ */
+export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): PlaywrightTestConfig {
+  const config = loadConfig();
+  // Client specs live under domains/<domain>/tests/{web,api,perf,security}.
+  const clientDir = clientRoot(config.client);
+  const isCI = !!process.env.CI;
+  const browsers = (process.env.BROWSERS ?? 'chromium').split(',');
+  const modulePath = (name: string) => path.join(__dirname, '..', 'modules', name);
+  const hasModule = (name: string): boolean => fs.existsSync(modulePath(name));
+
+  // Framework self-tests exist in the Keystone repo only; they are untagged and always run.
+  const projects: Project[] = [];
+  const selfTests = path.join(PROJECT_ROOT, 'tests');
+  if (!SINGLE_CLIENT && fs.existsSync(selfTests))
+    projects.push({ name: 'framework', testDir: selfTests, grep: /.*/, metadata: { module: 'core' } });
+
+  if (hasModule('web')) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { webProjects } = require(modulePath('web')) as WebModule;
+    projects.push(...webProjects(config, { testDir: clientDir, browsers }));
+    // UI scan (#110): only when asked (npm run ui -- scan), never part of a suite.
+    if (process.env.KEYSTONE_UI_SCAN) {
+      const [scan] = webProjects(config, { testDir: __dirname, testMatch: 'ui-scan.task.*' });
+      if (scan) projects.push({ ...scan, name: 'ui-scan', metadata: { module: 'web' } });
+    }
+  }
+  if (hasModule('mobile') && config.modules.mobile && config.modules.mobile.enabled !== false) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { mobileProjects } = require(modulePath('mobile')) as MobileModule;
+    projects.push(...mobileProjects(config, { testDir: clientDir }));
+  }
+  if (config.api)
+    projects.push({
+      name: 'api',
+      testDir: clientDir,
+      testMatch: '**/tests/api/**/*.spec.ts',
+      metadata: { module: 'api' },
+    });
+  if (hasModule('perf') && config.api)
+    // Load cases run one at a time, so one load test never skews another's numbers (ADR 0012).
+    projects.push({
+      name: 'perf',
+      testDir: clientDir,
+      testMatch: '**/tests/perf/**/*.spec.ts',
+      fullyParallel: false,
+      metadata: { module: 'perf' },
+    });
+  if (hasModule('security') && (config.web || config.api))
+    // Security baselines run one at a time: each spiders the target for a bounded time.
+    projects.push({
+      name: 'security',
+      testDir: clientDir,
+      testMatch: '**/tests/security/**/*.spec.ts',
+      fullyParallel: false,
+      timeout: 10 * 60_000,
+      metadata: { module: 'security' },
+    });
+
+  const lean = config.sustainability;
+  const capture = { off: 'off', 'on-failure': 'retain-on-failure', always: 'on' } as const;
+  const runQuarantined = process.env.RUN_QUARANTINE === 'true';
+  // RUN_TRIGGER selects cases by the run policy (#80); without it, everything runs.
+  const run = process.env.RUN_TRIGGER
+    ? resolveRunPolicy(config.runPolicy, process.env.RUN_TRIGGER)
+    : undefined;
+
+  return defineConfig({
+    fullyParallel: true,
+    forbidOnly: isCI,
+    retries: isCI ? lean.retries : 0,
+    maxFailures: isCI ? lean.maxFailures : 0,
+    workers: isCI ? 2 : undefined,
+    grep: run?.grep,
+    grepInvert: lean.skipQuarantined && !runQuarantined ? /@quarantine/ : undefined,
+    outputDir: path.join(PROJECT_ROOT, 'reports/artifacts'),
+    reporter: [
+      [isCI ? 'dot' : 'list'],
+      ['html', { open: 'never', outputFolder: path.join(PROJECT_ROOT, 'reports/html') }],
+      ['junit', { outputFile: path.join(PROJECT_ROOT, 'reports/junit.xml') }],
+      // Results model → adapters enabled in client config (json-results, CI, notifiers, agents).
+      [path.join(__dirname, 'playwright-reporter')],
+      [path.join(__dirname, '..', 'adapters', 'reporters', 'agent-summary')],
+    ],
+    use: {
+      trace: capture[lean.artifacts],
+      screenshot: lean.artifacts === 'off' ? 'off' : lean.artifacts === 'always' ? 'on' : 'only-on-failure',
+      video: lean.video ? 'retain-on-failure' : 'off',
+    },
+    metadata: { client: config.client, env: config.env, trigger: run?.trigger, target: run?.target },
+    projects,
+    ...overrides,
+  });
+}

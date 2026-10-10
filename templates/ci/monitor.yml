@@ -1,0 +1,21 @@
+# Keystone synthetic monitors (#286): @monitor journeys, read-only, against production on a schedule.
+# Cost: about 1 runner minute per run; hourly is ~720 minutes a month. Pick the slowest schedule that
+# still meets the detection need, or run the same command from a host you already pay for.
+name: monitor
+on:
+  schedule: [{ cron: '7 * * * *' }]
+  workflow_dispatch:
+# Least privilege (SEC-005): monitors only read the repository.
+permissions:
+  contents: read
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    env: { CLIENT: '{{CLIENT}}', TEST_ENV: production, RUN_TRIGGER: monitor }
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm ci
+      - run: npm test
+      - if: ${{ !cancelled() }}
+        run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"

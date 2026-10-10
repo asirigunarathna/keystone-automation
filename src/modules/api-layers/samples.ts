@@ -6,7 +6,7 @@ const UNIQUE = /(name|email|username|login|title|code|slug)$/i;
 export function sample(doc: Json, schema: Json, run: string, field = '', depth = 0): Json {
   const s = deref(doc, schema) ?? {};
   if (depth > 6) return null;
-  if (s.example !== undefined) return unique(s.example, field, run);
+  if (s.example !== undefined) return unique(s.example, field, run, s.pattern);
   if (s.default !== undefined) return s.default;
   if (Array.isArray(s.enum) && s.enum.length) return s.enum[0];
   const type = Array.isArray(s.type) ? s.type.find((t: string) => t !== 'null') : s.type;
@@ -28,12 +28,25 @@ export function sample(doc: Json, schema: Json, run: string, field = '', depth =
     uuid: '00000000-0000-4000-8000-000000000000',
     uri: 'https://example.com/',
   };
-  return unique(byFormat[s.format] ?? 'keystone', field, run);
+  return unique(byFormat[s.format] ?? 'keystone', field, run, s.pattern);
 }
 
-/** Fields that are usually unique get a run suffix so repeated runs never collide (#267). */
-function unique(value: Json, field: string, run: string): Json {
-  return typeof value === 'string' && UNIQUE.test(field) && !value.includes('@') ? `${value}-${run}` : value;
+const letters = (run: string) => run.replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!);
+
+/**
+ * Fields that are usually unique get a run suffix so repeated runs never collide (#267), in a
+ * form the field's pattern accepts: "-run", else letters only, else the value unchanged.
+ */
+function unique(value: Json, field: string, run: string, pattern?: string): Json {
+  if (typeof value !== 'string' || !UNIQUE.test(field) || value.includes('@')) return value;
+  let re: RegExp | undefined;
+  try {
+    re = pattern ? new RegExp(pattern, 'u') : undefined;
+  } catch {
+    re = undefined;
+  }
+  const candidates = [`${value}-${run}`, `${value}${letters(run)}`, `${value} ${letters(run)}`];
+  return candidates.find((c) => !re || re.test(c)) ?? value;
 }
 
 /** Path with parameters filled from examples or schemas; query parameters likewise. */

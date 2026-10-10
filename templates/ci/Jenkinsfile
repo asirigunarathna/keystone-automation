@@ -1,0 +1,19 @@
+// Keystone shared gates for Jenkins (heavy and repeated runs stay local: docs/execution.md).
+pipeline {
+  agent { docker { image 'mcr.microsoft.com/playwright:v1.63.0-noble' } }
+  environment { CLIENT = '{{CLIENT}}' }
+  stages {
+    stage('Keystone gate') {
+      steps {
+        sh 'npm ci'
+        sh 'RUN_TRIGGER=${CHANGE_ID ? "pr" : "stage"} npm test'
+      }
+    }
+  }
+  post {
+    always {
+      junit 'reports/junit.xml'
+      archiveArtifacts artifacts: 'reports/summary.*, reports/issues/**', allowEmptyArchive: true
+    }
+  }
+}

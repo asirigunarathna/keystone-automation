@@ -12,7 +12,7 @@ Keystone runs in many client ecosystems, often driven by CI bots and AI agents. 
 - Core config gains an optional `sustainability` section (backward compatible, `CORE_API_VERSION` 1.1.0) whose defaults are the lean profile. Every run writes a compact `reports/summary.{md,json}` for agents and notifiers.
 - Agent rules live in a vendor-neutral `AGENTS.md`; tool-specific files only point to it.
 - Branches flow `dev → stage → main` for the IP and `<client>-dev → <client>-stage → <client>-main` per client, cut from an IP release.
-- Client repositories receive an export (`scripts/export-client.mjs`) of core + the modules in `clients/<name>/keystone.json`, never a git merge of IP branches.
+- _Superseded by [ADR 0015](0015-client-delivery.md): clients receive a generated framework on the Keystone library, not an export._ Previously: client repositories received an export (`scripts/export-client.mjs`) of core + the modules in `clients/<name>/keystone.json`, never a git merge of IP branches.
 
 ## Consequences
 

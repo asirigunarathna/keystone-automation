@@ -45,6 +45,17 @@ export const sustainabilitySettingsSchema = z.object({
   video: z.boolean().default(false),
   /** Exclude tests tagged @quarantine (known flaky) unless RUN_QUARANTINE=true. */
   skipQuarantined: z.boolean().default(true),
+  /**
+   * Usage budgets (#226), reported in every run summary: warning at 80%, local fallback suggested
+   * at 100%. CI minutes per month come from local run history.
+   */
+  budgets: z
+    .object({
+      runMinutes: z.number().positive().optional(),
+      apiCallsPerRun: z.number().int().positive().optional(),
+      ciMinutesPerMonth: z.number().positive().optional(),
+    })
+    .default({}),
   /** Limits for the compact summary written for agents and chat notifications. */
   agentSummary: z
     .object({

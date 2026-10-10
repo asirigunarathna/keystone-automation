@@ -102,7 +102,7 @@ function card(f) {
   if (f.parent) attachChild(Number(f.parent), number);
   const synced =
     f.parent && !f.tech
-      ? syncPlan(Number(f.parent), number, { title: f.title, labels, milestone: f.milestone })
+      ? syncPlan(number, Number(f.parent), { title: f.title, labels, milestone: f.milestone })
       : [];
   for (const b of String(f['blocked-by'] ?? '')
     .split(',')

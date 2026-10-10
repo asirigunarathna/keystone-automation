@@ -1,0 +1,6 @@
+{
+  "commands": ["gate", "sut:status", "ui", "flaky", "failures"],
+  "rules": ["SUS-001", "DAT-002", "DEF-002"],
+  "files": ["docs/known-failures.md", "docs/locator-strategy.md"],
+  "exports": ["defineFactory", "classifyFailure", "knownFix"]
+}

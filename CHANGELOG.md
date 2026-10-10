@@ -4,6 +4,92 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-10-10
+
+Client ecosystem and QA engine (M5). Core API 1.13.0, api-layers module 1.1.0; CI adapters for Azure DevOps, GitLab and Jenkins; Slack and Teams notifiers; the QA rule engine (141 sourced rules, KPI catalogue, profile plan, defect, KPI, design and audit tools) and the client lint preset.
+
+### Removed
+
+- `client:export` and client branches (#365, ADR 0015): clients receive a generated framework repository on `@keystone/runtime`; CI's export check is replaced by a client framework check (build and pack the library, generate a client repository, install, typecheck, run `npx keystone matrix`).
+
+### Added
+
+- Proving ground error guessing (#402): three owners API cases reject telephone numbers as people type them (international format, dashes, a letter O for zero), giving the high-risk owners domain its experience-based technique; `npm run design -- --client proving-ground` reports no findings.
+
+- Client repos enforce the lint rules (#406): the rules for client test code (layers AUT-001, locators AUT-002/003, test quality AUT-004/TQA-001/TQA-002, no model SDKs AIG-001) move into one preset, `templates/lint/client.mjs`, which Keystone's own config uses and the library ships as `@keystone/runtime/eslint`. Generated client repos get `eslint.config.mjs`, a `lint` script inside `verify` and the ESLint toolchain pinned to Keystone's; scaffolds are not linted until they become tests. CI's client framework check now lints the generated repo.
+- Handover kit (#399, DEL-004): generated client framework repos ship `ONBOARDING.md` (day one, week one, the quality loop with `npx keystone` tools, upgrades), `CONTRIBUTING.md` (layers, locators, tags including `@technique` and `@risk`, oracles, data, known failures) and `GLOSSARY.md`, and the README points to local-first runs. The governance check in verify fails if the template loses any of them; manual-only `must` rules drop to 9.
+
+- Remaining KPIs (#396): `npm run deploy` (`npx keystone deploy`) records deployments and recoveries in `reports/deployments.jsonl` with the commit time from git; `npm run kpis` now also computes the DORA keys (deployment frequency, lead time, change failure rate, recovery time, rework rate), SLO attainment and an upper bound on time to detect from `@monitor` runs, quarantine age and test maintenance ratio from git, changed-code branch coverage (lcov joined with `git diff`), Stryker mutation score, platform coverage, execution progress, security findings, customer-reported share (`reportedBy` on defect records) and effort variance (`estimateDays`/`actualDays` in the plan). Core 1.13.0 adds the `reported` KPI status: defect density, cost of quality and regression automation coverage need client figures. 33 of 37 KPIs are computed; accessibility violations wait on #28.
+
+- Test design tags (#383): core 1.12.0 adds `@technique:<name>` (specification, structure and experience families) and `@risk:<id>` to the tag taxonomy (ADR 0009 amended). `npm run design` (`npx keystone design`) lists tests without running them and checks that cases in high-risk domains name a technique (DES-001), that each high-risk domain combines a specification- and an experience-based technique (DES-010), and that `@risk` tags match the plan and every risk scoring 12 or more has a case (STR-007). Risk coverage in `npm run kpis` now follows `@risk` tags, falling back to the domain. api-layers 1.1.0 tags generated L4 workflows `@technique:use-case`. The proving ground is tagged; its one open finding is that the owners domain has no experience-based case. Manual-only `must` rules drop to 10.
+
+- Governance checks (#385): lint bans model SDK imports (Anthropic, OpenAI, Azure OpenAI, Google, Bedrock, Mistral, Cohere, Groq, Ollama, LangChain, LlamaIndex, Vercel AI) in core, modules, adapters, clients, scripts and the CLI, leaving AI to an opt-in adapter under `src/adapters/ai` (AIG-001); `scripts/governance-check.mjs` in verify fails any GitHub Actions workflow without top-level least-privilege permissions or with write-all (SEC-005). The monitor workflow template now declares `contents: read`. Manual-only `must` rules drop to 11.
+
+- Rule audit (#392): `npm run ks -- rules audit --client <c> --release <v>` classifies every applicable `must` rule as evidenced (a release artefact passes; failing evidence wins), reviewed (`reviews.json`), by control (pipeline-enforced) or nonconformance, and writes an audit record with a sign-off block; `--strict` fails on nonconformances. See `docs/audit.md`.
+
+- KPI calculator (#391): `npm run kpis` (`npx keystone kpis`) computes pass rate, flaky rate, feedback time, requirement coverage, risk coverage (risk scores of domains whose cases all passed), escaped and open defects by severity, defect detection percentage, phase containment, review effectiveness, rejection and reopen rates, defect age and the find/fix trend, from run results, history, `defects.json` and the profile plan; writes `reports/kpis.md` and `reports/kpis.json` beside the plan's targets. 18 of 37 catalogue KPIs are now built; delivery, operations, code-level and engagement KPIs follow in #396.
+
+- Defect records (#384): `npm run defects` (`npx keystone defects`) checks `defects.json` or a mapped tracker export for one lifecycle with owners and reasons (DEF-006), separate severity and priority (DEF-007), and root cause, phases and a blameless review link for escaped high or critical defects (DEF-008); writes `reports/defects.md`, `--strict` fails on findings. Issue bundles add suggested severity, triage priority, phase found and a starter defect record. See `docs/defects.md`.
+
+- Profile planning data (#381): `profile.json` takes an optional `plan` (lifecycle, QA operating model, approaches, risk register, entry criteria, exit criteria as KPI targets, ISO/IEC 25010:2023 decisions, platforms, roles, KPIs, estimation). `TEST-STRATEGY.md` renders it with a **Planning gaps** section per rule, and `ks init --strict` fails while a `must` rule's data is missing. 13 rules gain this check as automated enforcement; manual-only `must` rules drop from 18 to 15. The proving ground and the example profile carry complete plans.
+
+- QA standards, agile delivery and KPI catalogue (#386, #390): core 1.11.0 adds profile facts `safety-critical`, `medical-device`, `payments` and `health-data`, an optional `measures` link on rules, and `loadKpis()` for `catalogue/kpis.json` (37 KPIs: book metrics such as DDP, defect density and find/fix trends, DORA keys, automation health, operations and cost), rendered to `docs/kpis.md`. 16 rules from IEEE 730 and 1012, ISO/IEC/IEEE 12207 and 29119, CMMI, IEC 62304 and FDA 21 CFR 11/820, ISO 26262, DO-178C, PCI DSS, HIPAA, the Agile Manifesto, Scrum, SAFe and continuous delivery; 18 book rules restated for agile, DevOps and agentic delivery (typed domain actions instead of keyword tables, independent oracles, ISO/IEC 25010:2023). Every KPI measures at least one rule, checked in verify.
+
+- Rule base from the testing books (#380): 45 rules from Software Testing Foundations and Advanced Software Testing Vols 1–3 (principles, risk register, entry and exit criteria, static testing, oracles, coverage criteria, quality characteristics, defect lifecycle, estimation, residual-risk reporting, closure), with the books as sources. `docs/rules.md` shows automation coverage and an automation backlog; a test ratchet keeps manual-only `must` rules from growing.
+
+- Library publishing (#33, #58): `@asirigunarathna/keystone-runtime` publishes to GitHub Packages on release tags (`publish-runtime.yml`, version must match the tag); generated client frameworks depend on it as `@keystone/runtime` through an npm alias and read the registry token from `KEYSTONE_PACKAGES_TOKEN` in `.npmrc`.
+
+- `npx keystone <tool>` in `@keystone/runtime` (#365): gate, trends, flaky, failures, known-failures, import, matrix, ui, record, locators, pii, sut and mcp run inside client framework repositories (`scripts/lib/project.mjs` resolves either layout); MCP runs fall back to Playwright when `ks` is absent.
+
+- Versioned client deliveries (#364, ADR 0015): `npm run ks -- delivery init | release | build | list` keeps each client's release candidates in `deliveries/<client>/` (profile, optional rule overrides, `delivery.json` with Keystone version, packs, decisions and profile digests, `CHANGELOG.md`), refuses non-increasing versions, tags `delivery/<client>/vX.Y.Z` locally (pushing stays the owner's call) and rebuilds any release into a client framework repository, reporting whether the decisions still match the record.
+
+- Keystone as a library (#33, #363, ADR 0015): `npm run build:runtime [-- --pack]` builds `@keystone/runtime` (compiled JavaScript and type declarations, aliases rewritten, manifest with `./playwright` export, no TypeScript source); `defineKeystoneConfig()` is the Playwright configuration for the Keystone repo and client frameworks alike; core finds the client workspace in either layout (`clientRoot`, single-client projects, `PROJECT_ROOT` = working directory when installed). `ks init --repo <dir> [--runtime <spec>]` generates a client framework repository: the client workspace at its root, `package.json` depending on the library with Playwright pinned exactly, a one-line Playwright config and `@framework` mapped to the library. Proven end to end: a generated Acme repository installed the packed library and ran a journey green with its own summary.
+
+- Tester platform (#362, ADR 0015): `npm run ks -- pack add <pack>` (recorded override with reason and owner, regeneration that never overwrites tester files or client-owned config, module merged), `ks case new` (a new case scaffold from a pack template) and `ks matrix` (finished cases vs open scaffolds per domain and test level in `reports/completion.md`).
+
+- Rule engine (#361, ADR 0015): the generator records every setup decision (packs, tools, rules) with the want, fact, kept tool or override behind it in `keystone.decisions.json` (reproducible, no timestamps); `npm run ks -- rules explain --client <c>` prints them; clients tune rules and packs in `keystone.rules.json` with a reason and an owner, applied on regeneration and listed as deviations in the strategy; lenses and modules follow the selected packs.
+
+- Test packs (#360, ADR 0015): `packs/*.json` and `packs/templates/` turn the generator's hard-coded scaffolds into reusable packs (web journeys, API L3, L0–L2 contract, L4 workflows, performance smoke, security baseline, lens and mobile-web configuration) selected from needs, wants, facts and kept tools; the test strategy lists each pack with its levels, types, scaffold count and rules.
+
+- ADR 0015, client delivery: versioned client release candidates recorded in the Keystone repo, a client framework scaffold on the Keystone library, test packs from needs and wants, a rule engine with explained decisions and client overrides, and a tester platform with a completion matrix (#360–#365). Delivery diagram and branching guide updated.
+
+- Delivery diagram (#79): `docs/diagrams/delivery.svg` (archgram, animated) from card to client repo, each edge backed by the workflow, hook or script that makes it; linked from the branching guide.
+
+### Fixed
+
+- Failure triage classifies lens, performance and security budget failures as product (it matched error codes the message does not contain).
+- Demo render lens is report-only: budgets against a public site measure the internet, not the product, and made the gate flaky.
+
+### Added
+
+- Record to code (#107): `npm run record -- convert` turns a Playwright codegen recording into a screen definition (locator-strategy normalised; chained and CSS locators flagged, not kept), a generated ui object, a flow with one method per action and a test case with steps, expected results and `@req`/`@tc` tags. Demo: a recorded TodoMVC journey converted, passing and in the traceability matrix.
+
+- Agent skills (#289): `skills/` ships Keystone practice for clients' coding agents — `keystone-author-case` and `keystone-triage-failure` — each with a trust level and deterministic evals (`node scripts/skills.mjs eval`, part of verify): cited commands, rules, files and public exports must exist, and the worked example must pass the real lint gates as client code. Shipped in exports.
+
+- Synthetic monitors (#286): core 1.10.0 adds the `@monitor` suite tag, a `monitor` trigger selecting it and `isMonitorRun()`; in monitor runs the API client refuses writes and pages abort non-GET requests, so monitors never change production. `templates/ci/monitor.yml` runs them on a schedule with its cost stated. Demo: two read-only journeys run in monitor mode.
+
+- ADR 0014 (#71): runner-neutral core with runner bridges (native reporter, results import, planned Cypress and WebdriverIO bridges) on one contract (`openRun`, `recordCase`, `finish`), with a capability matrix per runner.
+
+- Usage budgets (#226): core 1.9.0 adds `sustainability.budgets` (run minutes, API calls per run, CI minutes per month); every summary ends with a usage line against them, warning at 80% and suggesting a local run at 100%. History records CI runs and API calls; the demo client carries a budget.
+
+- Capability catalogue (#63): `docs/catalogue.md` generated from the capability catalogue and every module's and adapter's own descriptor (name, version, status, description, how to select it); `npm run verify` fails when it is stale.
+
+- Stateful API workflows (#281): `defineApiWorkflows` generates L4 create chains from OpenAPI path parameters with contract checks, read-back and reverse cleanup; reference data from list endpoints; unique sample values now respect field patterns; per-spec `allowWrites`. Proving ground: PetClinic `addOwner → addPetToOwner → addVisitToOwner` generated and passing, no data left behind.
+
+- Release gate (#276): `npm run gate` gives GO, CONDITIONAL (risks to accept: flaky cases or rate, open known defects, amber findings, healed locators, partial coverage) or NO-GO (failed cases, failing requirements, high security findings, interrupted run) in `reports/gate.md`; NO-GO exits 1. The CI proving-ground job runs it, so a no-go blocks promotion, and adds the verdict to the job summary.
+
+- Run trends (#61): `npm run trends` turns `reports/history.jsonl` (now with run duration) into `reports/trends.md`: green runs, case pass and flaky rates, duration change, last runs and the most unstable cases. CI carries the history between runs in the Actions cache and adds the trends to the job summary.
+
+- CI and notifier adapters (#31, #30): CI context for Azure DevOps, GitLab CI and Jenkins; Slack and Teams notifiers (webhooks from secrets, failures only by default, Adaptive Card for Teams); pipeline templates for GitLab, Azure Pipelines and Jenkins running the shared gates only. The generator selects the CI adapter and template from the profile; the export places the pipeline at the client repo root.
+
+- Failure triage (#277, #278): core 1.8.0 adds `classifyFailure` (environment, data, test, product, flaky, unknown by ordered rules) and a failure knowledge base (`failure-kb.json`, `knownFix` with similarity confidence); the summary shows `cause:` and `known fix (n% match)` per failure; `npm run failures -- learn|list` records fixes with redacted error text.
+
+- Issue bundles (#29): reporter adapter `issue-bundle` writes one ready-to-file defect bundle per failed case to `reports/issues/` (fingerprint, requirement and case ids, failing step with expected vs actual, bounded error, evidence paths, reproduce command, ready known-failures entry) plus an index; capped by `maxBundles`. Enabled on the proving ground.
+
+- Results import (#199): `npm run import:results -- junit|k6|zap <file>` converts other tools' results (Cypress, Selenium, JMeter, Newman, pytest via JUnit; k6 summaries; ZAP reports) into results-model suites under `reports/imported/` and merges counts and failures into the run summary. Shipped in client exports; the generated strategy points kept tools to it.
+
+- Mobile web (#53, #27): ADR 0013 selects Playwright device emulation for mobile web and Appium 2 + WebdriverIO for native and hybrid (scored against Maestro, Detox, Espresso/XCUITest). New experimental `mobile` module adds one project per device profile running the client's web journeys filtered by tag; catalogue gains `mobile-web` (built); the generator configures it when wanted. Demo smoke journeys run on Pixel 7 and iPhone 15 emulation. Native support waits for a device runtime choice.
+
 ## [0.5.0] — 2026-10-09
 
 Non-functional (M3). Core API 1.7.0, web module 1.4.0.

@@ -8,8 +8,8 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
 const argv = process.argv.slice(2);
 const opt = (n, d) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : d);
 const client = opt('client');
@@ -20,7 +20,7 @@ if (!client) {
 const runs = Number(opt('runs', 10));
 const min = Number(opt('min', 2));
 const historyFile = path.resolve(root, opt('history', 'reports/history.jsonl'));
-const clientDir = path.join(root, 'clients', client);
+const clientDir = workspaceOf(client);
 const registered = existsSync(path.join(clientDir, 'known-failures.json'))
   ? JSON.parse(readFileSync(path.join(clientDir, 'known-failures.json'), 'utf8')).failures.map((f) => f.case)
   : [];

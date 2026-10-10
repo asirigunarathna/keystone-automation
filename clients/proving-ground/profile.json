@@ -47,5 +47,179 @@
     "ci": "github-actions",
     "aiEnabled": false
   },
-  "cadence": "continuous"
+  "cadence": "continuous",
+  "plan": {
+    "lifecycle": "continuous-delivery",
+    "operatingModel": "embedded",
+    "approaches": [
+      {
+        "name": "risk-based",
+        "why": "Depth per domain follows the risk register; high-risk domains run smoke, regression and e2e."
+      },
+      {
+        "name": "regression-averse",
+        "why": "Proving ground exists to stop Keystone releases regressing against realistic systems."
+      },
+      {
+        "name": "exploratory",
+        "why": "New capabilities get chartered sessions on Juice Shop before scripted checks are written."
+      }
+    ],
+    "risks": [
+      {
+        "id": "search-injection",
+        "domain": "shopping",
+        "risk": "Product search reflects unsanitised input, allowing script injection.",
+        "likelihood": 4,
+        "impact": 5,
+        "owner": "Keystone owner",
+        "mitigation": "Security lens and negative search cases at UI and API level on every stage run."
+      },
+      {
+        "id": "search-results",
+        "domain": "shopping",
+        "risk": "Search returns wrong or missing products for valid queries.",
+        "likelihood": 3,
+        "impact": 4,
+        "owner": "Keystone owner",
+        "mitigation": "Equivalence classes and boundaries on query input; regression on every stage run."
+      },
+      {
+        "id": "owner-records",
+        "domain": "owners",
+        "risk": "Owner records are created or updated with invalid or lost data through the API.",
+        "likelihood": 3,
+        "impact": 4,
+        "owner": "Keystone owner",
+        "mitigation": "Contract (L3) and business-rule (L4) cases with negative and boundary data."
+      },
+      {
+        "id": "vet-listing",
+        "domain": "vets",
+        "risk": "Vet listing returns an incomplete or malformed list.",
+        "likelihood": 2,
+        "impact": 2,
+        "owner": "Keystone owner",
+        "mitigation": "Contract check on the list response in regression."
+      }
+    ],
+    "entryCriteria": [
+      "Compose systems healthy and smoke passing before any suite run",
+      "Keystone build and lint pass (npm run verify)"
+    ],
+    "exitCriteria": [
+      {
+        "kpi": "pass-rate",
+        "target": "100% on stage, no unaccepted failures"
+      },
+      {
+        "kpi": "flaky-rate",
+        "target": "2% or less over 20 runs"
+      },
+      {
+        "kpi": "security-findings",
+        "target": "no high or critical"
+      },
+      {
+        "kpi": "requirement-coverage",
+        "target": "every tagged requirement passing"
+      }
+    ],
+    "characteristics": {
+      "functional-suitability": {
+        "scope": "in",
+        "target": "Journeys and API operations per domain pass at their risk depth"
+      },
+      "performance-efficiency": {
+        "scope": "out",
+        "reason": "Proving ground runs local containers; timings are not representative."
+      },
+      "compatibility": {
+        "scope": "in",
+        "target": "Chromium, Firefox, WebKit and two mobile viewports"
+      },
+      "interaction-capability": {
+        "scope": "in",
+        "target": "No serious or critical WCAG 2.2 AA violations on journeys"
+      },
+      "reliability": {
+        "scope": "out",
+        "reason": "Recovery belongs to the systems under test, which are third-party demo apps."
+      },
+      "security": {
+        "scope": "in",
+        "target": "Security lens finds no high or critical issue Keystone should detect"
+      },
+      "maintainability": {
+        "scope": "out",
+        "reason": "The systems under test are not Keystone code; Keystone test code is covered by TQA rules."
+      },
+      "flexibility": {
+        "scope": "out",
+        "reason": "Installation and portability of the demo apps are outside Keystone scope."
+      },
+      "safety": {
+        "scope": "out",
+        "reason": "No safety-related functions in the demo systems."
+      }
+    },
+    "platforms": [
+      {
+        "name": "Chromium"
+      },
+      {
+        "name": "Firefox"
+      },
+      {
+        "name": "WebKit"
+      },
+      {
+        "name": "Pixel 7 viewport"
+      },
+      {
+        "name": "iPhone 15 viewport"
+      }
+    ],
+    "roles": {
+      "strategy": "Keystone owner",
+      "triage": "Keystone owner",
+      "acceptance": ["Keystone owner"]
+    },
+    "kpis": [
+      {
+        "id": "security-findings",
+        "target": "no high or critical",
+        "owner": "Keystone owner"
+      },
+      {
+        "id": "requirement-coverage",
+        "target": "100%",
+        "owner": "Keystone owner"
+      },
+      {
+        "id": "defect-detection-percentage",
+        "target": "90% or better",
+        "owner": "Keystone owner"
+      },
+      {
+        "id": "flaky-rate",
+        "target": "2% or less",
+        "owner": "Keystone owner"
+      },
+      {
+        "id": "feedback-time",
+        "target": "stage suite within 10 minutes",
+        "owner": "Keystone owner"
+      },
+      {
+        "id": "change-failure-rate",
+        "target": "no failed release to main",
+        "owner": "Keystone owner"
+      }
+    ],
+    "estimation": {
+      "methods": ["work breakdown per capability", "throughput of past releases"],
+      "assumptions": "One owner, capabilities built in releases of two to four cards, compose systems stable."
+    }
+  }
 }

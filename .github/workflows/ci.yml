@@ -47,7 +47,7 @@ jobs:
           echo "CLIENT=$client" >> "$GITHUB_ENV"
 
       - name: Keep client work off IP branches
-        if: contains(fromJSON('["main","stage","dev"]'), env.BRANCH) && hashFiles('scripts/export-client.mjs') != ''
+        if: contains(fromJSON('["main","stage","dev"]'), env.BRANCH) && hashFiles('scripts/generate-client.mjs') != ''
         run: |
           extra=$(ls clients | grep -vxE '_template|demo|proving-ground' || true)
           if [ -n "$extra" ]; then echo "Client folders on an IP branch: $extra"; exit 1; fi
@@ -65,6 +65,16 @@ jobs:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
+
+      # Run history travels between CI runs in the cache (one small file), so trends span runs (#61).
+      - name: Run history
+        uses: actions/cache@v6
+        with:
+          path: reports/history.jsonl
+          key: keystone-history-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            keystone-history-${{ github.ref_name }}-
+            keystone-history-dev-
 
       # The run policy (#80) selects cases per trigger; PRs also run only what the diff affects.
       - name: Test
@@ -84,24 +94,25 @@ jobs:
           fi
 
       # A minimal web-only export must build and pass its self-tests on its own (IP repo only).
-      - name: Client export check
-        if: hashFiles('scripts/export-client.mjs') != ''
+      # ADR 0015: clients get a generated framework on the Keystone library, never Keystone source.
+      - name: Client framework check
         run: |
-          # On PRs, only when the change can affect an export.
+          # On PRs, only when the change can affect the library, the generator or the tools.
           if [ "${{ github.event_name }}" = "pull_request" ] \
-            && ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(src|scripts|tests/core)/|^package'; then
-            echo "export check skipped: no src, scripts, tests/core or package changes"; exit 0
+            && ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(src|scripts|templates|packs|catalogue)/|^package'; then
+            echo "client framework check skipped: no library, generator or tool changes"; exit 0
           fi
-          out="$RUNNER_TEMP/export-check"
-          npm run -s new:client -- export-check
-          node scripts/export-client.mjs export-check "$out"
-          rm -rf clients/export-check
-          ln -s "$PWD/node_modules" "$out/node_modules"
-          cd "$out" && npx tsc --noEmit && npx playwright test --project=framework --reporter=dot
+          npm run -s build:runtime -- --pack
+          repo="$RUNNER_TEMP/acme-test-automation"
+          node scripts/generate-client.mjs --profile catalogue/profile.example.json --repo "$repo" \
+            --runtime "file:$PWD/dist/keystone-runtime-$(node -p 'require("./package.json").version').tgz"
+          cd "$repo" && npm install --no-audit --no-fund && npx tsc --noEmit && npm run lint && npx keystone matrix --client acme
 
       - name: Summary
         if: ${{ !cancelled() }}
-        run: '[ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true'
+        run: |
+          [ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+          node scripts/trends.mjs --client "$CLIENT" > /dev/null && cat reports/trends.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
@@ -144,6 +155,13 @@ jobs:
             *) trigger=stage ;;
           esac
           CLIENT=proving-ground TEST_ENV=local RUN_TRIGGER=$trigger npx playwright test --project=api --project=web-chromium
+      # Go / conditional / no-go with reasons (#276); a no-go blocks the promotion.
+      - name: Release gate
+        if: ${{ !cancelled() }}
+        run: |
+          node scripts/gate.mjs --client proving-ground; status=$?
+          cat reports/gate.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
       - name: Summary
         if: ${{ !cancelled() }}
         run: '[ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true'

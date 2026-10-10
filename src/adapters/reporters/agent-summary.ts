@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { FullResult, Reporter, TestCase, TestResult } from '@playwright/test/reporter';
-import { loadConfig, PROJECT_ROOT } from '@core';
+import { clientRoot, classifyFailure, knownFix, loadConfig, loadFailureKb, PROJECT_ROOT } from '@core';
 
 interface Failure {
   title: string;
@@ -9,6 +9,9 @@ interface Failure {
   location: string;
   error: string;
   trace?: string;
+  /** Most likely cause (#277) and a fix recorded for a similar failure (#278). */
+  cause?: string;
+  fix?: { text: string; confidence: number };
   /** The failing step with its expected and actual result (#106). */
   step?: { title: string; expected?: string; actual: string };
 }
@@ -23,6 +26,7 @@ const ANSI = /\u001b\[[0-9;]*m/g;
  */
 export default class AgentSummaryReporter implements Reporter {
   private readonly limits = loadConfig().sustainability.agentSummary;
+  private readonly kb = loadFailureKb(path.join(clientRoot(loadConfig().client), 'failure-kb.json'));
   private readonly counts = { passed: 0, failed: 0, flaky: 0, skipped: 0 };
   /** Results per API layer (@layer:L0…L4) and amber findings (reported, not failing). */
   private readonly layers: Record<string, { passed: number; failed: number; skipped: number }> = {};
@@ -30,6 +34,8 @@ export default class AgentSummaryReporter implements Reporter {
   private readonly known: string[] = [];
   /** Locators healed in this run, as fix proposals (#111). */
   private readonly heals = new Map<string, object>();
+  /** API calls made by this run (api module request metrics), for the usage budget (#226). */
+  private apiCalls = 0;
   /** One line per load case (perf module). */
   private readonly perf: string[] = [];
   /** Lens → pages inspected and findings (#74). */
@@ -51,6 +57,7 @@ export default class AgentSummaryReporter implements Reporter {
     if (!isFinalAttempt && result.status !== 'skipped') return;
 
     const outcome = test.outcome();
+    this.apiCalls += result.attachments.filter((a) => a.name.startsWith('metric:api.request:')).length;
     for (const req of test.tags.filter((t) => t.startsWith('@req:')).map((t) => t.slice(5))) {
       const list = this.requirements.get(req) ?? [];
       list.push({ title: test.titlePath().slice(3).join(' › '), outcome });
@@ -111,6 +118,8 @@ export default class AgentSummaryReporter implements Reporter {
       env,
       status: result.status,
       durationMs: Date.now() - this.started,
+      ci: Boolean(process.env.CI),
+      apiCalls: this.apiCalls,
       counts: this.counts,
       failures: this.failures,
       omittedFailures: Math.max(0, this.counts.failed - this.failures.length),
@@ -139,12 +148,21 @@ export default class AgentSummaryReporter implements Reporter {
     else fs.rmSync(proposals, { force: true });
     if (this.requirements.size)
       fs.writeFileSync(path.join(dir, 'traceability.md'), traceability(this.requirements));
+    const usage = usageLine(
+      dir,
+      client,
+      summary.durationMs,
+      this.apiCalls,
+      loadConfig().sustainability.budgets,
+    );
+    if (usage) fs.appendFileSync(path.join(dir, 'summary.md'), `\n${usage}\n`);
     appendHistory(dir, {
       at: new Date().toISOString(),
       client,
       env,
       trigger: process.env.RUN_TRIGGER ?? null,
       status: result.status,
+      durationMs: Date.now() - this.started,
       counts: this.counts,
       unstable: this.unstable,
     });
@@ -171,7 +189,11 @@ export default class AgentSummaryReporter implements Reporter {
           .map((a) => JSON.parse(a.description!) as { title: string; expected: string })
           .find((a) => a.title === failedStep.title)?.expected
       : undefined;
+    const { category, reason } = classifyFailure({ error: raw, outcome: test.outcome() });
+    const fix = knownFix(this.kb, raw);
     return {
+      cause: `${category} — ${reason}`,
+      fix: fix && { text: fix.fix, confidence: fix.confidence },
       // titlePath = [root, project, file, ...describes, title]; project and file are reported separately.
       title: test.titlePath().slice(3).join(' › '),
       project: test.parent.project()?.name ?? '',
@@ -189,6 +211,45 @@ export default class AgentSummaryReporter implements Reporter {
       },
     };
   }
+}
+
+/** Usage against budgets: run minutes, API calls, CI minutes this month (from history). */
+export function usageLine(
+  dir: string,
+  client: string,
+  durationMs: number,
+  apiCalls: number,
+  budgets: { runMinutes?: number; apiCallsPerRun?: number; ciMinutesPerMonth?: number },
+): string | undefined {
+  const parts: string[] = [];
+  const worst: number[] = [];
+  const show = (label: string, used: number, budget: number | undefined, unit = '') => {
+    if (budget === undefined) return parts.push(`${label} ${used}${unit}`);
+    worst.push(used / budget);
+    parts.push(`${label} ${used}${unit} of ${budget}${unit} (${Math.round((used / budget) * 100)}%)`);
+  };
+  const minutes = Math.round((durationMs / 60_000) * 10) / 10;
+  show('run', minutes, budgets.runMinutes, ' min');
+  show('API calls', apiCalls, budgets.apiCallsPerRun);
+  if (budgets.ciMinutesPerMonth !== undefined) {
+    const month = new Date().toISOString().slice(0, 7);
+    const file = path.join(dir, 'history.jsonl');
+    const lines = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean) : [];
+    const past = lines
+      .map((l) => JSON.parse(l) as { at: string; client: string; ci?: boolean; durationMs?: number })
+      .filter((r) => r.ci && r.client === client && r.at.startsWith(month))
+      .reduce((sum, r) => sum + (r.durationMs ?? 0), 0);
+    const used = Math.round(((past + (process.env.CI ? durationMs : 0)) / 60_000) * 10) / 10;
+    show('CI this month', used, budgets.ciMinutesPerMonth, ' min');
+  }
+  const max = Math.max(0, ...worst);
+  const note =
+    max >= 1
+      ? ' — over budget: run locally (npm run ks -- run --target container)'
+      : max >= 0.8
+        ? ' — warning: over 80% of a budget'
+        : '';
+  return `Usage: ${parts.join(' · ')}${note}`;
 }
 
 const MAX_UNSTABLE = 200;
@@ -288,7 +349,10 @@ function toMarkdown(s: {
     );
   }
   for (const f of s.failures) {
-    lines.push('', `### ${f.title} [${f.project}]`, f.location, '```', f.error, '```');
+    lines.push('', `### ${f.title} [${f.project}]`, f.location);
+    if (f.cause) lines.push(`cause: ${f.cause}`);
+    if (f.fix) lines.push(`known fix (${Math.round(f.fix.confidence * 100)}% match): ${f.fix.text}`);
+    lines.push('```', f.error, '```');
     if (f.step) {
       lines.push(
         `step: ${f.step.title}${f.step.expected ? ` — expected: ${f.step.expected}` : ''} — actual: ${f.step.actual}`,

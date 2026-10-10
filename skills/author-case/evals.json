@@ -1,0 +1,10 @@
+{
+  "commands": ["verify", "ui", "api:client"],
+  "rules": ["AUT-001", "AUT-002", "AUT-003", "AUT-004", "LAY-003", "DAT-001", "TQA-001", "DEF-002"],
+  "files": ["docs/test-architecture.md", "docs/locator-strategy.md", "docs/test-data-policy.md"],
+  "exports": ["defineFactory", "step"],
+  "example": {
+    "file": "example.spec.ts",
+    "lintAs": "clients/demo/domains/checkout/tests/web/example.spec.ts"
+  }
+}

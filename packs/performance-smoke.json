@@ -1,0 +1,23 @@
+{
+  "key": "performance-smoke",
+  "name": "Performance smoke",
+  "capability": "performance",
+  "levels": ["System"],
+  "types": ["load"],
+  "rules": ["EXE-002"],
+  "scaffolds": [
+    {
+      "each": "domain",
+      "kind": "api",
+      "path": "perf/{{domain}}-browse.js",
+      "template": "browse.js"
+    },
+    {
+      "each": "domain",
+      "kind": "api",
+      "path": "domains/{{domain}}/tests/perf/{{domain}}-load.scaffold.ts",
+      "template": "load.scaffold.ts"
+    }
+  ],
+  "needsFacts": []
+}

@@ -11,8 +11,13 @@
         {
           "kind": "lint",
           "ref": "test-quality guard (#275)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
-      ]
+      ],
+      "measures": ["mutation-score"]
     },
     {
       "id": "TQA-002",
@@ -24,6 +29,10 @@
         {
           "kind": "lint",
           "ref": "forbidOnly + no-skipped-test (#275)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ]
     },
@@ -51,7 +60,8 @@
           "kind": "gate",
           "ref": "pre-push gate, PR checks"
         }
-      ]
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — reviews"]
     },
     {
       "id": "TQA-005",
@@ -65,6 +75,48 @@
           "ref": "case review"
         }
       ]
+    },
+    {
+      "id": "TQA-006",
+      "level": "must",
+      "title": "Static analysis runs before tests",
+      "statement": "Linting, type checking and static analysis (control flow, data-flow anomalies, complexity) run on every change before dynamic tests, and their findings block the merge.",
+      "rationale": "Static analysis finds defects without execution, earlier and cheaper than any test run.",
+      "enforcement": [
+        {
+          "kind": "lint",
+          "ref": "eslint and typecheck in npm run verify"
+        },
+        {
+          "kind": "gate",
+          "ref": "pre-push gate"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — static analysis",
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — static analysis"
+      ]
+    },
+    {
+      "id": "TQA-007",
+      "level": "should",
+      "title": "Test code stays simple",
+      "statement": "Test code has no branching logic, low complexity and no duplication; shared steps move into the framework, so a failing test is diagnosable by reading it.",
+      "rationale": "The maintainability of testware decides whether automation survives.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "case review"
+        },
+        {
+          "kind": "lint",
+          "ref": "layer rules"
+        }
+      ],
+      "sources": [
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — maintainability"
+      ],
+      "measures": ["test-maintenance-ratio"]
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "key": "api-workflows",
+  "name": "Stateful API workflows (L4)",
+  "capability": "api-layers",
+  "needsFacts": ["openapi"],
+  "levels": ["API L4"],
+  "types": ["workflow", "e2e"],
+  "rules": ["LAY-003", "DAT-002"],
+  "scaffolds": [
+    {
+      "each": "domain",
+      "kind": "api",
+      "path": "domains/{{domain}}/tests/api/{{domain}}-workflows.scaffold.ts",
+      "template": "workflows.scaffold.ts"
+    }
+  ]
+}

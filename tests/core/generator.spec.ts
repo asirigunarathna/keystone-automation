@@ -48,6 +48,13 @@ test.describe('framework generator (#295)', () => {
       'security',
       'web',
     ]);
+    // Test packs (#360): OpenAPI adds contract (L0–L2) and workflow (L4) scaffolds; the strategy lists the packs.
+    expect(
+      fs.existsSync(path.join(client, 'domains/checkout/tests/api/checkout-workflows.scaffold.ts')),
+    ).toBe(true);
+    expect(fs.readFileSync(path.join(client, 'TEST-STRATEGY.md'), 'utf8')).toContain(
+      '| Stateful API workflows (L4) | API L4 |',
+    );
     // One passive security baseline per web front end (#45).
     expect(fs.existsSync(path.join(client, 'domains/checkout/tests/security/baseline.scaffold.ts'))).toBe(
       true,
@@ -66,7 +73,9 @@ test.describe('framework generator (#295)', () => {
     expect(strategy).not.toContain('**AIG-002**'); // AI disabled in the profile
     expect(strategy).toMatch(/\| Load and performance \| System \| jmeter \| kept/);
     // Performance is built, but the client keeps JMeter: no k6 module or scaffolds, results via import.
-    expect(strategy).toMatch(/\| Load and performance \|.*\| client's tool; results via import \(#199\) \|/);
+    expect(strategy).toMatch(
+      /\| Load and performance \|.*\| client's tool; results via npm run import:results \|/,
+    );
     expect(fs.existsSync(path.join(out, 'acme/perf'))).toBe(false);
   });
 
@@ -85,6 +94,89 @@ test.describe('framework generator (#295)', () => {
     expect(fs.existsSync(path.join(out, 'acme/domains/checkout/tests/perf/checkout-load.scaffold.ts'))).toBe(
       true,
     );
+  });
+
+  test('the client CI system selects its adapter and pipeline template (#31)', () => {
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.constraints.ci = 'gitlab';
+    const file = path.join(out, 'profile.json');
+    fs.writeFileSync(file, JSON.stringify(profile));
+    generate(file, out);
+    expect(JSON.parse(fs.readFileSync(path.join(out, 'acme/keystone.json'), 'utf8')).adapters).toContain(
+      'ci/gitlab',
+    );
+    expect(fs.readFileSync(path.join(out, 'acme/ci/.gitlab-ci.yml'), 'utf8')).toContain("CLIENT: 'acme'");
+  });
+
+  test('client overrides tune rules and packs, recorded with reason and owner (#361)', () => {
+    fs.mkdirSync(path.join(out, 'acme'), { recursive: true });
+    fs.writeFileSync(
+      path.join(out, 'acme/keystone.rules.json'),
+      JSON.stringify({
+        rules: [
+          {
+            id: 'AIG-002',
+            action: 'enable',
+            reason: 'Client wants supervised AI triage',
+            owner: 'Acme QA lead',
+          },
+        ],
+        packs: [
+          { key: 'visual-lens', action: 'add', reason: 'Brand sign-off on checkout', owner: 'Acme QA lead' },
+        ],
+      }),
+    );
+    generate(example, out);
+    const { decisions } = JSON.parse(fs.readFileSync(path.join(out, 'acme/keystone.decisions.json'), 'utf8'));
+    expect(decisions).toContainEqual({
+      kind: 'pack',
+      key: 'visual-lens',
+      why: 'override by Acme QA lead: Brand sign-off on checkout',
+    });
+    expect(decisions).toContainEqual({ kind: 'rule', key: 'LAY-003', why: 'facts: openapi' });
+    expect(decisions.find((d: { key: string }) => d.key === 'performance')).toMatchObject({
+      kind: 'tool',
+      value: 'jmeter',
+    });
+    expect(fs.readFileSync(path.join(out, 'acme/client.config.ts'), 'utf8')).toContain('visual: {}');
+    expect(fs.readFileSync(path.join(out, 'acme/TEST-STRATEGY.md'), 'utf8')).toContain(
+      '- rule AIG-002 enabled by Acme QA lead',
+    );
+  });
+
+  test('--repo generates a client framework repository on the Keystone library, without Keystone source (#363)', () => {
+    const repo = path.join(out, 'acme-test-automation');
+    const res = spawnSync('node', [script, '--profile', example, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status).toBe(0);
+    const pkg = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8'));
+    expect(pkg.devDependencies['@keystone/runtime']).toBe('^9.9.9');
+    expect(pkg.devDependencies['@playwright/test']).toMatch(/^\d+\.\d+\.\d+$/); // pinned exactly
+    expect(fs.readFileSync(path.join(repo, 'playwright.config.ts'), 'utf8')).toContain(
+      "from '@keystone/runtime/playwright'",
+    );
+    expect(fs.existsSync(path.join(repo, 'client.config.ts'))).toBe(true);
+    expect(
+      fs.existsSync(path.join(repo, 'domains/checkout/tests/web/pay-with-a-saved-card.scaffold.ts')),
+    ).toBe(true);
+    expect(fs.existsSync(path.join(repo, 'src'))).toBe(false);
+    // DEL-004: the handover kit ships with every delivery, filled in for the client (#399).
+    for (const doc of ['ONBOARDING.md', 'CONTRIBUTING.md', 'GLOSSARY.md'])
+      expect(fs.readFileSync(path.join(repo, doc), 'utf8'), doc).not.toContain('{{');
+    expect(fs.readFileSync(path.join(repo, 'ONBOARDING.md'), 'utf8')).toContain(
+      'npx keystone design --client acme',
+    );
+    // #406: the repo lints with Keystone's preset on the toolchain Keystone is proven with.
+    expect(pkg.scripts.verify).toBe('npm run lint && npm run typecheck && npm test');
+    expect(pkg.devDependencies.eslint).toBe(
+      JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'package.json'), 'utf8')).devDependencies.eslint,
+    );
+    expect(fs.readFileSync(path.join(repo, 'eslint.config.mjs'), 'utf8')).toContain(
+      "from '@keystone/runtime/eslint'",
+    );
+    // The registry token comes from the environment, never the repository (#58).
+    expect(fs.readFileSync(path.join(repo, '.npmrc'), 'utf8')).toContain('${KEYSTONE_PACKAGES_TOKEN}');
   });
 
   test('is idempotent and never overwrites hand-written files', () => {
