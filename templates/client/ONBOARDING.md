@@ -4,13 +4,13 @@ For anyone joining the {{CLIENT}} test team. Work through it in order; each step
 
 ## Day one: run it and read it
 
-| #   | Do                                                               | Command or file                                                                                                              |
-| --- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Install                                                          | `npm ci && npx playwright install chromium`                                                                                  |
-| 2   | Start the systems under test locally, if the strategy lists them | `npx keystone sut up` (then `npx keystone sut status`)                                                                       |
-| 3   | Run one case                                                     | `npx playwright test -g "<case title>"`                                                                                      |
-| 4   | Read the result the way the team does                            | `reports/summary.md` first; open the HTML report (`npm run report`) or a trace only for a failure the summary cannot explain |
-| 5   | Read why the suite looks the way it does                         | `TEST-STRATEGY.md`: risks, entry and exit criteria, quality characteristics, KPIs, applicable rules                          |
+| #   | Do                                                                                                   | Command or file                                                                                                              |
+| --- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Install, then commit the `package-lock.json` the first install creates, so every later run is pinned | `npm ci && npx playwright install chromium`                                                                                  |
+| 2   | Start the systems under test locally, if the strategy lists them                                     | `npx keystone sut up` (then `npx keystone sut status`)                                                                       |
+| 3   | Run one case                                                                                         | `npx playwright test -g "<case title>"`                                                                                      |
+| 4   | Read the result the way the team does                                                                | `reports/summary.md` first; open the HTML report (`npm run report`) or a trace only for a failure the summary cannot explain |
+| 5   | Read why the suite looks the way it does                                                             | `TEST-STRATEGY.md`: risks, entry and exit criteria, quality characteristics, KPIs, applicable rules                          |
 
 ## Week one: add a case
 
