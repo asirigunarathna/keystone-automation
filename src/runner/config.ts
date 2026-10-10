@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type PlaywrightTestConfig, type Project } from '@playwright/test';
 import { clientRoot, loadConfig, PROJECT_ROOT, resolveRunPolicy, SINGLE_CLIENT } from '../core';
+import { enforceLicence } from './licence-check';
 
 type WebModule = typeof import('../modules/web');
 type MobileModule = {
@@ -15,6 +16,8 @@ type MobileModule = {
  * project root and from this library, so the same config works in both layouts.
  */
 export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): PlaywrightTestConfig {
+  // The locked build runs only with a valid client licence (ADR 0016); a no-op from source.
+  enforceLicence();
   const config = loadConfig();
   // Client specs live under domains/<domain>/tests/{web,api,perf,security}.
   const clientDir = clientRoot(config.client);

@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Locked library and client licences (#378, ADR 0016): the published library is minified with names kept and no source maps, and runs only with a valid client licence — an Ed25519-signed, offline entitlement (client, library range, expiry) committed as `keystone.licence` in the client repository (`KEYSTONE_LICENCE` overrides). The runner checks it once at run start and `npx keystone` before each tool; `npx keystone licence` shows the status. Warn 30 days before expiry, 14 days of grace after, then runs refuse to start; messages never print the licence. Core 1.14.0 adds `verifyLicence`. Owner tooling `npm run licence -- keygen | issue | verify`, runbook `docs/licence.md`; `ks delivery build` writes the recorded licence; CI proves a licensed client runs and an unlicensed one is refused. Running from source (the Keystone repository) needs no licence.
+
 ### Fixed
 
 - Client CI (#445): the GitHub Actions template runs the design check after the systems under test start, because listing tests loads API specs from them. Found in Acme's CI (#83).
