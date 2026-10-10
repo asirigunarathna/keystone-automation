@@ -13,7 +13,8 @@ const field = (src, name) => src.match(new RegExp(`${name}:\\s*\\n?\\s*'([^']*)'
 const describe = (file) => {
   const src = readFileSync(file, 'utf8');
   return {
-    name: field(src, 'name'),
+    // A descriptor may name itself through a NAME constant shared with its messages.
+    name: field(src, 'name') || (src.match(/const NAME = '([^']*)'/)?.[1] ?? ''),
     version: field(src, 'version'),
     status: field(src, 'status'),
     kind: field(src, 'kind'),

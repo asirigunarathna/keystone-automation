@@ -46,13 +46,20 @@ Generated from code by `node scripts/catalogue-doc.mjs` (checked in `npm run ver
 
 ## Adapters
 
-| Adapter          | Kind     | Select in keystone.json  | Status       | What it does                                                                                              |
-| ---------------- | -------- | ------------------------ | ------------ | --------------------------------------------------------------------------------------------------------- |
-| `azure-devops`   | ci       | `ci/azure-devops`        | experimental | Detects Azure Pipelines runs (branch, commit, reason, build URL).                                         |
-| `github-actions` | ci       | `ci/github-actions`      | experimental | Detects GitHub Actions runs (branch, commit, trigger, run URL).                                           |
-| `gitlab-ci`      | ci       | `ci/gitlab`              | experimental | Detects GitLab CI runs (branch, commit, pipeline source, job URL).                                        |
-| `jenkins`        | ci       | `ci/jenkins`             | experimental | Detects Jenkins runs (branch, commit, build URL).                                                         |
-| `slack`          | notifier | `notifiers/slack`        | experimental | Run outcome to Slack via an incoming webhook; failures only by default.                                   |
-| `teams`          | notifier | `notifiers/teams`        | experimental | Run outcome to Teams as an Adaptive Card; failures only by default.                                       |
-| `issue-bundle`   | reporter | `reporters/issue-bundle` | experimental | Writes a ready-to-file defect bundle per failed case: context, failing step, evidence, reproduce command. |
-| `json-results`   | reporter | `reporters/json`         | experimental | Writes the normalized results model to a JSON file.                                                       |
+| Adapter               | Kind     | Select in keystone.json       | Status       | What it does                                                                                              |
+| --------------------- | -------- | ----------------------------- | ------------ | --------------------------------------------------------------------------------------------------------- |
+| `azure-devops`        | ci       | `ci/azure-devops`             | experimental | Detects Azure Pipelines runs (branch, commit, reason, build URL).                                         |
+| `github-actions`      | ci       | `ci/github-actions`           | experimental | Detects GitHub Actions runs (branch, commit, trigger, run URL).                                           |
+| `gitlab-ci`           | ci       | `ci/gitlab`                   | experimental | Detects GitLab CI runs (branch, commit, pipeline source, job URL).                                        |
+| `jenkins`             | ci       | `ci/jenkins`                  | experimental | Detects Jenkins runs (branch, commit, build URL).                                                         |
+| `slack`               | notifier | `notifiers/slack`             | experimental | Run outcome to Slack via an incoming webhook; failures only by default.                                   |
+| `teams`               | notifier | `notifiers/teams`             | experimental | Run outcome to Teams as an Adaptive Card; failures only by default.                                       |
+| `issue-bundle`        | reporter | `reporters/issue-bundle`      | experimental | Writes a ready-to-file defect bundle per failed case: context, failing step, evidence, reproduce command. |
+| `json-results`        | reporter | `reporters/json`              | experimental | Writes the normalized results model to a JSON file.                                                       |
+| `aws-secrets-manager` | secrets  | `secrets/aws-secrets-manager` | experimental | AWS Secrets Manager (name or ARN, #field for JSON) through the AWS CLI; OIDC roles in CI.                 |
+| `azure-key-vault`     | secrets  | `secrets/azure-key-vault`     | experimental | Azure Key Vault secrets (name or vault/name, #field for JSON) through the Azure CLI; OIDC in CI.          |
+| `bitwarden`           | secrets  | `secrets/bitwarden`           | experimental | Bitwarden Secrets Manager secret ids through the bws CLI; machine account tokens in CI.                   |
+| `gcp-secret-manager`  | secrets  | `secrets/gcp-secret-manager`  | experimental | Google Cloud Secret Manager (name@version, #field for JSON) through gcloud; workload identity in CI.      |
+| `hashicorp-vault`     | secrets  | `secrets/hashicorp-vault`     | experimental | HashiCorp Vault KV v1/v2 (path#field) over HTTPS; short-lived tokens from OIDC/JWT in CI.                 |
+| `macos-keychain`      | secrets  | `secrets/macos-keychain`      | experimental | macOS Keychain generic passwords (service or service/account) for local development.                      |
+| `onepassword`         | secrets  | `secrets/onepassword`         | experimental | 1Password secret references (op://vault/item/field) through the op CLI; service accounts in CI.           |

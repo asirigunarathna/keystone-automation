@@ -3,6 +3,9 @@
  * Composed from the selected modules: one import and one export line per module.
  */
 import { mergeTests } from '@playwright/test';
+// Registers the shared adapters in every process that loads tests, so fixtures resolve secrets
+// through the client's vault (#32), not only the reporter.
+import './adapters';
 import { test as a11yTest } from './modules/a11y';
 import { test as apiTest } from './modules/api';
 import { test as apiLayersTest } from './modules/api-layers';
