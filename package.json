@@ -79,6 +79,7 @@
   "keystoneRuntime": {
     "package": "@asirigunarathna/keystone-runtime",
     "registry": "https://npm.pkg.github.com",
-    "scope": "@asirigunarathna"
+    "scope": "@asirigunarathna",
+    "locked": false
   }
 }

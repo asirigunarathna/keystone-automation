@@ -105,7 +105,7 @@ jobs:
           # The locked build (ADR 0016) with a throwaway test key; published builds never carry it.
           keys="$RUNNER_TEMP/licence-test-key" && version=$(node -p 'require("./package.json").version')
           node scripts/licence.mjs test-key --dir "$keys"
-          npm run -s build:runtime -- --pack --test-public-key "$keys/public.pem"
+          npm run -s build:runtime -- --pack --lock --test-public-key "$keys/public.pem"
           repo="$RUNNER_TEMP/acme-test-automation"
           node scripts/generate-client.mjs --profile catalogue/profile.example.json --repo "$repo" \
             --runtime "file:$PWD/dist/keystone-runtime-$version.tgz"
