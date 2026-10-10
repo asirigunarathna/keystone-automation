@@ -2,7 +2,7 @@
  * Profile-driven framework generator (#295): a client's needs and wants in, their framework out.
  * Deterministic (ADR 0011): the same profile always produces the same files; no AI is involved.
  *
- *   npm run ks -- init --profile <profile.json> [--out clients] [--force]
+ *   npm run ks -- init --profile <profile.json> [--out clients] [--force] [--strict]
  *
  * Reads the QA/QE rule base (rules/*.json) and the capability catalogue (catalogue/capabilities.json),
  * then writes clients/<name>/:
@@ -14,10 +14,14 @@
  * Hand-written files are never overwritten; TEST-STRATEGY.md and keystone.json are regenerated
  * (keystone.json only with --force once edited by hand). Scaffolds are not tests until renamed to
  * .spec.ts, so nothing hollow ever runs (TQA-001).
+ * Planning data (profile.plan, #381) is checked against the applicable rules; gaps are listed in the
+ * strategy, and --strict exits 1 when a must rule's data is missing.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { z } from 'zod';
+import { planGaps, planSchema } from './lib/plan.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const FACTS = [
@@ -35,6 +39,10 @@ const FACTS = [
   'events',
   'ai-enabled',
   'frequent-releases',
+  'safety-critical',
+  'medical-device',
+  'payments',
+  'health-data',
 ];
 const kebab = z.string().regex(/^[a-z][a-z0-9-]*$/);
 
@@ -75,6 +83,7 @@ export const profileSchema = z.strictObject({
     })
     .default({ existingTools: [], ci: 'github-actions', aiEnabled: false }),
   cadence: z.enum(['continuous', 'daily', 'weekly', 'monthly']).default('weekly'),
+  plan: planSchema.optional(),
 });
 
 const fail = (msg) => {
@@ -140,6 +149,14 @@ function writeOnce(file, content, created) {
   return true;
 }
 
+/** CI system → adapter (directory and config name) and pipeline template. */
+const CI = {
+  'github-actions': { dir: 'ci/github-actions', name: 'github-actions' },
+  'azure-devops': { dir: 'ci/azure-devops', name: 'azure-devops', template: 'azure-pipelines.yml' },
+  gitlab: { dir: 'ci/gitlab', name: 'gitlab-ci', template: '.gitlab-ci.yml' },
+  jenkins: { dir: 'ci/jenkins', name: 'jenkins', template: 'Jenkinsfile' },
+};
+
 function clientConfig(p, facts) {
   const web = p.systems.find((s) => s.kind === 'web');
   const api = p.systems.find((s) => s.kind === 'api');
@@ -154,16 +171,23 @@ function clientConfig(p, facts) {
   const perf = facts.has('performance-critical');
   const modules = [];
   if (web) modules.push(`web: { pageReadyBudgetMs: ${perf ? 2_500 : 4_000} }`);
+  if (web && p.wants.includes('mobile-web'))
+    modules.push(`mobile: { devices: ['Pixel 7', 'iPhone 15'], tags: ['@smoke'] }`);
   if (api) modules.push(`api: { requestBudgetMs: ${perf ? 800 : 1_500}, maxCapturedExchanges: 5 }`);
   const fallback = web ? `    web: { baseUrl: 'https://example.invalid/' },\n` : '';
   const apiFallback = api ? `    api: { baseUrl: 'https://example.invalid/' },\n` : '';
   // Lenses over journeys (#74): wanted and built, report-only until the baseline is clean (then enforce).
-  const LENS_FOR = { render: 'render', accessibility: 'a11y', responsive: 'responsive', visual: 'visual' };
+  // Lenses follow the selected packs (#360, #361), so a pack added by a client override enables its lens.
+  const LENS_PACKS = {
+    'render-lens': 'render',
+    'accessibility-lens': 'a11y',
+    'responsive-lens': 'responsive',
+    'visual-lens': 'visual',
+  };
+  const selected = new Set(selectPacks(p, facts).map((k) => k.key));
   const lenses = web
-    ? Object.entries(LENS_FOR)
-        .filter(
-          ([want]) => p.wants.includes(want) && caps.some((c) => c.key === want && c.status === 'built'),
-        )
+    ? Object.entries(LENS_PACKS)
+        .filter(([pack]) => selected.has(pack))
         .map(([, lens]) => `${lens}: {}`)
     : [];
   const lensLine = lenses.length
@@ -177,7 +201,7 @@ export default defineClientConfig({
   name: '${p.client}',
   defaults: {
 ${fallback}${apiFallback}    modules: { ${modules.join(', ')} },
-    adapters: { 'json-results': {}${p.constraints.ci === 'github-actions' ? ", 'github-actions': {}" : ''} },
+    adapters: { 'json-results': {}${CI[p.constraints.ci] ? `, '${CI[p.constraints.ci].name}': {}` : ''} },
     runPolicy: { main: { tags: ${mainTags}, target: 'cloud' } },
 ${lensLine}  },
   environments: {
@@ -187,116 +211,164 @@ ${envs}
 `;
 }
 
-function scaffolds(p, created) {
-  const clientDir = path.join(outRoot, p.client);
-  for (const d of p.domains) {
-    const base = path.join(clientDir, 'domains', d.name);
-    const kinds = new Set(d.systems.map((n) => p.systems.find((s) => s.name === n)?.kind));
-    const tags = SUITES_BY_RISK[d.risk].split(' ');
-    const Name = d.name.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase());
-    for (const dir of ['ui', 'flows', 'api', 'data'])
-      writeOnce(path.join(base, dir, '.gitkeep'), '', created);
-    if (kinds.has('web')) {
-      for (const j of d.journeys.length ? d.journeys : [`${d.name} smoke`]) {
-        const slug = j
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '');
-        writeOnce(
-          path.join(base, 'tests/web', `${slug}.scaffold.ts`),
-          `// Scaffold (not run): rename to ${slug}.spec.ts once flows exist and the assertion is real (TQA-001).
-import { expect, test } from '@framework';
-// import { ${Name}Flow } from '../../flows/${d.name}.flow';
+/** Test packs (#360, ADR 0015): reusable units of test design, selected from needs and wants. */
+function loadPacks() {
+  const dir = path.join(root, 'packs');
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(path.join(dir, f), 'utf8')))
+    .sort((a, b) => a.key.localeCompare(b.key));
+}
 
-test('${j}', { tag: [${tags.map((t) => `'${t}'`).join(', ')}, '@domain:${d.name}'] }, async ({ openPage }) => {
-  // const flow = await ${Name}Flow.open(openPage);
-  // await flow.<business action>();
-  // await expect(flow.<observable state>).<outcome>;
-  expect(openPage).toBeDefined();
-});
-`,
-          created,
-        );
+/** Packs whose capability is wanted, covered by Keystone (not a kept client tool) and whose facts hold. */
+function selectPacks(p, facts) {
+  const all = loadPacks();
+  const selected = all.filter((pack) => {
+    const cap = caps.find((c) => c.key === pack.capability);
+    return (
+      cap &&
+      p.wants.includes(cap.key) &&
+      usesKeystone(cap, p.constraints.existingTools) &&
+      pack.needsFacts.every((f) => facts.has(f))
+    );
+  });
+  // Client overrides (#361) add or remove packs, each with a reason and an owner.
+  const keys = new Set(selected.map((k) => k.key));
+  for (const o of overrides.packs) {
+    if (o.action === 'remove') keys.delete(o.key);
+    else if (all.some((k) => k.key === o.key)) keys.add(o.key);
+  }
+  return all.filter((k) => keys.has(k.key));
+}
+
+const fill = (text, vars) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? `{{${k}}}`);
+
+/** Writes every selected pack's scaffolds, once each; returns the scaffold count per pack. */
+function scaffolds(p, facts, created) {
+  const clientDir = repoDir ?? path.join(outRoot, p.client);
+
+  const kindsOf = (d) => new Set(d.systems.map((n) => p.systems.find((s) => s.name === n)?.kind));
+  for (const d of p.domains)
+    for (const dir of ['ui', 'flows', 'api', 'data'])
+      writeOnce(path.join(clientDir, 'domains', d.name, dir, '.gitkeep'), '', created);
+  const counts = {};
+  for (const pack of selectPacks(p, facts)) {
+    counts[pack.key] = 0;
+    for (const sc of pack.scaffolds) {
+      const template = readFileSync(path.join(root, 'packs/templates', pack.key, sc.template), 'utf8');
+      const domains = p.domains.filter((d) => kindsOf(d).has(sc.kind));
+      const targets = sc.each === 'first-domain' ? domains.slice(0, 1) : domains;
+      for (const d of targets) {
+        const system = d.systems.find((n) => p.systems.find((s) => s.name === n)?.kind === sc.kind) ?? '';
+        const base = {
+          domain: d.name,
+          Domain: d.name.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase()),
+          system,
+          tags: SUITES_BY_RISK[d.risk]
+            .split(' ')
+            .map((t) => `'${t}'`)
+            .join(', '),
+        };
+        const items =
+          sc.each === 'journey'
+            ? (d.journeys.length ? d.journeys : [`${d.name} smoke`]).map((j) => ({
+                ...base,
+                journey: j,
+                slug: j
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, '-')
+                  .replace(/^-|-$/g, ''),
+              }))
+            : [base];
+        for (const vars of items)
+          if (writeOnce(path.join(clientDir, fill(sc.path, vars)), fill(template, vars), created))
+            counts[pack.key]++;
       }
     }
-    const secCap = caps.find((c) => c.key === 'security');
-    const firstWeb = p.domains.find((x) =>
-      x.systems.some((n) => p.systems.find((s) => s.name === n)?.kind === 'web'),
-    );
-    if (d === firstWeb && p.wants.includes('security') && usesKeystone(secCap, p.constraints.existingTools)) {
-      // One passive ZAP baseline per web front end (#45); deeper security tests are written per domain.
-      writeOnce(
-        path.join(base, 'tests/security', 'baseline.scaffold.ts'),
-        `// Scaffold (not run): rename to baseline.spec.ts; agree failOn and any accepted risks (with expiry) first.
-import { expect, test } from '@framework';
-
-test('${d.name} has no high-risk findings in the ZAP baseline', { tag: ['@regression', '@domain:${d.name}'] }, async ({ security }) => {
-  const alerts = await security.baseline();
-  expect(alerts.filter((a) => a.risk === 'high')).toEqual([]);
-});
-`,
-        created,
-      );
-    }
-    const perfCap = caps.find((c) => c.key === 'performance');
-    if (
-      kinds.has('api') &&
-      p.wants.includes('performance') &&
-      usesKeystone(perfCap, p.constraints.existingTools)
-    ) {
-      // Load starter (ADR 0012): a k6 script per API domain and a case that runs it with budgets.
-      writeOnce(
-        path.join(clientDir, 'perf', `${d.name}-browse.js`),
-        `// k6 starter (not tuned): replace the request with the domain's busiest read path.
-import http from 'k6/http';
-import { check, sleep } from 'k6';
-
-export const options = { thresholds: { checks: ['rate>0.99'] } };
-
-export default function () {
-  const res = http.get(\`\${__ENV.BASE_URL}/<resource>\`);
-  check(res, { 'status 200': (r) => r.status === 200 });
-  sleep(0.5);
-}
-`,
-        created,
-      );
-      writeOnce(
-        path.join(base, 'tests/perf', `${d.name}-load.scaffold.ts`),
-        `// Scaffold (not run): rename to ${d.name}-load.spec.ts once perf/${d.name}-browse.js calls a real path.
-import { expect, test } from '@framework';
-
-test('${d.name} stays fast under smoke load', { tag: ['@regression', '@domain:${d.name}'] }, async ({ perf }) => {
-  const result = await perf.run('${d.name}-browse', { budgets: { p95: 800, errorRate: 0.01 } });
-  expect(result.requests).toBeGreaterThan(0);
-});
-`,
-        created,
-      );
-    }
-    if (kinds.has('api')) {
-      writeOnce(
-        path.join(base, 'tests/api', `${d.name}.scaffold.ts`),
-        `// Scaffold (not run): rename to ${d.name}.spec.ts with a real contract and outcome (TQA-001).
-import { expect, test } from '@framework';
-// import { ${Name}Schema } from '../../api/${d.name}.schema';
-
-test('${d.name} resource honours its contract', { tag: [${tags.map((t) => `'${t}'`).join(', ')}, '@domain:${d.name}', '@layer:L3'] }, async ({ api }) => {
-  // const res = await api.get('/<resource>', { schema: ${Name}Schema, expectStatus: 200 });
-  // expect(res.body.<field>).<outcome>;
-  expect(api).toBeDefined();
-});
-`,
-        created,
-      );
-    }
   }
+  return counts;
 }
 
-function strategy(p, facts, rules, caps) {
+const cell = (s) => String(s).replace(/\|/g, '\\|');
+
+/** Planning sections of the strategy (#381), rendered from profile.plan. */
+function planSections(p) {
+  const plan = planSchema.parse(p.plan ?? {});
+  const lines = [
+    '',
+    '## Quality plan',
+    '',
+    `**Lifecycle:** ${plan.lifecycle ?? 'not stated'} · **QA operating model:** ${plan.operatingModel ?? 'not stated'}${plan.integrity ? ` · **Integrity:** ${plan.integrity.standard} ${plan.integrity.level}` : ''}`,
+  ];
+  if (plan.roles)
+    lines.push(
+      '',
+      `**Strategy owner:** ${plan.roles.strategy} · **Defect triage:** ${plan.roles.triage} · **Acceptance:** ${plan.roles.acceptance.join(', ')}`,
+    );
+  if (plan.approaches.length)
+    lines.push('', '**Approaches:**', '', ...plan.approaches.map((a) => `- ${a.name}: ${a.why}`));
+  if (plan.estimation)
+    lines.push(
+      '',
+      `**Estimation:** ${plan.estimation.methods.join(', ')}. Assumptions: ${plan.estimation.assumptions}`,
+    );
+  if (plan.risks.length)
+    lines.push(
+      '',
+      '## Product risks',
+      '',
+      '| Risk | Domain | L × I | Owner | Mitigation |',
+      '| --- | --- | --- | --- | --- |',
+      ...[...plan.risks]
+        .sort((a, b) => b.likelihood * b.impact - a.likelihood * a.impact || a.id.localeCompare(b.id))
+        .map(
+          (r) =>
+            `| ${r.id}: ${cell(r.risk)} | ${r.domain} | ${r.likelihood} × ${r.impact} = ${r.likelihood * r.impact} | ${cell(r.owner)} | ${cell(r.mitigation)} |`,
+        ),
+    );
+  if (plan.entryCriteria.length || plan.exitCriteria.length)
+    lines.push(
+      '',
+      '## Entry and exit criteria',
+      '',
+      ...plan.entryCriteria.map((c) => `- Entry: ${c}`),
+      ...plan.exitCriteria.map((c) => `- Exit: [${c.kpi}](../../docs/kpis.md#${c.kpi}) ${c.target}`),
+    );
+  const decided = Object.entries(plan.characteristics);
+  if (decided.length)
+    lines.push(
+      '',
+      '## Quality characteristics (ISO/IEC 25010:2023)',
+      '',
+      '| Characteristic | Scope | Target or reason |',
+      '| --- | --- | --- |',
+      ...decided.map(([c, d]) => `| ${c} | ${d.scope} | ${cell(d.scope === 'in' ? d.target : d.reason)} |`),
+    );
+  if (plan.platforms.length)
+    lines.push(
+      '',
+      '## Platforms',
+      '',
+      ...plan.platforms.map((x) => `- ${x.name}${x.share === undefined ? '' : ` (${x.share}% of usage)`}`),
+    );
+  if (plan.kpis.length)
+    lines.push(
+      '',
+      '## KPIs',
+      '',
+      '| KPI | Target | Owner |',
+      '| --- | --- | --- |',
+      ...plan.kpis.map(
+        (k) => `| [${k.id}](../../docs/kpis.md#${k.id}) | ${cell(k.target)} | ${cell(k.owner)} |`,
+      ),
+    );
+  return lines;
+}
+
+function strategy(p, facts, rules, caps, packCounts = {}, gaps = []) {
   const wanted = caps.filter((c) => p.wants.includes(c.key));
   const unknown = p.wants.filter((w) => !caps.some((c) => c.key === w));
-  const applicable = rules.filter((r) => applies(r, facts));
+  const applicable = rules.filter((r) => effective(r, facts));
   const byArea = applicable.reduce((acc, r) => ((acc[r.area] ??= []).push(r), acc), {});
   const lines = [
     `# Test strategy — ${p.client}`,
@@ -306,6 +378,7 @@ function strategy(p, facts, rules, caps) {
     `**Context:** ${p.summary}`,
     '',
     `**Profile facts:** ${[...facts].sort().join(', ')} · **Environments:** ${p.environments.join(', ')} · **Release cadence:** ${p.cadence} · **CI:** ${p.constraints.ci} · **AI:** ${p.constraints.aiEnabled ? 'enabled as a supervised adapter (AIG rules apply)' : 'not used (ADR 0011)'}`,
+    ...planSections(p),
     '',
     '## Test matrix',
     '',
@@ -349,15 +422,42 @@ function strategy(p, facts, rules, caps) {
           ? `planned (${c.card})`
           : usesKeystone(c, p.constraints.existingTools)
             ? 'built'
-            : "client's tool; results via import (#199)"
+            : "client's tool; results via npm run import:results"
       } |`,
     );
   }
-  const gaps = wanted.filter((c) => c.status !== 'built');
+  const missing = wanted.filter((c) => c.status !== 'built');
+  const packs = loadPacks().filter((k) => k.key in packCounts);
+  lines.push(
+    '',
+    '## Test packs',
+    '',
+    'Generated from the needs and wants above; testers complete the scaffolds (`.scaffold.ts` → `.spec.ts`).',
+    '',
+    '| Pack | Levels | Types | Scaffolds | Rules |',
+    '| --- | --- | --- | --- | --- |',
+    ...packs.map(
+      (k) =>
+        `| ${k.name} | ${k.levels.join(', ')} | ${k.types.join(', ')} | ${k.scaffolds.length ? packCounts[k.key] : 'configuration'} | ${k.rules.join(', ') || '—'} |`,
+    ),
+  );
+  if (overrides.rules.length || overrides.packs.length)
+    lines.push(
+      '',
+      '## Deviations (client overrides)',
+      '',
+      ...[
+        ...overrides.rules.map((o) => `- rule ${o.id} ${o.action}d by ${o.owner}: ${o.reason}`),
+        ...overrides.packs.map(
+          (o) =>
+            `- pack ${o.key} ${o.action === 'add' ? 'added' : 'removed'} by ${o.owner}: ${o.reason}${o.key.endsWith('-lens') ? ' (client.config.ts is client-owned: adjust `lenses` there if it was generated before this override)' : ''}`,
+        ),
+      ],
+    );
   lines.push('', '## Gaps between wants and what is built', '');
   lines.push(
-    gaps.length
-      ? gaps
+    missing.length
+      ? missing
           .map(
             (c) =>
               `- **${c.name}** — planned in Keystone ${c.card}; until then covered by review or by the client's existing tools.`,
@@ -380,6 +480,18 @@ function strategy(p, facts, rules, caps) {
     `| main | ${p.cadence === 'continuous' ? '@smoke' : '@smoke, @e2e'} | cloud |`,
     '| nightly | everything | cloud |',
     '',
+    '## Planning gaps',
+    '',
+    gaps.length
+      ? [
+          'Data the applicable rules need and `profile.json` (`plan`) lacks; `must` gaps fail `ks init --strict`.',
+          '',
+          ...[...gaps]
+            .sort((a, b) => (a.level === b.level ? 0 : a.level === 'must' ? -1 : 1))
+            .map((g) => `- **${g.rule}** (${g.level}): ${g.gap}`),
+        ].join('\n')
+      : '- None: the plan carries everything the applicable rules check.',
+    '',
     `## Applicable rules (${applicable.length} of ${rules.length})`,
     '',
     'From the Keystone QA/QE rule base; `must` rules are binding for this engagement.',
@@ -399,6 +511,8 @@ const opt = (n) => {
 };
 const profilePath = opt('profile');
 if (!profilePath) fail('Usage: npm run ks -- init --profile <profile.json> [--out clients] [--force]');
+// --repo <dir>: a client framework repository (ADR 0015): workspace at its root, Keystone as a library.
+const repoDir = opt('repo') ? path.resolve(opt('repo')) : undefined;
 const outRoot = path.resolve(root, opt('out') ?? 'clients');
 const force = argv.includes('--force');
 
@@ -413,7 +527,77 @@ for (const d of p.domains) {
 const facts = deriveFacts(p);
 const rules = loadRules();
 const caps = JSON.parse(readFileSync(path.join(root, 'catalogue/capabilities.json'), 'utf8')).capabilities;
-const clientDir = path.join(outRoot, p.client);
+const clientDir = repoDir ?? path.join(outRoot, p.client);
+
+// Rule engine (#361): client overrides tune rules and packs, each with a reason and an owner.
+const overrideSchema = z.object({
+  rules: z
+    .array(
+      z.object({
+        id: z.string(),
+        action: z.enum(['enable', 'disable']),
+        reason: z.string().min(10),
+        owner: z.string().min(1),
+      }),
+    )
+    .default([]),
+  packs: z
+    .array(
+      z.object({
+        key: z.string(),
+        action: z.enum(['add', 'remove']),
+        reason: z.string().min(10),
+        owner: z.string().min(1),
+      }),
+    )
+    .default([]),
+});
+const overridesFile = path.join(clientDir, 'keystone.rules.json');
+const overrides = overrideSchema.parse(
+  existsSync(overridesFile) ? JSON.parse(readFileSync(overridesFile, 'utf8')) : {},
+);
+const ruleOverride = new Map(overrides.rules.map((o) => [o.id, o]));
+const effective = (r, facts) =>
+  ruleOverride.has(r.id) ? ruleOverride.get(r.id).action === 'enable' : applies(r, facts);
+const byOverride = (o) => `override by ${o.owner}: ${o.reason}`;
+
+/** Every setup decision with the want, fact, rule or override behind it (ks rules explain). */
+function decisions(p, facts, rules) {
+  const out = [];
+  for (const k of selectPacks(p, facts)) {
+    const o = overrides.packs.find((x) => x.key === k.key);
+    out.push({
+      kind: 'pack',
+      key: k.key,
+      why: o
+        ? byOverride(o)
+        : `wanted ${k.capability}${k.needsFacts.length ? ` with ${k.needsFacts.join(', ')}` : ''}`,
+    });
+  }
+  for (const c of caps.filter((x) => p.wants.includes(x.key))) {
+    const { tool, reason } = chooseTool(c, p.constraints.existingTools);
+    out.push({ kind: 'tool', key: c.key, value: tool, why: reason });
+  }
+  for (const r of rules.filter((x) => effective(x, facts))) {
+    const o = ruleOverride.get(r.id);
+    const w = r.appliesWhen;
+    out.push({
+      kind: 'rule',
+      key: r.id,
+      why: o
+        ? byOverride(o)
+        : w
+          ? `facts: ${[...(w.all ?? []), ...(w.any ?? [])].join(', ')}`
+          : 'always applies',
+    });
+  }
+  for (const o of overrides.rules.filter((x) => x.action === 'disable'))
+    out.push({ kind: 'rule-disabled', key: o.id, why: byOverride(o) });
+  for (const o of overrides.packs.filter((x) => x.action === 'remove'))
+    out.push({ kind: 'pack-removed', key: o.key, why: byOverride(o) });
+  return out;
+}
+
 const created = [];
 
 mkdirSync(clientDir, { recursive: true });
@@ -425,9 +609,22 @@ const modules = [
     ...caps
       .filter((c) => p.wants.includes(c.key) && usesKeystone(c, p.constraints.existingTools))
       .map((c) => c.module),
+    // Packs added by client overrides bring their module.
+    ...selectPacks(p, facts)
+      .map((k) => caps.find((c) => c.key === k.capability)?.module)
+      .filter(Boolean),
   ]),
 ].sort();
-const adapters = ['reporters/json', ...(p.constraints.ci === 'github-actions' ? ['ci/github-actions'] : [])];
+const adapters = ['reporters/json', ...(CI[p.constraints.ci] ? [CI[p.constraints.ci].dir] : [])];
+// The client's pipeline (shared gates only), placed at the client repo root by the export.
+if (CI[p.constraints.ci]?.template) {
+  const t = CI[p.constraints.ci].template;
+  writeOnce(
+    path.join(clientDir, 'ci', t),
+    readFileSync(path.join(root, 'templates/ci', t), 'utf8').replaceAll('{{CLIENT}}', p.client),
+    created,
+  );
+}
 const ksFile = path.join(clientDir, 'keystone.json');
 if (force || !existsSync(ksFile))
   writeFileSync(ksFile, `${JSON.stringify({ modules, adapters }, null, 2)}\n`);
@@ -437,12 +634,60 @@ writeOnce(
   `import { test as base } from '@framework';\n\n/** Client-wide fixtures (roles, sessions, shared data). */\nexport const test = base.extend({});\nexport { expect } from '@framework';\n`,
   created,
 );
-scaffolds(p, created);
-writeFileSync(path.join(clientDir, 'TEST-STRATEGY.md'), strategy(p, facts, rules, caps));
+const packCounts = scaffolds(p, facts, created);
+const kpis = JSON.parse(readFileSync(path.join(root, 'catalogue/kpis.json'), 'utf8')).kpis;
+const planned = planGaps(
+  p,
+  facts,
+  rules.filter((r) => effective(r, facts)),
+  kpis,
+);
+writeFileSync(path.join(clientDir, 'TEST-STRATEGY.md'), strategy(p, facts, rules, caps, packCounts, planned));
+// Regenerated every time and reproducible (no timestamps): the same inputs give the same decisions.
+writeFileSync(
+  path.join(clientDir, 'keystone.decisions.json'),
+  `${JSON.stringify({ client: p.client, facts: [...facts].sort(), decisions: decisions(p, facts, rules) }, null, 2)}\n`,
+);
+
+// Client framework repository (ADR 0015): scaffold files once, then they belong to the client.
+if (repoDir) {
+  const ip = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const vars = {
+    CLIENT: p.client,
+    KEYSTONE_VERSION: ip.version,
+    // The library under its registry name, aliased so client code always imports @keystone/runtime.
+    RUNTIME: opt('runtime') ?? `npm:${ip.keystoneRuntime.package}@^${ip.version}`,
+    SCOPE: ip.keystoneRuntime.scope,
+    REGISTRY: ip.keystoneRuntime.registry,
+    // Exactly the Playwright Keystone was built and tested with: reproducible client runs.
+    PLAYWRIGHT: createRequire(import.meta.url)('@playwright/test/package.json').version,
+    TYPESCRIPT: ip.devDependencies.typescript,
+    // The lint toolchain Keystone's own rules are proven with (#406).
+    ESLINT: ip.devDependencies.eslint,
+    ESLINT_JS: ip.devDependencies['@eslint/js'],
+    ESLINT_PLAYWRIGHT: ip.devDependencies['eslint-plugin-playwright'],
+    TYPESCRIPT_ESLINT: ip.devDependencies['typescript-eslint'],
+  };
+  const tdir = path.join(root, 'templates/client');
+  for (const f of readdirSync(tdir)) {
+    const text = readFileSync(path.join(tdir, f), 'utf8').replace(
+      /\{\{(\w+)\}\}/g,
+      (_, k) => vars[k] ?? `{{${k}}}`,
+    );
+    writeOnce(
+      path.join(repoDir, f === 'gitignore' ? '.gitignore' : f === 'npmrc' ? '.npmrc' : f),
+      text,
+      created,
+    );
+  }
+}
 
 console.log(
   `${p.client}: ${created.length} files created, strategy and keystone.json written (${modules.join(', ') || 'no built modules'})`,
 );
 console.log(
-  `applicable rules: ${rules.filter((r) => applies(r, facts)).length} of ${rules.length}; facts: ${[...facts].sort().join(', ')}`,
+  `applicable rules: ${rules.filter((r) => effective(r, facts)).length} of ${rules.length}; facts: ${[...facts].sort().join(', ')}`,
 );
+const mustGaps = planned.filter((g) => g.level === 'must');
+console.log(`planning gaps: ${planned.length} (${mustGaps.length} must)`);
+if (argv.includes('--strict') && mustGaps.length) fail(mustGaps.map((g) => `${g.rule}: ${g.gap}`).join('\n'));

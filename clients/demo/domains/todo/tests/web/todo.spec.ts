@@ -4,7 +4,7 @@ import { TodoFlow } from '../../flows/todo.flow';
 test.describe('Todo list', () => {
   test(
     'adds items in order',
-    { tag: ['@smoke', '@domain:todo', '@req:TODO-1', '@tc:TC-TODO-001'] },
+    { tag: ['@smoke', '@monitor', '@domain:todo', '@req:TODO-1', '@tc:TC-TODO-001'] },
     async ({ openPage }) => {
       const todo = await step('Given an empty list', 'the list is open and empty', () =>
         TodoFlow.open(openPage),

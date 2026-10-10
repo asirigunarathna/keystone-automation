@@ -1,0 +1,17 @@
+{
+  "key": "api-contract",
+  "name": "API stability, coverage and contract (L0\u2013L2)",
+  "capability": "api-layers",
+  "needsFacts": ["openapi"],
+  "levels": ["API L0", "API L1", "API L2"],
+  "types": ["contract", "stability"],
+  "rules": ["LAY-003"],
+  "scaffolds": [
+    {
+      "each": "domain",
+      "kind": "api",
+      "path": "domains/{{domain}}/tests/api/{{domain}}-layers.scaffold.ts",
+      "template": "layers.scaffold.ts"
+    }
+  ]
+}

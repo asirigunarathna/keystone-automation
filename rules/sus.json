@@ -11,6 +11,10 @@
         {
           "kind": "doc",
           "ref": "docs/sustainability.md"
+        },
+        {
+          "kind": "check",
+          "ref": "usage budgets in every run summary (#350)"
         }
       ]
     },
@@ -38,7 +42,8 @@
           "kind": "check",
           "ref": "usage budgets (#226)"
         }
-      ]
+      ],
+      "measures": ["ci-compute-usage"]
     },
     {
       "id": "SUS-004",

@@ -1,0 +1,17 @@
+{
+  "key": "web-journeys",
+  "name": "Web journeys",
+  "capability": "web-functional",
+  "levels": ["UI system", "E2E"],
+  "types": ["smoke", "regression", "e2e"],
+  "rules": ["AUT-001", "AUT-002", "AUT-003", "TQA-001"],
+  "scaffolds": [
+    {
+      "each": "journey",
+      "kind": "web",
+      "path": "domains/{{domain}}/tests/web/{{slug}}.scaffold.ts",
+      "template": "journey.scaffold.ts"
+    }
+  ],
+  "needsFacts": []
+}

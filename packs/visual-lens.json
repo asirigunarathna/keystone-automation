@@ -1,0 +1,10 @@
+{
+  "key": "visual-lens",
+  "name": "Visual lens",
+  "capability": "visual",
+  "levels": ["UI lens"],
+  "types": ["visual"],
+  "rules": [],
+  "scaffolds": [],
+  "needsFacts": []
+}

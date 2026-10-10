@@ -1,0 +1,22 @@
+{
+  "name": "{{CLIENT}}-test-automation",
+  "private": true,
+  "description": "{{CLIENT}} test automation, generated from Keystone {{KEYSTONE_VERSION}} (ADR 0015).",
+  "scripts": {
+    "test": "playwright test",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run lint && npm run typecheck && npm test",
+    "report": "playwright show-report reports/html"
+  },
+  "devDependencies": {
+    "@eslint/js": "{{ESLINT_JS}}",
+    "@keystone/runtime": "{{RUNTIME}}",
+    "@playwright/test": "{{PLAYWRIGHT}}",
+    "@types/node": "^22",
+    "eslint": "{{ESLINT}}",
+    "eslint-plugin-playwright": "{{ESLINT_PLAYWRIGHT}}",
+    "typescript": "{{TYPESCRIPT}}",
+    "typescript-eslint": "{{TYPESCRIPT_ESLINT}}"
+  }
+}

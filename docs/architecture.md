@@ -140,7 +140,7 @@ The framework exposes itself to agents, never the reverse; the core holds no mod
 | Non-functional | Lenses over the same journeys                                       | Page-ready and API timing budgets; render, a11y and responsive lenses built (#74)                    |
 | Agents         | Any MCP-capable assistant, supervised                               | MCP server built; AI features only through the supervised gateway (#279, planned)                    |
 
-The core contracts (config, lifecycle, results model, ports, rules) are runner-neutral; Playwright coupling lives in `src/runner` and module fixtures, which is where other runners plug in.
+The core contracts (config, lifecycle, results model, ports, rules) are runner-neutral; Playwright coupling lives in `src/runner` and module fixtures, which is where other runners plug in. Bridge contract and capability matrix per runner: [ADR 0014](adr/0014-runner-neutral-engine.md).
 
 ## Any stack under test
 
@@ -169,6 +169,6 @@ Lean execution is the default and ships with every export: compact agent summari
 2. `npm run new:client -- <name>`; select modules and adapters in `clients/<name>/keystone.json`.
 3. Configure environments and sustainability in `client.config.ts`; write pages, schemas and tests against `@framework`.
 4. Promote `<client>-dev → <client>-stage → <client>-main`.
-5. `npm run client:export -- <name> <client-repo>` delivers core + selected modules + the client folder into the client's repository. Later IP upgrades use `--framework-only`.
+5. `npm run ks -- delivery release` records a versioned client delivery and `delivery build --repo <dir>` generates the client framework repository on `@keystone/runtime` (ADR 0015); upgrades raise the library version.
 
 The client repository never receives IP history, unselected modules or other clients' work. A versioned package (`@asirigunarathna/keystone-core`) is the next step once more than a few clients run in parallel.

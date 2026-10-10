@@ -1,6 +1,6 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { z } from 'zod';
-import { createLogger, FrameworkError } from '@core';
+import { createLogger, FrameworkError, isMonitorRun } from '@core';
 import { noAuth, type AuthStrategy } from './auth';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -76,6 +76,11 @@ export class ApiClient {
     url: string,
     options: RequestOptions<S> = {},
   ): Promise<ApiResult<BodyOf<S>>> {
+    if (isMonitorRun() && !['GET', 'HEAD', 'OPTIONS'].includes(method))
+      throw new FrameworkError(
+        `Monitor runs are read-only: ${method} ${url} refused (#286)`,
+        'MONITOR_READ_ONLY',
+      );
     const headers = { ...(await this.auth.headers()), ...options.headers };
     const started = performance.now();
     const response = await this.context.fetch(url, {

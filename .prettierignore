@@ -6,3 +6,7 @@ docs/roadmap.md
 docs/rules.md
 # Network recordings are machine-written (KEYSTONE_HAR_UPDATE)
 *.har
+# Pack templates hold {{placeholders}}; they are valid code only once rendered
+packs/templates/
+dist/
+.cache/

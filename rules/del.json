@@ -12,7 +12,8 @@
           "kind": "review",
           "ref": "assessment (#76)"
         }
-      ]
+      ],
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test process improvement", "CMMI"]
     },
     {
       "id": "DEL-002",
@@ -58,6 +59,10 @@
         {
           "kind": "doc",
           "ref": "onboarding playbook (#62)"
+        },
+        {
+          "kind": "check",
+          "ref": "handover kit check in npm run verify (#399)"
         }
       ]
     },
@@ -72,6 +77,91 @@
           "kind": "check",
           "ref": "--framework-only export"
         }
+      ]
+    },
+    {
+      "id": "DEL-006",
+      "level": "must",
+      "title": "Estimates are reasoned and calibrated",
+      "statement": "Test effort is estimated with at least two methods and its assumptions stated: in agile teams as part of the team estimate, forecast from throughput and cycle time; in plan-driven work from a work breakdown and past metrics; estimates are compared with actuals to calibrate the next.",
+      "rationale": "A single-method estimate is a guess; calibration against actuals is what makes estimates trustworthy.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "engagement assessment (#76)"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test planning and estimation",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — estimation"
+      ],
+      "measures": ["test-effort-variance"]
+    },
+    {
+      "id": "DEL-007",
+      "level": "must",
+      "title": "Test closure hands over knowledge",
+      "statement": "At each release and engagement end, testware is archived with its versions, open risks and defects are handed over, and lessons learned are recorded and fed into the next plan.",
+      "rationale": "Closure is where most test knowledge is lost.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "onboarding playbook (#62)"
+        },
+        {
+          "kind": "check",
+          "ref": "versioned client deliveries (#364)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test closure"
+      ]
+    },
+    {
+      "id": "DEL-008",
+      "level": "should",
+      "title": "Distributed testing has one plan",
+      "statement": "When testing is split across vendors, client teams, release trains or locations, responsibilities, entry and exit criteria, tooling and the defect workflow are agreed in one plan, with an explicit owner for each level (a system team for train-level integration in SAFe).",
+      "rationale": "Gaps and overlaps between teams are where defects escape.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md roles"
+        }
+      ],
+      "sources": [
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — distributed, outsourced and insourced testing"
+      ]
+    },
+    {
+      "id": "DEL-009",
+      "level": "should",
+      "title": "The delivery model shapes the QA operating model",
+      "statement": "The QA operating model fits the client's delivery model (embedded testers in Scrum teams, a system team and shared enablers in SAFe release trains, a test centre of excellence for governance across programmes, or a managed service), while the rules stay the same and only the ownership changes.",
+      "rationale": "One rule base across operating models keeps quality comparable while respecting how each client works.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "TEST-STRATEGY.md roles"
+        },
+        {
+          "kind": "review",
+          "ref": "engagement assessment (#76)"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        }
+      ],
+      "sources": [
+        "Scrum Guide",
+        "SAFe — built-in quality",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — distributed, outsourced and insourced testing"
       ]
     }
   ]

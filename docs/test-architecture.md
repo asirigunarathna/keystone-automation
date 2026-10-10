@@ -270,3 +270,43 @@ test(
 - Accepted risks live in `modules.security.accepted` with plugin id, reason, reviewer and expiry; an expired acceptance counts again.
 - Runs in the pinned `zaproxy/zap-stable` image (about 3.6 GB on disk; remove with `docker image rm zaproxy/zap-stable:<tag>` when not needed). Never in PR checks: at `pre-stage`, `stage` and nightly.
 - A baseline is the floor, not a security test strategy: authorization and injection cases are written per domain from the spec, and active scans or penetration tests are separate, approved activities.
+
+## Mobile web on device profiles
+
+The `mobile` module (ADR 0013) runs the client's existing web journeys on phone and tablet emulation; no new tests:
+
+```ts
+modules: { mobile: { devices: ['Pixel 7', 'iPhone 15'], tags: ['@smoke'], engine: 'chromium' } },
+```
+
+- One project per device (`mobile-pixel-7`, …), running `tests/web` cases with the chosen tags; lenses (render, a11y, responsive, visual) run on each profile too.
+- Emulation covers viewport, touch, user agent and pixel ratio. It is not real-device coverage: project names say `mobile-`, and Safari rendering needs `engine: 'webkit'` or a device cloud.
+- Native and hybrid apps (Appium 2 + WebdriverIO) follow once a device runtime is chosen (#27, ADR 0013).
+
+## Results from other tools
+
+Tools a client keeps report through Keystone's summary instead of separate dashboards (#199):
+
+| Command                                                   | Source                                                                              |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `npm run import:results -- junit <file> --name cypress`   | Cypress, Selenium/WebdriverIO, JMeter, Newman, pytest, Jest (their JUnit reporters) |
+| `npm run import:results -- k6 <summary.json> --p95 800`   | k6 `--summary-export`                                                               |
+| `npm run import:results -- zap <zap.json> --fail-on high` | ZAP baseline JSON                                                                   |
+
+Run it after the Playwright run; cases land in `reports/imported/<name>.json` (results model) and the summary gains their counts, failures and an "Imported" line.
+
+## Synthetic monitors
+
+Tag read-only journeys `@monitor`; `RUN_TRIGGER=monitor` runs only those against the target environment (usually production) on a schedule (`templates/ci/monitor.yml`). Monitor runs are read-only by construction: the API client refuses POST, PUT, PATCH and DELETE (`MONITOR_READ_ONLY`) and pages abort non-GET requests, so a journey that tries to write fails instead of changing production. Results flow through the same summary, notifiers and trends, so a production regression reaches people the same way a test failure does.
+
+## Test packs and the tester platform
+
+A client framework starts from test packs chosen by its needs and wants (ADR 0015): `TEST-STRATEGY.md` lists them, `npm run ks -- rules explain --client <c>` shows why each was chosen, and `keystone.rules.json` records the client's deviations with a reason and an owner. Testers then finish the packs:
+
+| Command                                                                     | Use                                                                                                |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `npm run ks -- pack add <pack> --client <c> --reason … --owner …`           | add a pack later (e.g. visual sign-off); new scaffolds only, nothing written by testers is touched |
+| `npm run ks -- case new --client <c> --domain <d> --pack <pack> --name "…"` | a new case scaffold from the pack's template                                                       |
+| `npm run ks -- matrix --client <c>`                                         | completion per domain and level: finished `.spec.ts` against open `.scaffold.ts`                   |
+
+Reuse and maintainability come from the structure, not discipline: shared flows, factories and screen definitions per domain; generated code regenerated, never edited; lint and test-quality gates on every change.

@@ -15,8 +15,13 @@
         {
           "kind": "scaffold",
           "ref": "domain structure (#105)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
-      ]
+      ],
+      "measures": ["test-maintenance-ratio"]
     },
     {
       "id": "AUT-002",
@@ -28,6 +33,10 @@
         {
           "kind": "lint",
           "ref": "locator rule (#108)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ],
       "appliesWhen": {
@@ -44,6 +53,10 @@
         {
           "kind": "lint",
           "ref": "no raw selectors outside ui objects (#108)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ],
       "appliesWhen": {
@@ -60,6 +73,10 @@
         {
           "kind": "lint",
           "ref": "ban waitForTimeout (#109)"
+        },
+        {
+          "kind": "lint",
+          "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ],
       "appliesWhen": {
@@ -125,6 +142,87 @@
           "ref": "clients import @framework only"
         }
       ]
+    },
+    {
+      "id": "AUT-009",
+      "level": "must",
+      "title": "Automate by return, not by habit",
+      "statement": "A case is automated when it is repeated, stable, deterministic to check and worth its maintenance; one-off, volatile or judgement-heavy checks stay manual or exploratory, with the reason recorded. Cheap generation, by people or agents, does not change this: maintenance and run cost do.",
+      "rationale": "Automation pays back only through repetition; automating everything multiplies maintenance.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "case review"
+        },
+        {
+          "kind": "doc",
+          "ref": "test-architecture portfolio"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — tool benefits and risks",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test tools",
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation"
+      ],
+      "measures": ["automation-coverage"]
+    },
+    {
+      "id": "AUT-010",
+      "level": "should",
+      "title": "Tests speak in domain actions and generated data",
+      "statement": "Tests are written in typed domain actions (screen and API objects, flows, fixtures) with data from factories and generators; table-driven cases are used where many inputs share one flow. Recorded scripts and spreadsheet keyword tables are not kept as testware, and people and agents author through the same actions.",
+      "rationale": "The intent of keyword- and data-driven design, separating what is tested from how, survives; typed code adds refactoring, review and safe agent authoring that tables cannot give.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "test packs (#360)"
+        },
+        {
+          "kind": "lint",
+          "ref": "layer rules"
+        }
+      ],
+      "sources": [
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — keyword-driven and data-driven automation"
+      ]
+    },
+    {
+      "id": "AUT-011",
+      "level": "should",
+      "title": "Tools are piloted before rollout",
+      "statement": "A new tool is selected against written criteria, piloted on a real scope with measured benefit and cost, then rolled out with training and usage guidelines.",
+      "rationale": "Most tool failures come from unrealistic expectations and missing process, not from the tool.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "technology catalogue selection criteria (#198)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — introducing a tool",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test tools"
+      ]
+    },
+    {
+      "id": "AUT-012",
+      "level": "must",
+      "title": "Test tools are qualified where the standard requires",
+      "statement": "Tools whose output is relied on without further checking are assessed for their impact and validated or qualified to the standard (DO-330 tool qualification, ISO 26262-8 tool confidence level, FDA computer software assurance), with the assessment recorded.",
+      "rationale": "An unqualified tool can silently invalidate the evidence a certification depends on.",
+      "appliesWhen": {
+        "any": ["safety-critical", "medical-device"]
+      },
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "technology catalogue selection criteria (#198)"
+        },
+        {
+          "kind": "review",
+          "ref": "certification review"
+        }
+      ],
+      "sources": ["DO-330", "ISO 26262-8", "FDA computer software assurance guidance"]
     }
   ]
 }

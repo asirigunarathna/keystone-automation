@@ -10,8 +10,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { projectRoot as root } from './lib/project.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
 const argv = process.argv.slice(2);
 const opt = (n, d) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : d);
 const runs = Number(opt('runs', 20));
@@ -60,7 +60,7 @@ if (argv.includes('--cards')) {
     execFileSync(
       'node',
       [
-        path.join(root, 'scripts/board.mjs'),
+        path.join(import.meta.dirname, 'board.mjs'),
         'card',
         '--parent',
         '100',

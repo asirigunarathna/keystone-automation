@@ -51,7 +51,9 @@
           "kind": "gate",
           "ref": "release quality gate (#276)"
         }
-      ]
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — test monitoring and control"],
+      "measures": ["escaped-defects"]
     },
     {
       "id": "REP-005",
@@ -64,6 +66,125 @@
           "kind": "scaffold",
           "ref": "notifiers (#30), test management (#117)"
         }
+      ]
+    },
+    {
+      "id": "REP-006",
+      "level": "must",
+      "title": "Reports show residual risk, not only counts",
+      "statement": "Status and release reports show which risks are covered, partly covered or open, with tests and defects mapped to them, so stakeholders decide on the residual risk.",
+      "rationale": "Pass counts say nothing about what could still go wrong.",
+      "enforcement": [
+        {
+          "kind": "gate",
+          "ref": "release quality gate (#276)"
+        },
+        {
+          "kind": "check",
+          "ref": "traceability matrix (#104)"
+        },
+        {
+          "kind": "check",
+          "ref": "KPI calculator, npm run kpis (#391)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — test monitoring and control",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing"
+      ],
+      "measures": ["risk-coverage"]
+    },
+    {
+      "id": "REP-007",
+      "level": "should",
+      "title": "Every metric informs a decision",
+      "statement": "Metrics come from the Keystone KPI catalogue and are chosen per goal (goal-question-metric) across product, process, delivery and cost; each states the decision it informs, its target and its owner.",
+      "rationale": "Metrics without a decision become vanity reporting or invite gaming.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "KPI catalogue: every KPI measures a rule (#390)"
+        },
+        {
+          "kind": "check",
+          "ref": "run trends (#61)"
+        },
+        {
+          "kind": "check",
+          "ref": "KPI calculator, npm run kpis (#391)"
+        }
+      ],
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and metrics"],
+      "measures": ["defect-density"]
+    },
+    {
+      "id": "REP-008",
+      "level": "should",
+      "title": "Report the cost of quality",
+      "statement": "Engagement reports express the value of testing as cost of quality: prevention and appraisal costs against internal and external failure costs, including incident, rework and delay costs avoided.",
+      "rationale": "Testing is funded when its value is stated in business terms.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "engagement reports"
+        }
+      ],
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — business value of testing"],
+      "measures": ["cost-of-quality"]
+    },
+    {
+      "id": "REP-009",
+      "level": "must",
+      "title": "Quality is reported with a balanced KPI set",
+      "statement": "Each engagement tracks KPIs from every family in the Keystone catalogue that applies (product quality, coverage, effectiveness, defect flow, automation health, delivery, operations, cost), each with a target and an owner, and reviews them at every release.",
+      "rationale": "A single metric is gamed or misread; a balanced set shows quality, speed and cost together.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "KPI catalogue (#390)"
+        },
+        {
+          "kind": "scaffold",
+          "ref": "quality goals in TEST-STRATEGY.md (#381)"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        },
+        {
+          "kind": "check",
+          "ref": "KPI calculator, npm run kpis (#391)"
+        }
+      ],
+      "sources": [
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and metrics",
+        "ISO/IEC 25023",
+        "DORA, Accelerate State of DevOps"
+      ],
+      "measures": ["defect-detection-percentage"]
+    },
+    {
+      "id": "REP-010",
+      "level": "should",
+      "title": "Delivery is measured with the DORA keys",
+      "statement": "Deployment frequency, lead time for changes, change failure rate, failed deployment recovery time and rework rate are tracked from CI and incidents; testing aims to lower change failure rate without lengthening lead time.",
+      "rationale": "Speed and stability move together in high performers; testing that only adds time is a cost, not a control.",
+      "appliesWhen": {
+        "any": ["frequent-releases"]
+      },
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "deployment events and KPI calculator, npm run deploy and npm run kpis (#396)"
+        }
+      ],
+      "sources": ["DORA, Accelerate State of DevOps", "Continuous Delivery (Humble, Farley)"],
+      "measures": [
+        "deployment-frequency",
+        "lead-time-for-changes",
+        "change-failure-rate",
+        "failed-deployment-recovery-time",
+        "deployment-rework-rate"
       ]
     }
   ]

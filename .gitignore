@@ -10,3 +10,4 @@ playwright-report/
 .DS_Store
 docs/roadmap.md
 .cache/
+dist/

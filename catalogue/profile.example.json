@@ -37,7 +37,12 @@
       "systems": ["shop", "orders-api"],
       "journeys": ["Search and filter products"]
     },
-    { "name": "accounts", "risk": "low", "systems": ["shop"], "journeys": ["Update profile"] }
+    {
+      "name": "accounts",
+      "risk": "low",
+      "systems": ["shop"],
+      "journeys": ["Update profile"]
+    }
   ],
   "wants": [
     "web-functional",
@@ -49,6 +54,167 @@
     "security",
     "compatibility"
   ],
-  "constraints": { "existingTools": ["jmeter"], "ci": "github-actions", "aiEnabled": false },
-  "cadence": "daily"
+  "constraints": {
+    "existingTools": ["jmeter"],
+    "ci": "github-actions",
+    "aiEnabled": false
+  },
+  "cadence": "daily",
+  "plan": {
+    "lifecycle": "scrum",
+    "operatingModel": "embedded",
+    "approaches": [
+      {
+        "name": "risk-based",
+        "why": "Checkout carries the revenue and payment risk, so it gets the deepest testing."
+      },
+      {
+        "name": "requirements-based",
+        "why": "Every story carries acceptance examples traced with @req tags."
+      },
+      {
+        "name": "exploratory",
+        "why": "Chartered sessions each sprint on new checkout and account flows."
+      }
+    ],
+    "risks": [
+      {
+        "id": "payment-failure",
+        "domain": "checkout",
+        "risk": "Orders are charged but not confirmed, or confirmed without payment.",
+        "likelihood": 3,
+        "impact": 5,
+        "owner": "Head of e-commerce",
+        "mitigation": "Decision-table cases on payment outcomes at API level; e2e journey on every merge."
+      },
+      {
+        "id": "slow-checkout",
+        "domain": "checkout",
+        "risk": "Checkout slows under sale-day load and customers abandon.",
+        "likelihood": 3,
+        "impact": 4,
+        "owner": "Platform lead",
+        "mitigation": "Load model from last sale day; p95 budgets checked before release."
+      },
+      {
+        "id": "price-errors",
+        "domain": "catalogue",
+        "risk": "Prices or stock shown differ from the back office.",
+        "likelihood": 2,
+        "impact": 4,
+        "owner": "Catalogue product owner",
+        "mitigation": "Contract tests on the pricing API and boundary cases on discounts."
+      }
+    ],
+    "entryCriteria": [
+      "Build deployed to the test environment and smoke passing",
+      "Test data factories seeded for the run"
+    ],
+    "exitCriteria": [
+      {
+        "kpi": "requirement-coverage",
+        "target": "100% of must requirements passing"
+      },
+      {
+        "kpi": "open-defects-by-severity",
+        "target": "no critical or high without an accepted risk"
+      },
+      {
+        "kpi": "perf-budget-compliance",
+        "target": "100% of checkout journeys"
+      }
+    ],
+    "characteristics": {
+      "functional-suitability": {
+        "scope": "in",
+        "target": "All must requirements verified at their risk depth"
+      },
+      "performance-efficiency": {
+        "scope": "in",
+        "target": "Checkout p95 under 2 s at sale-day load"
+      },
+      "compatibility": {
+        "scope": "in",
+        "target": "Browsers and devices covering 95% of sessions"
+      },
+      "interaction-capability": {
+        "scope": "in",
+        "target": "WCAG 2.2 AA on every journey"
+      },
+      "reliability": {
+        "scope": "in",
+        "target": "Payment provider outage degrades gracefully"
+      },
+      "security": {
+        "scope": "in",
+        "target": "No high or critical findings; OWASP Top 10 covered"
+      },
+      "maintainability": {
+        "scope": "out",
+        "reason": "Owned by the client engineering teams through their code review."
+      },
+      "flexibility": {
+        "scope": "out",
+        "reason": "Single cloud deployment; no installation or porting in scope."
+      },
+      "safety": {
+        "scope": "out",
+        "reason": "No safety-related functions."
+      }
+    },
+    "platforms": [
+      {
+        "name": "Chrome",
+        "share": 62
+      },
+      {
+        "name": "Safari iOS",
+        "share": 24
+      },
+      {
+        "name": "Edge",
+        "share": 8
+      },
+      {
+        "name": "Firefox",
+        "share": 4
+      }
+    ],
+    "roles": {
+      "strategy": "QA lead",
+      "triage": "Product owner with QA lead",
+      "acceptance": ["Head of e-commerce", "Operations manager"]
+    },
+    "kpis": [
+      {
+        "id": "escaped-defects",
+        "target": "no critical per release",
+        "owner": "QA lead"
+      },
+      {
+        "id": "requirement-coverage",
+        "target": "100% of must requirements",
+        "owner": "QA lead"
+      },
+      {
+        "id": "defect-detection-percentage",
+        "target": "90% or better",
+        "owner": "QA lead"
+      },
+      {
+        "id": "flaky-rate",
+        "target": "2% or less",
+        "owner": "Test automation lead"
+      },
+      {
+        "id": "change-failure-rate",
+        "target": "trending down per quarter",
+        "owner": "Engineering manager"
+      }
+    ],
+    "estimation": {
+      "methods": ["team estimate per story", "throughput forecast from the last six sprints"],
+      "assumptions": "Stable team of six, two-week sprints, test environment available daily."
+    }
+  }
 }

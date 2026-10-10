@@ -1,0 +1,4 @@
+# The Keystone library comes from a private registry; the token is read from the environment
+# (a CI secret or your shell), never written here.
+{{SCOPE}}:registry={{REGISTRY}}
+//npm.pkg.github.com/:_authToken=${KEYSTONE_PACKAGES_TOKEN}

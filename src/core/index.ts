@@ -5,10 +5,12 @@ export {
   SUITE_TAGS,
   CONTROL_TAGS,
   TAG_PREFIXES,
+  TECHNIQUE_FAMILIES,
   tagProblems,
   assertValidTags,
   type TagPrefix,
   type TagProblem,
+  type TechniqueFamily,
 } from './tags';
 export {
   knownFailureSchema,
@@ -30,10 +32,12 @@ export {
   type RuleArea,
   type ProfileFact,
 } from './rules';
+export { KPI_FAMILIES, KPI_SOURCES, KPIS_FILE, kpiSchema, loadKpis, type Kpi, type KpiFamily } from './kpis';
 export {
   RUN_TRIGGERS,
   RUN_TARGETS,
   DEFAULT_RUN_POLICY,
+  isMonitorRun,
   resolveRunPolicy,
   type RunPolicy,
   type RunPolicyEntry,
@@ -50,6 +54,17 @@ export {
   type LensFinding,
   type LensSettings,
 } from './lenses';
+export {
+  FAILURE_CATEGORIES,
+  classifyFailure,
+  failureSignature,
+  failureKbEntrySchema,
+  loadFailureKb,
+  knownFix,
+  type FailureCategory,
+  type FailureInput,
+  type FailureKbEntry,
+} from './failures';
 export { createLogger, type Logger, type LogLevel } from './logger';
 export { deepMerge, type DeepPartial } from './util/merge';
 export {
@@ -59,7 +74,14 @@ export {
   type FrameworkSettings,
   type SustainabilitySettings,
 } from './config/schema';
-export { loadConfig, resetConfigCache, PROJECT_ROOT, CLIENTS_DIR } from './config/loader';
+export {
+  loadConfig,
+  resetConfigCache,
+  PROJECT_ROOT,
+  CLIENTS_DIR,
+  SINGLE_CLIENT,
+  clientRoot,
+} from './config/loader';
 export { LIFECYCLE_STATUSES, type LifecycleDescriptor, type LifecycleStatus } from './lifecycle/descriptor';
 export { MODULE_STATUSES, type ModuleDescriptor, type ModuleStatus } from './module/contract';
 export { defineModule, useModule, listModules } from './module/registry';

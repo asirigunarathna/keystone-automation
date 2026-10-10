@@ -10,6 +10,8 @@ npm run ks -- init --profile <profile.json>
 
 The generator applies the QA/QE rule base and the capability catalogue and writes `clients/<name>/`: domain folders with `.scaffold.ts` starters (not run until renamed to `.spec.ts`), `client.config.ts`, `keystone.json` and `TEST-STRATEGY.md` (applicable rules, test matrix, tools with reasons, gaps). It is deterministic and safe to re-run: hand-written files are never overwritten.
 
+The profile's `plan` carries the planning data the rules check: lifecycle and QA operating model, test approaches, the product risk register (likelihood, impact, owner, mitigation), entry criteria, exit criteria as [KPI](kpis.md) targets, an in-or-out decision for every ISO/IEC 25010:2023 characteristic, supported platforms, roles, KPIs and estimation. The strategy renders it and lists **planning gaps** per rule; `--strict` fails while any `must` rule's data is missing, so use it before handing a strategy to the client.
+
 Manual alternative:
 
 1. `npm run new:client -- <name>` (on the `<name>-dev` branch, see [branching.md](branching.md))

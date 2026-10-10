@@ -13,8 +13,8 @@ import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
+import { projectRoot as root } from './lib/project.mjs';
 
-const root = path.resolve(import.meta.dirname, '..');
 const MAX_CHARS = 8_000;
 const allowRun = process.env.KEYSTONE_MCP_ALLOW_RUN === 'true';
 
@@ -96,18 +96,29 @@ server.registerTool(
       return reply(
         'Refused: agent-started runs are off (ADR 0011). Ask the owner to set KEYSTONE_MCP_ALLOW_RUN=true.',
       );
-    const args = [
-      'scripts/ks.mjs',
-      'run',
-      '--client',
-      client,
-      '--trigger',
-      trigger,
-      '--target',
-      target,
-      ...(env ? ['--env', env] : []),
-    ];
-    const run = spawnSync('node', args, { cwd: root, encoding: 'utf8' });
+    // In the Keystone repo, ks picks the target (local or container); a client framework runs Playwright here.
+    const ks = path.join(import.meta.dirname, 'ks.mjs');
+    const run = existsSync(ks)
+      ? spawnSync(
+          'node',
+          [
+            ks,
+            'run',
+            '--client',
+            client,
+            '--trigger',
+            trigger,
+            '--target',
+            target,
+            ...(env ? ['--env', env] : []),
+          ],
+          { cwd: root, encoding: 'utf8' },
+        )
+      : spawnSync('npx', ['playwright', 'test'], {
+          cwd: root,
+          encoding: 'utf8',
+          env: { ...process.env, RUN_TRIGGER: trigger, ...(env ? { TEST_ENV: env } : {}) },
+        });
     return reply(`exit ${run.status}\n\n${readReport('summary.md') ?? run.stderr}`);
   },
 );

@@ -12,8 +12,17 @@ test.describe('QA/QE rule base (#294)', () => {
     const rules = loadRules();
     expect(new Set(rules.map((r) => r.area))).toEqual(new Set(Object.keys(RULE_AREAS)));
     expect(new Set(rules.map((r) => r.id)).size).toBe(rules.length);
-    expect(rules.length).toBeGreaterThanOrEqual(80);
+    expect(rules.length).toBeGreaterThanOrEqual(141);
     expect(rules.filter((r) => r.level === 'must').length).toBeGreaterThan(rules.length / 2);
+  });
+
+  test('manual-only must rules do not grow (#380)', () => {
+    const automated = new Set(['lint', 'gate', 'check', 'scaffold']);
+    const manual = loadRules().filter(
+      (r) => r.level === 'must' && !r.enforcement.some((e) => automated.has(e.kind)),
+    );
+    // Ratchet: lower this as rules gain automated enforcement; never raise it.
+    expect(manual.length).toBeLessThanOrEqual(9);
   });
 
   test('conditional rules apply only to matching profiles', () => {

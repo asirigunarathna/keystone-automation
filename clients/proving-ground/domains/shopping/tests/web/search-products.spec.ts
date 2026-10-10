@@ -4,7 +4,16 @@ import { ShoppingFlow } from '../../flows/shopping.flow';
 test.describe('Search products', () => {
   test(
     'finds products matching the term',
-    { tag: ['@smoke', '@domain:shopping', '@req:SHOP-1', '@tc:TC-SHOP-001'] },
+    {
+      tag: [
+        '@smoke',
+        '@domain:shopping',
+        '@req:SHOP-1',
+        '@tc:TC-SHOP-001',
+        '@technique:equivalence-partitioning',
+        '@risk:search-results',
+      ],
+    },
     async ({ openPage }) => {
       const shop = await step('Given a shopper on the home page', 'the shop is open and ready', () =>
         ShoppingFlow.open(openPage),
@@ -20,7 +29,16 @@ test.describe('Search products', () => {
 
   test(
     'excludes products that do not match',
-    { tag: ['@regression', '@domain:shopping', '@req:SHOP-1', '@tc:TC-SHOP-002'] },
+    {
+      tag: [
+        '@regression',
+        '@domain:shopping',
+        '@req:SHOP-1',
+        '@tc:TC-SHOP-002',
+        '@technique:equivalence-partitioning',
+        '@risk:search-results',
+      ],
+    },
     async ({ openPage }) => {
       const shop = await ShoppingFlow.open(openPage);
       await shop.searchFor('apple');

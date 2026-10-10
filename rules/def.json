@@ -12,7 +12,8 @@
           "kind": "check",
           "ref": "failure evidence (api/web modules, #106)"
         }
-      ]
+      ],
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — incident management"]
     },
     {
       "id": "DEF-002",
@@ -25,7 +26,8 @@
           "kind": "check",
           "ref": "known-failures registry (#256)"
         }
-      ]
+      ],
+      "measures": ["quarantine-age"]
     },
     {
       "id": "DEF-003",
@@ -38,7 +40,8 @@
           "kind": "check",
           "ref": "failure classification (#277)"
         }
-      ]
+      ],
+      "measures": ["failure-cause-mix"]
     },
     {
       "id": "DEF-004",
@@ -52,7 +55,11 @@
           "ref": "issue bundles (#29)"
         }
       ],
-      "sources": ["ISTQB Foundation 5.5"]
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — incident management",
+        "IEEE 1044"
+      ],
+      "measures": ["defect-rejection-rate"]
     },
     {
       "id": "DEF-005",
@@ -66,6 +73,83 @@
           "ref": "failure knowledge base (#278)"
         }
       ]
+    },
+    {
+      "id": "DEF-006",
+      "level": "must",
+      "title": "Defects follow one lifecycle",
+      "statement": "Defects move through defined states (new, open, deferred, rejected, fixed, confirmed, closed) with an owner in each state; rejecting or deferring needs a reason. A defect fixed within the story that introduced it may skip the record; every escaped defect is recorded.",
+      "rationale": "A shared lifecycle keeps status honest and measurable across teams.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "defect workflow in TEST-STRATEGY.md"
+        },
+        {
+          "kind": "scaffold",
+          "ref": "issue bundles (#29)"
+        },
+        {
+          "kind": "check",
+          "ref": "defect record check, npm run defects (#384)"
+        }
+      ],
+      "sources": [
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — defect management",
+        "IEEE 1044",
+        "ISO/IEC/IEEE 29119-3"
+      ],
+      "measures": ["defect-age"]
+    },
+    {
+      "id": "DEF-007",
+      "level": "must",
+      "title": "Severity and priority are separate",
+      "statement": "Severity (impact on the system) is set by testing; priority (order of fixing) is set by the business in triage; both are recorded.",
+      "rationale": "Merging them hides either the business urgency or the technical impact.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "defect triage"
+        },
+        {
+          "kind": "check",
+          "ref": "profile plan check, ks init --strict (#381)"
+        },
+        {
+          "kind": "check",
+          "ref": "defect record check, npm run defects (#384)"
+        }
+      ],
+      "sources": [
+        "Software Testing Foundations (Spillner, Linz, Schaefer) — incident management",
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — defect management"
+      ],
+      "measures": ["open-defects-by-severity"]
+    },
+    {
+      "id": "DEF-008",
+      "level": "should",
+      "title": "Root cause and phase are recorded",
+      "statement": "Escaped and critical defects get a blameless root-cause review; closed defects record root cause, phase introduced and phase found, and detection percentage and phase containment are reviewed per release.",
+      "rationale": "Root-cause data shows where prevention pays and where testing leaks.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "failure classification (#277)"
+        },
+        {
+          "kind": "review",
+          "ref": "release retrospective"
+        },
+        {
+          "kind": "check",
+          "ref": "defect record check, npm run defects (#384)"
+        }
+      ],
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management", "IEEE 1044"],
+      "measures": ["escaped-defects", "defect-detection-percentage", "phase-containment"]
     }
   ]
 }

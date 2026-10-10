@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Cypress run">
+  <testsuite name="Checkout" tests="3" failures="1">
+    <testcase name="pays with a saved card" time="1.2"/>
+    <testcase name="applies a voucher &amp; shows the discount" time="0.8">
+      <failure message="expected &quot;10%&quot; to equal &quot;15%&quot;">AssertionError</failure>
+    </testcase>
+    <testcase name="pays by invoice" time="0"><skipped/></testcase>
+  </testsuite>
+</testsuites>

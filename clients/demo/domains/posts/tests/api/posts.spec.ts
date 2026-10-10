@@ -4,7 +4,7 @@ import { PostSchema } from '../../api/post.schema';
 test.describe('Posts API', () => {
   test(
     'returns a post that honours the contract',
-    { tag: ['@smoke', '@domain:posts', '@layer:L3', '@req:POST-1'] },
+    { tag: ['@smoke', '@monitor', '@domain:posts', '@layer:L3', '@req:POST-1'] },
     async ({ api }) => {
       const res = await api.get('/posts/1', { schema: PostSchema, expectStatus: 200 });
       expect(res.body.id).toBe(1);
