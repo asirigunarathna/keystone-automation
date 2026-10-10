@@ -170,8 +170,13 @@ for (const [name, s] of orderedSchemas()) {
   // annotated loosely so the client compiles, still validated in full at run time (#465).
   const recursive = expr.includes('z.lazy(');
   lines.push(
-    ...(recursive ? ['// Recursive: typed loosely, validated in full.'] : []),
-    `export const ${schemaConst(name)}${recursive ? ': z.ZodTypeAny' : ''} = ${expr};`,
+    ...(recursive
+      ? [
+          '// Recursive: typed loosely, validated in full.',
+          '// eslint-disable-next-line @typescript-eslint/no-explicit-any',
+        ]
+      : []),
+    `export const ${schemaConst(name)}${recursive ? ': z.ZodType<any>' : ''} = ${expr};`,
     `export type ${pascal(name)} = z.infer<typeof ${schemaConst(name)}>;`,
     '',
   );

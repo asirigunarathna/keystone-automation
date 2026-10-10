@@ -168,7 +168,7 @@ test('the typed-client generator reads Swagger 2.0', ({}, info) => {
     expect(run.status, run.stderr).toBe(0);
     const generated = fs.readFileSync(path.join(out, 'domains/repos/api/repos.generated.ts'), 'utf8');
     // Repository.parent is a Repository: annotated so TypeScript accepts the cycle.
-    expect(generated).toContain('export const RepositorySchema: z.ZodTypeAny = z.object(');
+    expect(generated).toContain('export const RepositorySchema: z.ZodType<any> = z.object(');
     expect(generated).toContain('export const UserSchema = z.object(');
     expect(generated).toContain('repoGet: (owner: string | number, repo: string | number');
     // Three operations: a small API gets a starter for each.
