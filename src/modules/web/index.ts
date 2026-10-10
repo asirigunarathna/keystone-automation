@@ -14,6 +14,7 @@ export {
   harPath,
   networkControl,
   scrubHar,
+  rehostHar,
   type MockResponse,
   type NetworkControl,
 } from './network';
