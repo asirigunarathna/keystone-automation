@@ -12,6 +12,7 @@ type Finding = { rule: string; where: string; finding: string };
 type Design = {
   TECHNIQUE_FAMILIES: Record<string, string[]>;
   casesFromList: (list: object) => Case[];
+  parseList: (stdout: string) => object;
   designFindings: (cases: Case[], profile: object) => Finding[];
 };
 const load = async () => (await import(pathToFileURL(tool).href)) as Design;
@@ -64,5 +65,17 @@ test.describe('test design check (#383)', () => {
     const spec = { file: 'a.spec.ts', title: 'pays', tags: ['smoke'] };
     const list = { suites: [{ specs: [spec], suites: [{ specs: [spec] }] }] };
     expect(casesFromList(list)).toEqual([spec]);
+  });
+
+  test('a delivery with no tests yet gets findings, not a listing failure (#419)', async () => {
+    const { parseList, casesFromList, designFindings } = await load();
+    const empty = parseList(JSON.stringify({ suites: [], errors: [{ message: 'Error: No tests found' }] }));
+    expect(designFindings(casesFromList(empty), profile).map((f) => f.finding)).toContain(
+      'high-risk domain has no cases',
+    );
+    expect(() => parseList(JSON.stringify({ suites: [], errors: [{ message: 'SyntaxError: x' }] }))).toThrow(
+      'SyntaxError',
+    );
+    expect(() => parseList('Error: config failed')).toThrow('did not return a JSON test list');
   });
 });

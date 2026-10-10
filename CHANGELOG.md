@@ -10,6 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- Design check on a fresh delivery (#419): `npx keystone design` treats Playwright's "No tests found" as an empty list and reports what high-risk domains still need, instead of failing to list tests; the client workflow makes the check binding once the team sets `KEYSTONE_DESIGN_STRICT=true`, so a fresh delivery is not red on day one. Found in the Acme dress rehearsal (#83).
 - Client CI on first delivery (#416): the GitHub Actions template runs `npm ci` when a lockfile exists and `npm install` otherwise, and onboarding says to commit the lockfile after the first install; fresh deliveries failed at `npm ci`. Found in the Acme dress rehearsal (#83).
 - Client deliveries (#414): `delivery release` records and `delivery build` writes the library as `npm:@asirigunarathna/keystone-runtime@^x.y.z`, the alias `ks init --repo` uses; before, delivered repos asked npm for a bare `@keystone/runtime` range that no registry serves. Found in the Acme dress rehearsal (#83).
 

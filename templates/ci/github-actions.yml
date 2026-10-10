@@ -29,8 +29,9 @@ jobs:
       - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
       - run: npm run lint
       - run: npm run typecheck
-      # Test design (DES-001, DES-010, STR-007): reported on every run, binding on main.
-      - run: npx keystone design --client "$CLIENT" ${{ github.ref == 'refs/heads/main' && '--strict' || '' }}
+      # Test design (DES-001, DES-010, STR-007): reported on every run; binding once the team sets the
+      # repository variable KEYSTONE_DESIGN_STRICT=true (a fresh delivery has scaffolds only, #419).
+      - run: npx keystone design --client "$CLIENT" ${{ vars.KEYSTONE_DESIGN_STRICT == 'true' && '--strict' || '' }}
       - run: npx playwright test --pass-with-no-tests
       - if: github.ref == 'refs/heads/main'
         run: npx keystone gate --client "$CLIENT"

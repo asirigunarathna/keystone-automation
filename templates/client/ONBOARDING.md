@@ -19,6 +19,7 @@ For anyone joining the {{CLIENT}} test team. Work through it in order; each step
 3. Tag it (see [CONTRIBUTING.md](CONTRIBUTING.md)): suite, domain, requirement and, in high-risk domains, the design technique and the risk it mitigates.
 4. Finish a generated scaffold the same way: rename `.scaffold.ts` to `.spec.ts` only once its flow and assertion are real.
 5. Run locally, then `npm run verify` before you push.
+6. Once every high-risk domain has its cases, set the repository variable `KEYSTONE_DESIGN_STRICT=true` so CI fails on any new design finding.
 
 ## The quality loop
 

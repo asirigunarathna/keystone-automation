@@ -53,6 +53,23 @@ export function casesFromList(list) {
   return [...out.values()];
 }
 
+/**
+ * The Playwright list from `--list --reporter=json` output. A delivery with scaffolds only has no
+ * tests yet: Playwright reports "No tests found" and exits 1, which is an empty list, not an error
+ * (#419). Any other error, or output that is not the JSON report, throws.
+ */
+export function parseList(stdout) {
+  let list;
+  try {
+    list = JSON.parse(stdout);
+  } catch {
+    throw new Error('playwright did not return a JSON test list');
+  }
+  const errors = (list.errors ?? []).map((e) => e.message ?? '').filter((m) => !/No tests found/.test(m));
+  if (errors.length) throw new Error(errors.join('\n').slice(0, 2000));
+  return list;
+}
+
 /** Findings per rule for the cases against the profile's domains and plan risks. */
 export function designFindings(cases, profile) {
   const out = [];
@@ -108,11 +125,12 @@ function main() {
       env: { ...process.env, CLIENT: client, TEST_ENV: opt('env') ?? profile.environments[0] },
       maxBuffer: 64 * 1024 * 1024,
     });
-    if (r.status !== 0) {
-      console.error(`design: could not list tests\n${r.stderr.slice(-2000)}`);
+    try {
+      list = parseList(r.stdout);
+    } catch (e) {
+      console.error(`design: could not list tests\n${e.message}\n${r.stderr.slice(-2000)}`);
       process.exit(1);
     }
-    list = JSON.parse(r.stdout);
   }
   const findings = designFindings(casesFromList(list), profile);
   const reports = path.join(root, 'reports');
