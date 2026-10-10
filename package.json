@@ -80,6 +80,9 @@
     "package": "@asirigunarathna/keystone-runtime",
     "registry": "https://npm.pkg.github.com",
     "scope": "@asirigunarathna",
-    "locked": false
+    "locked": false,
+    "drivers": {
+      "webdriverio": "10.0.2"
+    }
   }
 }
