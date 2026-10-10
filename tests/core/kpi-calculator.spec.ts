@@ -12,6 +12,7 @@ type Calculator = {
   computeKpis: (input: object) => Record<string, Value>;
   changedBranchCoverage: (lcov: string, diff: string) => { taken: number; total: number };
   mutationScore: (report: object) => { detected: number; valid: number };
+  testFilesSpec: (clientRel: string) => string;
 };
 const load = async () => (await import(pathToFileURL(tool).href)) as Calculator;
 
@@ -234,5 +235,11 @@ test.describe('KPI calculator (#391)', () => {
   test('without data a KPI is absent, never zero', async () => {
     const { computeKpis } = await load();
     expect(computeKpis({ today: '2026-09-09' })).toEqual({});
+  });
+
+  test('quarantine is looked for in test files only (#439)', async () => {
+    const { testFilesSpec } = await load();
+    expect(testFilesSpec('.')).toBe(':(glob)**/*.spec.ts');
+    expect(testFilesSpec('clients/acme')).toBe(':(glob)clients/acme/**/*.spec.ts');
   });
 });
