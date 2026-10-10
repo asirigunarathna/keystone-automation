@@ -27,6 +27,13 @@ test('a clean run is GO (#276)', ({}, t) => {
   });
 });
 
+test('a run where nothing executed is never GO (#421)', ({}, t) => {
+  const r = gate(t.outputPath('r'), { ...base, counts: { passed: 0, failed: 0, flaky: 0, skipped: 4 } });
+  expect(r.status).toBe(0);
+  expect(r.md).toContain('# Release gate: CONDITIONAL');
+  expect(r.md).toContain('- no cases executed in this run: nothing evidences this release');
+});
+
 test('open risks make it CONDITIONAL with the risks to accept', ({}, t) => {
   const r = gate(t.outputPath('r'), {
     ...base,
