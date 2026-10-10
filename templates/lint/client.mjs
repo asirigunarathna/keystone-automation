@@ -87,6 +87,11 @@ export function keystoneClientRules({ base = '' } = {}) {
   });
   return [
     { ignores: [at('**/*.scaffold.ts')] },
+    // k6 load scripts (ADR 0012) run in k6's runtime, which provides __ENV, __VU and __ITER (#435).
+    {
+      files: [at('**/perf/**/*.js')],
+      languageOptions: { globals: { __ENV: 'readonly', __VU: 'readonly', __ITER: 'readonly' } },
+    },
     { files: [at('**/*.ts')], rules: imports() },
     {
       files: [at('**/tests/**/*.ts')],

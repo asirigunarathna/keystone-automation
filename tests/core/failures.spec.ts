@@ -5,6 +5,18 @@ test('failures are labelled with their most likely cause (#277)', () => {
   const cases: [string, string | undefined, string][] = [
     ['apiRequestContext.get: connect ECONNREFUSED 127.0.0.1:9966', undefined, 'environment'],
     ['GET /orders returned 503 Service Unavailable', undefined, 'environment'],
+    // #431: a body that breaks its declared content type is a contract break.
+    [
+      'FrameworkError: invalid_json_body: DELETE /pet/{petId} declares application/json but the body is not JSON',
+      undefined,
+      'product',
+    ],
+    // #410: a runner without a container runtime is the environment, not the product.
+    [
+      'FrameworkError: No "docker" CLI: the security baseline needs a container runtime',
+      undefined,
+      'environment',
+    ],
     ['POST /owners expected 201, got 409: already exists', undefined, 'data'],
     ["strict mode violation: getByRole('button') resolved to 2 elements", undefined, 'test'],
     ["TypeError: Cannot read properties of undefined (reading 'id')", undefined, 'test'],

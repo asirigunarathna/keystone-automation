@@ -14,6 +14,7 @@ const TOOLS = {
   flaky: ['flaky.mjs', 'cases flaky across recent runs'],
   failures: ['failures.mjs', 'record and list known fixes'],
   'known-failures': ['known-failures.mjs', 'review the known-failures registry'],
+  'api-client': ['api-client.mjs', 'typed API client and L3 starters from an OpenAPI spec'],
   design: ['design-check.mjs', 'test design: techniques and risks in high-risk domains'],
   deploy: ['deploy-record.mjs', 'record a deployment or recovery for the DORA keys'],
   kpis: ['kpis.mjs', 'KPIs from runs, history, defect records and the plan'],

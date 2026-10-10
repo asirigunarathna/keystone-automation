@@ -12,6 +12,21 @@ export const API_LAYERS = ['L0', 'L1', 'L2'] as const;
 export type ApiLayer = (typeof API_LAYERS)[number];
 const SAFE = new Set(['get', 'head', 'options']);
 
+/**
+ * Tags of a generated L0–L2 case. Cases derived from the spec's contract name that technique, so
+ * high-risk domains pass the design check without hand-tagging (#437, DES-001).
+ */
+export const layerTags = (layer: ApiLayer, domain?: string): string[] => [
+  '@regression',
+  `@layer:${layer}`,
+  '@technique:contract',
+  ...(domain ? [`@domain:${domain}`] : []),
+];
+
+/** The operations a domain declares layers for: all, or those whose path matches `include` (#429). */
+export const operationsFor = <T extends { path: string }>(operations: readonly T[], include?: RegExp): T[] =>
+  operations.filter((o) => !include || include.test(o.path));
+
 export interface DefineApiLayersOptions {
   /** Spec name under modules['api-layers'].specs. */
   name: string;
@@ -19,6 +34,11 @@ export interface DefineApiLayersOptions {
   layers?: readonly ApiLayer[];
   /** Business domain tag for every generated case. */
   domain?: string;
+  /**
+   * Only operations whose path matches, so domains sharing one spec each declare their own part
+   * (#429): `{ name: 'orders-api', domain: 'checkout', include: /^\/store\// }`.
+   */
+  include?: RegExp;
 }
 
 /**
@@ -29,7 +49,7 @@ export interface DefineApiLayersOptions {
 export function defineApiLayers(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any client's composed test
   test: TestType<any, any>,
-  { name, layers = API_LAYERS, domain }: DefineApiLayersOptions,
+  { name, layers = API_LAYERS, domain, include }: DefineApiLayersOptions,
 ): void {
   const config = loadConfig();
   useModule(apiLayersModule.name, config);
@@ -47,15 +67,18 @@ export function defineApiLayers(
   });
   const check = contractChecker(spec.doc);
   const run = Date.now().toString(36);
-  const domainTag = domain ? [`@domain:${domain}`] : [];
   const stability = stabilityState(
     spec.hash,
     `${config.client}-${config.env}-${name}`,
     options.stabilityMode,
   );
 
-  const execute = async (playwright: PlaywrightWorkerArgs['playwright'], op: Operation) => {
-    const parts = requestParts(spec.doc, op, run);
+  const execute = async (playwright: PlaywrightWorkerArgs['playwright'], op: Operation, layer: ApiLayer) => {
+    // Write cases get their own identifiers (#431): unique per run, worker, operation and layer.
+    const seed = SAFE.has(op.method)
+      ? undefined
+      : `${run}-${process.env.TEST_WORKER_INDEX ?? 0}-${op.key}-${layer}`;
+    const parts = requestParts(spec.doc, op, run, seed);
     const bodySchema = op.requestBody?.content?.['application/json']?.schema;
     const ctx: APIRequestContext = await playwright.request.newContext({
       baseURL: spec.baseUrl.endsWith('/') ? spec.baseUrl : `${spec.baseUrl}/`,
@@ -66,7 +89,7 @@ export function defineApiLayers(
         method: op.method.toUpperCase(),
         params: parts.query,
         headers: parts.headers,
-        data: bodySchema ? sample(spec.doc, bodySchema, run) : undefined,
+        data: bodySchema ? sample(spec.doc, bodySchema, run, '', 0, seed) : undefined,
       });
       const text = await res.text();
       const contentType = res.headers()['content-type'] ?? '';
@@ -86,62 +109,55 @@ export function defineApiLayers(
   };
 
   test.describe(`${name} API layers`, () => {
-    for (const op of spec.operations) {
+    for (const op of operationsFor(spec.operations, include)) {
       // Titles must be identical in every worker process: use the spec's path template, never sampled values.
       const label = `${op.method.toUpperCase()} ${op.path}`;
       const writes = !SAFE.has(op.method);
       for (const layer of layers) {
-        test(
-          `${layer} ${op.key} (${label})`,
-          { tag: ['@regression', `@layer:${layer}`, ...domainTag] },
-          async ({ playwright }) => {
-            test.skip(
-              writes && !(source.allowWrites ?? options.allowWrites),
-              'write operation: allowWrites is off',
-            );
-            test.skip(layer === 'L0' && stability.skip(op.key), 'known unstable route (L0 guard)');
-            const res = await execute(playwright, op);
-            const info = test.info();
-            if (layer === 'L0') {
-              if (res.status >= 500 && stability.mode === 'discovery') {
-                stability.record(op.key);
-                info.annotations.push({
-                  type: 'amber',
-                  description: `L0 discovery: ${res.status} recorded as unstable`,
-                });
-                return;
-              }
-              if (res.status >= 500)
-                throw new FrameworkError(`${label} returned ${res.status}`, 'API_L0_SERVER_ERROR');
+        test(`${layer} ${op.key} (${label})`, { tag: layerTags(layer, domain) }, async ({ playwright }) => {
+          test.skip(
+            writes && !(source.allowWrites ?? options.allowWrites),
+            'write operation: allowWrites is off',
+          );
+          test.skip(layer === 'L0' && stability.skip(op.key), 'known unstable route (L0 guard)');
+          const res = await execute(playwright, op, layer);
+          const info = test.info();
+          if (layer === 'L0') {
+            if (res.status >= 500 && stability.mode === 'discovery') {
+              stability.record(op.key);
+              info.annotations.push({
+                type: 'amber',
+                description: `L0 discovery: ${res.status} recorded as unstable`,
+              });
               return;
             }
-            if (layer === 'L1') {
-              const routeMissing = (res.status === 404 && !op.responses['404']) || res.status === 405;
-              if (routeMissing)
-                throw new FrameworkError(`${label} is not reachable (${res.status})`, 'API_L1_UNREACHABLE');
-              if (res.status >= 500)
-                throw new FrameworkError(`${label} returned ${res.status}`, 'API_L1_SERVER_ERROR');
-              return;
-            }
-            const findings = res.invalidJson
-              ? [
-                  {
-                    level: 'red' as const,
-                    code: 'invalid_json_body' as const,
-                    message: `${label} declares ${res.contentType} but the body is not JSON: ${String(res.body).slice(0, 80)}`,
-                  },
-                ]
-              : check(op.responses, res.status, res.body, res.contentType);
-            for (const f of findings.filter((x) => x.level === 'amber'))
-              info.annotations.push({ type: 'amber', description: `${f.code}: ${f.message}` });
-            const red = findings.filter((x) => x.level === 'red');
-            if (red.length)
-              throw new FrameworkError(
-                red.map((f) => `${f.code}: ${f.message}`).join('\n'),
-                'API_L2_CONTRACT',
-              );
-          },
-        );
+            if (res.status >= 500)
+              throw new FrameworkError(`${label} returned ${res.status}`, 'API_L0_SERVER_ERROR');
+            return;
+          }
+          if (layer === 'L1') {
+            const routeMissing = (res.status === 404 && !op.responses['404']) || res.status === 405;
+            if (routeMissing)
+              throw new FrameworkError(`${label} is not reachable (${res.status})`, 'API_L1_UNREACHABLE');
+            if (res.status >= 500)
+              throw new FrameworkError(`${label} returned ${res.status}`, 'API_L1_SERVER_ERROR');
+            return;
+          }
+          const findings = res.invalidJson
+            ? [
+                {
+                  level: 'red' as const,
+                  code: 'invalid_json_body' as const,
+                  message: `${label} declares ${res.contentType} but the body is not JSON: ${String(res.body).slice(0, 80)}`,
+                },
+              ]
+            : check(op.responses, res.status, res.body, res.contentType);
+          for (const f of findings.filter((x) => x.level === 'amber'))
+            info.annotations.push({ type: 'amber', description: `${f.code}: ${f.message}` });
+          const red = findings.filter((x) => x.level === 'red');
+          if (red.length)
+            throw new FrameworkError(red.map((f) => `${f.code}: ${f.message}`).join('\n'), 'API_L2_CONTRACT');
+        });
       }
     }
   });

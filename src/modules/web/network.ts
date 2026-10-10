@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
 import { clientRoot, FrameworkError, loadConfig } from '@core';
@@ -33,6 +35,29 @@ export interface NetworkControl {
 
 export const harPath = (client: string, name: string): string =>
   path.join(clientRoot(client), 'network', `${name}.har`);
+
+/**
+ * A replay copy of a recording whose system origin is moved to `origin` (#410): a HAR recorded
+ * against http://localhost:3000 replays against http://juiceshop:3000 in another environment.
+ * The system origin is the first entry's; third-party origins are left alone. Returns the
+ * recording itself when the origins already match.
+ */
+export function rehostHar(file: string, origin: string): string {
+  const text = fs.readFileSync(file, 'utf8');
+  const har = JSON.parse(text) as { log: { entries: { request: { url: string } }[] } };
+  const first = har.log.entries[0]?.request.url;
+  const recorded = first ? new URL(first).origin : undefined;
+  if (!recorded || recorded === origin) return file;
+  for (const e of har.log.entries)
+    if (e.request.url.startsWith(`${recorded}/`))
+      e.request.url = origin + e.request.url.slice(recorded.length);
+  const copy = path.join(
+    os.tmpdir(),
+    `keystone-har-${createHash('sha1').update(`${file}\n${origin}\n${text.length}`).digest('hex').slice(0, 12)}.har`,
+  );
+  fs.writeFileSync(copy, JSON.stringify(har));
+  return copy;
+}
 
 const SENSITIVE = /^(cookie|set-cookie|authorization|proxy-authorization|x-api-key|x-auth-token)$/i;
 
@@ -80,8 +105,11 @@ export function networkControl(page: Page): NetworkControl {
         // The HAR is written when the context closes; scrub credentials from it then (SEC-001).
         page.context().once('close', () => scrubHar(file));
       }
-      // Replay answers from the file; requests the recording lacks fail rather than reaching the network.
-      await page.routeFromHAR(file, {
+      // Replay answers from the file, moved to this environment's web origin (#410); requests the
+      // recording lacks fail rather than reaching the network.
+      const base = loadConfig().web?.baseUrl;
+      const source = !update && base ? rehostHar(file, new URL(base).origin) : file;
+      await page.routeFromHAR(source, {
         url,
         update,
         notFound: 'abort',

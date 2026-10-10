@@ -28,7 +28,8 @@ const RULES: { category: FailureCategory; pattern: RegExp; reason: string }[] = 
   },
   {
     category: 'environment',
-    pattern: /PERF_NO_RUNNER|SECURITY_NO_RUNNER|browserType\.launch|Executable doesn't exist/i,
+    pattern:
+      /PERF_NO_RUNNER|SECURITY_NO_RUNNER|container runtime|browserType\.launch|Executable doesn't exist/i,
     reason: 'tooling missing on the runner',
   },
   {
@@ -54,7 +55,8 @@ const RULES: { category: FailureCategory; pattern: RegExp; reason: string }[] = 
   },
   {
     category: 'product',
-    pattern: /\b500\b|Internal Server Error|API_L[0-2]_|API_L2_CONTRACT|schema_mismatch|undocumented_status/i,
+    pattern:
+      /\b500\b|Internal Server Error|API_L[0-2]_|API_L2_CONTRACT|schema_mismatch|undocumented_status|invalid_json_body/i,
     reason: 'server error or contract break',
   },
   {

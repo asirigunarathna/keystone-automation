@@ -1,5 +1,12 @@
 export { apiLayersModule } from './module';
-export { API_LAYERS, defineApiLayers, type ApiLayer, type DefineApiLayersOptions } from './define';
+export {
+  API_LAYERS,
+  defineApiLayers,
+  operationsFor,
+  layerTags,
+  type ApiLayer,
+  type DefineApiLayersOptions,
+} from './define';
 export {
   defineApiWorkflows,
   workflowChains,

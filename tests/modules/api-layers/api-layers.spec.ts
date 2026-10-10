@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { apiLayersModule, contractChecker } from '../../../src/modules/api-layers';
+import { apiLayersModule, contractChecker, layerTags, operationsFor } from '../../../src/modules/api-layers';
 import { loadSpec } from '../../../src/modules/api-layers/openapi';
-import { requestParts, sample } from '../../../src/modules/api-layers/samples';
+import { caseNumber, requestParts, sample } from '../../../src/modules/api-layers/samples';
 
 const doc = {
   openapi: '3.0.4',
@@ -42,6 +42,61 @@ const doc = {
 const responses = doc.paths['/items/{id}'].get.responses;
 
 test.describe('api-layers module (#22)', () => {
+  test('write cases get their own identifiers; read cases keep the examples (#431)', () => {
+    const doc = {
+      components: {
+        schemas: {
+          Pet: {
+            type: 'object',
+            properties: {
+              id: { type: 'integer', example: 10 },
+              name: { type: 'string', example: 'doggie' },
+              category: { type: 'object', properties: { id: { type: 'integer', example: 1 } } },
+            },
+          },
+        },
+      },
+    };
+    const pet = { $ref: '#/components/schemas/Pet' };
+    expect(sample(doc, pet, 'r1')).toMatchObject({ id: 10, category: { id: 1 } }); // reads see real records
+    const l0 = sample(doc, pet, 'r1', '', 0, 'r1-0-addPet-L0') as { id: number; category: { id: number } };
+    const l1 = sample(doc, pet, 'r1', '', 0, 'r1-0-addPet-L1') as { id: number };
+    expect(l0.id).toBe(caseNumber('r1-0-addPet-L0', 'id'));
+    expect(l0.id).not.toBe(10);
+    expect(l0.id).not.toBe(l1.id); // parallel layers never write the same record
+    expect(l0.category.id).not.toBe(1);
+    const op = {
+      path: '/pet/{petId}',
+      parameters: [{ name: 'petId', in: 'path', schema: { type: 'integer' }, example: 10 }],
+    };
+    expect(requestParts(doc, op, 'r1').url).toBe('pet/10');
+    expect(requestParts(doc, op, 'r1', 'r1-0-deletePet-L0').url).toBe(
+      `pet/${caseNumber('r1-0-deletePet-L0', 'petId')}`,
+    );
+  });
+
+  test('generated layer cases name their technique (#437)', () => {
+    expect(layerTags('L2', 'checkout')).toEqual([
+      '@regression',
+      '@layer:L2',
+      '@technique:contract',
+      '@domain:checkout',
+    ]);
+    expect(layerTags('L0')).toEqual(['@regression', '@layer:L0', '@technique:contract']);
+  });
+
+  test('domains sharing one spec each declare their own operations (#429)', () => {
+    const ops = [
+      { path: '/pet' },
+      { path: '/pet/{petId}' },
+      { path: '/store/order' },
+      { path: '/user/login' },
+    ];
+    expect(operationsFor(ops, /^\/store\//).map((o) => o.path)).toEqual(['/store/order']);
+    expect(operationsFor(ops, /^\/pet/).map((o) => o.path)).toEqual(['/pet', '/pet/{petId}']);
+    expect(operationsFor(ops)).toHaveLength(4);
+  });
+
   test('is registered as experimental', () => {
     expect(apiLayersModule).toMatchObject({ name: 'api-layers', status: 'experimental' });
   });
