@@ -3,6 +3,8 @@ import path from 'node:path';
 import { defineConfig, type PlaywrightTestConfig, type Project } from '@playwright/test';
 import { clientRoot, loadConfig, PROJECT_ROOT, resolveRunPolicy, SINGLE_CLIENT } from '../core';
 import { enforceLicence } from './licence-check';
+// Device-cloud and other adapters must be registered before projects are built from client config.
+import '../adapters';
 
 type WebModule = typeof import('../modules/web');
 type MobileModule = {

@@ -229,7 +229,7 @@
         }
       ],
       "module": "mobile",
-      "status": "planned",
+      "status": "built",
       "card": "#27",
       "needsFacts": ["mobile"]
     },

@@ -1,4 +1,21 @@
-// Mobile web adds projects, not fixtures; journeys use the web module's fixtures.
-export { test } from '@playwright/test';
+// Mobile web adds projects; journeys use the web module's fixtures. Native apps get nativeApp.
+export { test } from './native';
 export { mobileModule } from './module';
-export { mobileOptionsSchema, mobileProjects, type MobileOptions } from './projects';
+export {
+  a11y,
+  nativeSession,
+  withNativeSession,
+  type Connect,
+  type NativeDriver,
+  type NativeElement,
+  type NativeFixtures,
+  type RemoteOptions,
+} from './native';
+export {
+  buildName,
+  mobileOptionsSchema,
+  mobileProjects,
+  nativeSchema,
+  type MobileOptions,
+  type NativeOptions,
+} from './projects';

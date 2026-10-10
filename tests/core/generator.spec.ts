@@ -153,6 +153,7 @@ test.describe('framework generator (#295)', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8'));
     expect(pkg.devDependencies['@keystone/runtime']).toBe('^9.9.9');
     expect(pkg.devDependencies['@playwright/test']).toMatch(/^\d+\.\d+\.\d+$/); // pinned exactly
+    expect(pkg.devDependencies).not.toHaveProperty('webdriverio'); // only native suites need it
     expect(fs.readFileSync(path.join(repo, 'playwright.config.ts'), 'utf8')).toContain(
       "from '@keystone/runtime/playwright'",
     );
@@ -224,6 +225,30 @@ test.describe('framework generator (#295)', () => {
     expect(workflow).not.toMatch(/\{\{[A-Z_]+\}\}/);
     expect(fs.readFileSync(path.join(repo, 'SECRETS.md'), 'utf8')).toContain(
       'The team chose **AWS Secrets Manager** (`aws-secrets-manager`)',
+    );
+  });
+
+  test('native apps and cloud browsers come from the profile, on the chosen device cloud (#27, #116)', () => {
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.constraints.deviceCloud = 'browserstack';
+    profile.systems.push({ name: 'shop-app', kind: 'mobile' });
+    profile.wants.push('mobile');
+    const file = path.join(out, 'profile.json');
+    fs.writeFileSync(file, JSON.stringify(profile));
+    const repo = path.join(out, 'acme-mobile');
+    const res = spawnSync('node', [script, '--profile', file, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    const config = fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8');
+    expect(config).toContain("cloud: { adapter: 'browserstack', browsers: [{ browser: 'chrome' }");
+    expect(config).toContain(
+      "native: [{ platform: 'android', device: 'Google Pixel 8', app: 'bs://<app id>', cloud: 'browserstack' }]",
+    );
+    const pkg = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8'));
+    expect(pkg.devDependencies.webdriverio).toBe(
+      JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'package.json'), 'utf8')).keystoneRuntime.drivers
+        .webdriverio,
     );
   });
 

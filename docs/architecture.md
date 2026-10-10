@@ -51,7 +51,7 @@ Modules never import adapters and adapters never import modules; both talk throu
 
 - **Configuration**: client defaults → client environment → process env / `.env`. Validated with zod; invalid config fails before any test runs.
 - **Module registry**: every capability declares `name`, semver `version`, `status`, `description`, the `coreApi` range it is built against, and `replacedBy` when deprecated/retired. Registration rejects a module whose `coreApi` excludes the running core; `useModule()` guards every use and enforces the version range a client pins in config. Adding, upgrading or retiring a module never edits the core ([ADR 0007](adr/0007-module-compatibility.md)).
-- **Ports (extension points)**: typed interfaces the core owns and adapters implement — `Reporter`, `Notifier`, `SecretsProvider`, `CiContext`, `ArtifactStore`, `AgentToolset`. Adding a port is a minor change; changing one is a major change.
+- **Ports (extension points)**: typed interfaces the core owns and adapters implement — `Reporter`, `Notifier`, `SecretsProvider`, `CiContext`, `ArtifactStore`, `AgentToolset`, `DeviceCloud` (core 1.15.0). Adding a port is a minor change; changing one is a major change.
 - **Results model**: one normalized, versioned result schema (suite, layer, case, status, timings, metrics, artifacts). Every module emits it; every reporter and agent consumes it. This is the seam that keeps integrations independent of the test runner.
 - **Run lifecycle**: `created → running → finished`. A runner bridge (`src/runner/playwright-reporter.ts`) feeds each finished case into the run; the run calls CI, artifact-store, reporter, notifier and agent adapters at fixed points and records adapter failures as diagnostics instead of failing the run.
 
@@ -122,15 +122,16 @@ The framework exposes itself to agents, never the reverse; the core holds no mod
 
 ### Adapters
 
-| Adapter                                                                                                                   | Port     | Status                         |
-| ------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------ |
-| reporters/agent-summary                                                                                                   | reporter | always on                      |
-| reporters/json                                                                                                            | reporter | experimental                   |
-| ci/github-actions                                                                                                         | ci       | experimental                   |
-| agents/mcp                                                                                                                | agent    | built (scripts/mcp-server.mjs) |
-| notifiers/slack, teams                                                                                                    | notifier | planned                        |
-| secrets/onepassword, bitwarden, hashicorp-vault, aws-secrets-manager, azure-key-vault, gcp-secret-manager, macos-keychain | secrets  | experimental (#32)             |
-| ci/azure-devops, gitlab                                                                                                   | ci       | planned                        |
+| Adapter                                                                                                                   | Port         | Status                         |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------ |
+| reporters/agent-summary                                                                                                   | reporter     | always on                      |
+| reporters/json                                                                                                            | reporter     | experimental                   |
+| ci/github-actions                                                                                                         | ci           | experimental                   |
+| agents/mcp                                                                                                                | agent        | built (scripts/mcp-server.mjs) |
+| notifiers/slack, teams                                                                                                    | notifier     | planned                        |
+| device-clouds/browserstack, saucelabs, lambdatest                                                                         | device-cloud | experimental (#116, #27)       |
+| secrets/onepassword, bitwarden, hashicorp-vault, aws-secrets-manager, azure-key-vault, gcp-secret-manager, macos-keychain | secrets      | experimental (#32)             |
+| ci/azure-devops, gitlab                                                                                                   | ci           | planned                        |
 
 ## Target and current implementation
 
