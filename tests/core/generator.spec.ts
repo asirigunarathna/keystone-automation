@@ -191,6 +191,14 @@ test.describe('framework generator (#295)', () => {
     // #445: the design check lists tests, which loads API specs from the running systems.
     expect(workflow.indexOf('npx keystone design')).toBeGreaterThan(workflow.indexOf('npx keystone sut up'));
     expect(workflow).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    // #261: application deploys start the deploy trigger here; app repos copy the dispatch job.
+    const deploy = fs.readFileSync(path.join(repo, '.github/workflows/keystone-deploy.yml'), 'utf8');
+    expect(deploy).toContain('RUN_TRIGGER: deploy');
+    expect(deploy).toContain('npx playwright test --pass-with-no-tests --project=web-chromium --project=api');
+    expect(deploy).toMatch(/permissions:\n {2}contents: read\n {2}packages: read\n/);
+    const after = fs.readFileSync(path.join(repo, 'ci/after-deploy.yml'), 'utf8');
+    expect(after).toContain('gh workflow run keystone-deploy.yml --repo <owner>/acme-test-automation');
+    expect(`${deploy}${after}`).not.toMatch(/\{\{[A-Z_]+\}\}/);
     // #32: without a chosen provider, secrets come from CI and a local .env; no provider lines.
     expect(workflow).not.toContain('id-token');
     expect(fs.readFileSync(path.join(repo, 'SECRETS.md'), 'utf8')).toContain('CI secrets and a local .env');

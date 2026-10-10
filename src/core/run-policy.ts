@@ -8,7 +8,16 @@ import { tagProblems } from './tags';
  */
 
 /** Built-in triggers, from the developer's machine to the nightly gate. Clients may add their own. */
-export const RUN_TRIGGERS = ['pre-push', 'pr', 'pre-stage', 'stage', 'main', 'nightly', 'monitor'] as const;
+export const RUN_TRIGGERS = [
+  'pre-push',
+  'pr',
+  'pre-stage',
+  'stage',
+  'main',
+  'nightly',
+  'monitor',
+  'deploy',
+] as const;
 
 /** Where a run happens (ADR 0010). */
 export const RUN_TARGETS = ['local', 'container', 'cloud'] as const;
@@ -37,6 +46,7 @@ export const DEFAULT_RUN_POLICY: RunPolicy = {
   main: { tags: ['@smoke'], target: 'cloud' },
   nightly: { tags: [], target: 'cloud' },
   monitor: { tags: ['@monitor'], target: 'cloud' }, // read-only journeys on a schedule (#286)
+  deploy: { tags: ['@smoke', '@sanity'], target: 'cloud' }, // the deployed environment, started by the app's pipeline (#261)
 };
 
 /** Monitor runs are read-only: modules refuse writes so a monitor never changes production. */
