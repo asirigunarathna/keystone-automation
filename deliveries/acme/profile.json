@@ -2,12 +2,13 @@
   "client": "acme",
   "summary": "Online retailer: customer web shop and an order API with an OpenAPI spec; payments are business critical and personal data is processed.",
   "facts": ["performance-critical", "personal-data", "accessibility-required"],
-  "environments": ["dev", "qa", "stage"],
+  "environments": ["local", "dev", "qa", "stage"],
   "systems": [
     {
       "name": "shop",
       "kind": "web",
       "urls": {
+        "local": "http://localhost:3000/",
         "dev": "https://dev.shop.example.com/",
         "qa": "https://qa.shop.example.com/",
         "stage": "https://stage.shop.example.com/"
@@ -17,11 +18,12 @@
       "name": "orders-api",
       "kind": "api",
       "urls": {
+        "local": "http://localhost:8080/api/v3/",
         "dev": "https://dev.api.example.com/",
         "qa": "https://qa.api.example.com/",
         "stage": "https://stage.api.example.com/"
       },
-      "openapi": "https://qa.api.example.com/openapi.json"
+      "openapi": "http://localhost:8080/api/v3/openapi.json"
     }
   ],
   "domains": [
@@ -29,7 +31,7 @@
       "name": "checkout",
       "risk": "high",
       "systems": ["shop", "orders-api"],
-      "journeys": ["Pay with a saved card", "Pay as a guest"]
+      "journeys": ["Pay with a saved card"]
     },
     {
       "name": "catalogue",
