@@ -169,10 +169,18 @@ export const profileSchema = z.strictObject({
         .enum(['github-actions', 'azure-devops', 'gitlab', 'jenkins', 'bitbucket', 'none'])
         .default('github-actions'),
       aiEnabled: z.boolean().default(false),
+      // Real browsers and devices (#116, #27); none = emulation and local Appium only.
+      deviceCloud: z.enum(['none', 'browserstack', 'saucelabs', 'lambdatest']).default('none'),
       // Where the team keeps test secrets (#32); env = CI secrets and a local .env only.
       secrets: z.enum(Object.keys(SECRETS)).default('env'),
     })
-    .default({ existingTools: [], ci: 'github-actions', aiEnabled: false, secrets: 'env' }),
+    .default({
+      existingTools: [],
+      ci: 'github-actions',
+      aiEnabled: false,
+      deviceCloud: 'none',
+      secrets: 'env',
+    }),
   cadence: z.enum(['continuous', 'daily', 'weekly', 'monthly']).default('weekly'),
   plan: planSchema.optional(),
 });
@@ -272,6 +280,35 @@ function adapterConfig(p) {
     }`;
 }
 
+/** How each device cloud names an uploaded app, and its WebKit-on-macOS entry (#27, #116). */
+const DEVICE_CLOUDS = {
+  browserstack: { app: 'bs://<app id>', mac: { os: 'OS X', osVersion: 'Sonoma' }, playwright: true },
+  saucelabs: { app: 'storage:filename=<app file>', playwright: false },
+  lambdatest: { app: 'lt://<app id>', mac: { os: 'macOS', osVersion: 'Sonoma' }, playwright: true },
+};
+
+/** Native apps run through Appium when the client has a mobile system and wants native coverage. */
+const wantsNative = (p) => p.wants.includes('mobile') && p.systems.some((s) => s.kind === 'mobile');
+
+/** The mobile module's options: emulation, cloud browsers and native apps, as the profile asks. */
+function mobileConfig(p, web) {
+  const cloud = DEVICE_CLOUDS[p.constraints.deviceCloud];
+  const parts = [];
+  if (web && p.wants.includes('mobile-web'))
+    parts.push(`devices: ['Pixel 7', 'iPhone 15'], tags: ['@smoke']`);
+  if (web && cloud?.playwright && p.wants.includes('compatibility'))
+    parts.push(
+      `cloud: { adapter: '${p.constraints.deviceCloud}', browsers: [{ browser: 'chrome' }, { browser: 'edge' }, { browser: 'webkit', os: '${cloud.mac.os}', osVersion: '${cloud.mac.osVersion}' }] }`,
+    );
+  if (wantsNative(p))
+    parts.push(
+      cloud
+        ? `native: [{ platform: 'android', device: 'Google Pixel 8', app: '${cloud.app}', cloud: '${p.constraints.deviceCloud}' }]`
+        : `native: [{ platform: 'android', device: 'Android Emulator', app: 'apps/<app>.apk' }]`,
+    );
+  return parts.join(', ');
+}
+
 function clientConfig(p, facts) {
   const web = p.systems.find((s) => s.kind === 'web');
   const api = p.systems.find((s) => s.kind === 'api');
@@ -286,8 +323,8 @@ function clientConfig(p, facts) {
   const perf = facts.has('performance-critical');
   const modules = [];
   if (web) modules.push(`web: { pageReadyBudgetMs: ${perf ? 2_500 : 4_000} }`);
-  if (web && p.wants.includes('mobile-web'))
-    modules.push(`mobile: { devices: ['Pixel 7', 'iPhone 15'], tags: ['@smoke'] }`);
+  const mobile = mobileConfig(p, web);
+  if (mobile) modules.push(`mobile: { ${mobile} }`);
   if (api) modules.push(`api: { requestBudgetMs: ${perf ? 800 : 1_500}, maxCapturedExchanges: 5 }`);
   const fallback = web ? `    web: { baseUrl: 'https://example.invalid/' },\n` : '';
   const apiFallback = api ? `    api: { baseUrl: 'https://example.invalid/' },\n` : '';
@@ -834,6 +871,15 @@ if (repoDir) {
       text,
       created,
     );
+  }
+  // Native suites drive Appium through WebdriverIO, the version Keystone's native session is built for.
+  const pkgFile = path.join(repoDir, 'package.json');
+  if (wantsNative(p) && created.includes(pkgFile)) {
+    const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
+    pkg.devDependencies = Object.fromEntries(
+      Object.entries({ ...pkg.devDependencies, webdriverio: ip.keystoneRuntime.drivers.webdriverio }).sort(),
+    );
+    writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
   }
 }
 

@@ -2,9 +2,9 @@ import { defineModule } from '@core';
 
 export const mobileModule = defineModule({
   name: 'mobile',
-  version: '0.1.0',
-  coreApi: '^1.2.0',
+  version: '0.2.0',
+  coreApi: '^1.15.0',
   status: 'experimental',
   description:
-    'Mobile web: the client web journeys on phone and tablet emulation (ADR 0013); native and hybrid via Appium to follow.',
+    'Mobile web on phone and tablet emulation, real browsers on device clouds (#116), native and hybrid apps through Appium 2 (ADR 0013).',
 });

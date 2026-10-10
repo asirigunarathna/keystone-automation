@@ -59,6 +59,52 @@ export interface AgentToolset {
   detach?(): void | Promise<void>;
 }
 
+/** One native or hybrid app session on a device cloud (Appium, ADR 0013). */
+export interface NativeSessionRequest {
+  platform: 'android' | 'ios';
+  /** The cloud's device name, e.g. "Google Pixel 8" or "iPhone 15". */
+  device: string;
+  osVersion?: string;
+  /** The app as the cloud stores it: bs://…, storage:filename=…, lt://… */
+  app: string;
+  build: string;
+  name: string;
+}
+
+/** One remote browser for Playwright on a device cloud (#116). */
+export interface BrowserSessionRequest {
+  browser: 'chromium' | 'chrome' | 'edge' | 'firefox' | 'webkit';
+  os?: string;
+  osVersion?: string;
+  build: string;
+  name: string;
+  /** Client Playwright version; clouds match their server to it. */
+  playwrightVersion: string;
+}
+
+export interface CloudCredentials {
+  username: string;
+  accessKey: string;
+}
+
+/**
+ * Real browsers and devices from a vendor (BrowserStack, Sauce Labs, LambdaTest). Pure: it builds
+ * endpoints and capabilities; callers resolve credentials from secrets and open the sessions.
+ */
+export interface DeviceCloud {
+  /** Secret keys holding the account name and access key, e.g. BROWSERSTACK_USERNAME. */
+  readonly credentialKeys: { username: string; accessKey: string };
+  /** Appium hub and W3C capabilities for a native or hybrid app session. */
+  appium(
+    request: NativeSessionRequest,
+    credentials: CloudCredentials,
+  ): { hub: string; capabilities: Record<string, unknown> };
+  /** Playwright connect endpoint for a remote browser; absent when the cloud has no Playwright connect. */
+  playwright?(request: BrowserSessionRequest, credentials: CloudCredentials): string;
+  /** Script that records the outcome on the vendor dashboard, for WebDriver or Playwright sessions. */
+  statusScript(runner: 'appium' | 'playwright', status: 'passed' | 'failed', reason: string): string;
+}
+
 export interface PortMap {
   reporter: Reporter;
   notifier: Notifier;
@@ -66,6 +112,7 @@ export interface PortMap {
   ci: CiContextProvider;
   'artifact-store': ArtifactStore;
   agent: AgentToolset;
+  'device-cloud': DeviceCloud;
 }
 export type PortKind = keyof PortMap;
 export const PORT_KINDS = [
@@ -75,6 +122,7 @@ export const PORT_KINDS = [
   'ci',
   'artifact-store',
   'agent',
+  'device-cloud',
 ] as const satisfies readonly PortKind[];
 
 /** What an adapter receives when it is created for a run. */
