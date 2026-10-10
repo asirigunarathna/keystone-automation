@@ -3,13 +3,16 @@
  *
  *   npm run api:client -- --spec <file|url> --client <name> --domain <domain>
  *                         [--tag <openapi tag>] [--strip-prefix /api] [--name <base>]
+ *                         [--scaffold <operationId,...>]
  *
  * Writes into clients/<client>/domains/<domain>/ (the repo root in a client framework repo; there
  * run it as npx keystone api-client):
  *   api/<name>.generated.ts      zod schemas for the spec's components and one typed function per
  *                                operation on the api client — regenerated freely, never edited
  *   tests/api/<op>.scaffold.ts   an L3 starter per operation with its @op tag — created once,
- *                                not run until renamed to .spec.ts with a real assertion (TQA-001)
+ *                                not run until renamed to .spec.ts with a real assertion (TQA-001);
+ *                                for every operation of a small spec (≤ 20), otherwise only for the
+ *                                operations named with --scaffold, so a large API never floods the repo
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -117,6 +120,17 @@ function orderedSchemas() {
   return order.map((n) => [n, all[n]]);
 }
 
+/** Follows a response $ref into the document, so shared responses keep their schema. */
+function resolveResponse(response, depth = 0) {
+  const ref = response?.$ref;
+  if (typeof ref !== 'string' || depth > 5 || !ref.startsWith('#/')) return response;
+  const target = ref
+    .slice(2)
+    .split('/')
+    .reduce((node, key) => node?.[key], doc);
+  return target === undefined ? response : resolveResponse(target, depth + 1);
+}
+
 // ---- operations ----
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 const ops = [];
@@ -126,6 +140,8 @@ for (const [p, item] of Object.entries(doc.paths ?? {})) {
     if (!op || (tag && !(op.tags ?? []).includes(tag))) continue;
     const params = [...(item.parameters ?? []), ...(op.parameters ?? [])];
     const ok = Object.entries(op.responses ?? {}).find(([c]) => /^2/.test(c));
+    // Shared responses (#/components/responses/…) carry the schema in components (#465).
+    if (ok) ok[1] = resolveResponse(ok[1]);
     ops.push({
       key: op.operationId ?? camel(`${m} ${p}`),
       method: m,
@@ -149,8 +165,18 @@ const lines = [
   '',
 ];
 for (const [name, s] of orderedSchemas()) {
+  const expr = zod(s);
+  // A schema in a reference cycle (Repository.parent → Repository) cannot infer its own type:
+  // annotated loosely so the client compiles, still validated in full at run time (#465).
+  const recursive = expr.includes('z.lazy(');
   lines.push(
-    `export const ${schemaConst(name)} = ${zod(s)};`,
+    ...(recursive
+      ? [
+          '// Recursive: typed loosely, validated in full.',
+          '// eslint-disable-next-line @typescript-eslint/no-explicit-any',
+        ]
+      : []),
+    `export const ${schemaConst(name)}${recursive ? ': z.ZodType<any>' : ''} = ${expr};`,
     `export type ${pascal(name)} = z.infer<typeof ${schemaConst(name)}>;`,
     '',
   );
@@ -179,7 +205,11 @@ writeFileSync(generated, lines.join('\n'));
 
 let scaffolds = 0;
 mkdirSync(path.join(dir, 'tests', 'api'), { recursive: true });
-for (const o of ops) {
+// A starter per operation helps a small API; a large one (Gitea: 183 in one tag) gets them on request (#465).
+const SCAFFOLD_ALL = 20;
+const wanted = opt('scaffold')?.split(',').filter(Boolean);
+const toScaffold = wanted ? ops.filter((o) => wanted.includes(o.key)) : ops.length <= SCAFFOLD_ALL ? ops : [];
+for (const o of toScaffold) {
   const file = path.join(dir, 'tests', 'api', `${o.key}.scaffold.ts`);
   if (existsSync(file)) continue;
   writeFileSync(
@@ -197,5 +227,9 @@ test('${o.key} <rule under test>', { tag: ['@regression', '@domain:${domain}', '
   scaffolds += 1;
 }
 console.log(
-  `api client: ${ops.length} operations, ${emitted.size} schemas → ${path.relative(root, generated)}; ${scaffolds} new scaffold(s)`,
+  `api client: ${ops.length} operations, ${emitted.size} schemas → ${path.relative(root, generated)}; ${scaffolds} new scaffold(s)${
+    !wanted && ops.length > SCAFFOLD_ALL
+      ? ` (large API: name the operations to start with, --scaffold op1,op2)`
+      : ''
+  }`,
 );

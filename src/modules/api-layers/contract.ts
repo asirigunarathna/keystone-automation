@@ -17,6 +17,21 @@ export interface ContractFinding {
 }
 
 /** Validators for one spec: response schemas compiled lazily with the whole document as context. */
+/**
+ * A response object, following `$ref`s into components (shared responses such as
+ * #/components/responses/Repository), so their schemas are validated rather than reported missing.
+ */
+export function resolveResponse(doc: Json, response: Json, depth = 0): Json {
+  const ref = response?.$ref;
+  if (typeof ref !== 'string' || depth > 5 || !ref.startsWith('#/')) return response;
+  const target = ref
+    .slice(2)
+    .split('/')
+    .map((p) => p.replace(/~1/g, '/').replace(/~0/g, '~'))
+    .reduce((node: Json, key) => node?.[key], doc);
+  return target === undefined ? response : resolveResponse(doc, target, depth + 1);
+}
+
 export function contractChecker(doc: Json) {
   const AjvClass = String(doc.openapi).startsWith('3.1') ? Ajv2020 : Ajv;
   const ajv = new AjvClass({ strict: false, allErrors: true });
@@ -47,10 +62,12 @@ export function contractChecker(doc: Json) {
         { level: 'amber', code: 'missing_response_contract', message: 'Operation documents no responses' },
       ];
     }
-    const documented =
+    const documented = resolveResponse(
+      doc,
       responses[String(status)] ??
-      responses[`${String(status)[0]}XX`] ??
-      (status >= 400 ? responses.default : undefined);
+        responses[`${String(status)[0]}XX`] ??
+        (status >= 400 ? responses.default : undefined),
+    );
     if (!documented) {
       return [
         {

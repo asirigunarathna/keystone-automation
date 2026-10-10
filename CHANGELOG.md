@@ -24,6 +24,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- Shared responses are validated (#465, pilot finding): the L2 contract check and the typed-client generator follow response `$ref`s into components (`#/components/responses/…`), so a body is checked against its schema instead of an amber "no response schema", and the generated call keeps its schema. Large APIs no longer flood a domain with one scaffold per operation: starters for every operation of a spec up to 20 operations, otherwise for those named with `--scaffold`.
 - Mail addresses are unique per run (#260, pilot finding): a test's address was the same on every run, so a system that refuses a known address (account registration) failed the second run. Addresses now carry a run token as well as the test and attempt (DAT-002).
 - Client CI (#445): the GitHub Actions template runs the design check after the systems under test start, because listing tests loads API specs from them. Found in Acme's CI (#83).
 
