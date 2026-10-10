@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { FrameworkError, PROJECT_ROOT } from '@core';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- OpenAPI documents are untyped JSON */
@@ -28,6 +29,26 @@ export interface LoadedSpec {
 }
 
 /** Reads a spec from the cache, fetching it synchronously at collection time when missing or stale. */
+/** The shared converter: scripts/lib in the Keystone repository, cli/lib in the published library. */
+const CONVERTER = [
+  path.join(__dirname, '..', '..', '..', 'scripts', 'lib', 'openapi3.mjs'),
+  path.join(__dirname, '..', '..', 'cli', 'lib', 'openapi3.mjs'),
+].find((f) => fs.existsSync(f));
+
+/** Rewrites a cached Swagger 2.0 document as OpenAPI 3 (an ES module, so in a short child process). */
+function toOpenApi3File(file: string): void {
+  if (!CONVERTER)
+    throw new FrameworkError(
+      'Swagger 2.0 converter missing from this installation',
+      'API_LAYERS_SPEC_INVALID',
+    );
+  const script = `import(process.argv[1]).then(({ toOpenApi3 }) => { const fs = require('fs'); fs.writeFileSync(process.argv[2], JSON.stringify(toOpenApi3(JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))))); })`;
+  execFileSync(process.execPath, ['-e', script, pathToFileURL(CONVERTER).href, file], {
+    stdio: 'pipe',
+    timeout: 30_000,
+  });
+}
+
 export function loadSpec(opts: {
   name: string;
   url: string;
@@ -57,10 +78,15 @@ export function loadSpec(opts: {
       );
     }
   }
+  // Swagger 2.0 (#465): converted once, when cached, by the converter the CLI tools share.
+  if (JSON.parse(fs.readFileSync(file, 'utf8')).swagger === '2.0') toOpenApi3File(file);
   const text = fs.readFileSync(file, 'utf8');
   const doc = JSON.parse(text);
   if (typeof doc.openapi !== 'string' || !doc.paths) {
-    throw new FrameworkError(`"${opts.name}" is not an OpenAPI 3 document`, 'API_LAYERS_SPEC_INVALID');
+    throw new FrameworkError(
+      `"${opts.name}" is not an OpenAPI 3 or Swagger 2.0 document`,
+      'API_LAYERS_SPEC_INVALID',
+    );
   }
   const server = doc.servers?.[0]?.url ?? '/';
   const baseUrl =
