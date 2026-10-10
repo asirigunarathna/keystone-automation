@@ -10,6 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- Generated API layer cases (#437) carry `@technique:contract`, so high-risk domains using API layers pass the design check without hand-tagging. Found by Acme's testers (#83).
 - Client lint preset (#435): k6 perf scripts in client repos lint cleanly; the preset declares `__ENV`, `__VU` and `__ITER` for `perf/**/*.js`, and Keystone's own config takes them from the preset. Found by Acme's testers (#83).
 - Generated API workflows (#433): L4 chains include only create operations with a JSON body (or none), so an upload is never chained; a failing step reports the response text instead of crashing on a non-JSON body. Found by Acme's testers (#83).
 - Generated API write cases (#431): L0–L2 cases for write operations send numeric identifiers (body fields and path parameters) unique to the run, worker, operation and layer, so they never modify the spec's example records other tests read and never collide in parallel; read cases keep the examples. Contract breaks with a non-JSON body are classified as product failures. Found by Acme's testers with writes on (#83). api-layers 1.3.0.

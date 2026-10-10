@@ -3,6 +3,7 @@ export {
   API_LAYERS,
   defineApiLayers,
   operationsFor,
+  layerTags,
   type ApiLayer,
   type DefineApiLayersOptions,
 } from './define';

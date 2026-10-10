@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { apiLayersModule, contractChecker, operationsFor } from '../../../src/modules/api-layers';
+import { apiLayersModule, contractChecker, layerTags, operationsFor } from '../../../src/modules/api-layers';
 import { loadSpec } from '../../../src/modules/api-layers/openapi';
 import { caseNumber, requestParts, sample } from '../../../src/modules/api-layers/samples';
 
@@ -73,6 +73,16 @@ test.describe('api-layers module (#22)', () => {
     expect(requestParts(doc, op, 'r1', 'r1-0-deletePet-L0').url).toBe(
       `pet/${caseNumber('r1-0-deletePet-L0', 'petId')}`,
     );
+  });
+
+  test('generated layer cases name their technique (#437)', () => {
+    expect(layerTags('L2', 'checkout')).toEqual([
+      '@regression',
+      '@layer:L2',
+      '@technique:contract',
+      '@domain:checkout',
+    ]);
+    expect(layerTags('L0')).toEqual(['@regression', '@layer:L0', '@technique:contract']);
   });
 
   test('domains sharing one spec each declare their own operations (#429)', () => {
