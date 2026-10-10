@@ -183,6 +183,10 @@ test.describe('framework generator (#295)', () => {
     expect(workflow).toContain('secrets.KEYSTONE_PACKAGES_TOKEN || github.token');
     expect(workflow).toContain('if [ -f package-lock.json ]; then npm ci; else npm install'); // #416
     expect(workflow).toContain("vars.KEYSTONE_DESIGN_STRICT == 'true' && '--strict'"); // #419
+    expect(workflow).toContain(
+      'npx playwright test --pass-with-no-tests --project=web-chromium --project=api',
+    ); // #429
+    expect(workflow).toContain("if: hashFiles('compose/sut.yaml') != ''");
     expect(workflow).not.toMatch(/\{\{[A-Z]+\}\}/);
     // The registry token comes from the environment, never the repository (#58).
     expect(fs.readFileSync(path.join(repo, '.npmrc'), 'utf8')).toContain('${KEYSTONE_PACKAGES_TOKEN}');

@@ -12,6 +12,10 @@ export const API_LAYERS = ['L0', 'L1', 'L2'] as const;
 export type ApiLayer = (typeof API_LAYERS)[number];
 const SAFE = new Set(['get', 'head', 'options']);
 
+/** The operations a domain declares layers for: all, or those whose path matches `include` (#429). */
+export const operationsFor = <T extends { path: string }>(operations: readonly T[], include?: RegExp): T[] =>
+  operations.filter((o) => !include || include.test(o.path));
+
 export interface DefineApiLayersOptions {
   /** Spec name under modules['api-layers'].specs. */
   name: string;
@@ -19,6 +23,11 @@ export interface DefineApiLayersOptions {
   layers?: readonly ApiLayer[];
   /** Business domain tag for every generated case. */
   domain?: string;
+  /**
+   * Only operations whose path matches, so domains sharing one spec each declare their own part
+   * (#429): `{ name: 'orders-api', domain: 'checkout', include: /^\/store\// }`.
+   */
+  include?: RegExp;
 }
 
 /**
@@ -29,7 +38,7 @@ export interface DefineApiLayersOptions {
 export function defineApiLayers(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any client's composed test
   test: TestType<any, any>,
-  { name, layers = API_LAYERS, domain }: DefineApiLayersOptions,
+  { name, layers = API_LAYERS, domain, include }: DefineApiLayersOptions,
 ): void {
   const config = loadConfig();
   useModule(apiLayersModule.name, config);
@@ -86,7 +95,7 @@ export function defineApiLayers(
   };
 
   test.describe(`${name} API layers`, () => {
-    for (const op of spec.operations) {
+    for (const op of operationsFor(spec.operations, include)) {
       // Titles must be identical in every worker process: use the spec's path template, never sampled values.
       const label = `${op.method.toUpperCase()} ${op.path}`;
       const writes = !SAFE.has(op.method);
