@@ -1,0 +1,39 @@
+# Keystone shared gates for GitHub Actions (heavy and repeated runs stay local: run them with
+# npx keystone sut up and npm test on your machine). Generated once; this file is yours to adapt.
+name: keystone
+on:
+  pull_request:
+  push:
+    branches: [main, stage]
+# Least privilege (SEC-005): read the code and the Keystone package, nothing else.
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: keystone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v{{PLAYWRIGHT}}-noble
+    env:
+      CLIENT: '{{CLIENT}}'
+      TEST_ENV: ${{ vars.TEST_ENV || '{{ENV}}' }}
+      RUN_TRIGGER: ${{ github.event_name == 'pull_request' && 'pr' || 'stage' }}
+      # Reads @keystone/runtime: the built-in token once the package grants this repository read
+      # access (no stored secret), or a KEYSTONE_PACKAGES_TOKEN secret with read:packages only.
+      KEYSTONE_PACKAGES_TOKEN: ${{ secrets.KEYSTONE_PACKAGES_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      # Pinned installs once the team commits package-lock.json; a fresh delivery has none yet (#416).
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npm run lint
+      - run: npm run typecheck
+      # Test design (DES-001, DES-010, STR-007): reported on every run; binding once the team sets the
+      # repository variable KEYSTONE_DESIGN_STRICT=true (a fresh delivery has scaffolds only, #419).
+      - run: npx keystone design --client "$CLIENT" ${{ vars.KEYSTONE_DESIGN_STRICT == 'true' && '--strict' || '' }}
+      - run: npx playwright test --pass-with-no-tests
+      - if: github.ref == 'refs/heads/main'
+        run: npx keystone gate --client "$CLIENT"
+      - if: ${{ !cancelled() }}
+        run: cat reports/summary.md reports/design.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

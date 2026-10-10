@@ -23,6 +23,8 @@ test('client deliveries are versioned, refuse going backwards and rebuild reprod
 
   const record = JSON.parse(fs.readFileSync(path.join(deliveries, 'acme/delivery.json'), 'utf8'));
   expect(record.releases[0]).toMatchObject({ version: '1.0.0', notes: 'First delivery' });
+  // #414: clients install the library through its registry alias, never a bare @keystone/runtime range.
+  expect(record.releases[0].runtime).toMatch(/^npm:@[^/]+\/keystone-runtime@\^\d+\.\d+\.\d+$/);
   expect(record.releases[0].packs).toContain('web-journeys');
   expect(fs.readFileSync(path.join(deliveries, 'acme/CHANGELOG.md'), 'utf8')).toContain('## v1.0.0');
 

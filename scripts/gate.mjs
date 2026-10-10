@@ -45,6 +45,9 @@ for (const p of summary.perf ?? [])
   if (/ [1-9]\d* high/.test(p)) blockers.push(`security: ${p.replace(/^security: /, '')}`);
 if (summary.status === 'interrupted' || summary.status === 'timedout') blockers.push(`run ${summary.status}`);
 
+// No executed case means no evidence: never GO on an empty run (#421, REP-004, STR-006).
+if (c.passed + c.failed + c.flaky === 0)
+  risks.push('no cases executed in this run: nothing evidences this release');
 if (c.flaky) risks.push(`${c.flaky} flaky case(s) in this run`);
 const executed = history.reduce((a, r) => a + r.counts.passed + r.counts.failed + r.counts.flaky, 0);
 const flakyRate = executed ? history.reduce((a, r) => a + r.counts.flaky, 0) / executed : 0;
