@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Fixed
+
+- Client CI (#445): the GitHub Actions template runs the design check after the systems under test start, because listing tests loads API specs from them. Found in Acme's CI (#83).
+
 ## [0.6.2] — 2026-10-10
 
 Client teams finish packs on real systems (#83, #170): what Acme's testers needed to complete their API, web, security and load packs against Juice Shop and Swagger Petstore, locally and in CI. api-layers module 1.3.0.
