@@ -278,8 +278,8 @@
           "when": "faults below the browser"
         }
       ],
-      "module": "resilience",
-      "status": "planned",
+      "module": "web",
+      "status": "built",
       "card": "#115"
     },
     {
@@ -307,7 +307,7 @@
         }
       ],
       "module": "data",
-      "status": "planned",
+      "status": "built",
       "card": "#118"
     },
     {
@@ -334,8 +334,8 @@
       "level": "Integration",
       "defaultTool": "Mailpit container + IMAP port",
       "alternatives": [],
-      "module": "email",
-      "status": "planned",
+      "module": "mail",
+      "status": "built",
       "card": "#260"
     },
     {

@@ -98,6 +98,9 @@ function cloudProjects(config: FrameworkConfig, options: MobileOptions, testDir:
   const username = process.env[port.credentialKeys.username];
   const accessKey = process.env[port.credentialKeys.accessKey];
   if (!username || !accessKey) {
+    // Once per run: workers load the config again and inherit this marker.
+    if (process.env.KEYSTONE_CLOUD_WARNED) return [];
+    process.env.KEYSTONE_CLOUD_WARNED = '1';
     console.warn(
       `Keystone: ${cloud.adapter} cloud browsers skipped: set ${port.credentialKeys.username} and ${port.credentialKeys.accessKey}.`,
     );
