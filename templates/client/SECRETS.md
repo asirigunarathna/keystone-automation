@@ -38,6 +38,11 @@ Options per adapter: `onepassword` → `account`; `bitwarden` → `serverUrl` (E
 3. In `.github/workflows/keystone.yml`, uncomment the provider's lines (permissions, environment and the authentication step). Cloud providers and Vault authenticate with OIDC (`id-token: write`), so no long-lived cloud keys are stored in GitHub.
 4. Run once locally, then push. A missing CLI, login or permission fails the run with the key and the reason.
 
+## Environments and CI secrets
+
+- `npx keystone env check` reports drift in `client.config.ts`: environments that do not resolve, two environments pointing at the same system, credentials written into config.
+- `npx keystone env sync --env qa --repo <owner>/<repo> --dry-run` lists the keys the `qa` environment maps in its secrets adapters and whether the vault has them; without `--dry-run` it copies them into the GitHub environment `qa` (create it first; `gh` signed in with permission to set secrets). Values go from the vault to GitHub directly, never to the screen or a file. Prefer OIDC in CI when the provider supports it; sync is for systems that need stored secrets.
+
 ## Rules
 
 - **Least privilege:** one identity per pipeline, read-only, scoped to the test secrets of one environment.

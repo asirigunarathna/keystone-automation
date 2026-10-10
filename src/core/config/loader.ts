@@ -112,6 +112,35 @@ export function loadConfig(): FrameworkConfig {
   return cached;
 }
 
+/**
+ * The client's own file and every environment it declares, resolved from files only (no process
+ * env overrides): what the drift check compares (#263). Environments that fail validation carry
+ * the reason instead of a config.
+ */
+export function loadClientEnvironments(): {
+  client: string;
+  file: ClientConfig;
+  environments: Record<string, { config?: FrameworkConfig; error?: string }>;
+} {
+  const requested = process.env.CLIENT || (SINGLE_CLIENT ? '' : defaultClient());
+  const clientDir = SINGLE_CLIENT ? PROJECT_ROOT : path.join(CLIENTS_DIR, requested);
+  if (!fs.existsSync(clientDir))
+    throw new FrameworkError(
+      `Unknown client "${requested}": no folder at clients/${requested}`,
+      'CONFIG_UNKNOWN_CLIENT',
+    );
+  const file = loadClientConfig(clientDir);
+  const client = SINGLE_CLIENT ? file.name : requested;
+  const environments = Object.fromEntries(
+    Object.entries(file.environments).map(([env, settings]) => {
+      const merged = deepMerge({ ...(file.defaults ?? {}) } as Record<string, unknown>, settings);
+      const parsed = frameworkConfigSchema.safeParse({ ...merged, client, env });
+      return [env, parsed.success ? { config: parsed.data } : { error: z.prettifyError(parsed.error) }];
+    }),
+  );
+  return { client, file, environments };
+}
+
 /** Test-only: forget the resolved config so the next call re-reads env and files. */
 export function resetConfigCache(): void {
   cached = undefined;

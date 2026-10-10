@@ -44,6 +44,14 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       if (scan) projects.push({ ...scan, name: 'ui-scan', metadata: { module: 'web' } });
     }
   }
+  // Environment check and secret sync (#263): only when asked (npx keystone env), never in a suite.
+  if (process.env.KEYSTONE_ENV_TASK)
+    projects.push({
+      name: 'keystone-env',
+      testDir: __dirname,
+      testMatch: 'env.task.*',
+      metadata: { module: 'core' },
+    });
   if (hasModule('mobile') && config.modules.mobile && config.modules.mobile.enabled !== false) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { mobileProjects } = require(modulePath('mobile')) as MobileModule;

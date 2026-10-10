@@ -76,12 +76,14 @@ export {
 } from './config/schema';
 export {
   loadConfig,
+  loadClientEnvironments,
   resetConfigCache,
   PROJECT_ROOT,
   CLIENTS_DIR,
   SINGLE_CLIENT,
   clientRoot,
 } from './config/loader';
+export { environmentDrift, secretKeysFor, type DriftFinding } from './config/drift';
 export {
   LICENCE_PREFIX,
   LICENCE_WARN_DAYS,
