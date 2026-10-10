@@ -4,10 +4,10 @@ ADR 0016. The locked Keystone library runs only with a valid client licence: a s
 
 ## Keys
 
-| Key                           | Where                                                                                        | Who        |
-| ----------------------------- | -------------------------------------------------------------------------------------------- | ---------- |
-| Private signing key (Ed25519) | outside the repository: `~/.keystone/licence-<kid>.pem`, then your password manager or vault | owner only |
-| Public keys                   | `licence/public-keys.json`, embedded in every locked build                                   | committed  |
+| Key                           | Where                                                                                                | Who        |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- | ---------- |
+| Private signing key (Ed25519) | outside the repository: the owner's macOS Keychain (`keystone-licence-<kid>`) plus an offline backup | owner only |
+| Public keys                   | `licence/public-keys.json`, embedded in every locked build                                           | committed  |
 
 The private key never enters the repository, CI, logs, a ticket or a client artefact. Publishing the library does not need it.
 
@@ -23,6 +23,13 @@ The term is the contract end date, at most 12 months.
 npm run licence -- issue --client acme --range '^0.7.0' --expires 2027-10-09 \
   --key ~/.keystone/licence-k2026a.pem > deliveries/acme/keystone.licence
 npm run licence -- verify --file deliveries/acme/keystone.licence
+```
+
+The owner's key lives in the macOS Keychain (service `keystone-licence-k2026a`, stored base64) with an offline backup; issue straight from it so the key never touches the disk:
+
+```sh
+npm run licence -- issue --client acme --range '^1.0.0' --expires 2027-10-09 \
+  --key <(security find-generic-password -s keystone-licence-k2026a -w | base64 -d) > deliveries/acme/keystone.licence
 ```
 
 Commit the licence with the delivery record; `npm run ks -- delivery build` writes it into the client repository, replacing an older one.

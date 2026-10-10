@@ -44,6 +44,95 @@ const FACTS = [
   'payments',
   'health-data',
 ];
+/**
+ * Secrets providers (#32) → the adapter's example reference and the GitHub Actions lines that
+ * authenticate the way each vendor recommends (OIDC or a scoped machine identity, never a person's
+ * account). Generated commented out: the team enables them with the adapter (SECRETS.md).
+ */
+const OIDC = ['id-token: write # OIDC: the pipeline proves its identity, no stored cloud keys'];
+const SECRET_PROVIDERS = {
+  env: { title: 'CI secrets and a local .env' },
+  onepassword: {
+    title: '1Password',
+    example: 'op://<vault>/<item>/password',
+    env: ['OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}'],
+    steps: ['- uses: 1password/install-cli-action@v4'],
+  },
+  bitwarden: {
+    title: 'Bitwarden Secrets Manager',
+    example: '<secret id>',
+    steps: [
+      '# In CI the official action loads the same secrets into the job environment (masked).',
+      '- uses: bitwarden/sm-action@v3',
+      '  with:',
+      '    access_token: ${{ secrets.BWS_ACCESS_TOKEN }}',
+      '    secrets: |',
+      '      <secret id> > AUTH_ADMIN_PASSWORD',
+    ],
+  },
+  'hashicorp-vault': {
+    title: 'HashiCorp Vault',
+    example: '<path>#password',
+    permissions: OIDC,
+    env: ['VAULT_ADDR: ${{ vars.VAULT_ADDR }}'],
+    steps: [
+      '- uses: hashicorp/vault-action@v4',
+      '  with:',
+      '    url: ${{ vars.VAULT_ADDR }}',
+      '    method: jwt',
+      '    role: keystone-ci',
+      '    exportToken: true',
+    ],
+  },
+  'aws-secrets-manager': {
+    title: 'AWS Secrets Manager',
+    example: '<secret name>#password',
+    permissions: OIDC,
+    steps: [
+      '- uses: aws-actions/configure-aws-credentials@v6',
+      '  with:',
+      '    role-to-assume: ${{ vars.AWS_ROLE_ARN }}',
+      '    aws-region: ${{ vars.AWS_REGION }}',
+    ],
+  },
+  'azure-key-vault': {
+    title: 'Azure Key Vault',
+    example: '<secret name>',
+    permissions: OIDC,
+    steps: [
+      '- uses: azure/login@v3',
+      '  with:',
+      '    client-id: ${{ vars.AZURE_CLIENT_ID }}',
+      '    tenant-id: ${{ vars.AZURE_TENANT_ID }}',
+      '    subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}',
+    ],
+  },
+  'gcp-secret-manager': {
+    title: 'Google Cloud Secret Manager',
+    example: '<secret name>',
+    permissions: OIDC,
+    steps: [
+      '- uses: google-github-actions/auth@v3',
+      '  with:',
+      '    workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}',
+      '    service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}',
+      '- uses: google-github-actions/setup-gcloud@v3',
+    ],
+  },
+  'macos-keychain': {
+    title: 'macOS Keychain (laptops) and CI secrets (pipelines)',
+    example: '<service>/<account>',
+    env: ['AUTH_ADMIN_PASSWORD: ${{ secrets.AUTH_ADMIN_PASSWORD }}'],
+  },
+};
+const SECRETS = SECRET_PROVIDERS;
+
+/** The provider's commented lines for one block of the GitHub Actions template, or nothing. */
+const ciLines = (lines, indent, intro) =>
+  lines?.length
+    ? `${intro ? `${indent}# ${intro}\n` : ''}${lines.map((l) => `${indent}# ${l}`).join('\n')}\n`
+    : '';
+
 const kebab = z.string().regex(/^[a-z][a-z0-9-]*$/);
 
 export const profileSchema = z.strictObject({
@@ -80,8 +169,10 @@ export const profileSchema = z.strictObject({
         .enum(['github-actions', 'azure-devops', 'gitlab', 'jenkins', 'bitbucket', 'none'])
         .default('github-actions'),
       aiEnabled: z.boolean().default(false),
+      // Where the team keeps test secrets (#32); env = CI secrets and a local .env only.
+      secrets: z.enum(Object.keys(SECRETS)).default('env'),
     })
-    .default({ existingTools: [], ci: 'github-actions', aiEnabled: false }),
+    .default({ existingTools: [], ci: 'github-actions', aiEnabled: false, secrets: 'env' }),
   cadence: z.enum(['continuous', 'daily', 'weekly', 'monthly']).default('weekly'),
   plan: planSchema.optional(),
 });
@@ -163,6 +254,24 @@ const CI = {
   jenkins: { dir: 'ci/jenkins', name: 'jenkins', template: 'Jenkinsfile' },
 };
 
+/** Adapters in client config; the chosen secrets adapter stays off until the team maps its keys (#32). */
+function adapterConfig(p) {
+  const entries = [
+    `'json-results': {}`,
+    ...(CI[p.constraints.ci] ? [`'${CI[p.constraints.ci].name}': {}`] : []),
+  ];
+  const provider = SECRETS[p.constraints.secrets];
+  if (!provider.example) return `{ ${entries.join(', ')} }`;
+  return `{
+      ${entries.join(',\n      ')},
+      // Secrets from ${provider.title} (SECRETS.md): map each key, then enable.
+      '${p.constraints.secrets}': {
+        enabled: false,
+        options: { map: { AUTH_ADMIN_PASSWORD: '${provider.example}' } },
+      },
+    }`;
+}
+
 function clientConfig(p, facts) {
   const web = p.systems.find((s) => s.kind === 'web');
   const api = p.systems.find((s) => s.kind === 'api');
@@ -207,7 +316,7 @@ export default defineClientConfig({
   name: '${p.client}',
   defaults: {
 ${fallback}${apiFallback}    modules: { ${modules.join(', ')} },
-    adapters: { 'json-results': {}${CI[p.constraints.ci] ? `, '${CI[p.constraints.ci].name}': {}` : ''} },
+    adapters: ${adapterConfig(p)},
     runPolicy: { main: { tags: ${mainTags}, target: 'cloud' } },
 ${lensLine}  },
   environments: {
@@ -621,7 +730,11 @@ const modules = [
       .filter(Boolean),
   ]),
 ].sort();
-const adapters = ['reporters/json', ...(CI[p.constraints.ci] ? [CI[p.constraints.ci].dir] : [])];
+const adapters = [
+  'reporters/json',
+  ...(CI[p.constraints.ci] ? [CI[p.constraints.ci].dir] : []),
+  ...(SECRETS[p.constraints.secrets].example ? [`secrets/${p.constraints.secrets}`] : []),
+];
 // The client's pipeline (shared gates only): in place in a client repo, under ci/ otherwise.
 const ciEntry = CI[p.constraints.ci];
 // A repo-only pipeline (GitHub Actions) is written only when generating a client repo.
@@ -633,6 +746,27 @@ if (ciEntry?.template && (repoDir || !ciEntry.repoPath)) {
       .replaceAll('{{CLIENT}}', p.client)
       .replaceAll('{{ENV}}', p.environments[0])
       .replaceAll('{{PLAYWRIGHT}}', createRequire(import.meta.url)('@playwright/test/package.json').version)
+      // Secrets provider authentication (#32), commented until the team enables the adapter.
+      .replaceAll(
+        '  # {{SECRETS_PERMISSIONS}}\n',
+        ciLines(
+          SECRETS[p.constraints.secrets].permissions,
+          '  ',
+          `${SECRETS[p.constraints.secrets].title} (SECRETS.md):`,
+        ),
+      )
+      .replaceAll(
+        '      # {{SECRETS_ENV}}\n',
+        ciLines(SECRETS[p.constraints.secrets].env, '      ', 'Secrets (SECRETS.md):'),
+      )
+      .replaceAll(
+        '      # {{SECRETS_STEPS}}\n',
+        ciLines(
+          SECRETS[p.constraints.secrets].steps,
+          '      ',
+          `${SECRETS[p.constraints.secrets].title}: uncomment with the adapter in client.config.ts (SECRETS.md).`,
+        ),
+      )
       // The projects shared CI runs: browser and API; perf and security stay local (#429).
       .replaceAll(
         '{{CI_PROJECTS}}',
@@ -674,6 +808,8 @@ if (repoDir) {
   const vars = {
     CLIENT: p.client,
     KEYSTONE_VERSION: ip.version,
+    SECRETS: SECRETS[p.constraints.secrets].title,
+    SECRETS_ADAPTER: p.constraints.secrets,
     // The library under its registry name, aliased so client code always imports @keystone/runtime.
     RUNTIME: opt('runtime') ?? `npm:${ip.keystoneRuntime.package}@^${ip.version}`,
     SCOPE: ip.keystoneRuntime.scope,

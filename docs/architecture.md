@@ -122,14 +122,15 @@ The framework exposes itself to agents, never the reverse; the core holds no mod
 
 ### Adapters
 
-| Adapter                 | Port     | Status                         |
-| ----------------------- | -------- | ------------------------------ |
-| reporters/agent-summary | reporter | always on                      |
-| reporters/json          | reporter | experimental                   |
-| ci/github-actions       | ci       | experimental                   |
-| agents/mcp              | agent    | built (scripts/mcp-server.mjs) |
-| notifiers/slack, teams  | notifier | planned                        |
-| ci/azure-devops, gitlab | ci       | planned                        |
+| Adapter                                                                                                                   | Port     | Status                         |
+| ------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------ |
+| reporters/agent-summary                                                                                                   | reporter | always on                      |
+| reporters/json                                                                                                            | reporter | experimental                   |
+| ci/github-actions                                                                                                         | ci       | experimental                   |
+| agents/mcp                                                                                                                | agent    | built (scripts/mcp-server.mjs) |
+| notifiers/slack, teams                                                                                                    | notifier | planned                        |
+| secrets/onepassword, bitwarden, hashicorp-vault, aws-secrets-manager, azure-key-vault, gcp-secret-manager, macos-keychain | secrets  | experimental (#32)             |
+| ci/azure-devops, gitlab                                                                                                   | ci       | planned                        |
 
 ## Target and current implementation
 

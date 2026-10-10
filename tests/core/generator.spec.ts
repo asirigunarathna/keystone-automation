@@ -162,7 +162,7 @@ test.describe('framework generator (#295)', () => {
     ).toBe(true);
     expect(fs.existsSync(path.join(repo, 'src'))).toBe(false);
     // DEL-004: the handover kit ships with every delivery, filled in for the client (#399).
-    for (const doc of ['ONBOARDING.md', 'CONTRIBUTING.md', 'GLOSSARY.md'])
+    for (const doc of ['ONBOARDING.md', 'CONTRIBUTING.md', 'GLOSSARY.md', 'SECRETS.md'])
       expect(fs.readFileSync(path.join(repo, doc), 'utf8'), doc).not.toContain('{{');
     expect(fs.readFileSync(path.join(repo, 'ONBOARDING.md'), 'utf8')).toContain(
       'npx keystone design --client acme',
@@ -189,9 +189,42 @@ test.describe('framework generator (#295)', () => {
     expect(workflow).toContain("if: hashFiles('compose/sut.yaml') != ''");
     // #445: the design check lists tests, which loads API specs from the running systems.
     expect(workflow.indexOf('npx keystone design')).toBeGreaterThan(workflow.indexOf('npx keystone sut up'));
-    expect(workflow).not.toMatch(/\{\{[A-Z]+\}\}/);
+    expect(workflow).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    // #32: without a chosen provider, secrets come from CI and a local .env; no provider lines.
+    expect(workflow).not.toContain('id-token');
+    expect(fs.readFileSync(path.join(repo, 'SECRETS.md'), 'utf8')).toContain('CI secrets and a local .env');
     // The registry token comes from the environment, never the repository (#58).
     expect(fs.readFileSync(path.join(repo, '.npmrc'), 'utf8')).toContain('${KEYSTONE_PACKAGES_TOKEN}');
+  });
+
+  test('the chosen password manager wires its adapter, CI authentication and guide (#32)', () => {
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.constraints.secrets = 'aws-secrets-manager';
+    const file = path.join(out, 'profile.json');
+    fs.writeFileSync(file, JSON.stringify(profile));
+    const repo = path.join(out, 'acme-secrets');
+    const res = spawnSync('node', [script, '--profile', file, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    // Off until the team maps its keys, so a fresh delivery runs before any vault exists.
+    expect(fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8')).toContain(
+      "'aws-secrets-manager': {\n        enabled: false,\n        options: { map: { AUTH_ADMIN_PASSWORD: '<secret name>#password' } },",
+    );
+    expect(JSON.parse(fs.readFileSync(path.join(repo, 'keystone.json'), 'utf8')).adapters).toContain(
+      'secrets/aws-secrets-manager',
+    );
+    const workflow = fs.readFileSync(path.join(repo, '.github/workflows/keystone.yml'), 'utf8');
+    // OIDC role, commented until enabled: least privilege by default (SEC-005).
+    expect(workflow).toMatch(
+      /packages: read\n {2}# AWS Secrets Manager \(SECRETS.md\):\n {2}# id-token: write/,
+    );
+    expect(workflow).toContain('      # - uses: aws-actions/configure-aws-credentials@v6');
+    expect(workflow).not.toMatch(/^\s+id-token: write/m);
+    expect(workflow).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    expect(fs.readFileSync(path.join(repo, 'SECRETS.md'), 'utf8')).toContain(
+      'The team chose **AWS Secrets Manager** (`aws-secrets-manager`)',
+    );
   });
 
   test('is idempotent and never overwrites hand-written files', () => {
