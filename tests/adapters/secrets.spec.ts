@@ -92,6 +92,7 @@ test('every provider is registered as a secrets adapter (#32)', () => {
     'bitwarden',
     'gcp-secret-manager',
     'hashicorp-vault',
+    'infisical',
     'macos-keychain',
     'onepassword',
   ]);

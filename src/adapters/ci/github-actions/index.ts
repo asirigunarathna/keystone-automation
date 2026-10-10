@@ -10,7 +10,9 @@ export const githubActions = defineAdapter({
   create: () => ({
     detect() {
       const env = process.env;
-      if (env.GITHUB_ACTIONS !== 'true') return undefined;
+      // Gitea and Forgejo set GITHUB_ACTIONS too; their own adapter describes those runs.
+      if (env.GITHUB_ACTIONS !== 'true' || env.GITEA_ACTIONS === 'true' || env.FORGEJO_ACTIONS === 'true')
+        return undefined;
       const runUrl =
         env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY && env.GITHUB_RUN_ID
           ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`

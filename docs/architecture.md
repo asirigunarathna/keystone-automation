@@ -109,7 +109,7 @@ Targets: GitHub Actions, Azure DevOps, GitLab CI, Jenkins, Bitbucket Pipelines.
 
 ### Reporting and notification
 
-Reporters consume the results model: HTML, JUnit (universal CI ingestion), Allure, issue bundles for Jira/Azure Boards, Slack/Teams summaries. Clients choose sinks in config; secrets come from `SecretsProvider` (env, Vault, AWS/Azure/GCP secret managers).
+Reporters consume the results model: HTML, JUnit (universal CI ingestion), Allure, issue bundles for Jira/Azure Boards, Slack/Teams summaries. Clients choose sinks in config; secrets come from `SecretsProvider` (env, Vault, AWS/Azure/GCP secret managers). Every integration category offers an open-source or free option ([ADR 0017](adr/0017-open-source-options.md), `catalogue/integrations.json`).
 
 ### AI agents
 
@@ -122,18 +122,20 @@ The framework exposes itself to agents, never the reverse; the core holds no mod
 
 ### Adapters
 
-| Adapter                                                                                                                   | Port         | Status                         |
-| ------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------ |
-| reporters/agent-summary                                                                                                   | reporter     | always on                      |
-| reporters/json                                                                                                            | reporter     | experimental                   |
-| ci/github-actions                                                                                                         | ci           | experimental                   |
-| agents/mcp                                                                                                                | agent        | built (scripts/mcp-server.mjs) |
-| notifiers/slack, teams                                                                                                    | notifier     | planned                        |
-| device-clouds/browserstack, saucelabs, lambdatest                                                                         | device-cloud | experimental (#116, #27)       |
-| test-management/kiwi-tcms, testlink (open source), qase (free plan), xray, testrail, azure-test-plans                     | reporter     | experimental (#117)            |
-| mailboxes/mailpit, mailosaur                                                                                              | mailbox      | experimental (#260)            |
-| secrets/onepassword, bitwarden, hashicorp-vault, aws-secrets-manager, azure-key-vault, gcp-secret-manager, macos-keychain | secrets      | experimental (#32)             |
-| ci/azure-devops, gitlab                                                                                                   | ci           | planned                        |
+| Adapter                                                                                                                                        | Port         | Status                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------ |
+| reporters/agent-summary                                                                                                                        | reporter     | always on                      |
+| reporters/json                                                                                                                                 | reporter     | experimental                   |
+| ci/github-actions                                                                                                                              | ci           | experimental                   |
+| agents/mcp                                                                                                                                     | agent        | built (scripts/mcp-server.mjs) |
+| notifiers/slack, teams                                                                                                                         | notifier     | planned                        |
+| device-clouds/browserstack, saucelabs, lambdatest                                                                                              | device-cloud | experimental (#116, #27)       |
+| test-management/kiwi-tcms, testlink (open source), qase (free plan), xray, testrail, azure-test-plans                                          | reporter     | experimental (#117)            |
+| mailboxes/mailpit, mailosaur                                                                                                                   | mailbox      | experimental (#260)            |
+| secrets/hashicorp-vault (OpenBao), infisical, macos-keychain, bitwarden, onepassword, aws-secrets-manager, azure-key-vault, gcp-secret-manager | secrets      | experimental (#32, #461)       |
+| notifiers/mattermost, ntfy, webhook                                                                                                            | notifier     | experimental (#461)            |
+| ci/gitea-actions (Gitea, Forgejo)                                                                                                              | ci           | experimental (#461)            |
+| ci/azure-devops, gitlab                                                                                                                        | ci           | planned                        |
 
 ## Target and current implementation
 
