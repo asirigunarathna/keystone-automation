@@ -133,7 +133,9 @@ test('Gitea and Forgejo runs are theirs, not GitHub’s', () => {
       GITHUB_SHA: 'abc',
       GITHUB_EVENT_NAME: 'push',
     });
+    // Isolated from the CI running this test, which sets its own pull-request ref.
     delete process.env.FORGEJO_ACTIONS;
+    delete process.env.GITHUB_HEAD_REF;
     const detect = (a: { create: (c: AdapterContext) => unknown }) =>
       (a.create(ctx()) as CiContextProvider).detect();
     expect(detect(giteaActions)).toEqual({
