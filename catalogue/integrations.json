@@ -335,20 +335,25 @@
         {
           "tool": "OpenCode, Continue, Goose, Cline with local models (Ollama)",
           "licence": "open-source",
-          "status": "planned",
-          "card": "#46"
+          "status": "built",
+          "card": "#46",
+          "template": "scripts/agents-init.mjs"
+        },
+        {
+          "tool": "Playwright test agents (planner, generator, healer)",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#46",
+          "template": "templates/client/AGENTS.md"
         },
         {
           "tool": "Claude Code, Codex, Copilot",
           "licence": "commercial",
-          "status": "planned",
-          "card": "#46"
+          "status": "built",
+          "card": "#46",
+          "template": "scripts/agents-init.mjs"
         }
-      ],
-      "pending": {
-        "card": "#46",
-        "reason": "Agent setup for client repositories follows the data sources."
-      }
+      ]
     }
   ]
 }

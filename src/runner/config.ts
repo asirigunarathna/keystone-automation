@@ -110,6 +110,8 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
     workers: isCI ? 2 : undefined,
     grep: run?.grep,
     grepInvert: lean.skipQuarantined && !runQuarantined ? /@quarantine/ : undefined,
+    // Agent drafts (#46) never run until a person reviews one and renames it to .spec.ts.
+    testIgnore: ['**/*.draft.spec.ts'],
     outputDir: path.join(PROJECT_ROOT, 'reports/artifacts'),
     reporter: [
       [isCI ? 'dot' : 'list'],
