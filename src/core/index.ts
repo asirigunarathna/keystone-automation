@@ -136,6 +136,8 @@ export {
   type CiContextProvider,
   type CloudCredentials,
   type DeviceCloud,
+  type MailMessage,
+  type Mailbox,
   type NativeSessionRequest,
   type Notifier,
   type PortKind,

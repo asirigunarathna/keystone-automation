@@ -9,7 +9,9 @@ import { projectRoot as root } from './lib/project.mjs';
 
 const DIRS = ['clients', 'tests', 'compose', 'catalogue'];
 const EXT = /\.(ts|js|mjs|json|ya?ml|md|csv|har|txt)$/;
-const RESERVED = /@(?:[\w-]+\.)*(?:example\.(?:com|org|net)|[\w-]+\.(?:test|invalid|example)|localhost)$/i;
+// Reserved test domains, plus test-inbox services whose every address is a disposable test inbox (#260).
+const RESERVED =
+  /@(?:[\w-]+\.)*(?:example\.(?:com|org|net)|[\w-]+\.(?:test|invalid|example)|localhost|mailosaur\.net)$/i;
 
 const luhn = (digits) => {
   let sum = 0;
