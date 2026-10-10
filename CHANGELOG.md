@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.6.2] — 2026-10-10
+
+Client teams finish packs on real systems (#83, #170): what Acme's testers needed to complete their API, web, security and load packs against Juice Shop and Swagger Petstore, locally and in CI. api-layers module 1.3.0.
+
 ### Added
 
 - Client teams finish API packs without Keystone source (#429): `defineApiLayers` takes `include` (operation path) so domains sharing one spec each declare their part (api-layers 1.2.0); `npx keystone api-client` generates typed API clients and L3 starters inside a client repo; the client GitHub Actions workflow runs like the proving ground (plain runner, browsers installed, systems started from the team's `compose/sut.yaml`, browser and API projects only, perf and security local). Found when Acme's testers started finishing packs (#83).
