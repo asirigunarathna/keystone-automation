@@ -24,6 +24,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- Mail addresses are unique per run (#260, pilot finding): a test's address was the same on every run, so a system that refuses a known address (account registration) failed the second run. Addresses now carry a run token as well as the test and attempt (DAT-002).
 - Client CI (#445): the GitHub Actions template runs the design check after the systems under test start, because listing tests loads API specs from them. Found in Acme's CI (#83).
 
 ## [0.6.2] — 2026-10-10

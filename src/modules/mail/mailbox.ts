@@ -58,9 +58,15 @@ const slug = (s: string) =>
     .replace(/^-|-$/g, '')
     .slice(0, 24);
 
-/** A short, stable-per-attempt tag: the test id and retry, so retries never read an earlier attempt's mail. */
-export const testTag = (info: Pick<TestInfo, 'testId' | 'retry' | 'title'>) =>
-  `${slug(info.title)}-${info.testId.slice(0, 6)}${info.retry ? `-r${info.retry}` : ''}`;
+/** This process's run token: the same address is never reused by a later run (DAT-002, #47). */
+const RUN = `${Date.now().toString(36)}${process.env.TEST_WORKER_INDEX ?? ''}`;
+
+/**
+ * A short tag unique per run, test and attempt: systems that refuse a known address (registration)
+ * accept every run, and retries never read an earlier attempt's mail.
+ */
+export const testTag = (info: Pick<TestInfo, 'testId' | 'retry' | 'title'>, run = RUN) =>
+  `${slug(info.title)}-${info.testId.slice(0, 6)}-${run}${info.retry ? `-r${info.retry}` : ''}`;
 
 export async function mailboxFor(
   mailbox: Mailbox,

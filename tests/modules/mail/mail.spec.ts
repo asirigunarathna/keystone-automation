@@ -29,16 +29,18 @@ async function standIn(handler: (req: http.IncomingMessage, body: string) => [nu
   };
 }
 
-test('each test and retry gets its own address on the mailbox domain', async () => {
+test('each run, test and retry gets its own address on the mailbox domain', async () => {
   const box = { domain: 'example.test' } as Mailbox;
   const first = await mailboxFor(box, info, options);
   const retry = await mailboxFor(box, { ...info, retry: 1 }, options);
-  expect(first.address()).toBe('keystone+verifies-a-new-account-a1b2c3@example.test');
-  expect(first.address('Second User')).toBe(
-    'keystone+verifies-a-new-account-a1b2c3-second-user@example.test',
-  );
-  expect(retry.address()).toBe('keystone+verifies-a-new-account-a1b2c3-r1@example.test');
-  expect(testTag({ ...info, title: 'x'.repeat(80) })).toHaveLength(31);
+  const address = /^keystone\+verifies-a-new-account-a1b2c3-([a-z0-9]+)@example\.test$/;
+  expect(first.address()).toMatch(address);
+  expect(first.address('Second User')).toMatch(/-second-user@example\.test$/);
+  expect(retry.address()).toMatch(/-r1@example\.test$/);
+  // A later run never reuses an address a system may already have registered (#47).
+  expect(testTag(info, 'run1')).not.toBe(testTag(info, 'run2'));
+  expect(testTag(info, 'run1')).toBe('verifies-a-new-account-a1b2c3-run1');
+  expect(testTag({ ...info, title: 'x'.repeat(80) }, 'r').length).toBeLessThanOrEqual(33);
 });
 
 test('codes and links are read from the message', () => {
