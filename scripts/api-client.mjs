@@ -13,6 +13,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { toOpenApi3 } from './lib/openapi3.mjs';
 import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
 const argv = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
@@ -27,9 +28,12 @@ const tag = opt('tag');
 const strip = opt('strip-prefix') ?? '';
 const base = opt('name') ?? domain;
 
-const doc = /^https?:\/\//.test(source)
-  ? await (await fetch(source)).json()
-  : JSON.parse(readFileSync(path.resolve(root, source), 'utf8'));
+// Swagger 2.0 specs are read as OpenAPI 3 (#465).
+const doc = toOpenApi3(
+  /^https?:\/\//.test(source)
+    ? await (await fetch(source)).json()
+    : JSON.parse(readFileSync(path.resolve(root, source), 'utf8')),
+);
 
 const pascal = (s) => s.replace(/(^|[^A-Za-z0-9])([A-Za-z0-9])/g, (_, __, c) => c.toUpperCase());
 const camel = (s) => pascal(s).replace(/^./, (c) => c.toLowerCase());

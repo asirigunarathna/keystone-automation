@@ -88,6 +88,8 @@ mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
   copyFileSync(path.join(root, 'scripts', `${t}.mjs`), path.join(out, 'cli', `${t}.mjs`));
 copyFileSync(path.join(root, 'scripts/lib/project.mjs'), path.join(out, 'cli/lib/project.mjs'));
+// Swagger 2.0 conversion (#465), shared by the API layers and the typed-client generator.
+copyFileSync(path.join(root, 'scripts/lib/openapi3.mjs'), path.join(out, 'cli/lib/openapi3.mjs'));
 mkdirSync(path.join(out, 'lint'), { recursive: true });
 copyFileSync(path.join(root, 'templates/lint/client.mjs'), path.join(out, 'lint/client.mjs'));
 copyFileSync(path.join(root, 'templates/cli/keystone.mjs'), path.join(out, 'cli/keystone.mjs'));

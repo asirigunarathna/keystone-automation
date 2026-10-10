@@ -30,6 +30,8 @@ Rules LAY-002 and LAY-003: when a system has an OpenAPI spec, L0–L2 are genera
 
 ## Behaviour
 
+- **OpenAPI 3 or Swagger 2.0:** Swagger 2.0 specs are converted to OpenAPI 3 when cached (#465), so both drive the same layers and typed clients.
+
 - **Safe by default:** write operations (POST, PUT, PATCH, DELETE) are skipped unless `allowWrites: true` — never for production.
 - **Deterministic data:** request values come from examples, defaults, enums, then typed placeholders; fields that are usually unique (name, email, code…) get a per-run suffix.
 - **Spec cache:** the spec is fetched at collection time into `.cache/openapi/` and reused for `maxSpecAgeMinutes` (default 10); its hash drives stability modes.
