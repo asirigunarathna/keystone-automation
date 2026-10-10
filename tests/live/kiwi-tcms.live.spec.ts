@@ -33,8 +33,9 @@ test('a Keystone run appears in Kiwi TCMS against its cases', async () => {
   const call = rpc();
   await call('Auth.login', [credentials.KIWI_USERNAME, credentials.KIWI_PASSWORD]);
   const tag = Date.now().toString(36);
+  const classification = await call<{ id: number }>('Classification.create', [{ name: `Keystone ${tag}` }]);
   const product = await call<{ id: number }>('Product.create', [
-    { name: `Keystone ${tag}`, description: 'live check' },
+    { name: `Keystone ${tag}`, description: 'live check', classification: classification.id },
   ]);
   const version = await call<{ id: number }>('Version.create', [{ product: product.id, value: '1.0' }]);
   const build = await call<{ id: number }>('Build.create', [{ name: `b-${tag}`, version: version.id }]);
