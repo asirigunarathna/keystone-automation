@@ -171,6 +171,10 @@ export const profileSchema = z.strictObject({
       aiEnabled: z.boolean().default(false),
       // Real browsers and devices (#116, #27); none = emulation and local Appium only.
       deviceCloud: z.enum(['none', 'browserstack', 'saucelabs', 'lambdatest']).default('none'),
+      // Where the team keeps its test cases and wants results mirrored (#117).
+      testManagement: z
+        .enum(['none', 'kiwi-tcms', 'testlink', 'qase', 'xray', 'testrail', 'azure-test-plans'])
+        .default('none'),
       // Where the team keeps test secrets (#32); env = CI secrets and a local .env only.
       secrets: z.enum(Object.keys(SECRETS)).default('env'),
     })
@@ -179,6 +183,7 @@ export const profileSchema = z.strictObject({
       ci: 'github-actions',
       aiEnabled: false,
       deviceCloud: 'none',
+      testManagement: 'none',
       secrets: 'env',
     }),
   cadence: z.enum(['continuous', 'daily', 'weekly', 'monthly']).default('weekly'),
@@ -262,22 +267,59 @@ const CI = {
   jenkins: { dir: 'ci/jenkins', name: 'jenkins', template: 'Jenkinsfile' },
 };
 
-/** Adapters in client config; the chosen secrets adapter stays off until the team maps its keys (#32). */
+/** Test management tools (#117): the options each needs; results mirror there after every run. */
+const TEST_MANAGEMENT = {
+  // Open source and free first (ADR 0017); commercial tools beside them.
+  'kiwi-tcms': {
+    title: 'Kiwi TCMS',
+    options: `{ url: 'https://<kiwi host>', planId: 0, buildId: 0 }`,
+    secrets: 'KIWI_USERNAME, KIWI_PASSWORD',
+  },
+  testlink: {
+    title: 'TestLink',
+    options: `{ url: 'https://<testlink host>', testPlanId: 0, buildName: '<build>' }`,
+    secrets: 'TESTLINK_DEV_KEY',
+  },
+  qase: {
+    title: 'Qase',
+    options: `{ projectCode: '<PROJECT>' }`,
+    secrets: 'QASE_API_TOKEN',
+  },
+  xray: {
+    title: 'Jira Xray',
+    options: `{ projectKey: '<JIRA project>' }`,
+    secrets: 'XRAY_CLIENT_ID, XRAY_CLIENT_SECRET',
+  },
+  testrail: {
+    title: 'TestRail',
+    options: `{ url: 'https://<org>.testrail.io', projectId: 0 }`,
+    secrets: 'TESTRAIL_USERNAME, TESTRAIL_API_KEY',
+  },
+  'azure-test-plans': {
+    title: 'Azure Test Plans',
+    options: `{ organizationUrl: 'https://dev.azure.com/<org>', project: '<project>', planId: 0, suiteId: 0 }`,
+    secrets: 'AZURE_DEVOPS_PAT',
+  },
+};
+
+/** Adapters in client config; chosen integrations stay off until the team fills in their settings. */
 function adapterConfig(p) {
   const entries = [
     `'json-results': {}`,
     ...(CI[p.constraints.ci] ? [`'${CI[p.constraints.ci].name}': {}`] : []),
   ];
   const provider = SECRETS[p.constraints.secrets];
-  if (!provider.example) return `{ ${entries.join(', ')} }`;
-  return `{
-      ${entries.join(',\n      ')},
-      // Secrets from ${provider.title} (SECRETS.md): map each key, then enable.
-      '${p.constraints.secrets}': {
-        enabled: false,
-        options: { map: { AUTH_ADMIN_PASSWORD: '${provider.example}' } },
-      },
-    }`;
+  const tm = TEST_MANAGEMENT[p.constraints.testManagement];
+  if (!provider.example && !tm) return `{ ${entries.join(', ')} }`;
+  if (tm)
+    entries.push(
+      `// Results to ${tm.title} against the case keys in @tc tags (or options.ids); secrets ${tm.secrets}.\n      '${p.constraints.testManagement}': { enabled: false, options: ${tm.options} }`,
+    );
+  if (provider.example)
+    entries.push(
+      `// Secrets from ${provider.title} (SECRETS.md): map each key, then enable.\n      '${p.constraints.secrets}': {\n        enabled: false,\n        options: { map: { AUTH_ADMIN_PASSWORD: '${provider.example}' } },\n      }`,
+    );
+  return `{\n      ${entries.join(',\n      ')},\n    }`;
 }
 
 /** How each device cloud names an uploaded app, and its WebKit-on-macOS entry (#27, #116). */
@@ -771,6 +813,9 @@ const adapters = [
   'reporters/json',
   ...(CI[p.constraints.ci] ? [CI[p.constraints.ci].dir] : []),
   ...(SECRETS[p.constraints.secrets].example ? [`secrets/${p.constraints.secrets}`] : []),
+  ...(TEST_MANAGEMENT[p.constraints.testManagement]
+    ? [`test-management/${p.constraints.testManagement}`]
+    : []),
 ];
 // The client's pipeline (shared gates only): in place in a client repo, under ci/ otherwise.
 const ciEntry = CI[p.constraints.ci];

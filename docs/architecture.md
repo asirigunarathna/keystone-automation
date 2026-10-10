@@ -130,6 +130,7 @@ The framework exposes itself to agents, never the reverse; the core holds no mod
 | agents/mcp                                                                                                                | agent        | built (scripts/mcp-server.mjs) |
 | notifiers/slack, teams                                                                                                    | notifier     | planned                        |
 | device-clouds/browserstack, saucelabs, lambdatest                                                                         | device-cloud | experimental (#116, #27)       |
+| test-management/kiwi-tcms, testlink (open source), qase (free plan), xray, testrail, azure-test-plans                     | reporter     | experimental (#117)            |
 | secrets/onepassword, bitwarden, hashicorp-vault, aws-secrets-manager, azure-key-vault, gcp-secret-manager, macos-keychain | secrets      | experimental (#32)             |
 | ci/azure-devops, gitlab                                                                                                   | ci           | planned                        |
 
