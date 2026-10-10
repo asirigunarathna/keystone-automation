@@ -203,6 +203,9 @@ test.describe('framework generator (#295)', () => {
     expect(deploy).toMatch(/permissions:\n {2}contents: read\n {2}packages: read\n/);
     const after = fs.readFileSync(path.join(repo, 'ci/after-deploy.yml'), 'utf8');
     expect(after).toContain('gh workflow run keystone-deploy.yml --repo <owner>/acme-test-automation');
+    expect(fs.readFileSync(path.join(repo, '.github/workflows/keystone-cleanup.yml'), 'utf8')).toContain(
+      'npx keystone cleanup --repo "$GITHUB_REPOSITORY" --keep keystone-history-',
+    ); // #262
     expect(`${deploy}${after}`).not.toMatch(/\{\{[A-Z_]+\}\}/);
     // #32: without a chosen provider, secrets come from CI and a local .env; no provider lines.
     expect(workflow).not.toContain('id-token');

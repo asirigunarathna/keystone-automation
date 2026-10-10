@@ -1,0 +1,25 @@
+# Keystone CI storage cleanup (#262): weekly, removes artifacts older than two weeks and caches
+# unused for a week, keeping the run-history and deployment caches the KPIs need. A few seconds
+# of runner time. Generated once; yours to adapt.
+name: keystone-cleanup
+on:
+  schedule: [{ cron: '23 3 * * 0' }]
+  workflow_dispatch:
+# Least privilege (SEC-005): actions: write deletes artifacts and caches; read the code and package.
+permissions:
+  actions: write
+  contents: read
+  packages: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      KEYSTONE_PACKAGES_TOKEN: ${{ secrets.KEYSTONE_PACKAGES_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npx keystone cleanup --repo "$GITHUB_REPOSITORY" --keep keystone-history- --keep keystone-deployments-

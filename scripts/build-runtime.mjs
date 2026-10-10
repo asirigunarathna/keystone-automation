@@ -70,6 +70,7 @@ const CLI_TOOLS = [
   'defects',
   'kpis',
   'deploy-record',
+  'ci-cleanup',
   'design-check',
   'api-client',
   'import-results',
