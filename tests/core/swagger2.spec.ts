@@ -56,6 +56,7 @@ const swagger = {
       properties: {
         id: { type: 'integer', format: 'int64' },
         owner: { $ref: '#/definitions/User' },
+        parent: { $ref: '#/definitions/Repository' },
         mirror_interval: { type: 'string', 'x-nullable': true },
       },
     },
@@ -166,7 +167,9 @@ test('the typed-client generator reads Swagger 2.0', ({}, info) => {
   try {
     expect(run.status, run.stderr).toBe(0);
     const generated = fs.readFileSync(path.join(out, 'domains/repos/api/repos.generated.ts'), 'utf8');
-    expect(generated).toContain('export const RepositorySchema = z.object(');
+    // Repository.parent is a Repository: annotated so TypeScript accepts the cycle.
+    expect(generated).toContain('export const RepositorySchema: z.ZodTypeAny = z.object(');
+    expect(generated).toContain('export const UserSchema = z.object(');
     expect(generated).toContain('repoGet: (owner: string | number, repo: string | number');
     // Three operations: a small API gets a starter for each.
     expect(fs.readdirSync(path.join(out, 'domains/repos/tests/api')).sort()).toEqual([

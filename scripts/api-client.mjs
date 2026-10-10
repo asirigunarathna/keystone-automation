@@ -165,8 +165,13 @@ const lines = [
   '',
 ];
 for (const [name, s] of orderedSchemas()) {
+  const expr = zod(s);
+  // A schema in a reference cycle (Repository.parent → Repository) cannot infer its own type:
+  // annotated loosely so the client compiles, still validated in full at run time (#465).
+  const recursive = expr.includes('z.lazy(');
   lines.push(
-    `export const ${schemaConst(name)} = ${zod(s)};`,
+    ...(recursive ? ['// Recursive: typed loosely, validated in full.'] : []),
+    `export const ${schemaConst(name)}${recursive ? ': z.ZodTypeAny' : ''} = ${expr};`,
     `export type ${pascal(name)} = z.infer<typeof ${schemaConst(name)}>;`,
     '',
   );
