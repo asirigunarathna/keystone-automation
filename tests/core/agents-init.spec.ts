@@ -71,7 +71,7 @@ test('each agent gets Keystone’s MCP server in its own project config, merged 
 });
 
 test('agent drafts never run until a person renames them', () => {
-  expect(defineKeystoneConfig().testIgnore).toEqual(['**/*.draft.spec.ts']);
+  expect(defineKeystoneConfig().testIgnore).toContain('**/*.draft.spec.ts');
   // The client rules say the same thing the runner enforces.
   expect(fs.readFileSync(path.join(PROJECT_ROOT, 'templates/client/AGENTS.md'), 'utf8')).toContain(
     '.draft.spec.ts',

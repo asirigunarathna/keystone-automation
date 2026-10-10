@@ -1,0 +1,39 @@
+name: tm-live
+
+# Live check of test management adapters against real tools (#117), on demand only: starts Kiwi
+# TCMS (open source) on this Linux runner and reports a Keystone run into it. About 5 minutes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kiwi-tcms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - name: Start Kiwi TCMS
+        run: |
+          docker compose -f compose/kiwi-tcms.yaml up -d --wait kiwi-db
+          docker compose -f compose/kiwi-tcms.yaml up -d kiwi
+          for i in $(seq 1 60); do curl -ksf https://localhost:8443/ -o /dev/null && break; sleep 3; done
+          kiwi=$(docker compose -f compose/kiwi-tcms.yaml ps -q kiwi)
+          docker exec "$kiwi" /Kiwi/manage.py migrate --noinput > /dev/null
+          docker exec -e DJANGO_SUPERUSER_USERNAME=keystone -e DJANGO_SUPERUSER_EMAIL=keystone@example.test \
+            -e DJANGO_SUPERUSER_PASSWORD=keystone-live-1 "$kiwi" /Kiwi/manage.py createsuperuser --noinput
+          # Trust Kiwi's own certificate instead of switching TLS verification off.
+          docker cp "$kiwi":/Kiwi/ssl/localhost.crt "$RUNNER_TEMP/kiwi.crt" || docker exec "$kiwi" ls /Kiwi/ssl
+          echo "NODE_EXTRA_CA_CERTS=$RUNNER_TEMP/kiwi.crt" >> "$GITHUB_ENV"
+      - name: Report a Keystone run into Kiwi
+        env:
+          KEYSTONE_LIVE: '1'
+          KIWI_USERNAME: keystone
+          KIWI_PASSWORD: keystone-live-1
+        run: npx playwright test tests/live/kiwi-tcms.live.spec.ts --project=framework --reporter=line
+      - if: ${{ failure() }}
+        run: docker compose -f compose/kiwi-tcms.yaml logs --tail 50 kiwi

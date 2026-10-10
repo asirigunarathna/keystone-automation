@@ -110,8 +110,9 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
     workers: isCI ? 2 : undefined,
     grep: run?.grep,
     grepInvert: lean.skipQuarantined && !runQuarantined ? /@quarantine/ : undefined,
-    // Agent drafts (#46) never run until a person reviews one and renames it to .spec.ts.
-    testIgnore: ['**/*.draft.spec.ts'],
+    // Agent drafts (#46) never run until a person reviews one and renames it to .spec.ts; live
+    // checks against real tools run only when asked (KEYSTONE_LIVE=1, e.g. the tm-live workflow).
+    testIgnore: ['**/*.draft.spec.ts', ...(process.env.KEYSTONE_LIVE ? [] : ['**/*.live.spec.ts'])],
     outputDir: path.join(PROJECT_ROOT, 'reports/artifacts'),
     reporter: [
       [isCI ? 'dot' : 'list'],

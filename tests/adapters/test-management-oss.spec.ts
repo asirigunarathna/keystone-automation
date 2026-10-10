@@ -86,6 +86,7 @@ test('Kiwi TCMS: logs in, creates a run in the plan and build, sets each executi
         { id: 4, name: 'PASSED' },
         { id: 5, name: 'FAILED' },
       ],
+      'User.filter': [{ id: 3, username: 'qa' }],
       'TestRun.create': { id: 70 },
       'TestRun.add_case': [{ id: 700 + id }],
     };
@@ -115,6 +116,7 @@ test('Kiwi TCMS: logs in, creates a run in the plan and build, sets each executi
   expect(calls.map((c) => c.method)).toEqual([
     'Auth.login',
     'TestExecutionStatus.filter',
+    'User.filter',
     'TestRun.create',
     'TestRun.add_case',
     'TestExecution.update',
@@ -123,10 +125,10 @@ test('Kiwi TCMS: logs in, creates a run in the plan and build, sets each executi
     'TestExecution.update',
     'TestExecution.add_comment',
   ]);
-  expect(calls[2]!.params[0]).toMatchObject({ plan: 3, build: 9, manager: 'qa' });
-  expect(calls[3]!.params).toEqual([70, 12]);
-  expect(calls[4]!.params[1]).toEqual({ status: 4 });
-  expect(calls[7]!.params[1]).toEqual({ status: 5 });
+  expect(calls[3]!.params[0]).toMatchObject({ plan: 3, build: 9, manager: 3 });
+  expect(calls[4]!.params).toEqual([70, 12]);
+  expect(calls[5]!.params[1]).toEqual({ status: 4 });
+  expect(calls[8]!.params[1]).toEqual({ status: 5 });
   expect(kiwi.seen[1]!.cookie).toBe('sessionid=abc123');
   expect(kiwi.seen[0]!.cookie).toBeUndefined();
 });
