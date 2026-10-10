@@ -877,6 +877,8 @@ if (repoDir && p.constraints.ci === 'github-actions') {
     created,
   );
   writeOnce(path.join(repoDir, 'ci/after-deploy.yml'), render('after-deploy.yml'), created);
+  // Weekly storage cleanup (#262): old artifacts and unused caches, run history kept.
+  writeOnce(path.join(repoDir, '.github/workflows/keystone-cleanup.yml'), render('cleanup.yml'), created);
 }
 const ksFile = path.join(clientDir, 'keystone.json');
 if (force || !existsSync(ksFile))
