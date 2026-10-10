@@ -201,6 +201,7 @@ test.describe('framework generator (#295)', () => {
   test('the chosen password manager wires its adapter, CI authentication and guide (#32)', () => {
     const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
     profile.constraints.secrets = 'aws-secrets-manager';
+    profile.constraints.testManagement = 'testrail';
     const file = path.join(out, 'profile.json');
     fs.writeFileSync(file, JSON.stringify(profile));
     const repo = path.join(out, 'acme-secrets');
@@ -212,8 +213,12 @@ test.describe('framework generator (#295)', () => {
     expect(fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8')).toContain(
       "'aws-secrets-manager': {\n        enabled: false,\n        options: { map: { AUTH_ADMIN_PASSWORD: '<secret name>#password' } },",
     );
-    expect(JSON.parse(fs.readFileSync(path.join(repo, 'keystone.json'), 'utf8')).adapters).toContain(
-      'secrets/aws-secrets-manager',
+    expect(JSON.parse(fs.readFileSync(path.join(repo, 'keystone.json'), 'utf8')).adapters).toEqual(
+      expect.arrayContaining(['secrets/aws-secrets-manager', 'test-management/testrail']),
+    );
+    // #117: results mirror to the team's test management tool once its settings are filled in.
+    expect(fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8')).toContain(
+      "'testrail': { enabled: false, options: { url: 'https://<org>.testrail.io', projectId: 0 } }",
     );
     const workflow = fs.readFileSync(path.join(repo, '.github/workflows/keystone.yml'), 'utf8');
     // OIDC role, commented until enabled: least privilege by default (SEC-005).
