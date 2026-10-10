@@ -62,12 +62,17 @@ export const kiwiTcmsReporter = defineAdapter({
           throw new FrameworkError(`${NAME}: no execution status ${STATUS[s]}`, 'TM_REQUEST_FAILED');
         return found.id;
       };
+      // The run manager is a user id in Kiwi's API; options.manager names the account.
+      const managerName = String(options.manager ?? username);
+      const [manager] = await call<{ id: number }[]>('User.filter', [{ username: managerName }]);
+      if (!manager)
+        throw new FrameworkError(`${NAME}: no Kiwi TCMS user ${managerName}`, 'TM_REQUEST_FAILED');
       const created = await call<{ id: number }>('TestRun.create', [
         {
           summary: `Keystone ${run.client}/${run.env} ${run.startedAt.slice(0, 16).replace('T', ' ')}`,
           plan: Number(requireOption(NAME, options, 'planId')),
           build: Number(requireOption(NAME, options, 'buildId')),
-          manager: String(options.manager ?? username),
+          manager: manager.id,
           notes: run.ci?.runUrl ? `Run: ${run.ci.runUrl}` : `Keystone run ${run.id}`,
         },
       ]);
