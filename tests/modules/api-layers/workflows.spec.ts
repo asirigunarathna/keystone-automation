@@ -20,6 +20,11 @@ test('create chains follow path parameters, parents first, with read and delete 
     op('post', '/owners/{ownerId}/pets/{petId}/visits', 'addVisit'),
     op('post', '/vets', 'addVet'),
     op('post', '/orders/{orderId}/lines', 'addLine'), // parent cannot be created: not a workflow
+    // An upload takes another media type: not a JSON chain step (#433).
+    {
+      ...op('post', '/owners/{ownerId}/photo', 'uploadPhoto'),
+      requestBody: { content: { 'application/octet-stream': {} } },
+    },
   ];
   const chains = workflowChains(ops);
   expect(chains.map((c) => c.map((s) => s.create.key))).toEqual([['addOwner', 'addPet', 'addVisit']]);

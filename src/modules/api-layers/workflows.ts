@@ -26,7 +26,10 @@ const okSchema = (op: Operation) =>
 
 /** Create chains ending at each leaf create operation, parents first. */
 export function workflowChains(ops: Operation[]): WorkflowStep[][] {
-  const creates = ops.filter((o) => o.method === 'post');
+  // Workflows send JSON: a create taking another media type (an upload) is not a chain step (#433).
+  const jsonBody = (o: Operation) =>
+    !o.requestBody?.content || Boolean(o.requestBody.content['application/json']);
+  const creates = ops.filter((o) => o.method === 'post' && jsonBody(o));
   const byPath = (method: string, path: string) => ops.find((o) => o.method === method && o.path === path);
   const stepFor = (create: Operation): WorkflowStep => {
     // The item path is the create path plus one parameter: /owners → /owners/{ownerId}.
@@ -137,7 +140,14 @@ export function defineApiWorkflows(
               const res = await ctx.post(fill(step.create.path), {
                 data: await bodyFor(ctx, spec.doc, spec.operations, step.create, run),
               });
-              const body = await res.json().catch(() => undefined);
+              const text = await res.text();
+              const body = (() => {
+                try {
+                  return JSON.parse(text) as unknown;
+                } catch {
+                  return undefined;
+                }
+              })();
               const red = check(
                 step.create.responses,
                 res.status(),
@@ -146,7 +156,7 @@ export function defineApiWorkflows(
               ).filter((f) => f.level === 'red');
               if (red.length || res.status() >= 300)
                 throw new FrameworkError(
-                  `${step.create.key}: ${res.status()} ${red.map((f) => f.message).join('; ') || JSON.stringify(body).slice(0, 200)}`,
+                  `${step.create.key}: ${res.status()} ${red.map((f) => f.message).join('; ') || text.slice(0, 200)}`,
                   'API_WORKFLOW_STEP',
                 );
               if (step.idParam) ids[step.idParam] = String((body as { id?: unknown }).id);
