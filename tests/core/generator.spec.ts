@@ -175,6 +175,13 @@ test.describe('framework generator (#295)', () => {
     expect(fs.readFileSync(path.join(repo, 'eslint.config.mjs'), 'utf8')).toContain(
       "from '@keystone/runtime/eslint'",
     );
+    // #168: GitHub Actions clients get the shared gates in place, least privilege, token from secrets.
+    const workflow = fs.readFileSync(path.join(repo, '.github/workflows/keystone.yml'), 'utf8');
+    expect(workflow).toContain("CLIENT: 'acme'");
+    expect(workflow).toContain("vars.TEST_ENV || 'dev'");
+    expect(workflow).toMatch(/permissions:\n {2}contents: read\n {2}packages: read/);
+    expect(workflow).toContain('secrets.KEYSTONE_PACKAGES_TOKEN || github.token');
+    expect(workflow).not.toMatch(/\{\{[A-Z]+\}\}/);
     // The registry token comes from the environment, never the repository (#58).
     expect(fs.readFileSync(path.join(repo, '.npmrc'), 'utf8')).toContain('${KEYSTONE_PACKAGES_TOKEN}');
   });

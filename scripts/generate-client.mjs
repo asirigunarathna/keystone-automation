@@ -151,7 +151,13 @@ function writeOnce(file, content, created) {
 
 /** CI system → adapter (directory and config name) and pipeline template. */
 const CI = {
-  'github-actions': { dir: 'ci/github-actions', name: 'github-actions' },
+  'github-actions': {
+    dir: 'ci/github-actions',
+    name: 'github-actions',
+    template: 'github-actions.yml',
+    // GitHub reads workflows only from here, so a client repo gets it in place (#168).
+    repoPath: '.github/workflows/keystone.yml',
+  },
   'azure-devops': { dir: 'ci/azure-devops', name: 'azure-devops', template: 'azure-pipelines.yml' },
   gitlab: { dir: 'ci/gitlab', name: 'gitlab-ci', template: '.gitlab-ci.yml' },
   jenkins: { dir: 'ci/jenkins', name: 'jenkins', template: 'Jenkinsfile' },
@@ -616,12 +622,17 @@ const modules = [
   ]),
 ].sort();
 const adapters = ['reporters/json', ...(CI[p.constraints.ci] ? [CI[p.constraints.ci].dir] : [])];
-// The client's pipeline (shared gates only), placed at the client repo root by the export.
-if (CI[p.constraints.ci]?.template) {
-  const t = CI[p.constraints.ci].template;
+// The client's pipeline (shared gates only): in place in a client repo, under ci/ otherwise.
+const ciEntry = CI[p.constraints.ci];
+// A repo-only pipeline (GitHub Actions) is written only when generating a client repo.
+if (ciEntry?.template && (repoDir || !ciEntry.repoPath)) {
+  const { template: t, repoPath } = ciEntry;
   writeOnce(
-    path.join(clientDir, 'ci', t),
-    readFileSync(path.join(root, 'templates/ci', t), 'utf8').replaceAll('{{CLIENT}}', p.client),
+    repoDir && repoPath ? path.join(repoDir, repoPath) : path.join(clientDir, 'ci', t),
+    readFileSync(path.join(root, 'templates/ci', t), 'utf8')
+      .replaceAll('{{CLIENT}}', p.client)
+      .replaceAll('{{ENV}}', p.environments[0])
+      .replaceAll('{{PLAYWRIGHT}}', createRequire(import.meta.url)('@playwright/test/package.json').version),
     created,
   );
 }
