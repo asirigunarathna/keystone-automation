@@ -67,6 +67,10 @@ The runtime build minifies every emitted JavaScript file (local names mangled, w
 - Public keys live in `licence/public-keys.json` with a key id (`kid`); the build embeds them. Rotating a key means a new `kid`, re-issued licences and a library release that drops the old key.
 - Issue, renew, rotate and revoke follow the runbook in `docs/licence.md`, using `npm run licence -- keygen | issue | verify` in the Keystone repository.
 
+### 8. Activation: with 1.0.0
+
+The lock ships with the Distribution milestone (1.0.0), not before (owner decision, 2026-10-10). Until then `package.json` `keystoneRuntime.locked` is `false` and published builds stay unlocked; CI builds with `--lock` and a throwaway key so the locked path stays proven. The 1.0.0 release flips the switch and delivers each client a licence with the upgrade.
+
 ## Consequences
 
 - Client runs depend on a valid licence: an expired or missing licence stops a client's pipeline after the grace period. Renewals are part of the contract calendar.

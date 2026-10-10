@@ -32,3 +32,9 @@ test('the repository holds public licence keys only (#378)', () => {
     expect(pem).not.toContain('PRIVATE');
   }
 });
+
+test('the lock ships with 1.0.0, not before and not later (#378, ADR 0016)', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'package.json'), 'utf8'));
+  const major = Number(pkg.version.split('.')[0]);
+  expect(pkg.keystoneRuntime.locked === true, `keystoneRuntime.locked for ${pkg.version}`).toBe(major >= 1);
+});

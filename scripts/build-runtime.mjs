@@ -2,11 +2,13 @@
  * Builds the Keystone library (#33, ADR 0015): src → dist/runtime as compiled JavaScript with type
  * declarations, internal path aliases rewritten, and a package manifest for @keystone/runtime.
  * `--pack` also writes the tarball (dist/keystone-runtime-<version>.tgz) for local installs.
- * The build is locked (ADR 0016): scripts minified with names kept, no source maps, and
- * build-info.json carrying the licence public keys, so runs need a valid client licence.
- * `--test-public-key <pem>` adds a throwaway key (kid "test") for CI checks; never used to publish.
+ * A locked build (ADR 0016) minifies scripts with names kept, ships no source maps and writes
+ * build-info.json with the licence public keys, so runs need a valid client licence. The lock ships
+ * from 1.0.0 (owner decision 2026-10-10): package.json keystoneRuntime.locked switches it on;
+ * `--lock` forces it for CI checks. `--test-public-key <pem>` adds a throwaway key (kid "test") for
+ * CI; never used to publish.
  *
- *   npm run build:runtime [-- --pack] [-- --test-public-key <pem>]
+ *   npm run build:runtime [-- --pack] [-- --lock --test-public-key <pem>]
  */
 import { execFileSync } from 'node:child_process';
 import {
@@ -87,7 +89,8 @@ mkdirSync(path.join(out, 'lint'), { recursive: true });
 copyFileSync(path.join(root, 'templates/lint/client.mjs'), path.join(out, 'lint/client.mjs'));
 copyFileSync(path.join(root, 'templates/cli/keystone.mjs'), path.join(out, 'cli/keystone.mjs'));
 // Locked build (ADR 0016): minify every shipped script, keep names for supportable stack traces,
-// ship no source maps.
+// ship no source maps, embed the licence public keys. Unlocked builds ship as before.
+const locked = pkg.keystoneRuntime?.locked === true || process.argv.includes('--lock');
 const { transformSync } = await import('esbuild');
 const walk = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -95,7 +98,7 @@ const walk = (dir) =>
   );
 for (const file of walk(out)) {
   if (file.endsWith('.map')) rmSync(file);
-  else if (/\.(m?js)$/.test(file)) {
+  else if (locked && /\.(m?js)$/.test(file)) {
     const { code } = transformSync(readFileSync(file, 'utf8'), {
       loader: 'js',
       minify: true,
@@ -110,13 +113,15 @@ const testKey = process.argv.includes('--test-public-key')
   : {};
 writeFileSync(
   path.join(out, 'build-info.json'),
-  `${JSON.stringify({ locked: true, version: pkg.version, publicKeys: { ...publicKeys, ...testKey } }, null, 2)}\n`,
+  `${JSON.stringify({ locked, version: pkg.version, publicKeys: { ...publicKeys, ...testKey } }, null, 2)}\n`,
 );
 writeFileSync(
   path.join(out, 'LICENSE'),
   readFileSync(path.join(root, 'templates/LICENSE-keystone.txt'), 'utf8'),
 );
-console.log(`built @keystone/runtime ${pkg.version} → ${path.relative(root, out)}`);
+console.log(
+  `built @keystone/runtime ${pkg.version} → ${path.relative(root, out)}${locked ? ' (locked)' : ''}`,
+);
 if (process.argv.includes('--pack')) {
   // A stable file name whatever the registry scope: dist/keystone-runtime-<version>.tgz.
   const packed = execFileSync('npm', ['pack', '--pack-destination', '..'], { cwd: out, encoding: 'utf8' })
