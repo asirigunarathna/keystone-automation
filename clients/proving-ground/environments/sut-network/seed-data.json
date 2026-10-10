@@ -1,0 +1,4 @@
+{
+  "values": { "petId": 1 },
+  "reason": "Petstore starts with pets 1-10 in its sample data, so reads by id hit a real record."
+}
