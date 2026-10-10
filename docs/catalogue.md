@@ -42,7 +42,7 @@ Generated from code by `node scripts/catalogue-doc.mjs` (checked in `npm run ver
 | `responsive`   | 1.0.0   | experimental | Responsive lens: each page re-checked at a viewport matrix for horizontal overflow and clipped controls.                                                                                                                  |
 | `security`     | 1.0.0   | experimental | Security baseline: OWASP ZAP spider and passive scan as a Keystone case; findings by risk, accepted risks expire.                                                                                                         |
 | `visual`       | 1.0.0   | experimental | Visual lens: each page compared with its reviewed baseline screenshot at page-ready.                                                                                                                                      |
-| `web`          | 1.4.0   | stable       | Browser UI testing: page objects, components, page fixtures, ready-time metric, failure DOM capture and a client-agreed test-id attribute, network mocks and HAR record/replay, screen definitions with healing locators. |
+| `web`          | 1.5.0   | stable       | Browser UI testing: page objects, components, page fixtures, ready-time metric, failure DOM capture and a client-agreed test-id attribute, network mocks and HAR record/replay, screen definitions with healing locators. |
 
 ## Adapters
 
