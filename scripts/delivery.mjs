@@ -92,7 +92,8 @@ if (sub === 'list') {
     version,
     date: new Date().toISOString().slice(0, 10),
     keystone: ip.version,
-    runtime: `^${ip.version}`,
+    // The registry name behind the alias clients import (#414), as ks init --repo writes it.
+    runtime: `npm:${ip.keystoneRuntime.package}@^${ip.version}`,
     packs,
     decisions: createHash('sha256').update(decisions).digest('hex').slice(0, 12),
     profile: createHash('sha256')
