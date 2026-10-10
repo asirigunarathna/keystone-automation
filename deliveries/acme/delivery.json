@@ -1,0 +1,23 @@
+{
+  "client": "acme",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-10",
+      "keystone": "0.6.0",
+      "runtime": "npm:@asirigunarathna/keystone-runtime@^0.6.0",
+      "packs": [
+        "accessibility-lens",
+        "api-contract",
+        "api-functional",
+        "api-workflows",
+        "render-lens",
+        "security-baseline",
+        "web-journeys"
+      ],
+      "decisions": "5259623784cd",
+      "profile": "7b4ddb267fe2",
+      "notes": "Dress rehearsal: first delivery on @keystone/runtime 0.6.0 (QA engine, profile plan, client lint, GitHub Actions gates)."
+    }
+  ]
+}
