@@ -6,6 +6,8 @@ export { jenkins } from './ci/jenkins';
 export { browserstack } from './device-clouds/browserstack';
 export { lambdatest } from './device-clouds/lambdatest';
 export { saucelabs } from './device-clouds/saucelabs';
+export { mailosaur } from './mailboxes/mailosaur';
+export { mailpit } from './mailboxes/mailpit';
 export { slackNotifier } from './notifiers/slack';
 export { teamsNotifier } from './notifiers/teams';
 export { azureTestPlansReporter } from './test-management/azure-test-plans';

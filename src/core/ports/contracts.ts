@@ -105,6 +105,29 @@ export interface DeviceCloud {
   statusScript(runner: 'appium' | 'playwright', status: 'passed' | 'failed', reason: string): string;
 }
 
+/** One received email, as a test mailbox returns it (#260). */
+export interface MailMessage {
+  id: string;
+  from: string;
+  to: string[];
+  subject: string;
+  /** Plain-text body; HTML-only messages get their text content. */
+  text: string;
+  html?: string;
+  /** ISO time the mailbox received it. */
+  receivedAt: string;
+}
+
+/** A test mailbox: a local catcher (Mailpit) or a cloud inbox service (Mailosaur). */
+export interface Mailbox {
+  /** The address domain this mailbox receives for, e.g. example.test or <server>.mailosaur.net. */
+  readonly domain: string;
+  /** Messages to a recipient received at or after `since`, newest first, with their bodies. */
+  messages(query: { to: string; since: Date }): Promise<MailMessage[]>;
+  /** Deletes the recipient's messages, so the next test starts with an empty inbox. */
+  clear(to: string): Promise<void>;
+}
+
 export interface PortMap {
   reporter: Reporter;
   notifier: Notifier;
@@ -113,6 +136,7 @@ export interface PortMap {
   'artifact-store': ArtifactStore;
   agent: AgentToolset;
   'device-cloud': DeviceCloud;
+  mailbox: Mailbox;
 }
 export type PortKind = keyof PortMap;
 export const PORT_KINDS = [
@@ -123,6 +147,7 @@ export const PORT_KINDS = [
   'artifact-store',
   'agent',
   'device-cloud',
+  'mailbox',
 ] as const satisfies readonly PortKind[];
 
 /** What an adapter receives when it is created for a run. */
