@@ -26,8 +26,8 @@ jobs:
           docker exec "$kiwi" /Kiwi/manage.py migrate --noinput > /dev/null
           docker exec -e DJANGO_SUPERUSER_USERNAME=keystone -e DJANGO_SUPERUSER_EMAIL=keystone@example.test \
             -e DJANGO_SUPERUSER_PASSWORD=keystone-live-1 "$kiwi" /Kiwi/manage.py createsuperuser --noinput
-          # Trust Kiwi's own certificate instead of switching TLS verification off.
-          docker cp "$kiwi":/Kiwi/ssl/localhost.crt "$RUNNER_TEMP/kiwi.crt" || docker exec "$kiwi" ls /Kiwi/ssl
+          # Trust Kiwi's own certificate authority instead of switching TLS verification off.
+          docker exec "$kiwi" sh -c 'ls /Kiwi/ssl >&2; cat /Kiwi/ssl/*.crt' > "$RUNNER_TEMP/kiwi.crt"
           echo "NODE_EXTRA_CA_CERTS=$RUNNER_TEMP/kiwi.crt" >> "$GITHUB_ENV"
       - name: Report a Keystone run into Kiwi
         env:
