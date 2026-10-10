@@ -10,6 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- Client CI on first delivery (#416): the GitHub Actions template runs `npm ci` when a lockfile exists and `npm install` otherwise, and onboarding says to commit the lockfile after the first install; fresh deliveries failed at `npm ci`. Found in the Acme dress rehearsal (#83).
 - Client deliveries (#414): `delivery release` records and `delivery build` writes the library as `npm:@asirigunarathna/keystone-runtime@^x.y.z`, the alias `ks init --repo` uses; before, delivered repos asked npm for a bare `@keystone/runtime` range that no registry serves. Found in the Acme dress rehearsal (#83).
 
 ## [0.6.0] — 2026-10-10
