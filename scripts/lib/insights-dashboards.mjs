@@ -241,8 +241,6 @@ export function dashboards({ table, field }) {
   // Keystone 360 (#542, #551): the product set as data, one tab per part of the product book.
   const issues = q('keystone', 'issues');
   const flowView = q('keystone', 'card_flow');
-  const forecast = q('keystone', 'release_forecast');
-  const gaps = q('keystone', 'plan_gaps');
   const rules = q('keystone', 'rules');
   const ruleStd = q('keystone', 'rule_standards');
   const stds = q('keystone', 'standards');
@@ -262,7 +260,6 @@ export function dashboards({ table, field }) {
     sectionId: 'string',
   };
   const rel = (t) => [['milestone', t.f('release')]];
-  const scalar = (name, query, w = 4) => ({ name, display: 'scalar', query, w, h: 3 });
   const grid = (name, t, columns, extra = {}, w = 24, h = 8) => ({
     name,
     display: 'table',
@@ -305,26 +302,129 @@ export function dashboards({ table, field }) {
     color,
     highlight_row: false,
   }));
-  const latest = (t, column) => ({
-    'source-table': t.id,
-    fields: [t.f(column)],
-    'order-by': [['desc', t.f('taken_at')]],
-    limit: 1,
+
+  // Keystone 360, decision first (#551): the first screen says what to decide now and whether
+  // Keystone is on target; each further tab answers one question, down to the rows.
+  const kpi = q('keystone', 'kpi_now');
+  const decisions = q('keystone', 'decisions');
+  const burn = q('keystone', 'burnup');
+  const ciDaily = q('keystone', 'ci_daily');
+  const health = q('quality', 'product_health');
+  const tile = (name, column, display, settings = {}) => ({
+    name,
+    display,
+    query: { 'source-table': kpi.id, aggregation: [['max', kpi.f(column)]] },
+    settings,
+    w: 4,
+    h: 4,
   });
+  // A progress bar against the target reads at a glance; green targets are gates, blue are growth.
+  const goal = (target, color = '#84BB4C') => ({ 'progress.goal': target, 'progress.color': color });
+  const priorityColours = [
+    ['P1', '#ED6E6E'],
+    ['P2', '#F9CF48'],
+    ['P3', '#98D9D9'],
+  ].map(([value, color]) => ({
+    columns: ['priority'],
+    type: 'single',
+    operator: '=',
+    value,
+    color,
+    highlight_row: false,
+  }));
+  const releaseOrder = "ORDER BY string_to_array(release, '.')::int[]";
 
   const keystone = {
     name: 'Keystone 360',
     description:
-      'Everything the product book holds, as live data: plan and release forecast, requirements and proof, rules against standards, capabilities and tools, SDLC stacks, KPIs, market and knowledge, documents, delivery. Every chart drills through to its rows.',
+      'Decision cockpit for the Keystone IP: what to decide now, whether quality and delivery are on target, the release outlook with its confidence, then one tab per question down to the rows.',
     parameters: [milestone, group],
     tabs: [
       {
-        name: 'Overview',
+        name: 'Decide',
         cards: [
           header(
-            '# Keystone 360\n**How to read:** the scorecard answers "are we on target?" — every measure with its target and a verdict (green on target, amber needs attention, blue information, grey owner decision or not measured). Charts below show the trend; every chart drills to its rows; each tab follows a chapter of the product book. Client view: [Acme · forge portfolio]({{dashboard:Acme · forge portfolio QA health}}).',
-            4,
+            '# Keystone 360 · decide\n**Decisions now** are ranked P1 (act today) to P3 (plan), each with its evidence and owner. Green bars are gates against their goal; blue bars are growth towards the full scope. The release outlook shows its confidence: a date is only given when there is enough history to trust it. Client view: [Acme · forge portfolio]({{dashboard:Acme · forge portfolio QA health}}).',
+            3,
           ),
+          tile('Claims proven, % (goal 100)', 'proof_percent', 'progress', goal(100)),
+          tile('CI success 7 days, % (goal 90)', 'ci_success_percent', 'progress', goal(90)),
+          tile('Rules automated, % (goal 80)', 'rules_automated_percent', 'progress', goal(80)),
+          tile('SRS built, %', 'built_percent', 'progress', goal(100, '#509EE3')),
+          tile('Capability coverage, %', 'capability_coverage_percent', 'progress', goal(100, '#509EE3')),
+          tile('Sonar issues', 'sonar_issues', 'scalar'),
+          {
+            name: 'Decisions now',
+            display: 'table',
+            query: {
+              'source-table': decisions.id,
+              fields: ['priority', 'decision', 'evidence', 'owner', 'area'].map((c) => decisions.f(c)),
+              'order-by': [['asc', decisions.f('priority')]],
+            },
+            settings: {
+              'table.column_formatting': priorityColours,
+              'table.column_widths': [60, 420, 560, 110, 100],
+            },
+            w: 24,
+            h: 9,
+          },
+          {
+            name: 'Release outlook (Monte Carlo on delivered cards)',
+            display: 'table',
+            sql: `SELECT release AS "Release", open AS "Open cards", on_hold AS "On hold", CASE WHEN confidence LIKE 'low%' THEN 'not reliable yet' ELSE p50::text END AS "50% by", CASE WHEN confidence LIKE 'low%' THEN 'not reliable yet' ELSE p85::text END AS "85% by", recent_cards_per_day AS "Recent pace (cards a day)", confidence AS "Confidence" FROM keystone.release_outlook WHERE open > 0 ${releaseOrder}`,
+            w: 14,
+            h: 6,
+          },
+          {
+            name: 'Open cards per release',
+            display: 'bar',
+            sql: `SELECT release, open - on_hold AS open, on_hold FROM keystone.release_outlook WHERE open > 0 ${releaseOrder}`,
+            settings: {
+              'stackable.stack_type': 'stacked',
+              'graph.dimensions': ['release'],
+              'graph.metrics': ['open', 'on_hold'],
+            },
+            w: 10,
+            h: 6,
+          },
+          {
+            name: 'Burn-up: scope against completed cards',
+            display: 'line',
+            query: {
+              'source-table': burn.id,
+              aggregation: [
+                ['sum', burn.f('scope')],
+                ['sum', burn.f('completed')],
+              ],
+              breakout: [burn.f('day', 'day')],
+            },
+            w: 12,
+            h: 6,
+          },
+          {
+            name: 'Open cards today vs yesterday',
+            display: 'smartscalar',
+            query: {
+              'source-table': flowView.id,
+              aggregation: [['sum', flowView.f('open_cards')]],
+              breakout: [flowView.f('day', 'day')],
+            },
+            // More open cards is worse: a rise shows red.
+            settings: { 'scalar.switch_positive_negative': true },
+            w: 6,
+            h: 6,
+          },
+          {
+            name: 'CI success today vs yesterday, %',
+            display: 'smartscalar',
+            query: {
+              'source-table': ciDaily.id,
+              aggregation: [['avg', ciDaily.f('success_percent')]],
+              breakout: [ciDaily.f('day', 'day')],
+            },
+            w: 6,
+            h: 6,
+          },
           {
             name: 'Scorecard: each measure against its target',
             display: 'table',
@@ -337,55 +437,17 @@ export function dashboards({ table, field }) {
             w: 24,
             h: 11,
           },
-          {
-            name: 'Release progress (% of cards done)',
-            display: 'bar',
-            sql: "SELECT release, percent_done FROM keystone.release_forecast ORDER BY string_to_array(release, '.')::int[]",
-            settings: { 'graph.dimensions': ['release'], 'graph.metrics': ['percent_done'] },
-            w: 12,
-            h: 7,
-          },
-          {
-            name: 'Open cards over time (with trend)',
-            display: 'line',
-            query: {
-              'source-table': flowView.id,
-              aggregation: [['sum', flowView.f('open_cards')]],
-              breakout: [flowView.f('day', 'day')],
-            },
-            settings: { 'graph.show_trendline': true },
-            w: 12,
-            h: 7,
-          },
-          grid('To add to the plan (empty: nothing missing)', gaps, ['gap'], {}, 24, 4),
         ],
       },
       {
-        name: 'Plan and forecast',
+        name: 'Delivery and plan',
         cards: [
-          grid(
-            'Release forecast at the recent closing rate',
-            forecast,
-            ['release', 'cards', 'done', 'open', 'percent_done', 'cards_per_day', 'forecast_date'],
-            {},
-            12,
-            7,
+          header(
+            '## Are we delivering, and when will each release land?\nScope and completion per day, the plan per release, and how pull requests and CI flow. Filter by release.',
           ),
           {
-            name: 'Cards done and open per release',
+            name: 'Cards opened and completed per day',
             display: 'bar',
-            sql: "SELECT release, done, open FROM keystone.release_forecast ORDER BY string_to_array(release, '.')::int[]",
-            settings: {
-              'stackable.stack_type': 'stacked',
-              'graph.dimensions': ['release'],
-              'graph.metrics': ['done', 'open'],
-            },
-            w: 12,
-            h: 7,
-          },
-          {
-            name: 'Cards opened and completed per day (with trend)',
-            display: 'line',
             query: {
               'source-table': flowView.id,
               aggregation: [
@@ -394,47 +456,115 @@ export function dashboards({ table, field }) {
               ],
               breakout: [flowView.f('day', 'day')],
             },
-            settings: { 'graph.show_trendline': true },
-            w: 24,
+            w: 12,
             h: 7,
           },
           { ...bar('Cards by release and status', cards, ['release', 'status']), filters: rel(cards) },
-          { ...pie('Cards by type', issues, 'type'), w: 6 },
-          { ...pie('Cards by area', issues, 'area'), w: 6 },
           {
-            ...grid('Cards', cards, ['number', 'title', 'status', 'release', 'milestone', 'track', 'type']),
+            name: 'Merged pull requests per day (with trend)',
+            display: 'line',
+            query: count(prs, [prs.f('merged_at', 'day')]),
+            settings: { 'graph.show_trendline': true },
+            w: 8,
+            h: 7,
+          },
+          {
+            name: 'Open-to-merge time, median minutes per day',
+            display: 'line',
+            query: {
+              'source-table': prs.id,
+              aggregation: [['median', prs.f('open_minutes')]],
+              breakout: [prs.f('merged_at', 'day')],
+            },
+            w: 8,
+            h: 7,
+          },
+          {
+            name: 'CI runs by day and outcome',
+            display: 'bar',
+            query: count(ci, [ci.f('created_at', 'day'), ci.f('conclusion')]),
+            settings: stacked(['created_at', 'conclusion']),
+            w: 8,
+            h: 7,
+          },
+          { ...pie('Cards by type', issues, 'type'), w: 12 },
+          { ...pie('Cards by area', issues, 'area'), w: 12 },
+          {
+            ...grid('Cards', cards, ['number', 'title', 'status', 'release', 'track', 'type']),
             filters: rel(cards),
           },
+          grid(
+            'Releases',
+            releases,
+            ['tag', 'released_at'],
+            { 'order-by': [['desc', releases.f('released_at')]] },
+            8,
+          ),
+          grid(
+            'Merged pull requests',
+            prs,
+            ['number', 'title', 'kind', 'merged_at', 'open_minutes'],
+            { 'order-by': [['desc', prs.f('merged_at')]] },
+            16,
+          ),
         ],
       },
       {
-        name: 'Requirements and proof',
+        name: 'Quality and proof',
         cards: [
           header(
-            '## Requirements and proof\nEvery SRS requirement is in one of three states: **Proven by tests** (built, and named tests passed in the latest run), **Claimed, not proven** (built or partial, but its tests are missing or failing — act on these) and **Not built yet** (planned by release; nothing to prove yet).',
+            '## Is what Keystone claims proven?\nEvery SRS requirement is **Proven by tests** (built, and named tests passed in the latest run), **Claimed, not proven** (act on these) or **Not built yet** (planned by release; nothing to prove yet).',
           ),
           {
             ...bar('Requirements by area and proof state', reqs, ['area', 'proof'], 16, 9),
             settings: { ...stacked(['area', 'proof']), 'graph.x_axis.axis_enabled': 'rotate-45' },
           },
-          pie('Proof state', reqs, 'proof'),
+          { ...pie('Proof state', reqs, 'proof'), h: 9 },
+          {
+            name: 'Tests per snapshot',
+            display: 'line',
+            query: {
+              'source-table': snaps.id,
+              aggregation: [
+                ['max', snaps.f('tests_total')],
+                ['max', snaps.f('tests_failed')],
+              ],
+              breakout: [snaps.f('taken_at', 'day')],
+            },
+            w: 12,
+            h: 6,
+          },
+          {
+            name: 'SonarQube open issues per snapshot',
+            display: 'line',
+            query: {
+              'source-table': snaps.id,
+              aggregation: [['max', snaps.f('sonar_issues')]],
+              breakout: [snaps.f('taken_at', 'day')],
+            },
+            w: 12,
+            h: 6,
+          },
           grid('Requirements (SRS) with their proof', reqs, [
             'id',
-            'area',
-            'statement',
-            'status',
             'proof',
             'tests',
+            'statement',
+            'area',
+            'status',
           ]),
         ],
       },
       {
-        name: 'Rules and standards',
+        name: 'Governance',
         cards: [
-          bar('Rules by pack and how they are checked', rules, ['pack', 'checked_by']),
+          header(
+            '## Which standards does the rule engine enforce, and how?\nRules cite their sources; a standard is enforced when at least one rule is checked automatically. KPIs are the catalogue Keystone measures for clients.',
+          ),
           bar('Standards by group and status', stds, ['standard_group', 'status']),
-          { ...pie('Rules by level', rules, 'level'), w: 8 },
+          bar('Rules by pack and how they are checked', rules, ['pack', 'checked_by']),
           { ...bar('Rules citing each standard', ruleStd, ['standard']), w: 16 },
+          { ...pie('Rules by level', rules, 'level'), w: 8 },
           {
             ...grid('Standards', stds, [
               'name',
@@ -448,12 +578,25 @@ export function dashboards({ table, field }) {
             filters: rel(stds),
           },
           grid('Rules', rules, ['id', 'level', 'title', 'checked_by', 'enforcement', 'sources']),
-          grid('Rule ↔ standard', ruleStd, ['rule_id', 'standard', 'standard_group'], {}, 24, 6),
+          { ...bar('KPIs by family and status', kpis, ['family', 'status']), w: 16 },
+          pie('KPIs by status', kpis, 'status'),
+          grid('KPI catalogue', kpis, [
+            'name',
+            'family',
+            'question',
+            'formula',
+            'better',
+            'target',
+            'status',
+          ]),
         ],
       },
       {
-        name: 'Capabilities and tools',
+        name: 'Coverage',
         cards: [
+          header(
+            '## How much of QA/QE does Keystone cover, with which tools and stacks?\nCapability branches, the tools in each (every tool a peer, ADR 0019) and the stacks an adopter brings across the delivery life cycle. Filter by capability group.',
+          ),
           {
             ...bar('Capability branches by group and status', branches, ['branch_group', 'status']),
             filters: [['group', branches.f('branch_group')]],
@@ -475,7 +618,7 @@ export function dashboards({ table, field }) {
             ...bar('Tools by group and how far Keystone reaches them', tools, ['branch_group', 'status']),
             filters: [['group', tools.f('branch_group')]],
           },
-          { ...bar('Modules and adapters by kind and status', comps, ['kind', 'status']) },
+          { ...bar('SDLC stack options per category and licence', stacks, ['category', 'licence']) },
           {
             ...grid('Capability branches', branches, [
               'name',
@@ -500,6 +643,10 @@ export function dashboards({ table, field }) {
             ]),
             filters: [['group', tools.f('branch_group')]],
           },
+          {
+            ...grid('Adopter stacks', stacks, ['category', 'tool', 'licence', 'status', 'card', 'release']),
+            filters: rel(stacks),
+          },
           grid(
             'Core capabilities (generator)',
             caps,
@@ -511,35 +658,48 @@ export function dashboards({ table, field }) {
         ],
       },
       {
-        name: 'SDLC stacks',
+        name: 'Clients',
         cards: [
-          { ...bar('Options per SDLC category and licence', stacks, ['category', 'licence']), w: 16 },
-          pie('Options built and planned', stacks, 'status'),
+          header(
+            '## How are the client portfolios doing?\nOne row per client product with its verdict; open the client dashboard for runs, defects and cases: [Acme · forge portfolio]({{dashboard:Acme · forge portfolio QA health}}).',
+          ),
+          tile('Client open defects', 'client_open_defects', 'scalar'),
           {
-            ...grid('Adopter stacks', stacks, ['category', 'tool', 'licence', 'status', 'card', 'release']),
-            filters: rel(stacks),
+            name: 'Client products by verdict',
+            display: 'bar',
+            query: count(health, [health.f('client'), health.f('verdict')]),
+            settings: stacked(['client', 'verdict']),
+            w: 20,
+            h: 4,
           },
-        ],
-      },
-      {
-        name: 'KPIs',
-        cards: [
-          { ...bar('KPIs by family and status', kpis, ['family', 'status']), w: 16 },
-          pie('KPIs by status', kpis, 'status'),
-          grid('KPI catalogue', kpis, [
-            'name',
-            'family',
-            'question',
-            'formula',
-            'better',
-            'target',
-            'status',
-          ]),
+          {
+            name: 'Health per client product (latest run)',
+            display: 'table',
+            query: {
+              'source-table': health.id,
+              fields: [
+                'client',
+                'product',
+                'verdict',
+                'pass_percent',
+                'cases',
+                'known_defects',
+                'unexpected_failures',
+                'open_defects',
+                'budget_breaches',
+              ].map((c) => health.f(c)),
+            },
+            w: 24,
+            h: 7,
+          },
         ],
       },
       {
         name: 'Market and knowledge',
         cards: [
+          header(
+            '## What does the market offer, and what has Keystone learned?\nTools by licence across the landscape, and what the knowledge intake (web pages, files, videos, chats) mentions most.',
+          ),
           pie('Tools in the market by licence', tools, 'licence_kind'),
           {
             name: 'Most mentioned in the knowledge intake',
@@ -564,87 +724,26 @@ export function dashboards({ table, field }) {
         ],
       },
       {
-        name: 'Documents',
+        name: 'Library',
         cards: [
+          header(
+            '## The documents, with every version\nProduct book, sales brochure and matrices: each version with what changed; the book chapters by size.',
+          ),
           bar('Versions per document', docs, ['document']),
           bar('Product book chapters (words)', chapters, ['title']),
           grid(
             'Document versions (book, brochure, matrices)',
             docs,
             ['document', 'version', 'released_on', 'change'],
-            {
-              'order-by': [['desc', docs.f('released_on')]],
-            },
+            { 'order-by': [['desc', docs.f('released_on')]] },
           ),
           grid('Product book chapters', chapters, ['file', 'title', 'words', 'sections'], {}, 24, 6),
         ],
       },
-      {
-        name: 'Delivery',
-        cards: [
-          scalar('Pull requests merged', count(prs), 6),
-          scalar('Releases', count(releases), 6),
-          scalar('Tests in the latest snapshot', latest(snaps, 'tests_total'), 6),
-          scalar('Claims proven (latest)', latest(snaps, 'claims_proven'), 6),
-          {
-            name: 'Merged pull requests per day (with trend)',
-            display: 'line',
-            query: count(prs, [prs.f('merged_at', 'day')]),
-            settings: { 'graph.show_trendline': true },
-            w: 12,
-            h: 7,
-          },
-          pie('Pull requests by kind', prs, 'kind', 6),
-          {
-            name: 'Lead time per pull request (hours, by day)',
-            display: 'line',
-            query: {
-              'source-table': prs.id,
-              aggregation: [['avg', prs.f('lead_hours')]],
-              breakout: [prs.f('merged_at', 'day')],
-            },
-            w: 6,
-            h: 7,
-          },
-          {
-            name: 'CI runs by day and outcome',
-            display: 'bar',
-            query: count(ci, [ci.f('created_at', 'day'), ci.f('conclusion')]),
-            settings: stacked(['created_at', 'conclusion']),
-            w: 12,
-            h: 7,
-          },
-          {
-            name: 'Tests over time',
-            display: 'line',
-            query: {
-              'source-table': snaps.id,
-              aggregation: [['max', snaps.f('tests_total')]],
-              breakout: [snaps.f('taken_at', 'day')],
-            },
-            w: 12,
-            h: 7,
-          },
-          grid(
-            'Releases',
-            releases,
-            ['tag', 'released_at'],
-            { 'order-by': [['desc', releases.f('released_at')]] },
-            8,
-          ),
-          grid(
-            'Merged pull requests',
-            prs,
-            ['number', 'title', 'kind', 'merged_at', 'lead_hours'],
-            { 'order-by': [['desc', prs.f('merged_at')]] },
-            16,
-          ),
-        ],
-      },
     ],
   };
+
   // Acme in tabs: health at a glance, defects, then cases and budgets; positions flow per tab.
-  const health = q('quality', 'product_health');
   const trend = q('quality', 'run_trend');
   const age = q('quality', 'defect_age');
   const SEVERITY = { critical: '#A50000', high: '#ED6E6E', medium: '#F2A86F', low: '#F9D45C' };

@@ -18,7 +18,12 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { tool } from './lib/bin.mjs';
 import { insert, lit, productOf } from './lib/insights-data.mjs';
-import { PRODUCT_SET_SCHEMA, PRODUCT_SET_TABLES, productSet } from './lib/insights-keystone.mjs';
+import {
+  PRODUCT_SET_SCHEMA,
+  PRODUCT_SET_TABLES,
+  productSet,
+  releaseOutlook,
+} from './lib/insights-keystone.mjs';
 import { readPlan } from './lib/matrices-data.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -120,6 +125,68 @@ SELECT client, id, title, product, severity, state, verdict, ticket, ticket_url,
   CASE WHEN closed IS NOT NULL THEN 'closed'
        WHEN current_date - opened <= 7 THEN '0-7 days' WHEN current_date - opened <= 30 THEN '8-30 days' ELSE 'over 30 days' END AS age_band
 FROM quality.defects;
+-- Cockpit: the numbers on the first screen, one row.
+CREATE OR REPLACE VIEW keystone.kpi_now AS
+SELECT
+  (SELECT round(100.0 * count(*) FILTER (WHERE proof = 'Proven by tests') / nullif(count(*) FILTER (WHERE status IN ('Built', 'Partial')), 0)) FROM keystone.requirements) AS proof_percent,
+  (SELECT round(100.0 * count(*) FILTER (WHERE status IN ('Built', 'Partial')) / nullif(count(*), 0)) FROM keystone.requirements) AS built_percent,
+  (SELECT round(100.0 * count(*) FILTER (WHERE conclusion = 'success') / nullif(count(*) FILTER (WHERE conclusion IN ('success', 'failure')), 0)) FROM keystone.ci_runs WHERE created_at > now() - interval '7 days') AS ci_success_percent,
+  (SELECT round(100.0 * count(*) FILTER (WHERE checked_by = 'Automated check') / nullif(count(*), 0)) FROM keystone.rules) AS rules_automated_percent,
+  (SELECT round(100.0 * count(*) FILTER (WHERE tools_built > 0) / nullif(count(*), 0)) FROM keystone.branches) AS capability_coverage_percent,
+  (SELECT sonar_issues FROM keystone.snapshots ORDER BY taken_at DESC LIMIT 1) AS sonar_issues,
+  (SELECT count(*) FROM keystone.issues WHERE state = 'open') AS open_cards,
+  (SELECT count(*) FROM keystone.open_pull_requests) AS open_pull_requests,
+  (SELECT count(*) FROM quality.defects WHERE state NOT IN ('closed', 'rejected', 'confirmed')) AS client_open_defects,
+  (SELECT p85_recent_pace FROM keystone.release_outlook WHERE open > 0 ORDER BY string_to_array(release, '.')::int[] LIMIT 1) AS next_release_p85;
+CREATE OR REPLACE VIEW keystone.ci_daily AS
+SELECT created_at::date AS day, count(*) AS runs, count(*) FILTER (WHERE conclusion = 'success') AS succeeded,
+  round(100.0 * count(*) FILTER (WHERE conclusion = 'success') / nullif(count(*) FILTER (WHERE conclusion IN ('success', 'failure')), 0), 1) AS success_percent
+FROM keystone.ci_runs GROUP BY 1;
+-- Burn-up: scope (cards created) against cards completed, per day.
+CREATE OR REPLACE VIEW keystone.burnup AS
+SELECT day,
+  (SELECT count(*) FROM keystone.issues i WHERE i.created_at::date <= day AND coalesce(i.state_reason, '') <> 'not_planned') AS scope,
+  (SELECT count(*) FROM keystone.issues i WHERE i.closed_at::date <= day AND i.state_reason = 'completed') AS completed
+FROM keystone.card_flow;
+-- Decisions to make now: rules over the live data (ADR 0011), most urgent first.
+CREATE OR REPLACE VIEW keystone.decisions AS
+SELECT * FROM (
+  SELECT 'P1' AS priority, 'Quality' AS area, 'Restore proof for ' || count(*) || ' claimed requirement(s)' AS decision,
+         'Built or partial requirements whose tests are missing or failing: ' || string_agg(id, ', ') AS evidence, 'Engineering' AS owner
+  FROM keystone.requirements WHERE proof = 'Claimed, not proven' HAVING count(*) > 0
+  UNION ALL
+  SELECT 'P1', 'Quality', 'Fix ' || sonar_issues || ' SonarQube issue(s) before the next merge', 'SonarQube Cloud, latest analysis', 'Engineering'
+  FROM (SELECT sonar_issues FROM keystone.snapshots ORDER BY taken_at DESC LIMIT 1) s WHERE sonar_issues > 0
+  UNION ALL
+  SELECT 'P1', 'Delivery', 'Stabilise CI: ' || ci_success_percent || '% success in 7 days', 'target 90% or more', 'Engineering' FROM keystone.kpi_now WHERE ci_success_percent < 90
+  UNION ALL
+  SELECT 'P1', 'Clients', 'Agree fix priority with ' || client || ': ' || count(*) || ' open critical or high defect(s)',
+         string_agg(id || ' ' || coalesce(product, ''), ', ' ORDER BY id), 'Owner with the client'
+  FROM quality.defects WHERE state NOT IN ('closed', 'rejected', 'confirmed') AND severity IN ('critical', 'high') GROUP BY client
+  UNION ALL
+  SELECT 'P2', 'Plan', 'Release ' || release || ': confirm scope and date — ' || open || ' card(s) open' || CASE WHEN on_hold > 0 THEN ', ' || on_hold || ' on hold' ELSE '' END,
+         CASE WHEN confidence LIKE 'low%'
+              THEN 'No reliable date yet (' || confidence || '; a forecast needs 14 days). Pace now ' || recent_cards_per_day || ' cards a day over the last 3 days'
+              ELSE '85% likely by ' || p85 || ' (average pace ' || cards_per_day || ' a day), by ' || coalesce(p85_recent_pace::text, 'no date') || ' at the recent pace; confidence ' || confidence END
+         || CASE WHEN on_hold > 0 THEN '; ' || on_hold || ' card(s) on hold finish only when unblocked' ELSE '' END, 'Owner'
+  FROM keystone.release_outlook WHERE open > 0 AND release = (SELECT release FROM keystone.release_outlook WHERE open > 0 ORDER BY string_to_array(release, '.')::int[] LIMIT 1)
+  UNION ALL
+  SELECT 'P2', 'Plan', 'Set target dates for ' || count(*) || ' open release(s)', 'Without due dates, lateness cannot be judged; the outlook shows likely dates', 'Owner'
+  FROM keystone.release_outlook WHERE open > 0 HAVING count(*) > 0
+  UNION ALL
+  SELECT 'P2', 'Delivery', 'Review and merge ' || count(*) || ' open pull request(s)', string_agg('#' || number || ' ' || title, '; ' ORDER BY number), 'Owner'
+  FROM keystone.open_pull_requests WHERE NOT draft HAVING count(*) > 0
+  UNION ALL
+  SELECT 'P2', 'Plan', 'Accept or drop ' || count(*) || ' proposed card(s)', 'OD-3; proposed cards wait for the owner', 'Owner'
+  FROM keystone.issues WHERE proposed AND state = 'open' HAVING count(*) > 0
+  UNION ALL
+  SELECT 'P2', 'Plan', 'Plan the gap: ' || gap, 'From the matrices', 'Owner' FROM keystone.plan_gaps
+  UNION ALL
+  SELECT 'P3', 'Strategy', id || ': ' || decision, 'needed by ' || needed_by, 'Owner' FROM keystone.owner_decisions WHERE id <> 'OD-3'
+  UNION ALL
+  SELECT 'P3', 'Governance', 'Schedule ' || count(*) || ' standard(s) planned but not yet enforced', string_agg(name, ', '), 'Engineering'
+  FROM keystone.standards WHERE status = 'planned' HAVING count(*) > 0
+) d;
 -- The scorecard: each measure against its target, with a verdict a reader can act on.
 CREATE OR REPLACE VIEW keystone.scorecard AS
 WITH r AS (SELECT count(*) FILTER (WHERE proof = 'Proven by tests') AS proven,
@@ -177,6 +244,14 @@ ALTER TABLE quality.case_results ADD COLUMN IF NOT EXISTS outcome text;
 ALTER TABLE keystone.cards ADD COLUMN IF NOT EXISTS release text;
 ALTER TABLE keystone.requirements ADD COLUMN IF NOT EXISTS proof text;
 ALTER TABLE keystone.pull_requests ADD COLUMN IF NOT EXISTS open_minutes numeric;
+CREATE TABLE IF NOT EXISTS keystone.release_outlook (release text PRIMARY KEY, open int, p50 date, p85 date, p95 date, history_days int);
+ALTER TABLE keystone.release_outlook ADD COLUMN IF NOT EXISTS on_hold int;
+ALTER TABLE keystone.release_outlook ADD COLUMN IF NOT EXISTS p85_recent_pace date;
+ALTER TABLE keystone.release_outlook ADD COLUMN IF NOT EXISTS cards_per_day numeric;
+ALTER TABLE keystone.release_outlook ADD COLUMN IF NOT EXISTS recent_cards_per_day numeric;
+ALTER TABLE keystone.release_outlook ADD COLUMN IF NOT EXISTS confidence text;
+CREATE TABLE IF NOT EXISTS keystone.owner_decisions (id text PRIMARY KEY, decision text, needed_by text);
+CREATE TABLE IF NOT EXISTS keystone.open_pull_requests (number int PRIMARY KEY, title text, created_at timestamptz, draft boolean);
 ALTER TABLE keystone.requirements ADD COLUMN IF NOT EXISTS tests int;
 ALTER TABLE keystone.snapshots ADD COLUMN IF NOT EXISTS proof_as_of timestamptz;
 CREATE TABLE IF NOT EXISTS keystone.issues (number int PRIMARY KEY, title text, state text, state_reason text, created_at timestamptz, closed_at timestamptz, milestone text, release text, type text, area text, proposed boolean);
@@ -366,10 +441,80 @@ function keystoneSql() {
       0,
     );
   const claimed = requirements.filter((r) => ['Built', 'Partial'].includes(r.status));
+  // Release outlook: the observed daily throughput, replayed (Monte Carlo) over the open cards.
+  // Throughput counts delivered work only: cards closed within ten minutes of being opened are
+  // records of work already done, and today is not over yet.
+  const today = new Date().toISOString().slice(0, 10);
+  const completedOn = issues
+    .filter((i) => i.state_reason === 'completed' && i.closed_at)
+    .filter((i) => new Date(i.closed_at) - new Date(i.created_at) >= 10 * 6e4)
+    .map((i) => i.closed_at.slice(0, 10));
+  const firstDay = issues.map((i) => i.created_at.slice(0, 10)).sort()[0] ?? today;
+  const dailyCompleted = [];
+  for (
+    let d = new Date(`${firstDay}T00:00:00Z`);
+    d.toISOString().slice(0, 10) < today && dailyCompleted.length < 400;
+    d.setUTCDate(d.getUTCDate() + 1)
+  ) {
+    const day = d.toISOString().slice(0, 10);
+    dailyCompleted.push(completedOn.filter((c) => c === day).length);
+  }
+  const window = dailyCompleted.slice(-28);
+  const recent = dailyCompleted.slice(-3);
+  const mean = (list) => (list.length ? list.reduce((n, x) => n + x, 0) / list.length : 0);
+  const spread = Math.sqrt(mean(window.map((x) => (x - mean(window)) ** 2))) / (mean(window) || 1);
+  const confidence =
+    window.length < 14 || spread > 1
+      ? `low: ${window.length} days of history, pace varies ${Math.round(spread * 100)}%`
+      : window.length < 42
+        ? `medium: ${window.length} days of history`
+        : `high: ${window.length} days of history`;
+  const byRelease = new Map();
+  const onHold = new Map();
+  for (const c of cards.filter((x) => /^\d+\.\d+\.\d+$/.test(x.release ?? ''))) {
+    byRelease.set(c.release, (byRelease.get(c.release) ?? 0) + (c.status === 'Done' ? 0 : 1));
+    onHold.set(c.release, (onHold.get(c.release) ?? 0) + (c.status === 'Hold' ? 1 : 0));
+  }
+  const order = (v) =>
+    v
+      .split('.')
+      .map(Number)
+      .reduce((n, x) => n * 1000 + x, 0);
+  const openReleases = [...byRelease]
+    .map(([release, open]) => ({ release, open }))
+    .sort((a, b) => order(a.release) - order(b.release));
+  const recentOutlook = releaseOutlook({ dailyCompleted: recent, releases: openReleases, today });
+  const outlook = releaseOutlook({ dailyCompleted: window, releases: openReleases, today }).map((o, i) => ({
+    ...o,
+    on_hold: onHold.get(o.release) ?? 0,
+    p85_recent_pace: recentOutlook[i].p85,
+    cards_per_day: Math.round(mean(window) * 10) / 10,
+    recent_cards_per_day: Math.round(mean(recent) * 10) / 10,
+    confidence,
+  }));
+  const ownerDecisions = [
+    ...read(path.join(root, 'docs/product/plan.md')).matchAll(
+      /^\| (OD-\d{1,3}) \| ([^|]{1,300}) \| ([^|]{1,120}) \|$/gm,
+    ),
+  ].map((m) => ({
+    id: m[1],
+    decision: m[2].trim(),
+    needed_by: m[3].trim(),
+  }));
+  const openPulls = safe(() => gh(`repos/${repoSlug}/pulls?state=open&per_page=100`), []).map((p) => ({
+    number: p.number,
+    title: p.title,
+    created_at: p.created_at,
+    draft: p.draft,
+  }));
   return [
     `TRUNCATE keystone.cards, keystone.requirements, keystone.tools, keystone.issues, ${PRODUCT_SET_TABLES.join(', ')};\n`,
     ...Object.entries(rows).map(([table, list]) => insert(table, list)),
     insert('keystone.issues', issues),
+    'TRUNCATE keystone.release_outlook, keystone.owner_decisions, keystone.open_pull_requests;\n',
+    insert('keystone.release_outlook', outlook),
+    insert('keystone.owner_decisions', ownerDecisions),
+    insert('keystone.open_pull_requests', openPulls),
     insert('keystone.releases', releases, ' ON CONFLICT (tag) DO NOTHING'),
     insert(
       'keystone.pull_requests',

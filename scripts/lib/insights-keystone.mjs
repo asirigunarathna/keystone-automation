@@ -181,3 +181,63 @@ export function productSet(root, plan) {
     }),
   };
 }
+
+/** A small seeded generator, so the same data always gives the same forecast (ADR 0011). */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Monte Carlo release outlook: replays the observed daily throughput (cards completed per day,
+ * zero days included) in random order, many times, until the open cards of each release — in
+ * release order — are done. Returns the 50th, 85th and 95th percentile finish per release.
+ */
+export function releaseOutlook({
+  dailyCompleted,
+  releases,
+  today,
+  trials = 5000,
+  seed = 20261012,
+  horizon = 3650,
+}) {
+  const random = mulberry32(seed);
+  const days = releases.map(() => []);
+  const usable = dailyCompleted.length > 0 && dailyCompleted.some((n) => n > 0);
+  if (usable)
+    for (let t = 0; t < trials; t++) {
+      let done = 0;
+      let day = 0;
+      let target = 0;
+      for (const [i, r] of releases.entries()) {
+        target += r.open;
+        while (done < target && day < horizon) {
+          done += dailyCompleted[Math.floor(random() * dailyCompleted.length)];
+          day++;
+        }
+        days[i].push(day);
+      }
+    }
+  const at = (list, p) => {
+    if (!list.length) return null;
+    const sorted = [...list].sort((a, b) => a - b);
+    const offset = sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)];
+    const date = new Date(`${today}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + offset);
+    return date.toISOString().slice(0, 10);
+  };
+  return releases.map((r, i) => ({
+    release: r.release,
+    open: r.open,
+    p50: r.open ? at(days[i], 0.5) : null,
+    p85: r.open ? at(days[i], 0.85) : null,
+    p95: r.open ? at(days[i], 0.95) : null,
+    history_days: dailyCompleted.length,
+  }));
+}
