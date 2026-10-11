@@ -72,7 +72,7 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | TPE-4 | Performance tools at parity P3: JMeter, Gatling, Locust, Artillery beside k6, with commercial-grade orchestration                                                                              | Partial | #498                  |
 | TPE-5 | Commercial tools driven through their CLI or API on the client's licence (NeoLoad, LoadRunner, BlazeMeter, Tosca, Katalon, testRigor, mabl, UFT One, Applitools …)                             | Missing | #499, #500, #504      |
 | TPE-6 | API, mobile, security, accessibility, visual, developer-test, BDD, virtualization, data and chaos tools at parity                                                                              | Missing | #501–#507, #200, #202 |
-| TPE-7 | Every carved capability has a conformance suite; a tool's parity level is what its bridge passes, never what is claimed                                                                        | Missing | #495                  |
+| TPE-7 | Every carved capability has a conformance suite; a tool's parity level is what its bridge passes, never what is claimed                                                                        | Partial | #495                  |
 
 ### Data, BI and AI assurance (DQA)
 

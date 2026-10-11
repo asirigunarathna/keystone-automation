@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The conformance scenario (#495) as any JUnit-reporting tool records it (Cypress, Selenium, JMeter, pytest). -->
+<testsuites name="conformance">
+  <testsuite name="Conformance" tests="4" failures="1" skipped="1">
+    <testcase name="conformance passes @smoke @req:REQ-1 @tc:TC-1" time="0.4"/>
+    <testcase name="conformance fails" time="0.3">
+      <failure message="expected &quot;Total 9&quot; to equal &quot;Total 10&quot;">AssertionError</failure>
+    </testcase>
+    <testcase name="conformance skips" time="0"><skipped/></testcase>
+    <testcase name="conformance retries" time="0.2"/>
+  </testsuite>
+</testsuites>

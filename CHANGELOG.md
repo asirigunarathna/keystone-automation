@@ -4,6 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Tool parity is proven, not claimed (ADR 0019, #495): the engine contract (`src/core/engine/conformance.ts`) defines one reference scenario and checks per parity level; each tool bridge runs the scenario in its own tool and its level is computed from the results. Today: the Playwright bridge reaches P3 (statuses, failure messages, steps with expected and actual, tags to requirements, retries, evidence, metrics with budgets); JUnit-reporting tools (Cypress, Selenium, JMeter, pytest) reach P1 through import. Engine services (waits, healing, network control, sessions, data, workload and SLA profiles, baselines) are listed as unchecked until their cards add checks. Core 1.21.0 (additive).
+
+### Fixed
+
+- SonarQube Cloud clean (#484): commands run by absolute path (`scripts/lib/bin.mjs`), never through PATH; npm scripts instead of `npx` and `npm ci --ignore-scripts` in Keystone's and every client CI template; deliveries carry `package-lock.json` (`--no-lock` for offline rebuilds); per-run credentials for the Kiwi TCMS live check; bounded regular expressions, explicit sort comparators, validated MCP run inputs.
+
 ## [0.8.1] — 2026-10-11
 
 ### Fixed

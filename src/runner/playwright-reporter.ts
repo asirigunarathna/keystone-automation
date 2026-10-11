@@ -90,7 +90,8 @@ function suiteOf(test: TestCase): SuiteRef {
   };
 }
 
-function toCase(test: TestCase, result: TestResult): CaseResult {
+/** One Playwright result as a results-model case (exported for the conformance suite, #495). */
+export function toCase(test: TestCase, result: TestResult): CaseResult {
   const metrics: Metric[] = [];
   const artifacts: Artifact[] = [];
   for (const a of result.attachments) {
@@ -122,7 +123,7 @@ function toCase(test: TestCase, result: TestResult): CaseResult {
 }
 
 /** Only the last attempt of a test is recorded; earlier attempts show up as `retries`. */
-const isFinalAttempt = (test: TestCase, result: TestResult): boolean =>
+export const isFinalAttempt = (test: TestCase, result: TestResult): boolean =>
   result.status === 'skipped' || result.status === test.expectedStatus || result.retry >= test.retries;
 
 const RUN_STATUS: Record<FullResult['status'], RunStatus> = {

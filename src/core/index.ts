@@ -124,6 +124,18 @@ export {
   type SuiteRef,
   type SuiteResult,
 } from './results/model';
+export {
+  CONFORMANCE_CHECKS,
+  ENGINE_SERVICES,
+  PARITY_LEVELS,
+  SCENARIO,
+  assessConformance,
+  scenarioCases,
+  type ConformanceCheck,
+  type ConformanceReport,
+  type ParityLevel,
+  type ScenarioCases,
+} from './engine/conformance';
 export { attachMetric, METRIC_CONTENT_TYPE } from './results/metrics';
 export {
   PORT_KINDS,
