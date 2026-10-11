@@ -1,0 +1,72 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 640' width='960' height='640' font-family='Helvetica Neue, Helvetica, Arial, sans-serif'>
+<rect width='960' height='640' fill='#ffffff'/>
+<defs><marker id='a' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#64748b'/></marker></defs>
+<path d='M480.0,326.0 Q548.6,194.5 480.0,76.0' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<path d='M480.0,326.0 Q633.3,236.1 665.0,109.5' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<path d='M480.0,326.0 Q677.0,301.8 800.4,201.0' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<path d='M480.0,326.0 Q667.9,374.0 850.0,326.0' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<path d='M480.0,326.0 Q608.4,433.3 800.4,451.0' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<path d='M480.0,326.0 Q514.5,463.9 665.0,542.5' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<path d='M480.0,326.0 Q411.4,457.5 480.0,576.0' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<path d='M480.0,326.0 Q326.7,415.9 295.0,542.5' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<path d='M480.0,326.0 Q283.0,350.2 159.6,451.0' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<path d='M480.0,326.0 Q292.1,278.0 110.0,326.0' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<path d='M480.0,326.0 Q351.6,218.7 159.6,201.0' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<path d='M480.0,326.0 Q445.5,188.1 295.0,109.5' fill='none' stroke='#0f766e' stroke-opacity='0.55' stroke-width='9' stroke-linecap='round'/>
+<rect x='388.0' y='46.0' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='480.0' y='65.0' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>Web UI</text>
+<text x='480.0' y='82.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Playwright · Cypress · Selenium</text>
+<text x='480.0' y='96.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>WebdriverIO · Tosca · testRigor</text>
+<rect x='573.0' y='79.5' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='665.0' y='98.5' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>API and contracts</text>
+<text x='665.0' y='115.5' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Postman · REST Assured · Karate</text>
+<text x='665.0' y='129.5' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Bruno · Pact · ReadyAPI</text>
+<rect x='708.4' y='171.0' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='800.4' y='190.0' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>Mobile and devices</text>
+<text x='800.4' y='207.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Appium · Maestro · Espresso</text>
+<text x='800.4' y='221.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>XCUITest · BrowserStack</text>
+<rect x='758.0' y='296.0' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='850.0' y='315.0' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>Performance</text>
+<text x='850.0' y='332.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>k6 · JMeter · Gatling · Locust</text>
+<text x='850.0' y='346.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>NeoLoad · LoadRunner</text>
+<rect x='708.4' y='421.0' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='800.4' y='440.0' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>Security</text>
+<text x='800.4' y='457.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>ZAP · Nuclei · Trivy · Semgrep</text>
+<text x='800.4' y='471.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Burp · Snyk · Checkmarx</text>
+<rect x='573.0' y='512.5' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='665.0' y='531.5' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>Accessibility, visual</text>
+<text x='665.0' y='548.5' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>axe · Pa11y · Lighthouse</text>
+<text x='665.0' y='562.5' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Applitools · Percy · Deque</text>
+<rect x='388.0' y='546.0' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='480.0' y='565.0' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>Data, mail, messaging</text>
+<text x='480.0' y='582.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Postgres · Mongo · Mailpit</text>
+<text x='480.0' y='596.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Great Expectations · Kafka</text>
+<rect x='203.0' y='512.5' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='295.0' y='531.5' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>Resilience and chaos</text>
+<text x='295.0' y='548.5' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Toxiproxy · Chaos Mesh</text>
+<text x='295.0' y='562.5' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Gremlin · AWS FIS</text>
+<rect x='67.6' y='421.0' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='159.6' y='440.0' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>Dev tests, BDD</text>
+<text x='159.6' y='457.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>JUnit · pytest · Jest</text>
+<text x='159.6' y='471.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Cucumber · Stryker · PIT</text>
+<rect x='18.0' y='296.0' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='110.0' y='315.0' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>Virtual services, data</text>
+<text x='110.0' y='332.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>WireMock · Microcks</text>
+<text x='110.0' y='346.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Testcontainers · Tonic</text>
+<rect x='67.6' y='171.0' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='159.6' y='190.0' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>Observability</text>
+<text x='159.6' y='207.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>OpenTelemetry · Grafana</text>
+<text x='159.6' y='221.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>Datadog · Dynatrace</text>
+<rect x='203.0' y='79.5' width='184.0' height='60.0' rx='10' fill='#ffffff' stroke='#0f766e' stroke-width='1.6'/>
+<text x='295.0' y='98.5' font-size='13' fill='#1e3a5f' font-weight='bold' text-anchor='middle'>Ecosystem</text>
+<text x='295.0' y='115.5' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>CI · trackers · test mgmt</text>
+<text x='295.0' y='129.5' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>secrets · chat · cloud</text>
+<circle cx='480.0' cy='326.0' r='118' fill='#1e3a5f'/>
+<text x='480.0' y='280.0' font-size='22' fill='#ffffff' font-weight='bold' text-anchor='middle'>KEYSTONE</text>
+<text x='480.0' y='300.0' font-size='11' fill='#cbd5e1' font-weight='normal' text-anchor='middle' font-style='italic'>the brain (protected library)</text>
+<text x='480.0' y='322.0' font-size='11' fill='#ffffff' font-weight='normal' text-anchor='middle'>rules from books and standards</text>
+<text x='480.0' y='338.0' font-size='11' fill='#ffffff' font-weight='normal' text-anchor='middle'>KPIs · design check · release gate</text>
+<text x='480.0' y='354.0' font-size='11' fill='#ffffff' font-weight='normal' text-anchor='middle'>traceability · evidence</text>
+<text x='480.0' y='370.0' font-size='11' fill='#ffffff' font-weight='normal' text-anchor='middle'>carved engine services</text>
+<text x='480.0' y='386.0' font-size='11' fill='#ffffff' font-weight='normal' text-anchor='middle'>generator · guided CLI · assess</text>
+</svg>

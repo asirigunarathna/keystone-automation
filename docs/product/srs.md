@@ -1,10 +1,10 @@
-# Keystone — software requirements specification
+# 5 · Software requirements specification
 
 Structure after ISO/IEC/IEEE 29148. Each requirement has an id, a statement, its status in the code today and the cards that carry it. Status: **Built** (in a release, proven), **Partial** (built, part missing or not proven live), **Missing** (not built). The gap analysis ([gap-analysis.md](gap-analysis.md)) and the plan ([plan.md](plan.md)) are derived from this table; cards cite requirement ids.
 
-## 1. Purpose and scope
+## 1. Scope
 
-Keystone is the owner's quality-engineering IP: a protected library (`@keystone/runtime`) with a QA engine, capability modules and integration adapters; a generator that produces a client-owned test framework on that library; and the tools to assess, deliver, operate and evolve it. Out of scope: hosting clients' systems, selling third-party tools, calling AI models from Keystone itself (ADR 0011).
+In scope: the library, the generator and the tools that assess, deliver, operate and evolve client frameworks ([capabilities](capabilities.md)). Out of scope: hosting clients' systems, reselling third-party tools or licences, calling AI models from Keystone itself (ADR 0011).
 
 ## 2. Stakeholders
 
@@ -62,15 +62,25 @@ Keystone is the owner's quality-engineering IP: a protected library (`@keystone/
 | CAP-7 | GraphQL, gRPC, messaging, desktop, AI evaluation                 | Missing | #48                    |
 | CAP-8 | Compliance and privacy checks on journeys                        | Missing | #287                   |
 
+### Tool parity (TPE)
+
+| Id    | Requirement                                                                                                                                                                                    | Status  | Cards                 |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------------------- |
+| TPE-1 | Every recognised tool of every QA/QE branch is catalogued as a peer with licence and parity level; the guided CLI and the assessment read the catalogue                                        | Missing | #495, #497            |
+| TPE-2 | The engine offers carved capabilities through one tool-neutral contract (wait and locator policy, healing, network control, data, evidence, steps, tags, workload and SLA profiles, baselines) | Partial | #495                  |
+| TPE-3 | Web tools at parity P3: Cypress, Selenium (Java, C#, Python, JavaScript), WebdriverIO beside Playwright                                                                                        | Partial | #72, #73              |
+| TPE-4 | Performance tools at parity P3: JMeter, Gatling, Locust, Artillery beside k6, with commercial-grade orchestration                                                                              | Partial | #498                  |
+| TPE-5 | Commercial tools driven through their CLI or API on the client's licence (NeoLoad, LoadRunner, BlazeMeter, Tosca, Katalon, testRigor, mabl, UFT One, Applitools …)                             | Missing | #499, #500, #504      |
+| TPE-6 | API, mobile, security, accessibility, visual, developer-test, BDD, virtualization, data and chaos tools at parity                                                                              | Missing | #501–#507, #200, #202 |
+
 ### Adapters (ADP)
 
-| Id    | Requirement                                                                                                  | Status  | Cards                |
-| ----- | ------------------------------------------------------------------------------------------------------------ | ------- | -------------------- |
-| ADP-1 | Every category keeps a built open-source or free option (ratchet)                                            | Built   | #461                 |
-| ADP-2 | CI, secrets, notifications, test management, mailboxes, data sources, device clouds                          | Built   | M7                   |
-| ADP-3 | Trackers: read tickets, file and update defects (Jira, Azure Boards, GitHub, GitLab, Linear, Gitea, Redmine) | Missing | #488                 |
-| ADP-4 | Code-quality platforms (SonarQube) and cloud discovery (AWS, Azure, GCP, Terraform/OpenTofu, Kubernetes)     | Missing | #490                 |
-| ADP-5 | Bridges for existing suites (Cypress, Selenium, Postman, Gherkin)                                            | Missing | #72, #73, #200, #202 |
+| Id    | Requirement                                                                                                  | Status  | Cards |
+| ----- | ------------------------------------------------------------------------------------------------------------ | ------- | ----- |
+| ADP-1 | Every category keeps a built open-source or free option (ratchet)                                            | Built   | #461  |
+| ADP-2 | CI, secrets, notifications, test management, mailboxes, data sources, device clouds                          | Built   | M7    |
+| ADP-3 | Trackers: read tickets, file and update defects (Jira, Azure Boards, GitHub, GitLab, Linear, Gitea, Redmine) | Missing | #488  |
+| ADP-4 | Code-quality platforms (SonarQube) and cloud discovery (AWS, Azure, GCP, Terraform/OpenTofu, Kubernetes)     | Missing | #490  |
 
 ### Traceability and evidence (TRC)
 
@@ -109,17 +119,17 @@ Keystone is the owner's quality-engineering IP: a protected library (`@keystone/
 
 ## 4. Non-functional requirements
 
-| Id    | Requirement                                                                                           | Status         | Cards      |
-| ----- | ----------------------------------------------------------------------------------------------------- | -------------- | ---------- |
-| NFR-1 | Deterministic: same inputs, same decisions; no model calls in core, modules, generators, CI or gates  | Built          | ADR 0011   |
-| NFR-2 | Security: no credentials in code or config; least-privilege tokens; secrets from vaults; TLS verified | Partial        | #484       |
-| NFR-3 | Code quality: Keystone and generated frameworks pass SonarQube Cloud quality gates                    | Missing        | #484       |
-| NFR-4 | Cost: no paid plans or owner cards; free tiers stay free plans; local-first                           | Built (policy) | memory     |
-| NFR-5 | Compatibility: core changes additive; clients upgrade without rewrites                                | Built          | ADR 0006   |
-| NFR-6 | Usability: every client task is one CLI command or one guided flow, with plain-language output        | Partial        | GEN-2, ASM |
-| NFR-7 | Portability: macOS, Linux, Windows; Docker-compatible runtimes; GitHub, GitLab, Jenkins, Azure, Gitea | Partial        | —          |
-| NFR-8 | Evidence retention and audit: runs and evidence kept per policy; Regulated edition signs run records  | Missing        | #493       |
+| Id    | Requirement                                                                                                                   | Status         | Cards      |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------- | -------------- | ---------- |
+| NFR-1 | Deterministic: same inputs, same decisions; no model calls in core, modules, generators, CI or gates                          | Built          | ADR 0011   |
+| NFR-2 | Security: no credentials in code or config; least-privilege tokens; secrets from vaults (owner: macOS Keychain); TLS verified | Partial        | #484       |
+| NFR-3 | Code quality: Keystone and generated frameworks pass SonarQube Cloud quality gates                                            | Missing        | #484       |
+| NFR-4 | Cost: no paid plans or owner cards; free tiers stay free plans; local-first                                                   | Built (policy) | memory     |
+| NFR-5 | Compatibility: core changes additive; clients upgrade without rewrites                                                        | Built          | ADR 0006   |
+| NFR-6 | Usability: every client task is one CLI command or one guided flow, with plain-language output                                | Partial        | GEN-2, ASM |
+| NFR-7 | Portability: macOS, Linux, Windows; Docker-compatible runtimes; GitHub, GitLab, Jenkins, Azure, Gitea                         | Partial        | —          |
+| NFR-8 | Evidence retention and audit: runs and evidence kept per policy; Regulated edition signs run records                          | Missing        | #493       |
 
 ## 5. Constraints
 
-Playwright + TypeScript runtime (ADR 0003, tool-neutral through bridges, ADR 0014); owner identity on every commit; card per piece of work; releases dev → stage → main with gates; no AI attribution anywhere.
+Keystone itself is written in TypeScript; its engine is tool-neutral and every recognised tool is a peer (ADR 0014, ADR 0019); owner identity on every commit; card per piece of work; releases dev → stage → main with gates; no AI attribution anywhere.

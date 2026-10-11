@@ -1,12 +1,26 @@
-# Keystone product set
+# Keystone product book
 
-The owner's vision, offering and requirements, and the plan that follows from them. **Every session starts here after the roadmap**; work that is not traceable to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then update these files first).
+**Version 1.0.0 · 2026-10-11**
 
-| File                                     | Answers                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------- |
-| [vision-strategy.md](vision-strategy.md) | What Keystone is, why, the principles, the market                                     |
-| [portfolio.md](portfolio.md)             | What is sold: offerings, editions, the octopus of capabilities, the Acme battleground |
-| [srs.md](srs.md)                         | Numbered requirements with status and cards                                           |
-| [product-journey.md](product-journey.md) | The client's path and the owner's loop                                                |
-| [gap-analysis.md](gap-analysis.md)       | What is missing or deviates, and how it is resolved                                   |
-| [plan.md](plan.md)                       | Releases and card order; owner decisions open                                         |
+The owner's vision, offering, requirements and plan, each stated once. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set).
+
+| Chapter                                       | Answers                                                                                  |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 1 · [Vision and strategy](vision-strategy.md) | Why Keystone exists, objectives, principles, strategy, the Acme battleground, the market |
+| 2 · [Capabilities](capabilities.md)           | How it fits together, tool parity, every QA/QE branch and tool, coverage by level        |
+| 3 · [Portfolio](portfolio.md)                 | What is sold: offerings and editions                                                     |
+| 4 · [Product journey](product-journey.md)     | The client's path and the owner's loop                                                   |
+| 5 · [SRS](srs.md)                             | Numbered requirements with status and cards                                              |
+| 6 · [Gap analysis](gap-analysis.md)           | What is missing or deviates, and how it is resolved                                      |
+| 7 · [Plan](plan.md)                           | Releases, card order, owner decisions                                                    |
+
+## The book (PDF)
+
+`npm run product:book` renders these chapters, with the diagrams in `diagrams/`, into `keystone-product-book.pdf` and redraws the requirement-status chart from the SRS. The version above is printed on the cover; bump it whenever the thinking changes (major: direction, minor: new chapter content, patch: corrections).
+
+## Version history
+
+| Version | Date       | Change                                                                                                                                                                                       |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.0.0   | 2026-10-11 | First consolidated book: tool parity (ADR 0019) — every recognised tool a peer, best ideas carved into the engine; full QA/QE landscape; releases 0.10.0 and 0.11.0 re-planned around parity |
+| 0.1.0   | 2026-10-11 | Product set created: vision, portfolio, SRS, journey, gap analysis, plan (#483)                                                                                                              |
