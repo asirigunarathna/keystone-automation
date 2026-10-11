@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { APIRequestContext, PlaywrightWorkerArgs, TestType } from '@playwright/test';
-import { FrameworkError, loadConfig, PROJECT_ROOT, useModule } from '@core';
+import { FrameworkError, loadClientEnvironments, loadConfig, PROJECT_ROOT, useModule } from '@core';
 import { contractChecker } from './contract';
+import { applyDeviations, environmentKnowledge, knowledgeDir, namesOperation } from './knowledge';
 import { apiLayersModule } from './module';
 import { loadSpec, type Operation } from './openapi';
 import { requestParts, sample } from './samples';
@@ -55,8 +56,22 @@ export function defineApiLayers(
   useModule(apiLayersModule.name, config);
   const options = resolveApiLayersOptions(config);
   const source = options.specs[name];
-  if (!source)
-    throw new FrameworkError(`No spec "${name}" in modules.api-layers.specs`, 'API_LAYERS_UNKNOWN_SPEC');
+  if (!source) {
+    // A spec configured in no environment is a typo: fail. One configured elsewhere only means the
+    // API is not tested here (#472): say so in one skipped case instead of stopping every other test.
+    const known = loadClientEnvironments().file;
+    const elsewhere = Object.values({ ...known.environments, defaults: known.defaults ?? {} }).some(
+      (e) =>
+        (e as { modules?: Record<string, { specs?: Record<string, unknown> }> }).modules?.['api-layers']
+          ?.specs?.[name],
+    );
+    if (!elsewhere)
+      throw new FrameworkError(`No spec "${name}" in modules.api-layers.specs`, 'API_LAYERS_UNKNOWN_SPEC');
+    test(`${name} API layers`, { tag: layerTags('L0', domain) }, () => {
+      test.skip(true, `spec "${name}" is not configured for environment ${config.env}`);
+    });
+    return;
+  }
   const spec = loadSpec({
     name,
     url: source.url,
@@ -66,6 +81,7 @@ export function defineApiLayers(
     maxAgeMinutes: options.maxSpecAgeMinutes,
   });
   const check = contractChecker(spec.doc);
+  const knowledge = environmentKnowledge(knowledgeDir(config.client, config.env));
   const run = Date.now().toString(36);
   const stability = stabilityState(
     spec.hash,
@@ -78,7 +94,8 @@ export function defineApiLayers(
     const seed = SAFE.has(op.method)
       ? undefined
       : `${run}-${process.env.TEST_WORKER_INDEX ?? 0}-${op.key}-${layer}`;
-    const parts = requestParts(spec.doc, op, run, seed);
+    const parts = requestParts(spec.doc, op, run, seed, knowledge.seed);
+    const slow = knowledge.slowRoutes.find((r) => namesOperation(r.operation, op));
     const bodySchema = op.requestBody?.content?.['application/json']?.schema;
     const ctx: APIRequestContext = await playwright.request.newContext({
       baseURL: spec.baseUrl.endsWith('/') ? spec.baseUrl : `${spec.baseUrl}/`,
@@ -90,6 +107,8 @@ export function defineApiLayers(
         params: parts.query,
         headers: parts.headers,
         data: bodySchema ? sample(spec.doc, bodySchema, run, '', 0, seed) : undefined,
+        // A known slow route gets its documented budget instead of the default wait (#257).
+        ...(slow ? { timeout: slow.maxMs } : {}),
       });
       const text = await res.text();
       const contentType = res.headers()['content-type'] ?? '';
@@ -122,6 +141,12 @@ export function defineApiLayers(
           test.skip(layer === 'L0' && stability.skip(op.key), 'known unstable route (L0 guard)');
           const res = await execute(playwright, op, layer);
           const info = test.info();
+          const slow = knowledge.slowRoutes.find((r) => namesOperation(r.operation, op));
+          if (slow)
+            info.annotations.push({
+              type: 'known-slow',
+              description: `${slow.maxMs} ms budget: ${slow.reason}`,
+            });
           if (layer === 'L0') {
             if (res.status >= 500 && stability.mode === 'discovery') {
               stability.record(op.key);
@@ -152,9 +177,10 @@ export function defineApiLayers(
                 },
               ]
             : check(op.responses, res.status, res.body, res.contentType);
-          for (const f of findings.filter((x) => x.level === 'amber'))
+          const reviewed = applyDeviations(findings, op, res.status, knowledge);
+          for (const f of reviewed.filter((x) => x.level === 'amber'))
             info.annotations.push({ type: 'amber', description: `${f.code}: ${f.message}` });
-          const red = findings.filter((x) => x.level === 'red');
+          const red = reviewed.filter((x) => x.level === 'red');
           if (red.length)
             throw new FrameworkError(red.map((f) => `${f.code}: ${f.message}`).join('\n'), 'API_L2_CONTRACT');
         });

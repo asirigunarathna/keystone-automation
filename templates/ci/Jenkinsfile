@@ -2,8 +2,28 @@
 pipeline {
   agent { docker { image 'mcr.microsoft.com/playwright:v1.63.0-noble' } }
   environment { CLIENT = '{{CLIENT}}' }
+  // After a deployment (#261): the application's pipeline starts this job with DEPLOY_ENV
+  // (buildWithParameters, see DEPLOY-TRIGGERS.md); without it the job runs the shared gate.
+  parameters {
+    string(name: 'DEPLOY_ENV', defaultValue: '', description: 'Environment just deployed (TEST_ENV)')
+    string(name: 'DEPLOY_COMMIT', defaultValue: '', description: 'Application commit that was deployed')
+  }
+  options { disableConcurrentBuilds() }
   stages {
+    stage('Keystone after deploy') {
+      when { expression { params.DEPLOY_ENV } }
+      environment { TEST_ENV = "${params.DEPLOY_ENV}"; RUN_TRIGGER = 'deploy' }
+      steps {
+        sh 'npm ci'
+        sh '''
+          npm test && status=success || status=failed
+          npx keystone deploy --client "$CLIENT" --env "$TEST_ENV" --status "$status" ${DEPLOY_COMMIT:+--commit $DEPLOY_COMMIT}
+          test "$status" = success
+        '''
+      }
+    }
     stage('Keystone gate') {
+      when { expression { !params.DEPLOY_ENV } }
       steps {
         sh 'npm ci'
         sh 'RUN_TRIGGER=${CHANGE_ID ? "pr" : "stage"} npm test'

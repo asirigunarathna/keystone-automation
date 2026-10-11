@@ -1,9 +1,28 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type PlaywrightTestConfig, type Project } from '@playwright/test';
-import { clientRoot, loadConfig, PROJECT_ROOT, resolveRunPolicy, SINGLE_CLIENT } from '../core';
+import {
+  clientRoot,
+  domainSpecs,
+  loadConfig,
+  PROJECT_ROOT,
+  resolveRunPolicy,
+  SINGLE_CLIENT,
+  systemDomains,
+  systemsOf,
+} from '../core';
+import { webSettingsSchema } from '../core/config/schema';
+import { enforceLicence } from './licence-check';
+// Device-cloud and other adapters must be registered before projects are built from client config.
+import '../adapters';
 
 type WebModule = typeof import('../modules/web');
+
+/**
+ * A runner task's file: source in the Keystone repo, compiled in the published library — never
+ * its .d.ts, which Playwright would try to load as a test (#455).
+ */
+const TASK = (name: string) => [`${name}.task.ts`, `${name}.task.js`];
 type MobileModule = {
   mobileProjects: (c: ReturnType<typeof loadConfig>, o: { testDir: string }) => Project[];
 };
@@ -15,6 +34,8 @@ type MobileModule = {
  * project root and from this library, so the same config works in both layouts.
  */
 export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): PlaywrightTestConfig {
+  // The locked build runs only with a valid client licence (ADR 0016); a no-op from source.
+  enforceLicence();
   const config = loadConfig();
   // Client specs live under domains/<domain>/tests/{web,api,perf,security}.
   const clientDir = clientRoot(config.client);
@@ -29,16 +50,56 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
   if (!SINGLE_CLIENT && fs.existsSync(selfTests))
     projects.push({ name: 'framework', testDir: selfTests, grep: /.*/, metadata: { module: 'core' } });
 
+  // A client's further products (#472): each system's domains run in its own projects, against its
+  // own address; the default projects leave those domains to them.
+  const webSystems = systemsOf(config, 'web');
+  const apiSystems = systemsOf(config, 'api');
+  // A further product's domains never run against the default system, even in an environment
+  // where that product has no address (then they do not run at all).
+  const otherWeb = domainSpecs(systemDomains(config, 'web'), 'web');
+  const otherApi = domainSpecs(systemDomains(config, 'api'), 'api');
   if (hasModule('web')) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { webProjects } = require(modulePath('web')) as WebModule;
-    projects.push(...webProjects(config, { testDir: clientDir, browsers }));
+    projects.push(
+      ...webProjects(config, { testDir: clientDir, browsers }).map((p) =>
+        otherWeb.length ? { ...p, testIgnore: otherWeb } : p,
+      ),
+    );
+    for (const system of webSystems) {
+      const web = {
+        ...(config.web ?? webSettingsSchema.parse({ baseUrl: system.baseUrl })),
+        baseUrl: system.baseUrl,
+      };
+      projects.push(
+        ...webProjects(
+          { ...config, web },
+          {
+            testDir: clientDir,
+            testMatch: domainSpecs(system.domains, 'web'),
+            browsers,
+          },
+        ).map((p) => ({
+          ...p,
+          name: `${p.name}-${system.name}`,
+          metadata: { ...p.metadata, system: system.name },
+        })),
+      );
+    }
     // UI scan (#110): only when asked (npm run ui -- scan), never part of a suite.
     if (process.env.KEYSTONE_UI_SCAN) {
-      const [scan] = webProjects(config, { testDir: __dirname, testMatch: 'ui-scan.task.*' });
+      const [scan] = webProjects(config, { testDir: __dirname, testMatch: TASK('ui-scan') });
       if (scan) projects.push({ ...scan, name: 'ui-scan', metadata: { module: 'web' } });
     }
   }
+  // Environment check and secret sync (#263): only when asked (npx keystone env), never in a suite.
+  if (process.env.KEYSTONE_ENV_TASK)
+    projects.push({
+      name: 'keystone-env',
+      testDir: __dirname,
+      testMatch: TASK('env'),
+      metadata: { module: 'core' },
+    });
   if (hasModule('mobile') && config.modules.mobile && config.modules.mobile.enabled !== false) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { mobileProjects } = require(modulePath('mobile')) as MobileModule;
@@ -49,7 +110,17 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       name: 'api',
       testDir: clientDir,
       testMatch: '**/tests/api/**/*.spec.ts',
+      ...(otherApi.length ? { testIgnore: otherApi } : {}),
       metadata: { module: 'api' },
+    });
+  for (const system of apiSystems)
+    projects.push({
+      name: `api-${system.name}`,
+      testDir: clientDir,
+      testMatch: domainSpecs(system.domains, 'api'),
+      metadata: { module: 'api', system: system.name },
+      // The api fixture calls this system instead of the default api (#472).
+      use: { apiBaseUrl: system.baseUrl } as Project['use'],
     });
   // Perf and security start their own containers (k6, ZAP). In the runner container they would need
   // the host's container socket, root-equivalent access we do not grant (#410, SEC-005): there they
@@ -91,6 +162,9 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
     workers: isCI ? 2 : undefined,
     grep: run?.grep,
     grepInvert: lean.skipQuarantined && !runQuarantined ? /@quarantine/ : undefined,
+    // Agent drafts (#46) never run until a person reviews one and renames it to .spec.ts; live
+    // checks against real tools run only when asked (KEYSTONE_LIVE=1, e.g. the tm-live workflow).
+    testIgnore: ['**/*.draft.spec.ts', ...(process.env.KEYSTONE_LIVE ? [] : ['**/*.live.spec.ts'])],
     outputDir: path.join(PROJECT_ROOT, 'reports/artifacts'),
     reporter: [
       [isCI ? 'dot' : 'list'],

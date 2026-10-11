@@ -17,3 +17,10 @@ export { contractChecker, type ContractFinding } from './contract';
 export { apiLayersOptionsSchema, resolveApiLayersOptions, type ApiLayersOptions } from './settings';
 /** No fixtures of its own; exported so the public API composes every module the same way. */
 export { test } from '@playwright/test';
+export {
+  applyDeviations,
+  environmentKnowledge,
+  knowledgeDir,
+  namesOperation,
+  type EnvironmentKnowledge,
+} from './knowledge';

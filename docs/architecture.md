@@ -51,7 +51,7 @@ Modules never import adapters and adapters never import modules; both talk throu
 
 - **Configuration**: client defaults → client environment → process env / `.env`. Validated with zod; invalid config fails before any test runs.
 - **Module registry**: every capability declares `name`, semver `version`, `status`, `description`, the `coreApi` range it is built against, and `replacedBy` when deprecated/retired. Registration rejects a module whose `coreApi` excludes the running core; `useModule()` guards every use and enforces the version range a client pins in config. Adding, upgrading or retiring a module never edits the core ([ADR 0007](adr/0007-module-compatibility.md)).
-- **Ports (extension points)**: typed interfaces the core owns and adapters implement — `Reporter`, `Notifier`, `SecretsProvider`, `CiContext`, `ArtifactStore`, `AgentToolset`. Adding a port is a minor change; changing one is a major change.
+- **Ports (extension points)**: typed interfaces the core owns and adapters implement — `Reporter`, `Notifier`, `SecretsProvider`, `CiContext`, `ArtifactStore`, `AgentToolset`, `DeviceCloud` (core 1.15.0), `Mailbox` (core 1.18.0). Adding a port is a minor change; changing one is a major change.
 - **Results model**: one normalized, versioned result schema (suite, layer, case, status, timings, metrics, artifacts). Every module emits it; every reporter and agent consumes it. This is the seam that keeps integrations independent of the test runner.
 - **Run lifecycle**: `created → running → finished`. A runner bridge (`src/runner/playwright-reporter.ts`) feeds each finished case into the run; the run calls CI, artifact-store, reporter, notifier and agent adapters at fixed points and records adapter failures as diagnostics instead of failing the run.
 
@@ -109,7 +109,7 @@ Targets: GitHub Actions, Azure DevOps, GitLab CI, Jenkins, Bitbucket Pipelines.
 
 ### Reporting and notification
 
-Reporters consume the results model: HTML, JUnit (universal CI ingestion), Allure, issue bundles for Jira/Azure Boards, Slack/Teams summaries. Clients choose sinks in config; secrets come from `SecretsProvider` (env, Vault, AWS/Azure/GCP secret managers).
+Reporters consume the results model: HTML, JUnit (universal CI ingestion), Allure, issue bundles for Jira/Azure Boards, Slack/Teams summaries. Clients choose sinks in config; secrets come from `SecretsProvider` (env, Vault, AWS/Azure/GCP secret managers). Every integration category offers an open-source or free option ([ADR 0017](adr/0017-open-source-options.md), `catalogue/integrations.json`).
 
 ### AI agents
 
@@ -122,14 +122,21 @@ The framework exposes itself to agents, never the reverse; the core holds no mod
 
 ### Adapters
 
-| Adapter                 | Port     | Status                         |
-| ----------------------- | -------- | ------------------------------ |
-| reporters/agent-summary | reporter | always on                      |
-| reporters/json          | reporter | experimental                   |
-| ci/github-actions       | ci       | experimental                   |
-| agents/mcp              | agent    | built (scripts/mcp-server.mjs) |
-| notifiers/slack, teams  | notifier | planned                        |
-| ci/azure-devops, gitlab | ci       | planned                        |
+| Adapter                                                                                                                                        | Port         | Status                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------ |
+| reporters/agent-summary                                                                                                                        | reporter     | always on                      |
+| reporters/json                                                                                                                                 | reporter     | experimental                   |
+| ci/github-actions                                                                                                                              | ci           | experimental                   |
+| agents/mcp                                                                                                                                     | agent        | built (scripts/mcp-server.mjs) |
+| notifiers/slack, teams                                                                                                                         | notifier     | planned                        |
+| device-clouds/browserstack, saucelabs, lambdatest                                                                                              | device-cloud | experimental (#116, #27)       |
+| test-management/kiwi-tcms, testlink (open source), qase (free plan), xray, testrail, azure-test-plans                                          | reporter     | experimental (#117)            |
+| mailboxes/mailpit, mailosaur                                                                                                                   | mailbox      | experimental (#260)            |
+| secrets/hashicorp-vault (OpenBao), infisical, macos-keychain, bitwarden, onepassword, aws-secrets-manager, azure-key-vault, gcp-secret-manager | secrets      | experimental (#32, #461)       |
+| data-sources/postgres, mysql, mongodb                                                                                                          | data-source  | experimental (#118)            |
+| notifiers/mattermost, ntfy, webhook                                                                                                            | notifier     | experimental (#461)            |
+| ci/gitea-actions (Gitea, Forgejo)                                                                                                              | ci           | experimental (#461)            |
+| ci/azure-devops, gitlab                                                                                                                        | ci           | planned                        |
 
 ## Target and current implementation
 
@@ -170,5 +177,6 @@ Lean execution is the default and ships with every export: compact agent summari
 3. Configure environments and sustainability in `client.config.ts`; write pages, schemas and tests against `@framework`.
 4. Promote `<client>-dev → <client>-stage → <client>-main`.
 5. `npm run ks -- delivery release` records a versioned client delivery and `delivery build --repo <dir>` generates the client framework repository on `@keystone/runtime` (ADR 0015); upgrades raise the library version.
+6. The published library is locked (ADR 0016): minified without source maps, and it runs only with a valid client licence (`keystone.licence`, Ed25519-signed, verified offline at run start). Owner runbook: [licence.md](licence.md).
 
 The client repository never receives IP history, unselected modules or other clients' work. A versioned package (`@asirigunarathna/keystone-core`) is the next step once more than a few clients run in parallel.

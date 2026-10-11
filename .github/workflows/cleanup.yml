@@ -1,0 +1,22 @@
+name: cleanup
+
+# CI storage cleanup (#262): weekly, artifacts older than two weeks and caches unused for a week;
+# run history stays. A few seconds of runner time; no install needed.
+on:
+  schedule:
+    - cron: '23 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: scripts/ci-cleanup.mjs, sparse-checkout-cone-mode: false }
+      - run: node scripts/ci-cleanup.mjs --repo "$GITHUB_REPOSITORY" --keep keystone-history-
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

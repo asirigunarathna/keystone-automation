@@ -1,0 +1,30 @@
+# Kiwi TCMS for the live test-management check (#117), on Linux x86-64 hosts (the image needs
+# x86-64-v3 and does not start under Apple Silicon emulation). Started only by the tm-live
+# workflow; Kiwi publishes only latest, so the image is pinned by digest.
+name: keystone-kiwi
+
+services:
+  kiwi-db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: kiwi-root-local
+      MARIADB_DATABASE: kiwi
+      MARIADB_USER: kiwi
+      MARIADB_PASSWORD: kiwi-local
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      retries: 30
+
+  kiwi:
+    image: kiwitcms/kiwi@sha256:7a5e3173cc677fa9efb88aadb621b740c03a86a376cc47ef514d01af2101df2e
+    depends_on:
+      kiwi-db: { condition: service_healthy }
+    environment:
+      KIWI_DB_ENGINE: django.db.backends.mysql
+      KIWI_DB_HOST: kiwi-db
+      KIWI_DB_PORT: '3306'
+      KIWI_DB_NAME: kiwi
+      KIWI_DB_USER: kiwi
+      KIWI_DB_PASSWORD: kiwi-local
+    ports: ['8443:8443']

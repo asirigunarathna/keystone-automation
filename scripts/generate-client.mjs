@@ -44,6 +44,101 @@ const FACTS = [
   'payments',
   'health-data',
 ];
+/**
+ * Secrets providers (#32) → the adapter's example reference and the GitHub Actions lines that
+ * authenticate the way each vendor recommends (OIDC or a scoped machine identity, never a person's
+ * account). Generated commented out: the team enables them with the adapter (SECRETS.md).
+ */
+const OIDC = ['id-token: write # OIDC: the pipeline proves its identity, no stored cloud keys'];
+const SECRET_PROVIDERS = {
+  env: { title: 'CI secrets and a local .env' },
+  onepassword: {
+    title: '1Password',
+    example: 'op://<vault>/<item>/password',
+    env: ['OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}'],
+    steps: ['- uses: 1password/install-cli-action@v4'],
+  },
+  bitwarden: {
+    title: 'Bitwarden Secrets Manager',
+    example: '<secret id>',
+    steps: [
+      '# In CI the official action loads the same secrets into the job environment (masked).',
+      '- uses: bitwarden/sm-action@v3',
+      '  with:',
+      '    access_token: ${{ secrets.BWS_ACCESS_TOKEN }}',
+      '    secrets: |',
+      '      <secret id> > AUTH_ADMIN_PASSWORD',
+    ],
+  },
+  infisical: {
+    title: 'Infisical',
+    example: '/<folder>/<SECRET_NAME>',
+    env: ['INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN }}'],
+    steps: ['- run: npm install -g @infisical/cli'],
+  },
+  'hashicorp-vault': {
+    title: 'OpenBao or HashiCorp Vault',
+    example: '<path>#password',
+    permissions: OIDC,
+    env: ['VAULT_ADDR: ${{ vars.VAULT_ADDR }}'],
+    steps: [
+      '- uses: hashicorp/vault-action@v4',
+      '  with:',
+      '    url: ${{ vars.VAULT_ADDR }}',
+      '    method: jwt',
+      '    role: keystone-ci',
+      '    exportToken: true',
+    ],
+  },
+  'aws-secrets-manager': {
+    title: 'AWS Secrets Manager',
+    example: '<secret name>#password',
+    permissions: OIDC,
+    steps: [
+      '- uses: aws-actions/configure-aws-credentials@v6',
+      '  with:',
+      '    role-to-assume: ${{ vars.AWS_ROLE_ARN }}',
+      '    aws-region: ${{ vars.AWS_REGION }}',
+    ],
+  },
+  'azure-key-vault': {
+    title: 'Azure Key Vault',
+    example: '<secret name>',
+    permissions: OIDC,
+    steps: [
+      '- uses: azure/login@v3',
+      '  with:',
+      '    client-id: ${{ vars.AZURE_CLIENT_ID }}',
+      '    tenant-id: ${{ vars.AZURE_TENANT_ID }}',
+      '    subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}',
+    ],
+  },
+  'gcp-secret-manager': {
+    title: 'Google Cloud Secret Manager',
+    example: '<secret name>',
+    permissions: OIDC,
+    steps: [
+      '- uses: google-github-actions/auth@v3',
+      '  with:',
+      '    workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}',
+      '    service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}',
+      '- uses: google-github-actions/setup-gcloud@v3',
+    ],
+  },
+  'macos-keychain': {
+    title: 'macOS Keychain (laptops) and CI secrets (pipelines)',
+    example: '<service>/<account>',
+    env: ['AUTH_ADMIN_PASSWORD: ${{ secrets.AUTH_ADMIN_PASSWORD }}'],
+  },
+};
+const SECRETS = SECRET_PROVIDERS;
+
+/** The provider's commented lines for one block of the GitHub Actions template, or nothing. */
+const ciLines = (lines, indent, intro) =>
+  lines?.length
+    ? `${intro ? `${indent}# ${intro}\n` : ''}${lines.map((l) => `${indent}# ${l}`).join('\n')}\n`
+    : '';
+
 const kebab = z.string().regex(/^[a-z][a-z0-9-]*$/);
 
 export const profileSchema = z.strictObject({
@@ -77,11 +172,38 @@ export const profileSchema = z.strictObject({
     .strictObject({
       existingTools: z.array(z.string()).default([]),
       ci: z
-        .enum(['github-actions', 'azure-devops', 'gitlab', 'jenkins', 'bitbucket', 'none'])
+        .enum([
+          'github-actions',
+          'gitea',
+          'forgejo',
+          'azure-devops',
+          'gitlab',
+          'jenkins',
+          'bitbucket',
+          'none',
+        ])
         .default('github-actions'),
       aiEnabled: z.boolean().default(false),
+      // Real browsers and devices (#116, #27); none = emulation and local Appium only.
+      deviceCloud: z.enum(['none', 'browserstack', 'saucelabs', 'lambdatest']).default('none'),
+      // Where people hear about failed runs (ADR 0017: open source first).
+      notifications: z.enum(['none', 'mattermost', 'ntfy', 'webhook', 'slack', 'teams']).default('none'),
+      // Where the team keeps its test cases and wants results mirrored (#117).
+      testManagement: z
+        .enum(['none', 'kiwi-tcms', 'testlink', 'qase', 'xray', 'testrail', 'azure-test-plans'])
+        .default('none'),
+      // Where the team keeps test secrets (#32); env = CI secrets and a local .env only.
+      secrets: z.enum(Object.keys(SECRETS)).default('env'),
     })
-    .default({ existingTools: [], ci: 'github-actions', aiEnabled: false }),
+    .default({
+      existingTools: [],
+      ci: 'github-actions',
+      aiEnabled: false,
+      deviceCloud: 'none',
+      notifications: 'none',
+      testManagement: 'none',
+      secrets: 'env',
+    }),
   cadence: z.enum(['continuous', 'daily', 'weekly', 'monthly']).default('weekly'),
   plan: planSchema.optional(),
 });
@@ -158,27 +280,178 @@ const CI = {
     // GitHub reads workflows only from here, so a client repo gets it in place (#168).
     repoPath: '.github/workflows/keystone.yml',
   },
+  // Open-source forges run GitHub-compatible workflows from their own folder (ADR 0017).
+  gitea: {
+    dir: 'ci/gitea-actions',
+    name: 'gitea-actions',
+    template: 'github-actions.yml',
+    repoPath: '.gitea/workflows/keystone.yml',
+  },
+  forgejo: {
+    dir: 'ci/gitea-actions',
+    name: 'gitea-actions',
+    template: 'github-actions.yml',
+    repoPath: '.forgejo/workflows/keystone.yml',
+  },
   'azure-devops': { dir: 'ci/azure-devops', name: 'azure-devops', template: 'azure-pipelines.yml' },
   gitlab: { dir: 'ci/gitlab', name: 'gitlab-ci', template: '.gitlab-ci.yml' },
   jenkins: { dir: 'ci/jenkins', name: 'jenkins', template: 'Jenkinsfile' },
 };
 
+/** Notifiers: the secret each reads (ADR 0017: open source first). */
+const NOTIFIERS = {
+  mattermost: { title: 'Mattermost', secret: 'MATTERMOST_WEBHOOK_URL' },
+  ntfy: { title: 'ntfy', secret: 'NTFY_TOPIC' },
+  webhook: { title: 'a webhook', secret: 'WEBHOOK_URL (and WEBHOOK_SECRET to sign)' },
+  slack: { title: 'Slack', secret: 'SLACK_WEBHOOK_URL' },
+  teams: { title: 'Microsoft Teams', secret: 'TEAMS_WEBHOOK_URL' },
+};
+
+/** Test management tools (#117): the options each needs; results mirror there after every run. */
+const TEST_MANAGEMENT = {
+  // Open source and free first (ADR 0017); commercial tools beside them.
+  'kiwi-tcms': {
+    title: 'Kiwi TCMS',
+    options: `{ url: 'https://<kiwi host>', planId: 0, buildId: 0 }`,
+    secrets: 'KIWI_USERNAME, KIWI_PASSWORD',
+  },
+  testlink: {
+    title: 'TestLink',
+    options: `{ url: 'https://<testlink host>', testPlanId: 0, buildName: '<build>' }`,
+    secrets: 'TESTLINK_DEV_KEY',
+  },
+  qase: {
+    title: 'Qase',
+    options: `{ projectCode: '<PROJECT>' }`,
+    secrets: 'QASE_API_TOKEN',
+  },
+  xray: {
+    title: 'Jira Xray',
+    options: `{ projectKey: '<JIRA project>' }`,
+    secrets: 'XRAY_CLIENT_ID, XRAY_CLIENT_SECRET',
+  },
+  testrail: {
+    title: 'TestRail',
+    options: `{ url: 'https://<org>.testrail.io', projectId: 0 }`,
+    secrets: 'TESTRAIL_USERNAME, TESTRAIL_API_KEY',
+  },
+  'azure-test-plans': {
+    title: 'Azure Test Plans',
+    options: `{ organizationUrl: 'https://dev.azure.com/<org>', project: '<project>', planId: 0, suiteId: 0 }`,
+    secrets: 'AZURE_DEVOPS_PAT',
+  },
+};
+
+/** Adapters in client config; chosen integrations stay off until the team fills in their settings. */
+function adapterConfig(p) {
+  const entries = [
+    `'json-results': {}`,
+    ...(CI[p.constraints.ci] ? [`'${CI[p.constraints.ci].name}': {}`] : []),
+  ];
+  const provider = SECRETS[p.constraints.secrets];
+  const tm = TEST_MANAGEMENT[p.constraints.testManagement];
+  const notifier = NOTIFIERS[p.constraints.notifications];
+  if (!provider.example && !tm && !notifier) return `{ ${entries.join(', ')} }`;
+  if (notifier)
+    entries.push(
+      `// Failed runs to ${notifier.title}; set the secret ${notifier.secret}, then enable.\n      '${p.constraints.notifications}': { enabled: false }`,
+    );
+  if (tm)
+    entries.push(
+      `// Results to ${tm.title} against the case keys in @tc tags (or options.ids); secrets ${tm.secrets}.\n      '${p.constraints.testManagement}': { enabled: false, options: ${tm.options} }`,
+    );
+  if (provider.example)
+    entries.push(
+      `// Secrets from ${provider.title} (SECRETS.md): map each key, then enable.\n      '${p.constraints.secrets}': {\n        enabled: false,\n        options: { map: { AUTH_ADMIN_PASSWORD: '${provider.example}' } },\n      }`,
+    );
+  return `{\n      ${entries.join(',\n      ')},\n    }`;
+}
+
+/** How each device cloud names an uploaded app, and its WebKit-on-macOS entry (#27, #116). */
+const DEVICE_CLOUDS = {
+  browserstack: { app: 'bs://<app id>', mac: { os: 'OS X', osVersion: 'Sonoma' }, playwright: true },
+  saucelabs: { app: 'storage:filename=<app file>', playwright: false },
+  lambdatest: { app: 'lt://<app id>', mac: { os: 'macOS', osVersion: 'Sonoma' }, playwright: true },
+};
+
+/** Native apps run through Appium when the client has a mobile system and wants native coverage. */
+const wantsNative = (p) => p.wants.includes('mobile') && p.systems.some((s) => s.kind === 'mobile');
+
+/** The mobile module's options: emulation, cloud browsers and native apps, as the profile asks. */
+function mobileConfig(p, web) {
+  const cloud = DEVICE_CLOUDS[p.constraints.deviceCloud];
+  const parts = [];
+  if (web && p.wants.includes('mobile-web'))
+    parts.push(`devices: ['Pixel 7', 'iPhone 15'], tags: ['@smoke']`);
+  if (web && cloud?.playwright && p.wants.includes('compatibility'))
+    parts.push(
+      `cloud: { adapter: '${p.constraints.deviceCloud}', browsers: [{ browser: 'chrome' }, { browser: 'edge' }, { browser: 'webkit', os: '${cloud.mac.os}', osVersion: '${cloud.mac.osVersion}' }] }`,
+    );
+  if (wantsNative(p))
+    parts.push(
+      cloud
+        ? `native: [{ platform: 'android', device: 'Google Pixel 8', app: '${cloud.app}', cloud: '${p.constraints.deviceCloud}' }]`
+        : `native: [{ platform: 'android', device: 'Android Emulator', app: 'apps/<app>.apk' }]`,
+    );
+  return parts.join(', ');
+}
+
+/**
+ * A portfolio's further products (#472): the first web and api systems are the defaults; every
+ * other web or api system tests the domains that list it. A domain on two web (or two api)
+ * systems is ambiguous: its tests could not know which address they run against.
+ */
+function furtherSystems(p) {
+  const defaults = new Set(
+    ['web', 'api'].map((k) => p.systems.find((s) => s.kind === k)?.name).filter(Boolean),
+  );
+  const others = p.systems.filter((s) => ['web', 'api'].includes(s.kind) && !defaults.has(s.name));
+  for (const d of p.domains)
+    for (const kind of ['web', 'api']) {
+      const own = d.systems.filter((n) => p.systems.find((s) => s.name === n)?.kind === kind);
+      if (own.length > 1)
+        fail(
+          `Domain ${d.name} uses two ${kind} systems (${own.join(', ')}); split it so each domain has one (#472).`,
+        );
+    }
+  return others
+    .map((s) => ({ ...s, domains: p.domains.filter((d) => d.systems.includes(s.name)).map((d) => d.name) }))
+    .filter((s) => s.domains.length);
+}
+
+/** The projects shared CI runs: browser and API, for the default system and each further one (#429, #472). */
+function ciProjects(p) {
+  const kinds = (k) => p.systems.some((s) => s.kind === k);
+  return [
+    ...(kinds('web') ? ['--project=web-chromium'] : []),
+    ...(kinds('api') ? ['--project=api'] : []),
+    ...furtherSystems(p).map((s) =>
+      s.kind === 'web' ? `--project=web-chromium-${s.name}` : `--project=api-${s.name}`,
+    ),
+  ].join(' ');
+}
+
 function clientConfig(p, facts) {
   const web = p.systems.find((s) => s.kind === 'web');
   const api = p.systems.find((s) => s.kind === 'api');
+  const further = furtherSystems(p);
   const envs = p.environments
     .map((env) => {
       const parts = [];
       if (web?.urls[env]) parts.push(`web: { baseUrl: '${web.urls[env]}' }`);
       if (api?.urls[env]) parts.push(`api: { baseUrl: '${api.urls[env]}' }`);
+      const systems = further
+        .filter((s) => s.urls[env])
+        .map((s) => `'${s.name}': { baseUrl: '${s.urls[env]}' }`);
+      if (systems.length) parts.push(`systems: { ${systems.join(', ')} }`);
       return `    ${env.includes('-') ? `'${env}'` : env}: {${parts.length ? ` ${parts.join(', ')} ` : ''}},`;
     })
     .join('\n');
   const perf = facts.has('performance-critical');
   const modules = [];
   if (web) modules.push(`web: { pageReadyBudgetMs: ${perf ? 2_500 : 4_000} }`);
-  if (web && p.wants.includes('mobile-web'))
-    modules.push(`mobile: { devices: ['Pixel 7', 'iPhone 15'], tags: ['@smoke'] }`);
+  const mobile = mobileConfig(p, web);
+  if (mobile) modules.push(`mobile: { ${mobile} }`);
   if (api) modules.push(`api: { requestBudgetMs: ${perf ? 800 : 1_500}, maxCapturedExchanges: 5 }`);
   const fallback = web ? `    web: { baseUrl: 'https://example.invalid/' },\n` : '';
   const apiFallback = api ? `    api: { baseUrl: 'https://example.invalid/' },\n` : '';
@@ -200,14 +473,22 @@ function clientConfig(p, facts) {
     ? `    // Lenses report first; set enforce: true per lens once its baseline is clean.\n    lenses: { ${lenses.join(', ')} },\n`
     : '';
   const mainTags = p.cadence === 'continuous' ? `['@smoke']` : `['@smoke', '@e2e']`;
+  const systemsLine = further.length
+    ? `    // Further products (#472): each runs its domains' tests in its own projects.\n    systems: { ${further
+        .map(
+          (s) =>
+            `'${s.name}': { kind: '${s.kind}', domains: [${s.domains.map((d) => `'${d}'`).join(', ')}] }`,
+        )
+        .join(', ')} },\n`
+    : '';
   return `import { defineClientConfig } from '@framework';
 
 // Generated once by the framework generator from profile.json; edit freely afterwards.
 export default defineClientConfig({
   name: '${p.client}',
   defaults: {
-${fallback}${apiFallback}    modules: { ${modules.join(', ')} },
-    adapters: { 'json-results': {}${CI[p.constraints.ci] ? `, '${CI[p.constraints.ci].name}': {}` : ''} },
+${fallback}${apiFallback}${systemsLine}    modules: { ${modules.join(', ')} },
+    adapters: ${adapterConfig(p)},
     runPolicy: { main: { tags: ${mainTags}, target: 'cloud' } },
 ${lensLine}  },
   environments: {
@@ -621,7 +902,15 @@ const modules = [
       .filter(Boolean),
   ]),
 ].sort();
-const adapters = ['reporters/json', ...(CI[p.constraints.ci] ? [CI[p.constraints.ci].dir] : [])];
+const adapters = [
+  'reporters/json',
+  ...(CI[p.constraints.ci] ? [CI[p.constraints.ci].dir] : []),
+  ...(SECRETS[p.constraints.secrets].example ? [`secrets/${p.constraints.secrets}`] : []),
+  ...(TEST_MANAGEMENT[p.constraints.testManagement]
+    ? [`test-management/${p.constraints.testManagement}`]
+    : []),
+  ...(NOTIFIERS[p.constraints.notifications] ? [`notifiers/${p.constraints.notifications}`] : []),
+];
 // The client's pipeline (shared gates only): in place in a client repo, under ci/ otherwise.
 const ciEntry = CI[p.constraints.ci];
 // A repo-only pipeline (GitHub Actions) is written only when generating a client repo.
@@ -633,16 +922,53 @@ if (ciEntry?.template && (repoDir || !ciEntry.repoPath)) {
       .replaceAll('{{CLIENT}}', p.client)
       .replaceAll('{{ENV}}', p.environments[0])
       .replaceAll('{{PLAYWRIGHT}}', createRequire(import.meta.url)('@playwright/test/package.json').version)
-      // The projects shared CI runs: browser and API; perf and security stay local (#429).
+      // Secrets provider authentication (#32), commented until the team enables the adapter.
       .replaceAll(
-        '{{CI_PROJECTS}}',
-        [
-          ...(p.systems.some((s) => s.kind === 'web') ? ['--project=web-chromium'] : []),
-          ...(p.systems.some((s) => s.kind === 'api') ? ['--project=api'] : []),
-        ].join(' '),
-      ),
+        '  # {{SECRETS_PERMISSIONS}}\n',
+        ciLines(
+          SECRETS[p.constraints.secrets].permissions,
+          '  ',
+          `${SECRETS[p.constraints.secrets].title} (SECRETS.md):`,
+        ),
+      )
+      .replaceAll(
+        '      # {{SECRETS_ENV}}\n',
+        ciLines(SECRETS[p.constraints.secrets].env, '      ', 'Secrets (SECRETS.md):'),
+      )
+      .replaceAll(
+        '      # {{SECRETS_STEPS}}\n',
+        ciLines(
+          SECRETS[p.constraints.secrets].steps,
+          '      ',
+          `${SECRETS[p.constraints.secrets].title}: uncomment with the adapter in client.config.ts (SECRETS.md).`,
+        ),
+      )
+      // The projects shared CI runs: browser and API; perf and security stay local (#429).
+      .replaceAll('{{CI_PROJECTS}}', ciProjects(p)),
     created,
   );
+}
+// Deploy-triggered verification (#261): the client repo's workflow and the job application repos copy.
+// Gitea and Forgejo run the same deploy workflow from their folder; cleanup uses GitHub's API only.
+const WORKFLOWS = {
+  'github-actions': '.github/workflows',
+  gitea: '.gitea/workflows',
+  forgejo: '.forgejo/workflows',
+};
+if (repoDir && WORKFLOWS[p.constraints.ci]) {
+  const workflows = WORKFLOWS[p.constraints.ci];
+  const projects = ciProjects(p);
+  const render = (t) =>
+    readFileSync(path.join(root, 'templates/ci', t), 'utf8')
+      .replaceAll('{{CLIENT}}', p.client)
+      .replaceAll('{{REPO}}', `<owner>/${path.basename(repoDir)}`)
+      .replaceAll('{{CI_PROJECTS}}', projects);
+  writeOnce(path.join(repoDir, workflows, 'keystone-deploy.yml'), render('keystone-deploy.yml'), created);
+  if (p.constraints.ci === 'github-actions') {
+    writeOnce(path.join(repoDir, 'ci/after-deploy.yml'), render('after-deploy.yml'), created);
+    // Weekly storage cleanup (#262): old artifacts and unused caches, run history kept.
+    writeOnce(path.join(repoDir, '.github/workflows/keystone-cleanup.yml'), render('cleanup.yml'), created);
+  }
 }
 const ksFile = path.join(clientDir, 'keystone.json');
 if (force || !existsSync(ksFile))
@@ -674,6 +1000,8 @@ if (repoDir) {
   const vars = {
     CLIENT: p.client,
     KEYSTONE_VERSION: ip.version,
+    SECRETS: SECRETS[p.constraints.secrets].title,
+    SECRETS_ADAPTER: p.constraints.secrets,
     // The library under its registry name, aliased so client code always imports @keystone/runtime.
     RUNTIME: opt('runtime') ?? `npm:${ip.keystoneRuntime.package}@^${ip.version}`,
     SCOPE: ip.keystoneRuntime.scope,
@@ -698,6 +1026,15 @@ if (repoDir) {
       text,
       created,
     );
+  }
+  // Native suites drive Appium through WebdriverIO, the version Keystone's native session is built for.
+  const pkgFile = path.join(repoDir, 'package.json');
+  if (wantsNative(p) && created.includes(pkgFile)) {
+    const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
+    pkg.devDependencies = Object.fromEntries(
+      Object.entries({ ...pkg.devDependencies, webdriverio: ip.keystoneRuntime.drivers.webdriverio }).sort(),
+    );
+    writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
   }
 }
 

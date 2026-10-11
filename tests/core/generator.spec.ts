@@ -105,7 +105,10 @@ test.describe('framework generator (#295)', () => {
     expect(JSON.parse(fs.readFileSync(path.join(out, 'acme/keystone.json'), 'utf8')).adapters).toContain(
       'ci/gitlab',
     );
-    expect(fs.readFileSync(path.join(out, 'acme/ci/.gitlab-ci.yml'), 'utf8')).toContain("CLIENT: 'acme'");
+    const gitlab = fs.readFileSync(path.join(out, 'acme/ci/.gitlab-ci.yml'), 'utf8');
+    expect(gitlab).toContain("CLIENT: 'acme'");
+    // #261: GitLab deploys trigger the deploy verification (open source option, ADR 0017).
+    expect(gitlab).toContain('rules: [{ if: $CI_PIPELINE_SOURCE == "trigger" && $KEYSTONE_DEPLOY_ENV }]');
   });
 
   test('client overrides tune rules and packs, recorded with reason and owner (#361)', () => {
@@ -153,6 +156,7 @@ test.describe('framework generator (#295)', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8'));
     expect(pkg.devDependencies['@keystone/runtime']).toBe('^9.9.9');
     expect(pkg.devDependencies['@playwright/test']).toMatch(/^\d+\.\d+\.\d+$/); // pinned exactly
+    expect(pkg.devDependencies).not.toHaveProperty('webdriverio'); // only native suites need it
     expect(fs.readFileSync(path.join(repo, 'playwright.config.ts'), 'utf8')).toContain(
       "from '@keystone/runtime/playwright'",
     );
@@ -162,7 +166,9 @@ test.describe('framework generator (#295)', () => {
     ).toBe(true);
     expect(fs.existsSync(path.join(repo, 'src'))).toBe(false);
     // DEL-004: the handover kit ships with every delivery, filled in for the client (#399).
-    for (const doc of ['ONBOARDING.md', 'CONTRIBUTING.md', 'GLOSSARY.md'])
+    // Argo CD templates keep their own {{.app…}} placeholders; Keystone's are filled in.
+    expect(fs.readFileSync(path.join(repo, 'DEPLOY-TRIGGERS.md'), 'utf8')).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    for (const doc of ['ONBOARDING.md', 'CONTRIBUTING.md', 'GLOSSARY.md', 'SECRETS.md', 'AGENTS.md'])
       expect(fs.readFileSync(path.join(repo, doc), 'utf8'), doc).not.toContain('{{');
     expect(fs.readFileSync(path.join(repo, 'ONBOARDING.md'), 'utf8')).toContain(
       'npx keystone design --client acme',
@@ -187,9 +193,164 @@ test.describe('framework generator (#295)', () => {
       'npx playwright test --pass-with-no-tests --project=web-chromium --project=api',
     ); // #429
     expect(workflow).toContain("if: hashFiles('compose/sut.yaml') != ''");
-    expect(workflow).not.toMatch(/\{\{[A-Z]+\}\}/);
+    // #445: the design check lists tests, which loads API specs from the running systems.
+    expect(workflow.indexOf('npx keystone design')).toBeGreaterThan(workflow.indexOf('npx keystone sut up'));
+    expect(workflow).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    // #261: application deploys start the deploy trigger here; app repos copy the dispatch job.
+    const deploy = fs.readFileSync(path.join(repo, '.github/workflows/keystone-deploy.yml'), 'utf8');
+    expect(deploy).toContain('RUN_TRIGGER: deploy');
+    expect(deploy).toContain('npx playwright test --pass-with-no-tests --project=web-chromium --project=api');
+    expect(deploy).toMatch(/permissions:\n {2}contents: read\n {2}packages: read\n/);
+    const after = fs.readFileSync(path.join(repo, 'ci/after-deploy.yml'), 'utf8');
+    expect(after).toContain('gh workflow run keystone-deploy.yml --repo <owner>/acme-test-automation');
+    expect(fs.readFileSync(path.join(repo, '.github/workflows/keystone-cleanup.yml'), 'utf8')).toContain(
+      'npx keystone cleanup --repo "$GITHUB_REPOSITORY" --keep keystone-history-',
+    ); // #262
+    expect(`${deploy}${after}`).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    // #32: without a chosen provider, secrets come from CI and a local .env; no provider lines.
+    expect(workflow).not.toContain('id-token');
+    expect(fs.readFileSync(path.join(repo, 'SECRETS.md'), 'utf8')).toContain('CI secrets and a local .env');
     // The registry token comes from the environment, never the repository (#58).
     expect(fs.readFileSync(path.join(repo, '.npmrc'), 'utf8')).toContain('${KEYSTONE_PACKAGES_TOKEN}');
+  });
+
+  test('the chosen password manager wires its adapter, CI authentication and guide (#32)', () => {
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.constraints.secrets = 'aws-secrets-manager';
+    profile.constraints.testManagement = 'testrail';
+    const file = path.join(out, 'profile.json');
+    fs.writeFileSync(file, JSON.stringify(profile));
+    const repo = path.join(out, 'acme-secrets');
+    const res = spawnSync('node', [script, '--profile', file, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    // Off until the team maps its keys, so a fresh delivery runs before any vault exists.
+    expect(fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8')).toContain(
+      "'aws-secrets-manager': {\n        enabled: false,\n        options: { map: { AUTH_ADMIN_PASSWORD: '<secret name>#password' } },",
+    );
+    expect(JSON.parse(fs.readFileSync(path.join(repo, 'keystone.json'), 'utf8')).adapters).toEqual(
+      expect.arrayContaining(['secrets/aws-secrets-manager', 'test-management/testrail']),
+    );
+    // #117: results mirror to the team's test management tool once its settings are filled in.
+    expect(fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8')).toContain(
+      "'testrail': { enabled: false, options: { url: 'https://<org>.testrail.io', projectId: 0 } }",
+    );
+    const workflow = fs.readFileSync(path.join(repo, '.github/workflows/keystone.yml'), 'utf8');
+    // OIDC role, commented until enabled: least privilege by default (SEC-005).
+    expect(workflow).toMatch(
+      /packages: read\n {2}# AWS Secrets Manager \(SECRETS.md\):\n {2}# id-token: write/,
+    );
+    expect(workflow).toContain('      # - uses: aws-actions/configure-aws-credentials@v6');
+    expect(workflow).not.toMatch(/^\s+id-token: write/m);
+    expect(workflow).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    expect(fs.readFileSync(path.join(repo, 'SECRETS.md'), 'utf8')).toContain(
+      'The team chose **AWS Secrets Manager** (`aws-secrets-manager`)',
+    );
+  });
+
+  test('native apps and cloud browsers come from the profile, on the chosen device cloud (#27, #116)', () => {
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.constraints.deviceCloud = 'browserstack';
+    profile.systems.push({ name: 'shop-app', kind: 'mobile' });
+    profile.wants.push('mobile');
+    const file = path.join(out, 'profile.json');
+    fs.writeFileSync(file, JSON.stringify(profile));
+    const repo = path.join(out, 'acme-mobile');
+    const res = spawnSync('node', [script, '--profile', file, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    const config = fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8');
+    expect(config).toContain("cloud: { adapter: 'browserstack', browsers: [{ browser: 'chrome' }");
+    expect(config).toContain(
+      "native: [{ platform: 'android', device: 'Google Pixel 8', app: 'bs://<app id>', cloud: 'browserstack' }]",
+    );
+    const pkg = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8'));
+    expect(pkg.devDependencies.webdriverio).toBe(
+      JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'package.json'), 'utf8')).keystoneRuntime.drivers
+        .webdriverio,
+    );
+  });
+
+  test('open-source choices: Gitea Actions, Infisical and Mattermost (ADR 0017)', () => {
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    Object.assign(profile.constraints, {
+      ci: 'gitea',
+      secrets: 'infisical',
+      notifications: 'mattermost',
+      testManagement: 'kiwi-tcms',
+    });
+    const file = path.join(out, 'profile.json');
+    fs.writeFileSync(file, JSON.stringify(profile));
+    const repo = path.join(out, 'acme-oss');
+    const res = spawnSync('node', [script, '--profile', file, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(fs.readFileSync(path.join(repo, '.gitea/workflows/keystone.yml'), 'utf8')).toContain(
+      '# - run: npm install -g @infisical/cli',
+    );
+    expect(fs.existsSync(path.join(repo, '.gitea/workflows/keystone-deploy.yml'))).toBe(true);
+    expect(fs.existsSync(path.join(repo, '.github'))).toBe(false);
+    expect(JSON.parse(fs.readFileSync(path.join(repo, 'keystone.json'), 'utf8')).adapters).toEqual(
+      expect.arrayContaining([
+        'ci/gitea-actions',
+        'secrets/infisical',
+        'notifiers/mattermost',
+        'test-management/kiwi-tcms',
+      ]),
+    );
+    const config = fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8');
+    expect(config).toContain("'gitea-actions': {}");
+    expect(config).toContain("'mattermost': { enabled: false }");
+  });
+
+  test('a product portfolio maps each further system to its domains, projects and CI (#472)', () => {
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.systems.push(
+      { name: 'code-web', kind: 'web', urls: { dev: 'https://code.dev.example.com/' } },
+      { name: 'code-api', kind: 'api', urls: { dev: 'https://code.dev.example.com/api/v1/' } },
+    );
+    profile.domains.push(
+      {
+        name: 'code-accounts',
+        risk: 'high',
+        systems: ['code-web'],
+        journeys: ['Register and confirm by email'],
+      },
+      {
+        name: 'code-repositories',
+        risk: 'high',
+        systems: ['code-web', 'code-api'],
+        journeys: ['Create a repository'],
+      },
+    );
+    const file = path.join(out, 'profile.json');
+    fs.writeFileSync(file, JSON.stringify(profile));
+    const repo = path.join(out, 'acme-portfolio');
+    const res = spawnSync('node', [script, '--profile', file, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    const config = fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8');
+    expect(config).toContain(
+      "systems: { 'code-web': { kind: 'web', domains: ['code-accounts', 'code-repositories'] }, 'code-api': { kind: 'api', domains: ['code-repositories'] } },",
+    );
+    expect(config).toContain(
+      "systems: { 'code-web': { baseUrl: 'https://code.dev.example.com/' }, 'code-api': { baseUrl: 'https://code.dev.example.com/api/v1/' } }",
+    );
+    expect(fs.readFileSync(path.join(repo, '.github/workflows/keystone.yml'), 'utf8')).toContain(
+      'npx playwright test --pass-with-no-tests --project=web-chromium --project=api --project=web-chromium-code-web --project=api-code-api',
+    );
+    // One domain on two web systems cannot know its address.
+    profile.domains.push({ name: 'mixed', risk: 'low', systems: ['shop', 'code-web'] });
+    fs.writeFileSync(file, JSON.stringify(profile));
+    const bad = spawnSync('node', [script, '--profile', file, '--out', path.join(out, 'bad')], {
+      encoding: 'utf8',
+    });
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toContain('Domain mixed uses two web systems (shop, code-web)');
   });
 
   test('is idempotent and never overwrites hand-written files', () => {

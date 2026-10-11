@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { Page } from '@playwright/test';
+import { test, type Page, type Route } from '@playwright/test';
 import { clientRoot, FrameworkError, loadConfig } from '@core';
 
 /** Set to record (or re-record) HAR files from the real system: KEYSTONE_HAR_UPDATE=1. */
@@ -31,6 +31,71 @@ export interface NetworkControl {
    * data only, DAT-001). A missing file without the flag is an error, never a silent live run.
    */
   har(name: string, options?: { url?: string | RegExp }): Promise<void>;
+  /**
+   * Resilience (#115): faults on a real dependency while everything else stays live. Each is
+   * recorded on the test as a "fault" annotation, so a report shows what the journey survived.
+   */
+  faults: FaultControl;
+}
+
+export interface FaultControl {
+  /** Adds latency, then lets the request reach the real dependency. */
+  slow(url: string | RegExp, delayMs: number): Promise<void>;
+  /** Answers with an error status (503 by default); after `times` failures, requests pass through (recovery). */
+  error(url: string | RegExp, options?: { status?: number; times?: number; body?: string }): Promise<void>;
+  /** Fails every `every`-th request, deterministically, with a status or a dropped connection. */
+  intermittent(url: string | RegExp, options: { every: number; status?: number }): Promise<void>;
+  /** The whole page goes offline (true) or back online (false). */
+  offline(on?: boolean): Promise<void>;
+}
+
+/** Records an injected fault on the running test; a no-op outside a test. */
+function annotateFault(description: string): void {
+  try {
+    test.info().annotations.push({ type: 'fault', description });
+  } catch {
+    // Outside a test (tooling, scripts): nothing to annotate.
+  }
+}
+
+const label = (url: string | RegExp) => (typeof url === 'string' ? url : url.source);
+
+/** Unfaulted requests fall back to the next handler (a mock, a HAR) or the network, so faults compose. */
+function faultControl(page: Page): FaultControl {
+  return {
+    async slow(url, delayMs) {
+      annotateFault(`${label(url)}: +${delayMs} ms latency`);
+      await page.route(url, async (route) => {
+        await new Promise((r) => setTimeout(r, delayMs));
+        await route.fallback();
+      });
+    },
+    async error(url, { status = 503, times = Infinity, body = '' } = {}) {
+      annotateFault(`${label(url)}: ${status}${Number.isFinite(times) ? ` for ${times} request(s)` : ''}`);
+      let failed = 0;
+      await page.route(url, async (route) => {
+        if (failed >= times) return route.fallback();
+        failed++;
+        await route.fulfill({ status, body });
+      });
+    },
+    async intermittent(url, { every, status }) {
+      if (!Number.isInteger(every) || every < 2)
+        throw new FrameworkError('intermittent faults need every ≥ 2', 'WEB_FAULT_INVALID');
+      annotateFault(`${label(url)}: every ${every}th request ${status ? `answers ${status}` : 'drops'}`);
+      let seen = 0;
+      await page.route(url, async (route: Route) => {
+        seen++;
+        if (seen % every !== 0) return route.fallback();
+        if (status) return route.fulfill({ status });
+        return route.abort('failed');
+      });
+    },
+    async offline(on = true) {
+      annotateFault(on ? 'offline' : 'back online');
+      await page.context().setOffline(on);
+    },
+  };
 }
 
 export const harPath = (client: string, name: string): string =>
@@ -83,6 +148,7 @@ export function scrubHar(file: string): void {
 
 export function networkControl(page: Page): NetworkControl {
   return {
+    faults: faultControl(page),
     async mock(url, { status = 200, json, body, headers, delayMs }) {
       await page.route(url, async (route) => {
         if (delayMs) await new Promise((r) => setTimeout(r, delayMs));

@@ -2,11 +2,24 @@
  * Builds the Keystone library (#33, ADR 0015): src → dist/runtime as compiled JavaScript with type
  * declarations, internal path aliases rewritten, and a package manifest for @keystone/runtime.
  * `--pack` also writes the tarball (dist/keystone-runtime-<version>.tgz) for local installs.
+ * A locked build (ADR 0016) minifies scripts with names kept, ships no source maps and writes
+ * build-info.json with the licence public keys, so runs need a valid client licence. The lock ships
+ * from 1.0.0 (owner decision 2026-10-10): package.json keystoneRuntime.locked switches it on;
+ * `--lock` forces it for CI checks. `--test-public-key <pem>` adds a throwaway key (kid "test") for
+ * CI; never used to publish.
  *
- *   npm run build:runtime [-- --pack]
+ *   npm run build:runtime [-- --pack] [-- --lock --test-public-key <pem>]
  */
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -57,6 +70,9 @@ const CLI_TOOLS = [
   'defects',
   'kpis',
   'deploy-record',
+  'ci-cleanup',
+  'env-config',
+  'agents-init',
   'design-check',
   'api-client',
   'import-results',
@@ -72,14 +88,45 @@ mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
   copyFileSync(path.join(root, 'scripts', `${t}.mjs`), path.join(out, 'cli', `${t}.mjs`));
 copyFileSync(path.join(root, 'scripts/lib/project.mjs'), path.join(out, 'cli/lib/project.mjs'));
+// Swagger 2.0 conversion (#465), shared by the API layers and the typed-client generator.
+copyFileSync(path.join(root, 'scripts/lib/openapi3.mjs'), path.join(out, 'cli/lib/openapi3.mjs'));
 mkdirSync(path.join(out, 'lint'), { recursive: true });
 copyFileSync(path.join(root, 'templates/lint/client.mjs'), path.join(out, 'lint/client.mjs'));
 copyFileSync(path.join(root, 'templates/cli/keystone.mjs'), path.join(out, 'cli/keystone.mjs'));
+// Locked build (ADR 0016): minify every shipped script, keep names for supportable stack traces,
+// ship no source maps, embed the licence public keys. Unlocked builds ship as before.
+const locked = pkg.keystoneRuntime?.locked === true || process.argv.includes('--lock');
+const { transformSync } = await import('esbuild');
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)],
+  );
+for (const file of walk(out)) {
+  if (file.endsWith('.map')) rmSync(file);
+  else if (locked && /\.(m?js)$/.test(file)) {
+    const { code } = transformSync(readFileSync(file, 'utf8'), {
+      loader: 'js',
+      minify: true,
+      keepNames: true,
+    });
+    writeFileSync(file, code);
+  }
+}
+const publicKeys = JSON.parse(readFileSync(path.join(root, 'licence/public-keys.json'), 'utf8'));
+const testKey = process.argv.includes('--test-public-key')
+  ? { test: readFileSync(process.argv[process.argv.indexOf('--test-public-key') + 1], 'utf8') }
+  : {};
+writeFileSync(
+  path.join(out, 'build-info.json'),
+  `${JSON.stringify({ locked, version: pkg.version, publicKeys: { ...publicKeys, ...testKey } }, null, 2)}\n`,
+);
 writeFileSync(
   path.join(out, 'LICENSE'),
   readFileSync(path.join(root, 'templates/LICENSE-keystone.txt'), 'utf8'),
 );
-console.log(`built @keystone/runtime ${pkg.version} → ${path.relative(root, out)}`);
+console.log(
+  `built @keystone/runtime ${pkg.version} → ${path.relative(root, out)}${locked ? ' (locked)' : ''}`,
+);
 if (process.argv.includes('--pack')) {
   // A stable file name whatever the registry scope: dist/keystone-runtime-<version>.tgz.
   const packed = execFileSync('npm', ['pack', '--pack-destination', '..'], { cwd: out, encoding: 'utf8' })

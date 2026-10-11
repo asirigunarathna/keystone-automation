@@ -73,19 +73,22 @@ export interface ApiFixtures {
   apiConfig: ResolvedApiConfig;
   /** Typed client; records `api.request:*` metrics and attaches exchanges when the test fails. */
   api: ApiClient;
+  /** Set by a further system's project (#472); otherwise the default api's address. */
+  apiBaseUrl: string | undefined;
 }
 
 export const test = base.extend<ApiFixtures>({
   apiAuth: async ({}, use) => use(noAuth()),
+  apiBaseUrl: [undefined, { option: true }],
   apiConfig: async ({}, use) => {
     const config = loadConfig();
     useModule(apiModule.name, config);
     await use(resolveApiConfig(config));
   },
-  api: async ({ playwright, apiAuth, apiConfig }, use, testInfo) => {
+  api: async ({ playwright, apiAuth, apiConfig, apiBaseUrl }, use, testInfo) => {
     const { settings, options } = apiConfig;
     const context = await playwright.request.newContext({
-      baseURL: settings.baseUrl,
+      baseURL: apiBaseUrl ?? settings.baseUrl,
       extraHTTPHeaders: settings.headers,
       timeout: settings.timeoutMs,
     });

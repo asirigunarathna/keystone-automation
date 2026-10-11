@@ -15,6 +15,7 @@ export {
   networkControl,
   scrubHar,
   rehostHar,
+  type FaultControl,
   type MockResponse,
   type NetworkControl,
 } from './network';

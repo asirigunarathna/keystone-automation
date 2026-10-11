@@ -155,6 +155,20 @@ clients/<name>/
 
 Dependency rule inside a client, enforced by lint: `tests → flows → ui | api → @framework`. A UI test never imports a ui object or touches a locator; a ui object never imports flows or tests and never asserts business outcomes. API tests exercise the API itself, so they use the `api` client directly with the domain's schemas. A changed screen means one ui object changes; a changed rule means one flow changes.
 
+## A client's product portfolio (#472)
+
+One client, one delivered framework, every product it owns. The first web and api systems are the defaults (`web`, `api`); every further product is a named system with its domains:
+
+```ts
+defaults: { systems: { 'code-web': { kind: 'web', domains: ['code-accounts', 'code-repositories'] }, 'code-api': { kind: 'api', domains: ['code-repositories'] } } },
+environments: { local: { systems: { 'code-web': { baseUrl: 'http://localhost:3300/' }, 'code-api': { baseUrl: 'http://localhost:3300/api/v1/' } } } },
+```
+
+- Each further system gets its own projects (`web-chromium-code-web`, `api-code-api`) running only its domains against its address; the default projects leave those domains alone. Single-product clients see no change.
+- A domain belongs to one web and one api system; the generator refuses a domain that lists two of a kind and maps the profile's further systems, environments and CI projects.
+- Sign-in sessions use the project's address; API layers keep their spec's own base URL.
+- A product need not exist in every environment: without an address there it gets no projects and its domains do not run; API layers whose spec is configured elsewhere declare one skipped case with the reason.
+
 ## Reliable UI automation (Playwright and TypeScript)
 
 | Concern           | Practice                                                                                                                                    | Status                      |

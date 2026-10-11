@@ -130,6 +130,9 @@ if (sub === 'list') {
   }
   const res = generate(path.join(dir, 'profile.json'), ['--repo', repo, '--runtime', release.runtime]);
   if (res.status !== 0) die(res.stderr);
+  // The client licence (ADR 0016) is Keystone's to issue: the recorded one always replaces the repo's.
+  const licence = path.join(dir, 'keystone.licence');
+  if (existsSync(licence)) copyFileSync(licence, path.join(repo, 'keystone.licence'));
   const now = createHash('sha256')
     .update(readFileSync(path.join(repo, 'keystone.decisions.json')))
     .digest('hex')

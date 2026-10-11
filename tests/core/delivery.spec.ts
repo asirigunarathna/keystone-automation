@@ -28,8 +28,15 @@ test('client deliveries are versioned, refuse going backwards and rebuild reprod
   expect(record.releases[0].packs).toContain('web-journeys');
   expect(fs.readFileSync(path.join(deliveries, 'acme/CHANGELOG.md'), 'utf8')).toContain('## v1.0.0');
 
+  // #378: the recorded client licence ships with every build, replacing an older one.
+  fs.writeFileSync(path.join(deliveries, 'acme/keystone.licence'), 'keystone-licence-v1.recorded.sig\n');
+  fs.mkdirSync(t.outputPath('repo'), { recursive: true });
+  fs.writeFileSync(t.outputPath('repo/keystone.licence'), 'keystone-licence-v1.old.sig\n');
   const build = ks('build', '--client', 'acme', '--version', '1.0.0', '--repo', t.outputPath('repo'));
   expect(build.stdout).toContain('decisions match the record');
+  expect(fs.readFileSync(t.outputPath('repo/keystone.licence'), 'utf8')).toBe(
+    'keystone-licence-v1.recorded.sig\n',
+  );
   expect(
     JSON.parse(fs.readFileSync(t.outputPath('repo/package.json'), 'utf8')).devDependencies[
       '@keystone/runtime'
