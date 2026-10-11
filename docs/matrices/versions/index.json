@@ -1,0 +1,10 @@
+{
+  "versions": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-11",
+      "change": "First edition: rule engine vs standards, adopter stacks across the SDLC, capabilities vs tools, with the gaps to add to the plan",
+      "sha256": "c64f45f8f82fe2444cca67c4eb6fbd5a4534177a1839d953b22c5c3e53102c9b"
+    }
+  ]
+}
