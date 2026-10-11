@@ -1,7 +1,8 @@
 /**
  * Renders the product set (docs/product) into one versioned PDF book.
  *
- *   npm run product:book            render, validate, archive docs/product/versions/…-v<version>.pdf
+ *   npm run product:book            render docs/product/keystone-product-book-v<version>.pdf, validate,
+ *                                   archive it in docs/product/versions/
  *   node scripts/product-book.mjs --check   validate only (npm run verify)
  *
  * The Markdown chapters stay the single source: this script redraws the requirement-status chart
@@ -14,14 +15,21 @@
  * the same number fails until the README gains a new version and its history row.
  */
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'docs/product');
-const out = path.join(dir, 'keystone-product-book.pdf');
 const versionsDir = path.join(dir, 'versions');
 const indexFile = path.join(versionsDir, 'index.json');
 const checkOnly = process.argv.includes('--check');
@@ -320,6 +328,12 @@ if (checkOnly) {
   console.log(`product book ${version}: valid and published`);
   process.exit(0);
 }
+
+// The current book carries its version in its name; the previous current file gives way to it
+// (every version stays in versions/).
+const out = path.join(dir, `keystone-product-book-v${version}.pdf`);
+for (const f of readdirSync(dir))
+  if (/^keystone-product-book.*\.pdf$/.test(f) && f !== path.basename(out)) rmSync(path.join(dir, f));
 
 const browser = await chromium.launch();
 try {

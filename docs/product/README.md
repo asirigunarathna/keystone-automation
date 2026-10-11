@@ -1,6 +1,6 @@
 # Keystone product book
 
-**Version 1.3.0 · 2026-10-11**
+**Version 1.3.1 · 2026-10-11**
 
 The owner's vision, offering, requirements and plan, each stated once. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set).
 
@@ -18,12 +18,13 @@ The owner's vision, offering, requirements and plan, each stated once. **Every s
 
 ## The book (PDF)
 
-`npm run product:book` renders these chapters, with the diagrams in `diagrams/` (drawn by `diagrams/diagrams.py`), into `keystone-product-book.pdf`, validates the result (no leaked markup or placeholders, every chapter and diagram present) and archives it as `versions/keystone-product-book-v<version>.pdf`. A published version is never rewritten: `versions/index.json` fingerprints each one, and `npm run verify` fails when the content changes under the same number. Every change to these chapters therefore comes with a new version and a history row (major: direction, minor: new content, patch: corrections), and the book opens with what changed.
+`npm run product:book` renders these chapters, with the diagrams in `diagrams/` (drawn by `diagrams/diagrams.py`), into `keystone-product-book-v<version>.pdf` (the current version, its number in the file name), validates the result (no leaked markup or placeholders, every chapter and diagram present) and archives it as `versions/keystone-product-book-v<version>.pdf`. A published version is never rewritten: `versions/index.json` fingerprints each one, and `npm run verify` fails when the content changes under the same number. Every change to these chapters therefore comes with a new version and a history row (major: direction, minor: new content, patch: corrections), and the book opens with what changed.
 
 ## Version history
 
 | Version | Date       | Change                                                                                                                                                                                                                                                                                                         |
 | ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1   | 2026-10-11 | Defects traced both ways built (#485, TRC-3 Partial until Acme's defects are filed with #486); the current book's file name carries its version                                                                                                                                                                |
 | 1.3.0   | 2026-10-11 | Requirement verification: evidence-backed verdicts per requirement and acceptance criterion, Keystone's own SRS computed (#535, #536); market and domain intelligence (#537); traceability tools in the landscape (validated: unverifiable names left out); external reviews recorded through knowledge intake |
 | 1.2.1   | 2026-10-11 | First knowledge intake applied (#531): seven QAOps sources recorded in knowledge/; secret detection (Gitleaks, TruffleHog, GitGuardian), dependency scanning, penetration testing, ephemeral environments and smoke build verification added                                                                   |
 | 1.2.0   | 2026-10-11 | New chapter QAOps (seven sources mapped to Keystone); evidence center and the no-client-data position; knowledge intake; tracker adapters built (#488); book version control: archive of every version, validation, what-changed page; generator markers no longer leak into the PDF                           |
