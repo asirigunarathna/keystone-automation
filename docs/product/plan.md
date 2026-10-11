@@ -1,6 +1,6 @@
 # 8 · Plan
 
-Releases in the order the work happens; within a release, cards run top to bottom. Rows marked _proposed_ follow the [expansion assessment](expansion.md) and enter the board when the owner approves the direction; until then the board keeps the order of book 1.0.0. Every card cites SRS ids. The plan changes only when the owner's thinking changes: brainstorm first, then a new version of this product set.
+Releases in the order the work happens; within a release, cards run top to bottom. The 0.10.0–0.12.0 order follows the [expansion assessment](expansion.md), approved by the owner on 2026-10-11. Every card cites SRS ids. The plan changes only when the owner's thinking changes: brainstorm first, then a new version of this product set.
 
 ![Roadmap](diagrams/roadmap.svg)
 
@@ -23,48 +23,48 @@ Releases in the order the work happens; within a release, cards run top to botto
 
 ## 0.10.0 — Assessment, risk intelligence, data and BI assurance, web and performance parity (M8)
 
-| #   | Card     | Outcome                                                                        | SRS             |
-| --- | -------- | ------------------------------------------------------------------------------ | --------------- |
-| 1   | #489     | Assessment: as-is, to-be and a costed roadmap re-measured quarterly (E7)       | ASM-1..6        |
-| 2   | #516     | Spec-driven regeneration on every backend change (E5, _proposed_)              | RSK-4           |
-| 3   | #515     | Risk intelligence and change impact (E6, _proposed_)                           | RSK-1..3        |
-| 4   | #514     | acme-forge data products (E4, _proposed_)                                      | BTG-4           |
-| 5   | #512     | Data quality: pipelines, big data, warehouses, ETL, contracts (E2, _proposed_) | DQA-1..3, ADP-5 |
-| 6   | #513     | BI and dashboard testing (E3, _proposed_)                                      | DQA-4, ADP-5    |
-| 7   | #490     | Code-quality and cloud discovery adapters                                      | ADP-4           |
-| 8   | #72, #73 | Cypress, Selenium and WebdriverIO at parity P3                                 | TPE-3           |
-| 9   | #498     | JMeter, Gatling, Locust, Artillery at parity with workload and SLA profiles    | TPE-4           |
-| 10  | #508     | Release 0.10.0                                                                 | —               |
+| #   | Card     | Outcome                                                                     | SRS             |
+| --- | -------- | --------------------------------------------------------------------------- | --------------- |
+| 1   | #489     | Assessment: as-is, to-be and a costed roadmap re-measured quarterly (E7)    | ASM-1..6        |
+| 2   | #516     | Spec-driven regeneration on every backend change (E5)                       | RSK-4           |
+| 3   | #515     | Risk intelligence and change impact (E6)                                    | RSK-1..3        |
+| 4   | #514     | acme-forge data products (E4)                                               | BTG-4           |
+| 5   | #512     | Data quality: pipelines, big data, warehouses, ETL, contracts (E2)          | DQA-1..3, ADP-5 |
+| 6   | #513     | BI and dashboard testing (E3)                                               | DQA-4, ADP-5    |
+| 7   | #490     | Code-quality and cloud discovery adapters                                   | ADP-4           |
+| 8   | #72, #73 | Cypress, Selenium and WebdriverIO at parity P3                              | TPE-3           |
+| 9   | #498     | JMeter, Gatling, Locust, Artillery at parity with workload and SLA profiles | TPE-4           |
+| 10  | #508     | Release 0.10.0                                                              | —               |
 
 ## 0.11.0 — Differentiators: quality intelligence, supervised agents, AI assurance (M9)
 
-| #   | Card       | Outcome                                                                    | SRS                 |
-| --- | ---------- | -------------------------------------------------------------------------- | ------------------- |
-| 1   | #517       | Quality intelligence and ROI, exported to the client's BI (E8, _proposed_) | RSK-5, NFR-11       |
-| 2   | #518       | Supervised agent orchestration and quality workflow (E9, _proposed_)       | AGT-2, AGT-3, TRC-6 |
-| 3   | #519       | AI assurance: LLM, RAG, agent and ML features (E10, _proposed_)            | DQA-5, DQA-6        |
-| 4   | #114, #113 | Localization lens; Pact contracts                                          | CAP-5, CAP-6        |
-| 5   | #509       | Release 0.11.0                                                             | —                   |
+| #   | Card       | Outcome                                                        | SRS                 |
+| --- | ---------- | -------------------------------------------------------------- | ------------------- |
+| 1   | #517       | Quality intelligence and ROI, exported to the client's BI (E8) | RSK-5, NFR-11       |
+| 2   | #518       | Supervised agent orchestration and quality workflow (E9)       | AGT-2, AGT-3, TRC-6 |
+| 3   | #519       | AI assurance: LLM, RAG, agent and ML features (E10)            | DQA-5, DQA-6        |
+| 4   | #114, #113 | Localization lens; Pact contracts                              | CAP-5, CAP-6        |
+| 5   | #509       | Release 0.11.0                                                 | —                   |
 
-## 0.12.0 — Tool parity breadth by demand, shift-right (new milestone, _proposed_)
+## 0.12.0 — Tool parity breadth by demand, shift-right (new milestone)
 
 | #   | Card                        | Outcome                                                                                                                                           | SRS          |
 | --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | 1   | #499                        | NeoLoad, LoadRunner, BlazeMeter, Grafana Cloud k6 on the client's licence                                                                         | TPE-5        |
 | 2   | #501–#507, #500, #200, #202 | API, mobile, security, a11y and visual, developer-test and BDD, virtualization, chaos, codeless tools — in demand order, each passing conformance | TPE-5, TPE-6 |
 | 3   | #520, #203                  | Shift-right: traffic replay, trace-based tests, monitors, canaries; observability links                                                           | OPS-4        |
-| 4   | —                           | Release 0.12.0                                                                                                                                    | —            |
+| 4   | #523                        | Release 0.12.0                                                                                                                                    | —            |
 
 ## 1.0.0 — Distribution and commercial launch (M6)
 
-| #   | Card                | Outcome                                                                           | SRS           |
-| --- | ------------------- | --------------------------------------------------------------------------------- | ------------- |
-| 1   | #492                | Protection review; owner chooses layers                                           | DEL-3         |
-| 2   | #491                | Editions enforced by the licence                                                  | DEL-5         |
-| 3   | #378                | Lock and licences active; client licences issued                                  | DEL-2, DEL-3  |
-| 4   | #59, #60 (proposed) | Upgrade awareness; continuous scanning of the IP                                  | DEL-4         |
-| 5   | #521                | SBOM, provenance, signatures, audit trail, per-client isolation (E13, _proposed_) | NFR-9, NFR-10 |
-| 6   | #138                | Release 1.0.0; first paying client onboarded through the journey                  | —             |
+| #   | Card                | Outcome                                                               | SRS           |
+| --- | ------------------- | --------------------------------------------------------------------- | ------------- |
+| 1   | #492                | Protection review; owner chooses layers                               | DEL-3         |
+| 2   | #491                | Editions enforced by the licence                                      | DEL-5         |
+| 3   | #378                | Lock and licences active; client licences issued                      | DEL-2, DEL-3  |
+| 4   | #59, #60 (proposed) | Upgrade awareness; continuous scanning of the IP                      | DEL-4         |
+| 5   | #521                | SBOM, provenance, signatures, audit trail, per-client isolation (E13) | NFR-9, NFR-10 |
+| 6   | #138                | Release 1.0.0; first paying client onboarded through the journey      | —             |
 
 ## After 1.0.0 (backlog, by value)
 
@@ -72,10 +72,9 @@ Releases in the order the work happens; within a release, cards run top to botto
 
 ## Owner decisions open
 
-| Id   | Decision                                                                                       | Needed by                  |
-| ---- | ---------------------------------------------------------------------------------------------- | -------------------------- |
-| OD-1 | Prices for Assess, Framework editions, Enablement, Managed QA                                  | 1.0.0                      |
-| OD-2 | Protection layers after the #492 review                                                        | 1.0.0                      |
-| OD-3 | Accept or drop proposed cards (marked 🟧 on the board)                                         | any time                   |
-| OD-4 | Whether AWS (free plan) is used beyond what local tools cover                                  | when a capability needs it |
-| OD-5 | Approve the expansion direction (chapter 7): the 0.10.0–0.12.0 sequence and the proposed cards | before 0.10.0 starts       |
+| Id   | Decision                                                      | Needed by                  |
+| ---- | ------------------------------------------------------------- | -------------------------- |
+| OD-1 | Prices for Assess, Framework editions, Enablement, Managed QA | 1.0.0                      |
+| OD-2 | Protection layers after the #492 review                       | 1.0.0                      |
+| OD-3 | Accept or drop proposed cards (marked 🟧 on the board)        | any time                   |
+| OD-4 | Whether AWS (free plan) is used beyond what local tools cover | when a capability needs it |
