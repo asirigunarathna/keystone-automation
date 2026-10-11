@@ -20,6 +20,10 @@ The owner's direction: Keystone bridges the gap between the tools on the market 
 
 Carved capabilities stay deterministic (ADR 0011): healing and correlation are rules with recorded decisions, not model calls.
 
+## Contract and conformance
+
+The contract lives in `src/core/engine/conformance.ts`: a reference scenario every bridge implements in its own tool, checks per level, and `assessConformance`, which computes the level from the bridge's results. `tests/core/conformance.spec.ts` runs the scenario through each bridge (Playwright natively, JUnit through import). Engine services are listed as unchecked until the card that carves each one adds its check, so a level never covers a service nobody tested.
+
 ## Consequences
 
 - `catalogue/capabilities.json` becomes the landscape of peers (#497); the guided CLI (#487) and the assessment (#489) read it; the product book renders it.
