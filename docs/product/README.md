@@ -1,6 +1,6 @@
 # Keystone product book
 
-**Version 1.0.0 · 2026-10-11**
+**Version 1.1.0 · 2026-10-11**
 
 The owner's vision, offering, requirements and plan, each stated once. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set).
 
@@ -12,7 +12,8 @@ The owner's vision, offering, requirements and plan, each stated once. **Every s
 | 4 · [Product journey](product-journey.md)     | The client's path and the owner's loop                                                   |
 | 5 · [SRS](srs.md)                             | Numbered requirements with status and cards                                              |
 | 6 · [Gap analysis](gap-analysis.md)           | What is missing or deviates, and how it is resolved                                      |
-| 7 · [Plan](plan.md)                           | Releases, card order, owner decisions                                                    |
+| 7 · [Expansion](expansion.md)                 | Proposals judged by value, reuse, architecture, effort, risk, acceptance and ROI         |
+| 8 · [Plan](plan.md)                           | Releases, card order, owner decisions                                                    |
 
 ## The book (PDF)
 
@@ -20,7 +21,8 @@ The owner's vision, offering, requirements and plan, each stated once. **Every s
 
 ## Version history
 
-| Version | Date       | Change                                                                                                                                                                                       |
-| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0.0   | 2026-10-11 | First consolidated book: tool parity (ADR 0019) — every recognised tool a peer, best ideas carved into the engine; full QA/QE landscape; releases 0.10.0 and 0.11.0 re-planned around parity |
-| 0.1.0   | 2026-10-11 | Product set created: vision, portfolio, SRS, journey, gap analysis, plan (#483)                                                                                                              |
+| Version | Date       | Change                                                                                                                                                                                                                                                  |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.0   | 2026-10-11 | Data, BI and AI assurance; agentic QA tools; shift-left to shift-right coverage; practices Keystone carries; expansion assessment (13 proposals, external review judged); requirements DQA, RSK, AGT, TPE-7, NFR-9..12; proposed 0.10.0–0.12.0 sequence |
+| 1.0.0   | 2026-10-11 | First consolidated book: tool parity (ADR 0019) — every recognised tool a peer, best ideas carved into the engine; full QA/QE landscape; releases 0.10.0 and 0.11.0 re-planned around parity                                                            |
+| 0.1.0   | 2026-10-11 | Product set created: vision, portfolio, SRS, journey, gap analysis, plan (#483)                                                                                                                                                                         |
