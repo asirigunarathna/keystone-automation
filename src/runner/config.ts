@@ -100,6 +100,14 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       testMatch: TASK('env'),
       metadata: { module: 'core' },
     });
+  // Defect filing into the client's tracker (#486): only when asked (npx keystone defects file).
+  if (process.env.KEYSTONE_DEFECTS_TASK)
+    projects.push({
+      name: 'keystone-defects',
+      testDir: __dirname,
+      testMatch: TASK('defects'),
+      metadata: { module: 'core' },
+    });
   if (hasModule('mobile') && config.modules.mobile && config.modules.mobile.enabled !== false) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { mobileProjects } = require(modulePath('mobile')) as MobileModule;
