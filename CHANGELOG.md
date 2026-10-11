@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-10-11
+
 ### Fixed
 
 - The design check judges the whole suite (#445): under a run trigger (a PR run selects @smoke and @sanity) it listed only those cases and reported the regression cases' techniques missing, failing client CI with `--strict`. It now lifts the trigger and quarantine filters when listing. Found in Acme's CI.
