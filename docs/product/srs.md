@@ -126,7 +126,7 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | EVC-8  | Market and domain intelligence: cited signals (tool health, competitors, reviews, radars) become scored gap proposals against the SRS, rerun on a schedule | Missing | #537       |
 | EVC-9  | Clients get domain intelligence in their assessment and evidence center; research providers only as opt-in adapters on the user's licence                  | Missing | #537       |
 | EVC-10 | Keystone 360 dashboard: the IP's QA/QE health and its whole operation, past, present and forecast, with drill-down                                         | Partial | #542       |
-| EVC-11 | Each client framework's dashboard shows QA/QE health per product and portfolio from the same engine                                                        | Missing | #530       |
+| EVC-11 | Each client framework's dashboard shows QA/QE health per product and portfolio from the same engine                                                        | Partial | #530       |
 
 ### Adapters (ADP)
 

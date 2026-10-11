@@ -1,6 +1,12 @@
 {
   "versions": [
     {
+      "version": "1.0.1",
+      "date": "2026-10-11",
+      "change": "Contact details: name, WhatsApp, email and LinkedIn",
+      "sha256": "c1550436760c2e9271fabc0e80635345850f24b220070c85c81b153ec54a6421"
+    },
+    {
       "version": "1.0.0",
       "date": "2026-10-11",
       "change": "First brochure: problems solved, offerings, how it works, why Keystone, proof on the proving ground, editions, how to start",
