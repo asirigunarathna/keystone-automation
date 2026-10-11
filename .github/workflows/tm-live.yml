@@ -16,7 +16,15 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
-      - run: npm ci
+      - run: npm ci --ignore-scripts
+      # Throwaway credentials made for this run only, masked in the log and never committed.
+      - name: Generate run credentials
+        run: |
+          for name in KIWI_DB_PASSWORD KIWI_DB_ROOT_PASSWORD KIWI_PASSWORD; do
+            value=$(openssl rand -hex 16)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
       - name: Start Kiwi TCMS
         run: |
           docker compose -f compose/kiwi-tcms.yaml up -d --wait kiwi-db
@@ -25,7 +33,7 @@ jobs:
           kiwi=$(docker compose -f compose/kiwi-tcms.yaml ps -q kiwi)
           docker exec "$kiwi" /Kiwi/manage.py migrate --noinput > /dev/null
           docker exec -e DJANGO_SUPERUSER_USERNAME=keystone -e DJANGO_SUPERUSER_EMAIL=keystone@example.test \
-            -e DJANGO_SUPERUSER_PASSWORD=keystone-live-1 "$kiwi" /Kiwi/manage.py createsuperuser --noinput
+            -e DJANGO_SUPERUSER_PASSWORD="$KIWI_PASSWORD" "$kiwi" /Kiwi/manage.py createsuperuser --noinput
           # TLS stays verified: Kiwi ships a leaf certificate without its issuer, so a throwaway CA
           # made here issues Kiwi's localhost certificate and is the only extra CA trusted.
           ssl="$RUNNER_TEMP/kiwi-ssl" && mkdir -p "$ssl" && cd "$ssl"
@@ -42,7 +50,6 @@ jobs:
         env:
           KEYSTONE_LIVE: '1'
           KIWI_USERNAME: keystone
-          KIWI_PASSWORD: keystone-live-1
-        run: npx playwright test tests/live/kiwi-tcms.live.spec.ts --project=framework --reporter=line
+        run: npm test -- tests/live/kiwi-tcms.live.spec.ts --project=framework --reporter=line
       - if: ${{ failure() }}
         run: docker compose -f compose/kiwi-tcms.yaml logs --tail 50 kiwi

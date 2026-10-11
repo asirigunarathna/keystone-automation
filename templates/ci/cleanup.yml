@@ -21,5 +21,5 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
-      - run: npx keystone cleanup --repo "$GITHUB_REPOSITORY" --keep keystone-history- --keep keystone-deployments-
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run -s ks -- cleanup --repo "$GITHUB_REPOSITORY" --keep keystone-history- --keep keystone-deployments-

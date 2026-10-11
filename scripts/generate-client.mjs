@@ -17,10 +17,12 @@
  * Planning data (profile.plan, #381) is checked against the applicable rules; gaps are listed in the
  * strategy, and --strict exits 1 when a must rule's data is missing.
  */
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { z } from 'zod';
+import { nodeBin, npmCli } from './lib/bin.mjs';
 import { planGaps, planSchema } from './lib/plan.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -664,7 +666,7 @@ function strategy(p, facts, rules, caps, packCounts = {}, gaps = []) {
     '',
     `**Context:** ${p.summary}`,
     '',
-    `**Profile facts:** ${[...facts].sort().join(', ')} · **Environments:** ${p.environments.join(', ')} · **Release cadence:** ${p.cadence} · **CI:** ${p.constraints.ci} · **AI:** ${p.constraints.aiEnabled ? 'enabled as a supervised adapter (AIG rules apply)' : 'not used (ADR 0011)'}`,
+    `**Profile facts:** ${[...facts].sort((a, b) => a.localeCompare(b, 'en')).join(', ')} · **Environments:** ${p.environments.join(', ')} · **Release cadence:** ${p.cadence} · **CI:** ${p.constraints.ci} · **AI:** ${p.constraints.aiEnabled ? 'enabled as a supervised adapter (AIG rules apply)' : 'not used (ADR 0011)'}`,
     ...planSections(p),
     '',
     '## Test matrix',
@@ -901,7 +903,7 @@ const modules = [
       .map((k) => caps.find((c) => c.key === k.capability)?.module)
       .filter(Boolean),
   ]),
-].sort();
+].sort((a, b) => a.localeCompare(b, 'en'));
 const adapters = [
   'reporters/json',
   ...(CI[p.constraints.ci] ? [CI[p.constraints.ci].dir] : []),
@@ -991,7 +993,7 @@ writeFileSync(path.join(clientDir, 'TEST-STRATEGY.md'), strategy(p, facts, rules
 // Regenerated every time and reproducible (no timestamps): the same inputs give the same decisions.
 writeFileSync(
   path.join(clientDir, 'keystone.decisions.json'),
-  `${JSON.stringify({ client: p.client, facts: [...facts].sort(), decisions: decisions(p, facts, rules) }, null, 2)}\n`,
+  `${JSON.stringify({ client: p.client, facts: [...facts].sort((a, b) => a.localeCompare(b, 'en')), decisions: decisions(p, facts, rules) }, null, 2)}\n`,
 );
 
 // Client framework repository (ADR 0015): scaffold files once, then they belong to the client.
@@ -1014,6 +1016,8 @@ if (repoDir) {
     ESLINT_JS: ip.devDependencies['@eslint/js'],
     ESLINT_PLAYWRIGHT: ip.devDependencies['eslint-plugin-playwright'],
     TYPESCRIPT_ESLINT: ip.devDependencies['typescript-eslint'],
+    // The projects shared CI runs (npm run test:ci): browser and API; perf and security stay local (#429).
+    CI_PROJECTS: ciProjects(p),
   };
   const tdir = path.join(root, 'templates/client');
   for (const f of readdirSync(tdir)) {
@@ -1032,9 +1036,26 @@ if (repoDir) {
   if (wantsNative(p) && created.includes(pkgFile)) {
     const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
     pkg.devDependencies = Object.fromEntries(
-      Object.entries({ ...pkg.devDependencies, webdriverio: ip.keystoneRuntime.drivers.webdriverio }).sort(),
+      Object.entries({ ...pkg.devDependencies, webdriverio: ip.keystoneRuntime.drivers.webdriverio }).sort(
+        ([a], [b]) => a.localeCompare(b, 'en'),
+      ),
     );
     writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
+  }
+  // --lock (delivery builds): the delivery carries package-lock.json so CI installs exactly what was
+  // tested (npm ci, no lifecycle scripts). Needs registry access; without it the team commits the
+  // lock after their first install.
+  const lockFile = path.join(repoDir, 'package-lock.json');
+  if (argv.includes('--lock') && created.includes(pkgFile) && !existsSync(lockFile)) {
+    const lock = spawnSync(
+      nodeBin,
+      [npmCli(), 'install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund'],
+      { cwd: repoDir, encoding: 'utf8' },
+    );
+    if (lock.status !== 0)
+      console.warn(
+        `package-lock.json not created (${(lock.stderr || '').trim().split('\n').at(-1)}); run npm install and commit it before the first CI run`,
+      );
   }
 }
 
@@ -1042,7 +1063,7 @@ console.log(
   `${p.client}: ${created.length} files created, strategy and keystone.json written (${modules.join(', ') || 'no built modules'})`,
 );
 console.log(
-  `applicable rules: ${rules.filter((r) => effective(r, facts)).length} of ${rules.length}; facts: ${[...facts].sort().join(', ')}`,
+  `applicable rules: ${rules.filter((r) => effective(r, facts)).length} of ${rules.length}; facts: ${[...facts].sort((a, b) => a.localeCompare(b, 'en')).join(', ')}`,
 );
 const mustGaps = planned.filter((g) => g.level === 'must');
 console.log(`planning gaps: ${planned.length} (${mustGaps.length} must)`);

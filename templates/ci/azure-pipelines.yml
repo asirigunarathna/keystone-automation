@@ -5,7 +5,7 @@ pool: { vmImage: ubuntu-latest }
 container: mcr.microsoft.com/playwright:v1.63.0-noble
 variables: { CLIENT: '{{CLIENT}}' }
 steps:
-  - script: npm ci
+  - script: npm ci --ignore-scripts
   - script: RUN_TRIGGER=$([ "$BUILD_REASON" = "PullRequest" ] && echo pr || echo stage) npm test
     displayName: Keystone gate
   - task: PublishTestResults@2

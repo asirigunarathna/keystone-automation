@@ -15,7 +15,7 @@ jobs:
     env: { CLIENT: '{{CLIENT}}', TEST_ENV: production, RUN_TRIGGER: monitor }
     steps:
       - uses: actions/checkout@v5
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm test
       - if: ${{ !cancelled() }}
         run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"

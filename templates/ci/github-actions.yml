@@ -1,5 +1,5 @@
 # Keystone shared gates for GitHub Actions, run the way Keystone runs its own proving ground (#429).
-# Heavy and repeated runs (perf, security, full regression loops) stay local: npx keystone sut up and
+# Heavy and repeated runs (perf, security, full regression loops) stay local: npm run -s sut:up and
 # npm test on your machine. Generated once; this file is yours to adapt.
 name: keystone
 on:
@@ -30,24 +30,24 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      # Pinned installs once the team commits package-lock.json; a fresh delivery has none yet (#416).
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      # Installs exactly the delivered package-lock.json, without lifecycle scripts.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
       # {{SECRETS_STEPS}}
-      - run: npx playwright install --with-deps chromium
+      - run: npm run -s browsers
       # Systems under test declared in compose/sut.yaml start here as on a laptop (ADR 0010); without
       # the file, TEST_ENV points at environments that already run.
       - if: hashFiles('compose/sut.yaml') != ''
-        run: npx keystone sut up
+        run: npm run -s sut:up
       # Test design (DES-001, DES-010, STR-007): reported on every run; binding once the team sets the
       # repository variable KEYSTONE_DESIGN_STRICT=true (a fresh delivery has scaffolds only, #419).
       # After sut up: listing tests loads API specs from the running systems (#445).
-      - run: npx keystone design --client "$CLIENT" ${{ vars.KEYSTONE_DESIGN_STRICT == 'true' && '--strict' || '' }}
-      - run: npx playwright test --pass-with-no-tests {{CI_PROJECTS}}
+      - run: npm run -s design -- ${{ vars.KEYSTONE_DESIGN_STRICT == 'true' && '--strict' || '' }}
+      - run: npm run -s test:ci
       - if: github.ref == 'refs/heads/main'
-        run: npx keystone gate --client "$CLIENT"
+        run: npm run -s gate
       - if: ${{ !cancelled() }}
         run: cat reports/summary.md reports/design.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - if: ${{ always() && hashFiles('compose/sut.yaml') != '' }}
-        run: npx keystone sut down
+        run: npm run -s sut:down

@@ -22,6 +22,7 @@
     "test:changed": "playwright test --only-changed=origin/dev",
     "test:container": "node scripts/container.mjs",
     "report": "playwright show-report reports/html",
+    "browsers": "playwright install --with-deps chromium",
     "new:client": "node scripts/new-client.mjs",
     "sut:up": "node scripts/sut.mjs up",
     "sut:status": "node scripts/sut.mjs status",
