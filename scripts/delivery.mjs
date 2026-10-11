@@ -136,7 +136,8 @@ if (sub === 'list') {
     repo,
     '--runtime',
     release.runtime,
-    '--lock',
+    // The delivered package-lock.json; --no-lock skips the registry (offline rebuilds, tests).
+    ...(argv.includes('--no-lock') ? [] : ['--lock']),
   ]);
   if (res.status !== 0) die(res.stderr);
   // The client licence (ADR 0016) is Keystone's to issue: the recorded one always replaces the repo's.
