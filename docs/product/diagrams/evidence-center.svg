@@ -1,0 +1,47 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 380' width='960' height='380' font-family='Helvetica Neue, Helvetica, Arial, sans-serif'>
+<rect width='960' height='380' fill='#ffffff'/>
+<defs><marker id='a' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#64748b'/></marker></defs>
+<rect x='20.0' y='20.0' width='700.0' height='340.0' rx='14' fill='#ecfdf5' stroke='#0f766e' stroke-width='2'/>
+<text x='370.0' y='46.0' font-size='13' fill='#0f766e' font-weight='bold' text-anchor='middle'>The client's house — their framework, their machines, their data</text>
+<rect x='40.0' y='66.0' width='170.0' height='40.0' rx='8' fill='#ffffff' stroke='#64748b' stroke-width='1'/>
+<text x='125.0' y='91.0' font-size='12' fill='#0f172a' font-weight='normal' text-anchor='middle'>runs of every tool</text>
+<line x1='210.0' y1='86.0' x2='268.0' y2='190.0' stroke='#64748b' stroke-width='1.6' marker-end='url(#a)'/>
+<rect x='40.0' y='120.0' width='170.0' height='40.0' rx='8' fill='#ffffff' stroke='#64748b' stroke-width='1'/>
+<text x='125.0' y='145.0' font-size='12' fill='#0f172a' font-weight='normal' text-anchor='middle'>evidence files</text>
+<line x1='210.0' y1='140.0' x2='268.0' y2='190.0' stroke='#64748b' stroke-width='1.6' marker-end='url(#a)'/>
+<rect x='40.0' y='174.0' width='170.0' height='40.0' rx='8' fill='#ffffff' stroke='#64748b' stroke-width='1'/>
+<text x='125.0' y='199.0' font-size='12' fill='#0f172a' font-weight='normal' text-anchor='middle'>deployments (DORA)</text>
+<line x1='210.0' y1='194.0' x2='268.0' y2='190.0' stroke='#64748b' stroke-width='1.6' marker-end='url(#a)'/>
+<rect x='40.0' y='228.0' width='170.0' height='40.0' rx='8' fill='#ffffff' stroke='#64748b' stroke-width='1'/>
+<text x='125.0' y='253.0' font-size='12' fill='#0f172a' font-weight='normal' text-anchor='middle'>defects and tickets</text>
+<line x1='210.0' y1='248.0' x2='268.0' y2='190.0' stroke='#64748b' stroke-width='1.6' marker-end='url(#a)'/>
+<rect x='40.0' y='282.0' width='170.0' height='40.0' rx='8' fill='#ffffff' stroke='#64748b' stroke-width='1'/>
+<text x='125.0' y='307.0' font-size='12' fill='#0f172a' font-weight='normal' text-anchor='middle'>assessment baseline</text>
+<line x1='210.0' y1='302.0' x2='268.0' y2='190.0' stroke='#64748b' stroke-width='1.6' marker-end='url(#a)'/>
+<rect x='270.0' y='110.0' width='220.0' height='160.0' rx='12' fill='#1e3a5f' stroke='none' stroke-width='1.5'/>
+<text x='380.0' y='140.0' font-size='16' fill='#ffffff' font-weight='bold' text-anchor='middle'>Evidence center</text>
+<text x='380.0' y='168.0' font-size='12' fill='#e2e8f0' font-weight='normal' text-anchor='middle'>history and KPIs</text>
+<text x='380.0' y='190.0' font-size='12' fill='#e2e8f0' font-weight='normal' text-anchor='middle'>before and after Keystone</text>
+<text x='380.0' y='212.0' font-size='12' fill='#e2e8f0' font-weight='normal' text-anchor='middle'>forecasts with intervals</text>
+<text x='380.0' y='234.0' font-size='12' fill='#e2e8f0' font-weight='normal' text-anchor='middle'>market reference bands</text>
+<rect x='530.0' y='110.0' width='170.0' height='40.0' rx='8' fill='#ffffff' stroke='#64748b' stroke-width='1'/>
+<text x='615.0' y='135.0' font-size='12' fill='#0f172a' font-weight='normal' text-anchor='middle'>report in the repo</text>
+<line x1='490.0' y1='190.0' x2='528.0' y2='130.0' stroke='#64748b' stroke-width='1.6' marker-end='url(#a)'/>
+<rect x='530.0' y='166.0' width='170.0' height='40.0' rx='8' fill='#ffffff' stroke='#64748b' stroke-width='1'/>
+<text x='615.0' y='191.0' font-size='12' fill='#0f172a' font-weight='normal' text-anchor='middle'>dataset → client's BI</text>
+<line x1='490.0' y1='190.0' x2='528.0' y2='186.0' stroke='#64748b' stroke-width='1.6' marker-end='url(#a)'/>
+<rect x='530.0' y='222.0' width='170.0' height='40.0' rx='8' fill='#ffffff' stroke='#64748b' stroke-width='1'/>
+<text x='615.0' y='247.0' font-size='12' fill='#0f172a' font-weight='normal' text-anchor='middle'>auditor evidence pack</text>
+<line x1='490.0' y1='190.0' x2='528.0' y2='242.0' stroke='#64748b' stroke-width='1.6' marker-end='url(#a)'/>
+<rect x='760.0' y='60.0' width='180.0' height='90.0' rx='10' fill='#fff7ed' stroke='#b45309' stroke-width='1.5'/>
+<text x='850.0' y='88.0' font-size='12' fill='#b45309' font-weight='bold' text-anchor='middle'>Public market data</text>
+<text x='850.0' y='108.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>DORA bands, surveys</text>
+<text x='850.0' y='126.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>via knowledge intake</text>
+<line x1='760.0' y1='80.0' x2='492.0' y2='116.0' stroke='#b45309' stroke-width='1.6' marker-end='url(#a)' stroke-dasharray='5 4'/>
+<rect x='760.0' y='230.0' width='180.0' height='100.0' rx='10' fill='#f1f5f9' stroke='#64748b' stroke-width='1.5'/>
+<text x='850.0' y='256.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>Keystone benchmark</text>
+<text x='850.0' y='276.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>opt-in only: anonymised,</text>
+<text x='850.0' y='294.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>aggregate, reviewed by</text>
+<text x='850.0' y='312.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>the client before sending</text>
+<line x1='700.0' y1='300.0' x2='758.0' y2='290.0' stroke='#64748b' stroke-width='1.6' marker-end='url(#a)' stroke-dasharray='5 4'/>
+</svg>

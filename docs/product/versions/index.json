@@ -1,0 +1,41 @@
+{
+  "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
+  "versions": [
+    {
+      "version": "1.2.0",
+      "date": "2026-10-11",
+      "change": "New chapter QAOps (seven sources mapped to Keystone); evidence center and the no-client-data position; knowledge intake; tracker adapters built (#488); book version control: archive of every version, validation, what-changed page; generator markers no longer leak into the PDF",
+      "sha256": "c9582415dd15beb33643b8a1464ff2cf9ecd7122b73de3bef9a526f5c35baec4"
+    },
+    {
+      "version": "1.1.2",
+      "date": "2026-10-11",
+      "change": "Landscape generated from `catalogue/landscape.json`; parity levels measured by the conformance suite (#495, #497); SonarQube clean (#484)",
+      "sha256": null,
+      "source": "recovered from git aea1561",
+      "note": "Shows generator markers as text on the landscape pages (fixed in 1.2.0)."
+    },
+    {
+      "version": "1.1.1",
+      "date": "2026-10-11",
+      "change": "Expansion direction approved (OD-5): proposals accepted into 0.10.0–0.12.0 and 1.0.0; milestone M10 and release #523",
+      "sha256": null,
+      "source": "recovered from git 0118684",
+      "note": "Re-rendered under the same number by #527 (conformance); the archive keeps that last render. Version control introduced in 1.2.0 prevents this."
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-10-11",
+      "change": "Data, BI and AI assurance; agentic QA tools; shift-left to shift-right coverage; practices Keystone carries; expansion assessment (13 proposals, external review judged); requirements DQA, RSK, AGT, TPE-7, NFR-9..12; proposed 0.10.0–0.12.0 sequence",
+      "sha256": null,
+      "source": "recovered from git 69adbed"
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-10-11",
+      "change": "First consolidated book: tool parity (ADR 0019) — every recognised tool a peer, best ideas carved into the engine; full QA/QE landscape; releases 0.10.0 and 0.11.0 re-planned around parity",
+      "sha256": null,
+      "source": "recovered from git b914c9c"
+    }
+  ]
+}
