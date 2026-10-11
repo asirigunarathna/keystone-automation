@@ -36,6 +36,24 @@
       "decisions": "5259623784cd",
       "profile": "7b4ddb267fe2",
       "notes": "Library upgrade to @keystone/runtime 0.6.1: design check reports findings on a delivery with no tests yet (#419), release gate never GO without executed cases (#421)."
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-10-10",
+      "keystone": "0.6.2",
+      "runtime": "npm:@asirigunarathna/keystone-runtime@^0.6.2",
+      "packs": [
+        "accessibility-lens",
+        "api-contract",
+        "api-functional",
+        "api-workflows",
+        "render-lens",
+        "security-baseline",
+        "web-journeys"
+      ],
+      "decisions": "5259623784cd",
+      "profile": "b3b012f705db",
+      "notes": "Library 0.6.2; assessment corrected: the shop has no guest checkout (journey removed); systems run from compose/sut.yaml as environment local (Juice Shop, Swagger Petstore); testers finished every pack."
     }
   ]
 }

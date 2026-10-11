@@ -30,11 +30,25 @@ Rules LAY-002 and LAY-003: when a system has an OpenAPI spec, L0–L2 are genera
 
 ## Behaviour
 
+- **OpenAPI 3 or Swagger 2.0:** Swagger 2.0 specs are converted to OpenAPI 3 when cached (#465), so both drive the same layers and typed clients.
+
 - **Safe by default:** write operations (POST, PUT, PATCH, DELETE) are skipped unless `allowWrites: true` — never for production.
 - **Deterministic data:** request values come from examples, defaults, enums, then typed placeholders; fields that are usually unique (name, email, code…) get a per-run suffix.
 - **Spec cache:** the spec is fetched at collection time into `.cache/openapi/` and reused for `maxSpecAgeMinutes` (default 10); its hash drives stability modes.
 - **Stability modes** (`stabilityMode`): `auto` (default) runs _discovery_ when the spec changed or nothing is known yet, otherwise _guard_; `sweep` fails on every 5xx.
 - **Results:** the run summary shows passed/failed/skipped per layer and lists amber findings.
+
+## What each environment is known for (#257)
+
+Facts about one environment live in data files beside the tests, not in test code: `environments/<env>/` in a client repository (`clients/<client>/environments/<env>/` in the Keystone repo). Each entry names an operation (operationId or `METHOD /path/{template}`) and its reason.
+
+| File                   | Holds                                                            | Effect on the layers                                                                       |
+| ---------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `slow-routes.json`     | `{ routes: [{ operation, maxMs, reason }] }`                     | the request waits up to `maxMs`; the case is annotated as a known slow route               |
+| `spec-deviations.json` | `{ deviations: [{ operation, code, status?, reason, issue? }] }` | a matching red L2 finding is reported amber with the reason, until spec or system is fixed |
+| `seed-data.json`       | `{ values: { <parameter>: <value> }, reason? }`                  | parameters take the environment's known values (write cases keep their own ids)            |
+
+Files are validated when the layers load; an invalid file stops collection with its name. The proving ground records Petstore's two text-as-JSON answers this way.
 
 ## When the contract changes
 

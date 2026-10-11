@@ -77,15 +77,18 @@ export function requestParts(
   op: { path: string; parameters: Json[] },
   run: string,
   seed?: string,
+  /** Environment seed data (#257): known parameter values, e.g. an order that exists there. */
+  known: Record<string, string | number | boolean> = {},
 ) {
   let url = op.path;
   const query: Record<string, string> = {};
   const headers: Record<string, string> = {};
   for (const p of op.parameters) {
+    // Write cases keep their own ids (#431); otherwise the environment's known value, then the spec.
     const value =
       seed && p.in === 'path' && ID_FIELD.test(p.name)
         ? caseNumber(seed, p.name)
-        : (p.example ?? (p.schema ? sample(doc, p.schema, run, p.name) : 'keystone'));
+        : (known[p.name] ?? p.example ?? (p.schema ? sample(doc, p.schema, run, p.name) : 'keystone'));
     const text = Array.isArray(value) ? value.join(',') : String(value);
     if (p.in === 'path') url = url.replace(`{${p.name}}`, encodeURIComponent(text));
     else if (p.in === 'query' && p.required) query[p.name] = text;

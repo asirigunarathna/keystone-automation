@@ -59,6 +59,97 @@ export interface AgentToolset {
   detach?(): void | Promise<void>;
 }
 
+/** One native or hybrid app session on a device cloud (Appium, ADR 0013). */
+export interface NativeSessionRequest {
+  platform: 'android' | 'ios';
+  /** The cloud's device name, e.g. "Google Pixel 8" or "iPhone 15". */
+  device: string;
+  osVersion?: string;
+  /** The app as the cloud stores it: bs://…, storage:filename=…, lt://… */
+  app: string;
+  build: string;
+  name: string;
+}
+
+/** One remote browser for Playwright on a device cloud (#116). */
+export interface BrowserSessionRequest {
+  browser: 'chromium' | 'chrome' | 'edge' | 'firefox' | 'webkit';
+  os?: string;
+  osVersion?: string;
+  build: string;
+  name: string;
+  /** Client Playwright version; clouds match their server to it. */
+  playwrightVersion: string;
+}
+
+export interface CloudCredentials {
+  username: string;
+  accessKey: string;
+}
+
+/**
+ * Real browsers and devices from a vendor (BrowserStack, Sauce Labs, LambdaTest). Pure: it builds
+ * endpoints and capabilities; callers resolve credentials from secrets and open the sessions.
+ */
+export interface DeviceCloud {
+  /** Secret keys holding the account name and access key, e.g. BROWSERSTACK_USERNAME. */
+  readonly credentialKeys: { username: string; accessKey: string };
+  /** Appium hub and W3C capabilities for a native or hybrid app session. */
+  appium(
+    request: NativeSessionRequest,
+    credentials: CloudCredentials,
+  ): { hub: string; capabilities: Record<string, unknown> };
+  /** Playwright connect endpoint for a remote browser; absent when the cloud has no Playwright connect. */
+  playwright?(request: BrowserSessionRequest, credentials: CloudCredentials): string;
+  /** Script that records the outcome on the vendor dashboard, for WebDriver or Playwright sessions. */
+  statusScript(runner: 'appium' | 'playwright', status: 'passed' | 'failed', reason: string): string;
+}
+
+/** One received email, as a test mailbox returns it (#260). */
+export interface MailMessage {
+  id: string;
+  from: string;
+  to: string[];
+  subject: string;
+  /** Plain-text body; HTML-only messages get their text content. */
+  text: string;
+  html?: string;
+  /** ISO time the mailbox received it. */
+  receivedAt: string;
+}
+
+/** A test mailbox: a local catcher (Mailpit) or a cloud inbox service (Mailosaur). */
+export interface Mailbox {
+  /** The address domain this mailbox receives for, e.g. example.test or <server>.mailosaur.net. */
+  readonly domain: string;
+  /** Messages to a recipient received at or after `since`, newest first, with their bodies. */
+  messages(query: { to: string; since: Date }): Promise<MailMessage[]>;
+  /** Deletes the recipient's messages, so the next test starts with an empty inbox. */
+  clear(to: string): Promise<void>;
+}
+
+/** One row or document a data source returns. */
+export type DataRow = Record<string, unknown>;
+
+/** An open connection to one data store, for checking what the system stored (#118). */
+export interface DataSession {
+  /** SQL stores: one parameterised statement; read-only unless the adapter allows writes. */
+  query?(statement: string, params?: unknown[]): Promise<DataRow[]>;
+  /** Document stores: matching documents of a collection, bounded. */
+  find?(
+    collection: string,
+    filter: Record<string, unknown>,
+    options?: { limit?: number },
+  ): Promise<DataRow[]>;
+  close(): Promise<void>;
+}
+
+/** Databases a test may check, by source name (options.sources of the adapter). */
+export interface DataSourceProvider {
+  readonly sources: readonly string[];
+  open(source: string): Promise<DataSession>;
+}
+
 export interface PortMap {
   reporter: Reporter;
   notifier: Notifier;
@@ -66,6 +157,9 @@ export interface PortMap {
   ci: CiContextProvider;
   'artifact-store': ArtifactStore;
   agent: AgentToolset;
+  'device-cloud': DeviceCloud;
+  mailbox: Mailbox;
+  'data-source': DataSourceProvider;
 }
 export type PortKind = keyof PortMap;
 export const PORT_KINDS = [
@@ -75,6 +169,9 @@ export const PORT_KINDS = [
   'ci',
   'artifact-store',
   'agent',
+  'device-cloud',
+  'mailbox',
+  'data-source',
 ] as const satisfies readonly PortKind[];
 
 /** What an adapter receives when it is created for a run. */

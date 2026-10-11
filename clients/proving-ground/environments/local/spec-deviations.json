@@ -1,0 +1,16 @@
+{
+  "deviations": [
+    {
+      "operation": "loginUser",
+      "code": "invalid_json_body",
+      "reason": "Petstore answers /user/login with plain text while declaring JSON; we do not own the system.",
+      "issue": "upstream swagger-petstore"
+    },
+    {
+      "operation": "logoutUser",
+      "code": "invalid_json_body",
+      "reason": "Petstore answers /user/logout with plain text while declaring JSON; we do not own the system.",
+      "issue": "upstream swagger-petstore"
+    }
+  ]
+}

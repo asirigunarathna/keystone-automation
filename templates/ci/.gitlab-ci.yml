@@ -15,3 +15,15 @@ stage-gate:
   rules: [{ if: $CI_COMMIT_BRANCH =~ /-stage$|^stage$/ }]
   script: [npm ci, RUN_TRIGGER=stage npm test]
   artifacts: { when: always, expire_in: 14 days, paths: [reports/] }
+# After a deployment (#261): the application's pipeline triggers this project with
+# KEYSTONE_DEPLOY_ENV (and optionally KEYSTONE_DEPLOY_COMMIT); see DEPLOY-TRIGGERS.md.
+deploy-verify:
+  rules: [{ if: $CI_PIPELINE_SOURCE == "trigger" && $KEYSTONE_DEPLOY_ENV }]
+  resource_group: keystone-deploy-$KEYSTONE_DEPLOY_ENV
+  variables: { TEST_ENV: $KEYSTONE_DEPLOY_ENV, RUN_TRIGGER: deploy }
+  script:
+    - npm ci
+    - npm test && status=success || status=failed
+    - npx keystone deploy --client "$CLIENT" --env "$TEST_ENV" --status "$status" ${KEYSTONE_DEPLOY_COMMIT:+--commit $KEYSTONE_DEPLOY_COMMIT}
+    - test "$status" = success
+  artifacts: { when: always, expire_in: 14 days, paths: [reports/] }

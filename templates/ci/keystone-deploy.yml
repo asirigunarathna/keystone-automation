@@ -1,0 +1,52 @@
+# Keystone after a deployment (#261): the application's pipeline starts this workflow once it has
+# deployed (templates in ci/after-deploy.yml), and the run policy's deploy trigger verifies that
+# environment. The outcome is recorded for the delivery KPIs (DORA). Generated once; yours to adapt.
+name: keystone-deploy
+on:
+  workflow_dispatch:
+    inputs:
+      env: { description: Environment that was deployed (TEST_ENV), required: true }
+      service: { description: Application or service that was deployed, required: true }
+      commit: { description: Application commit that was deployed, required: false }
+      version: { description: Application version or build, required: false }
+# Least privilege (SEC-005): read the code and the Keystone package, nothing else.
+permissions:
+  contents: read
+  packages: read
+# One verification per environment at a time; a newer deployment supersedes the older check.
+concurrency:
+  group: keystone-deploy-${{ inputs.env }}
+  cancel-in-progress: true
+run-name: 'verify ${{ inputs.service }} ${{ inputs.version }} on ${{ inputs.env }}'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLIENT: '{{CLIENT}}'
+      TEST_ENV: ${{ inputs.env }}
+      RUN_TRIGGER: deploy
+      KEYSTONE_BUILD: '${{ inputs.service }} ${{ inputs.version }} ${{ inputs.env }}'
+      KEYSTONE_PACKAGES_TOKEN: ${{ secrets.KEYSTONE_PACKAGES_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npx playwright install --with-deps chromium
+      # Deployment events travel between runs in the cache, like run history (#396).
+      - uses: actions/cache@v4
+        with:
+          path: reports/deployments.jsonl
+          key: keystone-deployments-${{ inputs.env }}-${{ github.run_id }}
+          restore-keys: keystone-deployments-${{ inputs.env }}-
+      - id: verify
+        run: npx playwright test --pass-with-no-tests {{CI_PROJECTS}}
+      # A failed verification marks the deployment as needing remediation (change failure rate).
+      - if: ${{ !cancelled() }}
+        run: >-
+          npx keystone deploy --client "$CLIENT" --env "$TEST_ENV"
+          --status ${{ steps.verify.outcome == 'success' && 'success' || 'failed' }}
+          ${{ inputs.commit && format('--commit {0}', inputs.commit) || '' }}
+      - if: ${{ !cancelled() }}
+        run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

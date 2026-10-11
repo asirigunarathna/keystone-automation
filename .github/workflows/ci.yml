@@ -16,6 +16,11 @@ on:
       client: { description: Client folder under clients/ (blank = auto), default: '' }
       env: { description: TEST_ENV, default: dev }
       trigger: { description: Run-policy trigger (stage, nightly, main, ...), default: stage }
+      runner:
+        description: 'Where the test job runs: hosted, or local (npm run runner -- up, #223)'
+        type: choice
+        options: [hosted, local]
+        default: hosted
 
 # A newer push supersedes an in-flight run of the same ref.
 concurrency:
@@ -27,7 +32,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # A local runner only on an explicit dispatch (#223); pushes, PRs and schedules stay hosted.
+    runs-on: ${{ inputs.runner == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     timeout-minutes: 20
     env:
       TEST_ENV: ${{ inputs.env || 'dev' }}
@@ -102,11 +108,21 @@ jobs:
             && ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(src|scripts|templates|packs|catalogue)/|^package'; then
             echo "client framework check skipped: no library, generator or tool changes"; exit 0
           fi
-          npm run -s build:runtime -- --pack
+          # The locked build (ADR 0016) with a throwaway test key; published builds never carry it.
+          keys="$RUNNER_TEMP/licence-test-key" && version=$(node -p 'require("./package.json").version')
+          node scripts/licence.mjs test-key --dir "$keys"
+          npm run -s build:runtime -- --pack --lock --test-public-key "$keys/public.pem"
           repo="$RUNNER_TEMP/acme-test-automation"
           node scripts/generate-client.mjs --profile catalogue/profile.example.json --repo "$repo" \
-            --runtime "file:$PWD/dist/keystone-runtime-$(node -p 'require("./package.json").version').tgz"
+            --runtime "file:$PWD/dist/keystone-runtime-$version.tgz"
+          node scripts/licence.mjs test-licence --dir "$keys" --client acme --range "^$version" > "$repo/keystone.licence"
           cd "$repo" && npm install --no-audit --no-fund && npx tsc --noEmit && npm run lint && npx keystone matrix --client acme
+          npx playwright test --list --pass-with-no-tests > /dev/null
+          # Without a licence the locked library refuses to run, from the CLI and the runner.
+          mv keystone.licence "$RUNNER_TEMP/keystone.licence"
+          if npx keystone matrix --client acme; then echo 'ran without a licence'; exit 1; fi
+          if npx playwright test --list --pass-with-no-tests > /dev/null 2>&1; then echo 'runner ran without a licence'; exit 1; fi
+          echo 'locked build refuses to run without a licence'
 
       - name: Summary
         if: ${{ !cancelled() }}

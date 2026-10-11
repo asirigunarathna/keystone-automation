@@ -76,12 +76,26 @@ export {
 } from './config/schema';
 export {
   loadConfig,
+  loadClientEnvironments,
   resetConfigCache,
   PROJECT_ROOT,
   CLIENTS_DIR,
   SINGLE_CLIENT,
   clientRoot,
 } from './config/loader';
+export { environmentDrift, secretKeysFor, type DriftFinding } from './config/drift';
+export { domainSpecs, systemDomains, systemsOf, type SystemUnderTest } from './config/systems';
+export {
+  LICENCE_PREFIX,
+  LICENCE_WARN_DAYS,
+  LICENCE_GRACE_DAYS,
+  encodeLicence,
+  licenceSigningInput,
+  verifyLicence,
+  type LicencePayload,
+  type LicenceState,
+  type LicenceVerdict,
+} from './licence';
 export { LIFECYCLE_STATUSES, type LifecycleDescriptor, type LifecycleStatus } from './lifecycle/descriptor';
 export { MODULE_STATUSES, type ModuleDescriptor, type ModuleStatus } from './module/contract';
 export { defineModule, useModule, listModules } from './module/registry';
@@ -119,7 +133,16 @@ export {
   type AgentHost,
   type AgentToolset,
   type ArtifactStore,
+  type BrowserSessionRequest,
   type CiContextProvider,
+  type CloudCredentials,
+  type DataRow,
+  type DataSession,
+  type DataSourceProvider,
+  type DeviceCloud,
+  type MailMessage,
+  type Mailbox,
+  type NativeSessionRequest,
   type Notifier,
   type PortKind,
   type PortMap,

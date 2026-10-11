@@ -10,6 +10,7 @@ on:
 permissions:
   contents: read
   packages: read
+  # {{SECRETS_PERMISSIONS}}
 concurrency:
   group: keystone-${{ github.ref }}
   cancel-in-progress: true
@@ -24,6 +25,7 @@ jobs:
       # Reads @keystone/runtime: the built-in token once the package grants this repository read
       # access (no stored secret), or a KEYSTONE_PACKAGES_TOKEN secret with read:packages only.
       KEYSTONE_PACKAGES_TOKEN: ${{ secrets.KEYSTONE_PACKAGES_TOKEN || github.token }}
+      # {{SECRETS_ENV}}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -32,14 +34,16 @@ jobs:
       - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
       - run: npm run lint
       - run: npm run typecheck
-      # Test design (DES-001, DES-010, STR-007): reported on every run; binding once the team sets the
-      # repository variable KEYSTONE_DESIGN_STRICT=true (a fresh delivery has scaffolds only, #419).
-      - run: npx keystone design --client "$CLIENT" ${{ vars.KEYSTONE_DESIGN_STRICT == 'true' && '--strict' || '' }}
+      # {{SECRETS_STEPS}}
       - run: npx playwright install --with-deps chromium
       # Systems under test declared in compose/sut.yaml start here as on a laptop (ADR 0010); without
       # the file, TEST_ENV points at environments that already run.
       - if: hashFiles('compose/sut.yaml') != ''
         run: npx keystone sut up
+      # Test design (DES-001, DES-010, STR-007): reported on every run; binding once the team sets the
+      # repository variable KEYSTONE_DESIGN_STRICT=true (a fresh delivery has scaffolds only, #419).
+      # After sut up: listing tests loads API specs from the running systems (#445).
+      - run: npx keystone design --client "$CLIENT" ${{ vars.KEYSTONE_DESIGN_STRICT == 'true' && '--strict' || '' }}
       - run: npx playwright test --pass-with-no-tests {{CI_PROJECTS}}
       - if: github.ref == 'refs/heads/main'
         run: npx keystone gate --client "$CLIENT"

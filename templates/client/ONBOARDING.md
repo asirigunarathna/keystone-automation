@@ -7,10 +7,11 @@ For anyone joining the {{CLIENT}} test team. Work through it in order; each step
 | #   | Do                                                                                                                                                      | Command or file                                                                                                              |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Install, then commit the `package-lock.json` the first install creates, so every later run is pinned                                                    | `npm ci && npx playwright install chromium`                                                                                  |
-| 2   | Start the systems under test locally, if the strategy lists them (declare them in `compose/sut.yaml` with `x-keystone-probes`; CI starts the same file) | `npx keystone sut up` (then `npx keystone sut status`)                                                                       |
-| 3   | Run one case                                                                                                                                            | `npx playwright test -g "<case title>"`                                                                                      |
-| 4   | Read the result the way the team does                                                                                                                   | `reports/summary.md` first; open the HTML report (`npm run report`) or a trace only for a failure the summary cannot explain |
-| 5   | Read why the suite looks the way it does                                                                                                                | `TEST-STRATEGY.md`: risks, entry and exit criteria, quality characteristics, KPIs, applicable rules                          |
+| 2   | Sign in to the team's password manager ({{SECRETS}}); test secrets come from it, never from files                                                       | `SECRETS.md`                                                                                                                 |
+| 3   | Start the systems under test locally, if the strategy lists them (declare them in `compose/sut.yaml` with `x-keystone-probes`; CI starts the same file) | `npx keystone sut up` (then `npx keystone sut status`)                                                                       |
+| 4   | Run one case                                                                                                                                            | `npx playwright test -g "<case title>"`                                                                                      |
+| 5   | Read the result the way the team does                                                                                                                   | `reports/summary.md` first; open the HTML report (`npm run report`) or a trace only for a failure the summary cannot explain |
+| 6   | Read why the suite looks the way it does                                                                                                                | `TEST-STRATEGY.md`: risks, entry and exit criteria, quality characteristics, KPIs, applicable rules                          |
 
 ## Week one: add a case
 
@@ -34,6 +35,8 @@ For anyone joining the {{CLIENT}} test team. Work through it in order; each step
 | Every deployment | `npx keystone deploy --client {{CLIENT}} --env production --status success` | Feeds the delivery KPIs (DORA)                                             |
 
 ## Upgrades
+
+The library runs with your licence, `keystone.licence`, issued by Keystone and committed in this repository; `npx keystone licence` shows its client, state and expiry. Every run warns 30 days before it expires; ask your Keystone contact to renew.
 
 Keystone ships as `@keystone/runtime`. Raise it in `package.json` when a new version is released, run `npm run verify`, and read the library changelog for anything to adopt.
 
