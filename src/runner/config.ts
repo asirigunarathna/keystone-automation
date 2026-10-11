@@ -153,7 +153,12 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
   if (hasModule('mobile') && config.modules.mobile && config.modules.mobile.enabled !== false) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { mobileProjects } = require(modulePath('mobile')) as MobileModule;
-    projects.push(...mobileProjects(config, { testDir: clientDir }));
+    // Phone and cloud browser projects run web specs too: a further system's domains stay with it (#472).
+    projects.push(
+      ...mobileProjects(config, { testDir: clientDir }).map((p) =>
+        otherWeb.length && p.testMatch === '**/tests/web/**/*.spec.ts' ? { ...p, testIgnore: otherWeb } : p,
+      ),
+    );
   }
   if (config.api)
     projects.push({

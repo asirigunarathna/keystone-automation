@@ -48,6 +48,7 @@ test('a portfolio client gets a project per further system, and the defaults lea
   const client = `selftest-portfolio-${process.pid}`;
   const dir = path.join(CLIENTS_DIR, client);
   fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'keystone.json'), JSON.stringify({ modules: ['web', 'api', 'mobile'] }));
   fs.writeFileSync(
     path.join(dir, 'client.config.ts'),
     `import { defineClientConfig } from '@framework';
@@ -58,6 +59,7 @@ export default defineClientConfig({
       'code-web': { kind: 'web', domains: ['code-accounts', 'code-repositories'] },
       'code-api': { kind: 'api', domains: ['code-repositories'] },
     },
+    modules: { mobile: { devices: ['Pixel 7'] } },
   },
   environments: {
     local: {
@@ -86,6 +88,11 @@ export default defineClientConfig({
       use: { baseURL: 'http://code.test/' },
     });
     expect(byName.api).toMatchObject({ testIgnore: domainSpecs(['code-repositories'], 'api') });
+    // Phone emulation runs the shop's web specs only: Forge's domains stay with their system.
+    expect(byName['mobile-pixel-7']).toMatchObject({
+      use: { baseURL: 'http://shop.test/' },
+      testIgnore: domainSpecs(['code-accounts', 'code-repositories'], 'web'),
+    });
     expect(byName['api-code-api']).toMatchObject({
       testMatch: domainSpecs(['code-repositories'], 'api'),
       use: { apiBaseUrl: 'http://code.test/api/v1/' },
