@@ -54,6 +54,17 @@ export function casesFromList(list) {
 }
 
 /**
+ * The environment for listing the suite: test design is judged on every case the team wrote, so
+ * the run policy's trigger filter and the quarantine filter are lifted (#445: a PR run listed only
+ * @smoke and @sanity cases and reported the regression techniques missing).
+ */
+export function listEnv(env, client, testEnv) {
+  const out = { ...env, CLIENT: client, TEST_ENV: testEnv, RUN_QUARANTINE: 'true' };
+  delete out.RUN_TRIGGER;
+  return out;
+}
+
+/**
  * The Playwright list from `--list --reporter=json` output. A delivery with scaffolds only has no
  * tests yet: Playwright reports "No tests found" and exits 1, which is an empty list, not an error
  * (#419). Any other error, or output that is not the JSON report, throws.
@@ -122,7 +133,7 @@ function main() {
     const r = spawnSync('npx', ['playwright', 'test', '--list', '--reporter=json'], {
       cwd: root,
       encoding: 'utf8',
-      env: { ...process.env, CLIENT: client, TEST_ENV: opt('env') ?? profile.environments[0] },
+      env: listEnv(process.env, client, opt('env') ?? profile.environments[0]),
       maxBuffer: 64 * 1024 * 1024,
     });
     try {

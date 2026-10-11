@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-10-11
+
+### Fixed
+
+- The design check judges the whole suite (#445): under a run trigger (a PR run selects @smoke and @sanity) it listed only those cases and reported the regression cases' techniques missing, failing client CI with `--strict`. It now lifts the trigger and quarantine filters when listing. Found in Acme's CI.
+
 ## [0.8.0] — 2026-10-11
 
 Client adapters, open source first (ADR 0017), and the first portfolio client: every integration category offers an open-source or free option; secrets from any password manager or vault; results to six test management tools; database, email and fault-injection checks; deploy-triggered runs; client coding agents; Swagger 2.0; one client framework per product portfolio. Core 1.20.0. Mobile and device clouds ship as experimental code (live proof in 0.9.0).
