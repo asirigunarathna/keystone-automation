@@ -66,7 +66,7 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 
 | Id    | Requirement                                                                                                                                                                                    | Status  | Cards                 |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------------------- |
-| TPE-1 | Every recognised tool of every QA/QE branch is catalogued as a peer with licence and parity level; the guided CLI and the assessment read the catalogue                                        | Missing | #495, #497            |
+| TPE-1 | Every recognised tool of every QA/QE branch is catalogued as a peer with licence and parity level; the guided CLI and the assessment read the catalogue                                        | Partial | #495, #497            |
 | TPE-2 | The engine offers carved capabilities through one tool-neutral contract (wait and locator policy, healing, network control, data, evidence, steps, tags, workload and SLA profiles, baselines) | Partial | #495                  |
 | TPE-3 | Web tools at parity P3: Cypress, Selenium (Java, C#, Python, JavaScript), WebdriverIO beside Playwright                                                                                        | Partial | #72, #73              |
 | TPE-4 | Performance tools at parity P3: JMeter, Gatling, Locust, Artillery beside k6, with commercial-grade orchestration                                                                              | Partial | #498                  |

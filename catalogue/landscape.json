@@ -1,0 +1,1220 @@
+{
+  "$comment": "The QA/QE tool landscape (ADR 0019, #497): every recognised tool per branch, as peers. level = parity proven by tests/core/conformance.spec.ts for the tool's bridge (P3 for tools reporting through the Playwright bridge, P1 for JUnit import); status = built or partial integration; neither = catalogued (P0). docs/product/capabilities.md renders from this file (node scripts/catalogue-doc.mjs).",
+  "version": 1,
+  "groups": [
+    {
+      "key": "functional",
+      "name": "Functional"
+    },
+    {
+      "key": "data-ai",
+      "name": "Data, BI and AI"
+    },
+    {
+      "key": "non-functional",
+      "name": "Non-functional (ISO/IEC 25010)"
+    },
+    {
+      "key": "agentic",
+      "name": "Agentic and AI-assisted QA",
+      "intro": "Agents propose; Keystone's gates and people decide (ADR 0011). Each tool is reached as a client-enabled adapter."
+    }
+  ],
+  "branches": [
+    {
+      "key": "web-ui",
+      "name": "Web UI",
+      "group": "functional",
+      "capability": "web-functional",
+      "tools": [
+        {
+          "name": "Playwright",
+          "licence": "open-source",
+          "status": "built",
+          "level": "P3"
+        },
+        {
+          "name": "Cypress",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Selenium",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "WebdriverIO",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Puppeteer",
+          "licence": "open-source"
+        },
+        {
+          "name": "TestCafe",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Nightwatch",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Robot Framework",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Tricentis Tosca",
+          "licence": "commercial"
+        },
+        {
+          "name": "Katalon",
+          "licence": "commercial"
+        },
+        {
+          "name": "testRigor",
+          "licence": "commercial"
+        },
+        {
+          "name": "mabl",
+          "licence": "commercial"
+        },
+        {
+          "name": "Ranorex",
+          "licence": "commercial"
+        },
+        {
+          "name": "OpenText UFT One",
+          "licence": "commercial"
+        },
+        {
+          "name": "Leapwork",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#72", "#73", "#500"]
+    },
+    {
+      "key": "api-and-services",
+      "name": "API and services",
+      "group": "functional",
+      "capability": "api-functional",
+      "keystone": "API layers L0–L4 from OpenAPI and Swagger 2.0",
+      "tools": [
+        {
+          "name": "Playwright request",
+          "licence": "open-source",
+          "status": "built",
+          "level": "P3"
+        },
+        {
+          "name": "Postman/Newman (free)",
+          "licence": "free-tier",
+          "level": "P1"
+        },
+        {
+          "name": "Bruno",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "REST Assured",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Karate",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Hurl",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "SoapUI",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Schemathesis",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "ReadyAPI",
+          "licence": "commercial"
+        },
+        {
+          "name": "Postman Enterprise",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#501", "#200"]
+    },
+    {
+      "key": "contracts",
+      "name": "Contracts",
+      "group": "functional",
+      "capability": "contract",
+      "tools": [
+        {
+          "name": "Pact",
+          "licence": "open-source"
+        },
+        {
+          "name": "Specmatic",
+          "licence": "open-source"
+        },
+        {
+          "name": "Spring Cloud Contract",
+          "licence": "open-source"
+        },
+        {
+          "name": "PactFlow",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#113"]
+    },
+    {
+      "key": "mobile-native-and-hybrid",
+      "name": "Mobile native and hybrid",
+      "group": "functional",
+      "capability": "mobile",
+      "tools": [
+        {
+          "name": "Appium",
+          "licence": "open-source",
+          "status": "partial"
+        },
+        {
+          "name": "Maestro",
+          "licence": "open-source"
+        },
+        {
+          "name": "Espresso",
+          "licence": "open-source"
+        },
+        {
+          "name": "XCUITest",
+          "licence": "open-source"
+        },
+        {
+          "name": "Detox",
+          "licence": "open-source"
+        },
+        {
+          "name": "Perfecto",
+          "licence": "commercial"
+        },
+        {
+          "name": "Kobiton",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#27", "#53", "#502"]
+    },
+    {
+      "key": "browsers-and-devices",
+      "name": "Browsers and devices",
+      "group": "functional",
+      "capability": "compatibility",
+      "tools": [
+        {
+          "name": "Selenium Grid",
+          "licence": "open-source"
+        },
+        {
+          "name": "Playwright projects",
+          "licence": "open-source",
+          "status": "built",
+          "level": "P3"
+        },
+        {
+          "name": "local emulators",
+          "licence": "open-source",
+          "status": "partial"
+        },
+        {
+          "name": "BrowserStack",
+          "licence": "commercial",
+          "status": "built"
+        },
+        {
+          "name": "Sauce Labs",
+          "licence": "commercial",
+          "status": "built"
+        },
+        {
+          "name": "LambdaTest",
+          "licence": "commercial",
+          "status": "built"
+        }
+      ],
+      "cards": ["#116"]
+    },
+    {
+      "key": "developer-tests",
+      "name": "Developer tests",
+      "group": "functional",
+      "tools": [
+        {
+          "name": "JUnit",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "TestNG",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "pytest",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Jest",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Vitest",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "NUnit",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "xUnit",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Mocha",
+          "licence": "open-source",
+          "level": "P1"
+        }
+      ],
+      "cards": ["#505"]
+    },
+    {
+      "key": "bdd-and-acceptance",
+      "name": "BDD and acceptance",
+      "group": "functional",
+      "tools": [
+        {
+          "name": "Cucumber",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Reqnroll",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Behave",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Gauge",
+          "licence": "open-source"
+        },
+        {
+          "name": "Robot Framework",
+          "licence": "open-source",
+          "level": "P1"
+        }
+      ],
+      "cards": ["#202", "#505"]
+    },
+    {
+      "key": "graphql-grpc-messaging",
+      "name": "GraphQL, gRPC, messaging",
+      "group": "functional",
+      "capability": "messaging",
+      "tools": [
+        {
+          "name": "GraphQL clients",
+          "licence": "open-source"
+        },
+        {
+          "name": "grpcurl and ghz",
+          "licence": "open-source"
+        },
+        {
+          "name": "Kafka and RabbitMQ through Testcontainers",
+          "licence": "open-source"
+        },
+        {
+          "name": "AsyncAPI",
+          "licence": "open-source"
+        }
+      ],
+      "cards": ["#48"]
+    },
+    {
+      "key": "desktop",
+      "name": "Desktop",
+      "group": "functional",
+      "tools": [
+        {
+          "name": "WinAppDriver",
+          "licence": "open-source"
+        },
+        {
+          "name": "FlaUI",
+          "licence": "open-source"
+        },
+        {
+          "name": "Appium Windows and Mac drivers",
+          "licence": "open-source"
+        },
+        {
+          "name": "pywinauto",
+          "licence": "open-source"
+        },
+        {
+          "name": "Tosca",
+          "licence": "commercial"
+        },
+        {
+          "name": "Ranorex",
+          "licence": "commercial"
+        },
+        {
+          "name": "UFT One",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#48"]
+    },
+    {
+      "key": "email-and-one-time-codes",
+      "name": "Email and one-time codes",
+      "group": "functional",
+      "capability": "email",
+      "tools": [
+        {
+          "name": "Mailpit",
+          "licence": "open-source",
+          "status": "built",
+          "level": "P3"
+        },
+        {
+          "name": "GreenMail",
+          "licence": "open-source"
+        },
+        {
+          "name": "Mailosaur",
+          "licence": "commercial",
+          "status": "built"
+        }
+      ],
+      "cards": ["#260"]
+    },
+    {
+      "key": "low-code-and-rpa",
+      "name": "Low-code and RPA",
+      "group": "functional",
+      "tools": [
+        {
+          "name": "Robot Framework (RPA)",
+          "licence": "open-source"
+        },
+        {
+          "name": "UiPath Test Suite",
+          "licence": "commercial"
+        },
+        {
+          "name": "Tricentis Tosca",
+          "licence": "commercial"
+        },
+        {
+          "name": "Power Automate testing",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#285"]
+    },
+    {
+      "key": "data-quality-pipelines-and-big-data",
+      "name": "Data quality: pipelines and big data",
+      "group": "data-ai",
+      "capability": "data",
+      "keystone": "database checks (PostgreSQL, MySQL, MongoDB)",
+      "tools": [
+        {
+          "name": "Great Expectations",
+          "licence": "open-source"
+        },
+        {
+          "name": "Soda Core",
+          "licence": "open-source"
+        },
+        {
+          "name": "dbt tests",
+          "licence": "open-source"
+        },
+        {
+          "name": "Deequ (Spark)",
+          "licence": "open-source"
+        },
+        {
+          "name": "Pandera",
+          "licence": "open-source"
+        },
+        {
+          "name": "Elementary",
+          "licence": "open-source"
+        },
+        {
+          "name": "datacontract CLI (ODCS)",
+          "licence": "open-source"
+        },
+        {
+          "name": "Monte Carlo",
+          "licence": "commercial"
+        },
+        {
+          "name": "Bigeye",
+          "licence": "commercial"
+        },
+        {
+          "name": "Anomalo",
+          "licence": "commercial"
+        },
+        {
+          "name": "Soda Cloud",
+          "licence": "commercial"
+        },
+        {
+          "name": "Informatica Data Quality",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#118", "#512"]
+    },
+    {
+      "key": "warehouse-etl-and-migration",
+      "name": "Warehouse, ETL and migration",
+      "group": "data-ai",
+      "tools": [
+        {
+          "name": "SQL reconciliation through the data-source port",
+          "licence": "open-source"
+        },
+        {
+          "name": "dbt audit helpers",
+          "licence": "open-source"
+        },
+        {
+          "name": "QuerySurge",
+          "licence": "commercial"
+        },
+        {
+          "name": "iCEDQ",
+          "licence": "commercial"
+        },
+        {
+          "name": "Datagaps ETL Validator",
+          "licence": "commercial"
+        },
+        {
+          "name": "RightData",
+          "licence": "commercial"
+        },
+        {
+          "name": "Tricentis Data Integrity",
+          "licence": "commercial"
+        },
+        {
+          "name": "Datafold",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#512"]
+    },
+    {
+      "key": "bi-and-dashboards",
+      "name": "BI and dashboards",
+      "group": "data-ai",
+      "tools": [
+        {
+          "name": "Tabular Editor Best Practice Analyzer",
+          "licence": "open-source"
+        },
+        {
+          "name": "PBI Inspector",
+          "licence": "open-source"
+        },
+        {
+          "name": "DAX Studio",
+          "licence": "open-source"
+        },
+        {
+          "name": "Superset and Metabase APIs",
+          "licence": "open-source"
+        },
+        {
+          "name": "UI tools on dashboards",
+          "licence": "open-source"
+        },
+        {
+          "name": "Wiiisdom (Power BI, Tableau)",
+          "licence": "commercial"
+        },
+        {
+          "name": "QuerySurge BI Tester",
+          "licence": "commercial"
+        },
+        {
+          "name": "Datagaps BI Validator",
+          "licence": "commercial"
+        },
+        {
+          "name": "PowerTester",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#513"]
+    },
+    {
+      "key": "ml-models-and-data-science",
+      "name": "ML models and data science",
+      "group": "data-ai",
+      "tools": [
+        {
+          "name": "Evidently",
+          "licence": "open-source"
+        },
+        {
+          "name": "Deepchecks",
+          "licence": "open-source"
+        },
+        {
+          "name": "Giskard",
+          "licence": "open-source"
+        },
+        {
+          "name": "MLflow evaluate",
+          "licence": "open-source"
+        },
+        {
+          "name": "Arize",
+          "licence": "commercial"
+        },
+        {
+          "name": "Fiddler",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#519"]
+    },
+    {
+      "key": "llm-rag-and-agent-features",
+      "name": "LLM, RAG and agent features",
+      "group": "data-ai",
+      "tools": [
+        {
+          "name": "promptfoo",
+          "licence": "open-source"
+        },
+        {
+          "name": "DeepEval",
+          "licence": "open-source"
+        },
+        {
+          "name": "Ragas",
+          "licence": "open-source"
+        },
+        {
+          "name": "Giskard",
+          "licence": "open-source"
+        },
+        {
+          "name": "Opik",
+          "licence": "open-source"
+        },
+        {
+          "name": "Arize Phoenix (source-available)",
+          "licence": "source-available"
+        },
+        {
+          "name": "LangSmith",
+          "licence": "commercial"
+        },
+        {
+          "name": "Braintrust",
+          "licence": "commercial"
+        },
+        {
+          "name": "Galileo",
+          "licence": "commercial"
+        },
+        {
+          "name": "Patronus",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#519", "#48"]
+    },
+    {
+      "key": "performance-and-load",
+      "name": "Performance and load",
+      "group": "non-functional",
+      "capability": "performance",
+      "tools": [
+        {
+          "name": "k6",
+          "licence": "open-source",
+          "status": "built",
+          "level": "P3"
+        },
+        {
+          "name": "JMeter",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Gatling",
+          "licence": "open-source",
+          "level": "P1"
+        },
+        {
+          "name": "Locust",
+          "licence": "open-source"
+        },
+        {
+          "name": "Artillery",
+          "licence": "open-source"
+        },
+        {
+          "name": "NeoLoad",
+          "licence": "commercial"
+        },
+        {
+          "name": "OpenText LoadRunner",
+          "licence": "commercial"
+        },
+        {
+          "name": "BlazeMeter",
+          "licence": "commercial"
+        },
+        {
+          "name": "Grafana Cloud k6",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#498", "#499"]
+    },
+    {
+      "key": "front-end-speed-and-render",
+      "name": "Front-end speed and render",
+      "group": "non-functional",
+      "capability": "render",
+      "tools": [
+        {
+          "name": "Lighthouse",
+          "licence": "open-source"
+        },
+        {
+          "name": "WebPageTest",
+          "licence": "open-source"
+        },
+        {
+          "name": "browser timing",
+          "licence": "open-source",
+          "status": "built",
+          "level": "P3"
+        },
+        {
+          "name": "SpeedCurve",
+          "licence": "commercial"
+        },
+        {
+          "name": "Calibre",
+          "licence": "commercial"
+        }
+      ],
+      "cards": []
+    },
+    {
+      "key": "security",
+      "name": "Security",
+      "group": "non-functional",
+      "capability": "security",
+      "keystone": "authorization and injection tests from the spec",
+      "tools": [
+        {
+          "name": "ZAP",
+          "licence": "open-source",
+          "status": "built",
+          "level": "P3"
+        },
+        {
+          "name": "Nuclei",
+          "licence": "open-source"
+        },
+        {
+          "name": "Trivy",
+          "licence": "open-source"
+        },
+        {
+          "name": "Semgrep",
+          "licence": "open-source"
+        },
+        {
+          "name": "OSV-Scanner",
+          "licence": "open-source"
+        },
+        {
+          "name": "Dependency-Check",
+          "licence": "open-source"
+        },
+        {
+          "name": "Burp Suite Enterprise",
+          "licence": "commercial"
+        },
+        {
+          "name": "Snyk",
+          "licence": "commercial"
+        },
+        {
+          "name": "Checkmarx",
+          "licence": "commercial"
+        },
+        {
+          "name": "Veracode",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#503", "#280", "#282"]
+    },
+    {
+      "key": "accessibility",
+      "name": "Accessibility",
+      "group": "non-functional",
+      "capability": "accessibility",
+      "tools": [
+        {
+          "name": "axe-core",
+          "licence": "open-source",
+          "status": "built",
+          "level": "P3"
+        },
+        {
+          "name": "Pa11y",
+          "licence": "open-source"
+        },
+        {
+          "name": "Lighthouse",
+          "licence": "open-source"
+        },
+        {
+          "name": "Deque axe DevTools",
+          "licence": "commercial"
+        },
+        {
+          "name": "Siteimprove",
+          "licence": "commercial"
+        },
+        {
+          "name": "Level Access",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#504"]
+    },
+    {
+      "key": "visual",
+      "name": "Visual",
+      "group": "non-functional",
+      "capability": "visual",
+      "tools": [
+        {
+          "name": "Keystone visual lens",
+          "licence": "open-source",
+          "status": "built",
+          "level": "P3"
+        },
+        {
+          "name": "BackstopJS",
+          "licence": "open-source"
+        },
+        {
+          "name": "Lost Pixel",
+          "licence": "open-source"
+        },
+        {
+          "name": "Applitools",
+          "licence": "commercial"
+        },
+        {
+          "name": "Percy",
+          "licence": "commercial"
+        },
+        {
+          "name": "Chromatic",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#504"]
+    },
+    {
+      "key": "responsive-and-compatibility",
+      "name": "Responsive and compatibility",
+      "group": "non-functional",
+      "capability": "responsive",
+      "tools": [
+        {
+          "name": "Viewport matrix",
+          "licence": "open-source",
+          "status": "built",
+          "level": "P3"
+        },
+        {
+          "name": "device emulation",
+          "licence": "open-source",
+          "status": "built",
+          "level": "P3"
+        },
+        {
+          "name": "Device clouds",
+          "licence": "commercial",
+          "status": "partial"
+        }
+      ],
+      "cards": ["#116"]
+    },
+    {
+      "key": "resilience-and-chaos",
+      "name": "Resilience and chaos",
+      "group": "non-functional",
+      "capability": "resilience",
+      "keystone": "route faults",
+      "tools": [
+        {
+          "name": "Toxiproxy",
+          "licence": "open-source"
+        },
+        {
+          "name": "Chaos Mesh",
+          "licence": "open-source"
+        },
+        {
+          "name": "LitmusChaos",
+          "licence": "open-source"
+        },
+        {
+          "name": "Gremlin",
+          "licence": "commercial"
+        },
+        {
+          "name": "AWS FIS",
+          "licence": "commercial"
+        },
+        {
+          "name": "Azure Chaos Studio",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#507", "#115"]
+    },
+    {
+      "key": "localization",
+      "name": "Localization",
+      "group": "non-functional",
+      "capability": "localization",
+      "tools": [
+        {
+          "name": "Locale matrix",
+          "licence": "open-source"
+        },
+        {
+          "name": "pseudo-localization",
+          "licence": "open-source"
+        }
+      ],
+      "cards": ["#114"]
+    },
+    {
+      "key": "compliance-and-privacy",
+      "name": "Compliance and privacy",
+      "group": "non-functional",
+      "capability": "compliance",
+      "keystone": "rule engine (planned checks)",
+      "tools": [
+        {
+          "name": "Keystone rule engine",
+          "licence": "open-source"
+        }
+      ],
+      "cards": ["#287"]
+    },
+    {
+      "key": "observability-and-monitoring",
+      "name": "Observability and monitoring",
+      "group": "non-functional",
+      "capability": "monitoring",
+      "tools": [
+        {
+          "name": "OpenTelemetry",
+          "licence": "open-source"
+        },
+        {
+          "name": "Prometheus",
+          "licence": "open-source"
+        },
+        {
+          "name": "Grafana",
+          "licence": "open-source"
+        },
+        {
+          "name": "journeys as monitors",
+          "licence": "open-source"
+        },
+        {
+          "name": "Datadog",
+          "licence": "commercial"
+        },
+        {
+          "name": "Dynatrace",
+          "licence": "commercial"
+        },
+        {
+          "name": "New Relic",
+          "licence": "commercial"
+        },
+        {
+          "name": "Checkly",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#203", "#286"]
+    },
+    {
+      "key": "virtual-services-and-test-data",
+      "name": "Virtual services and test data",
+      "group": "non-functional",
+      "tools": [
+        {
+          "name": "WireMock",
+          "licence": "open-source"
+        },
+        {
+          "name": "Mountebank",
+          "licence": "open-source"
+        },
+        {
+          "name": "Hoverfly",
+          "licence": "open-source"
+        },
+        {
+          "name": "Microcks",
+          "licence": "open-source"
+        },
+        {
+          "name": "Testcontainers",
+          "licence": "open-source"
+        },
+        {
+          "name": "Faker",
+          "licence": "open-source"
+        },
+        {
+          "name": "Broadcom DevTest",
+          "licence": "commercial"
+        },
+        {
+          "name": "Parasoft Virtualize",
+          "licence": "commercial"
+        },
+        {
+          "name": "Tonic",
+          "licence": "commercial"
+        },
+        {
+          "name": "Delphix",
+          "licence": "commercial"
+        },
+        {
+          "name": "K2view",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#506", "#204"]
+    },
+    {
+      "key": "code-quality-and-mutation",
+      "name": "Code quality and mutation",
+      "group": "non-functional",
+      "keystone": "mutation score KPI",
+      "tools": [
+        {
+          "name": "SonarQube",
+          "licence": "open-source"
+        },
+        {
+          "name": "Stryker",
+          "licence": "open-source"
+        },
+        {
+          "name": "PIT",
+          "licence": "open-source"
+        },
+        {
+          "name": "SonarQube Cloud",
+          "licence": "commercial"
+        },
+        {
+          "name": "Codacy",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#505", "#490"]
+    },
+    {
+      "key": "agentic-authoring-and-healing",
+      "name": "Agentic authoring and healing",
+      "group": "agentic",
+      "keystone": "client agents with read-only MCP and reviewed drafts",
+      "tools": [
+        {
+          "name": "Playwright test agents (planner, generator, healer)",
+          "licence": "open-source",
+          "status": "built"
+        },
+        {
+          "name": "Playwright MCP",
+          "licence": "open-source"
+        },
+        {
+          "name": "browser-use; coding agents with local models",
+          "licence": "open-source"
+        },
+        {
+          "name": "mabl",
+          "licence": "commercial"
+        },
+        {
+          "name": "Tricentis Tosca Copilot and agents",
+          "licence": "commercial"
+        },
+        {
+          "name": "Katalon",
+          "licence": "commercial"
+        },
+        {
+          "name": "testRigor",
+          "licence": "commercial"
+        },
+        {
+          "name": "LambdaTest KaneAI",
+          "licence": "commercial"
+        },
+        {
+          "name": "Momentic",
+          "licence": "commercial"
+        },
+        {
+          "name": "QA.tech",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#46", "#518"]
+    },
+    {
+      "key": "test-impact-and-selection",
+      "name": "Test impact and selection",
+      "group": "agentic",
+      "keystone": "run policy by tags, changed-file runs",
+      "tools": [
+        {
+          "name": "Keystone change impact (deterministic)",
+          "licence": "open-source"
+        },
+        {
+          "name": "coverage maps",
+          "licence": "open-source"
+        },
+        {
+          "name": "CloudBees Smart Tests (Launchable)",
+          "licence": "commercial"
+        },
+        {
+          "name": "Tricentis SeaLights",
+          "licence": "commercial"
+        },
+        {
+          "name": "Gradle Develocity",
+          "licence": "commercial"
+        },
+        {
+          "name": "BrowserStack test selection",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#515"]
+    },
+    {
+      "key": "unit-test-generation",
+      "name": "Unit-test generation",
+      "group": "agentic",
+      "tools": [
+        {
+          "name": "EvoSuite",
+          "licence": "open-source"
+        },
+        {
+          "name": "Pynguin",
+          "licence": "open-source"
+        },
+        {
+          "name": "Diffblue Cover",
+          "licence": "commercial"
+        },
+        {
+          "name": "Qodo",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#505"]
+    },
+    {
+      "key": "traffic-and-trace-based-tests",
+      "name": "Traffic and trace based tests",
+      "group": "agentic",
+      "tools": [
+        {
+          "name": "Keploy",
+          "licence": "open-source"
+        },
+        {
+          "name": "GoReplay",
+          "licence": "open-source"
+        },
+        {
+          "name": "Tracetest",
+          "licence": "open-source"
+        },
+        {
+          "name": "Speedscale",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#520"]
+    }
+  ]
+}
