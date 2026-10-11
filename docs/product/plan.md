@@ -15,6 +15,7 @@ Releases in the order the work happens; within a release, cards run top to botto
 | 4a  | #531             | Knowledge intake: sources become reviewed proposals                                    | EVC-6               |
 | 5   | #488             | Tracker adapters: GitHub, GitLab, Gitea, Redmine, Jira, Azure Boards, Linear           | ADP-3               |
 | 6   | #485             | Defects traced both ways to cases, evidence and tickets                                | TRC-3               |
+| 6a  | #536             | Keystone's own SRS statuses computed from its tests                                    | TRC-9               |
 | 7   | #486             | Acme's real defects filed with evidence                                                | BTG-2               |
 | 8   | #53, #27, #116   | Mobile proven on a free local Android emulator (forge-mobile, forge-shop-mobile)       | CAP-4, BTG-3        |
 | 9   | #487             | Guided CLI builds a client profile, tools per branch from the catalogue                | GEN-2, NFR-6        |
@@ -28,6 +29,8 @@ Releases in the order the work happens; within a release, cards run top to botto
 | --- | -------- | ----------------------------------------------------------------------------- | --------------- |
 | 1   | #489     | Assessment: as-is, to-be and a costed roadmap re-measured quarterly (E7)      | ASM-1..6        |
 | 1a  | #530     | Evidence center in every client framework: baseline, history, KPIs, forecasts | EVC-1..5        |
+| 1b  | #535     | Requirement verification ledger                                               | TRC-7, TRC-8    |
+| 1c  | #537     | Market and domain intelligence                                                | EVC-8, EVC-9    |
 | 2   | #516     | Spec-driven regeneration on every backend change (E5)                         | RSK-4           |
 | 3   | #515     | Risk intelligence and change impact (E6)                                      | RSK-1..3        |
 | 4   | #514     | acme-forge data products (E4)                                                 | BTG-4           |

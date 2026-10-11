@@ -105,15 +105,17 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 
 ### Evidence and knowledge (EVC)
 
-| Id    | Requirement                                                                                                                                          | Status  | Cards      |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
-| EVC-1 | Each client framework keeps an evidence center: results and evidence of every tool, run history, deployments, defects and tickets, KPIs              | Partial | #530       |
-| EVC-2 | Before-and-after Keystone: the assessment baseline per KPI and the change since                                                                      | Missing | #530, #489 |
-| EVC-3 | Deterministic forecasts of each KPI with intervals; release risk and time to target                                                                  | Missing | #530       |
-| EVC-4 | Market reference bands from public sources; an optional anonymised aggregate export the client reviews before sending                                | Missing | #530       |
-| EVC-5 | Outputs: static report, dataset for the client's BI, auditor evidence pack; no client data leaves the client                                         | Missing | #530       |
-| EVC-6 | Knowledge intake: web pages, files, videos and conversations recorded with citations and turned into proposals against the catalogue, rules and book | Partial | #531       |
-| EVC-7 | The QAOps loop (trigger, execute, report, learn) with roles and pipeline health ships in every generated framework                                   | Partial | #532       |
+| Id    | Requirement                                                                                                                                                | Status  | Cards      |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
+| EVC-1 | Each client framework keeps an evidence center: results and evidence of every tool, run history, deployments, defects and tickets, KPIs                    | Partial | #530       |
+| EVC-2 | Before-and-after Keystone: the assessment baseline per KPI and the change since                                                                            | Missing | #530, #489 |
+| EVC-3 | Deterministic forecasts of each KPI with intervals; release risk and time to target                                                                        | Missing | #530       |
+| EVC-4 | Market reference bands from public sources; an optional anonymised aggregate export the client reviews before sending                                      | Missing | #530       |
+| EVC-5 | Outputs: static report, dataset for the client's BI, auditor evidence pack; no client data leaves the client                                               | Missing | #530       |
+| EVC-6 | Knowledge intake: web pages, files, videos and conversations recorded with citations and turned into proposals against the catalogue, rules and book       | Partial | #531       |
+| EVC-7 | The QAOps loop (trigger, execute, report, learn) with roles and pipeline health ships in every generated framework                                         | Partial | #532       |
+| EVC-8 | Market and domain intelligence: cited signals (tool health, competitors, reviews, radars) become scored gap proposals against the SRS, rerun on a schedule | Missing | #537       |
+| EVC-9 | Clients get domain intelligence in their assessment and evidence center; research providers only as opt-in adapters on the user's licence                  | Missing | #537       |
 
 ### Adapters (ADP)
 
@@ -135,6 +137,9 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | TRC-4 | Results mirror to the client's test management tool                                                                                                     | Built   | #117             |
 | TRC-5 | Evidence fits the branch: queries and masked sample rows for data, figures and source values for BI, prompts and outputs for AI, traces for shift-right | Missing | #512, #513, #519 |
 | TRC-6 | Agent proposals, approvals and gate decisions form an audit trail linked to the evidence                                                                | Missing | #518, #521       |
+| TRC-7 | Every requirement and acceptance criterion has an evidence-backed verdict: Verified, Partially verified, Failing, Unverified, Missing or Stale          | Missing | #535             |
+| TRC-8 | A verdict counts only executed evidence in the right environment; code links and static traces alone read Unverified                                    | Missing | #535             |
+| TRC-9 | Keystone's own SRS statuses are computed from its tests and checked in verify                                                                           | Missing | #536             |
 
 ### Delivery and protection (DEL)
 
