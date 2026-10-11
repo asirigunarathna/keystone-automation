@@ -8,7 +8,7 @@
  * Every response is bounded (MAX_CHARS) so agent use stays cheap (SUS-001).
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -106,6 +106,16 @@ server.registerTool(
       );
     // In the Keystone repo, ks picks the target (local or container); a client framework runs Playwright here.
     const ks = path.join(import.meta.dirname, 'ks.mjs');
+    // Only a client folder that exists here is passed on: the value comes from the folder list,
+    // never from the agent's text.
+    const clients = path.join(root, 'clients');
+    const known = existsSync(clients)
+      ? readdirSync(clients, { withFileTypes: true })
+          .filter((d) => d.isDirectory())
+          .map((d) => d.name)
+          .find((name) => name === client)
+      : undefined;
+    if (existsSync(ks) && !known) return reply(`Refused: no client "${client}" in this repository.`);
     const run = existsSync(ks)
       ? spawnSync(
           nodeBin,
@@ -113,7 +123,7 @@ server.registerTool(
             ks,
             'run',
             '--client',
-            client,
+            known,
             '--trigger',
             trigger,
             '--target',
