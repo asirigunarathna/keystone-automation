@@ -11,12 +11,18 @@ export interface SystemUnderTest {
   domains: string[];
 }
 
-/** The client's further systems of one kind, in name order. */
+/** The client's further systems of one kind that run in this environment (have an address), in name order. */
 export const systemsOf = (config: Pick<FrameworkConfig, 'systems'>, kind: 'web' | 'api'): SystemUnderTest[] =>
   Object.entries(config.systems ?? {})
-    .filter(([, s]) => s.kind === kind)
+    .filter(([, s]) => s.kind === kind && s.baseUrl)
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, s]) => ({ name, ...s }));
+    .map(([name, s]) => ({ name, kind: s.kind, baseUrl: s.baseUrl!, domains: s.domains }));
+
+/** Every domain a further system owns, whether or not the system runs in this environment. */
+export const systemDomains = (config: Pick<FrameworkConfig, 'systems'>, kind: 'web' | 'api'): string[] =>
+  Object.values(config.systems ?? {})
+    .filter((s) => s.kind === kind)
+    .flatMap((s) => s.domains);
 
 /** Spec files of the given domains for one layer folder (web or api). */
 export const domainSpecs = (domains: readonly string[], layer: 'web' | 'api'): string[] =>

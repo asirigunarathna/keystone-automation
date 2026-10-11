@@ -71,7 +71,8 @@ export const sustainabilitySettingsSchema = z.object({
  */
 export const systemSettingsSchema = z.object({
   kind: z.enum(['web', 'api']),
-  baseUrl: z.url(),
+  /** Absent where the product does not run in this environment: its domains are then not run. */
+  baseUrl: z.url().optional(),
   domains: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1),
 });
 

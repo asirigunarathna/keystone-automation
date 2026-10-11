@@ -8,6 +8,7 @@ import {
   PROJECT_ROOT,
   resolveRunPolicy,
   SINGLE_CLIENT,
+  systemDomains,
   systemsOf,
 } from '../core';
 import { webSettingsSchema } from '../core/config/schema';
@@ -53,8 +54,10 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
   // own address; the default projects leave those domains to them.
   const webSystems = systemsOf(config, 'web');
   const apiSystems = systemsOf(config, 'api');
-  const otherWeb = webSystems.flatMap((s) => domainSpecs(s.domains, 'web'));
-  const otherApi = apiSystems.flatMap((s) => domainSpecs(s.domains, 'api'));
+  // A further product's domains never run against the default system, even in an environment
+  // where that product has no address (then they do not run at all).
+  const otherWeb = domainSpecs(systemDomains(config, 'web'), 'web');
+  const otherApi = domainSpecs(systemDomains(config, 'api'), 'api');
   if (hasModule('web')) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { webProjects } = require(modulePath('web')) as WebModule;

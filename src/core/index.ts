@@ -84,7 +84,7 @@ export {
   clientRoot,
 } from './config/loader';
 export { environmentDrift, secretKeysFor, type DriftFinding } from './config/drift';
-export { domainSpecs, systemsOf, type SystemUnderTest } from './config/systems';
+export { domainSpecs, systemDomains, systemsOf, type SystemUnderTest } from './config/systems';
 export {
   LICENCE_PREFIX,
   LICENCE_WARN_DAYS,
