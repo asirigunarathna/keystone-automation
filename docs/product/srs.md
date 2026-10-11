@@ -105,17 +105,19 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 
 ### Evidence and knowledge (EVC)
 
-| Id    | Requirement                                                                                                                                                | Status  | Cards      |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
-| EVC-1 | Each client framework keeps an evidence center: results and evidence of every tool, run history, deployments, defects and tickets, KPIs                    | Partial | #530       |
-| EVC-2 | Before-and-after Keystone: the assessment baseline per KPI and the change since                                                                            | Missing | #530, #489 |
-| EVC-3 | Deterministic forecasts of each KPI with intervals; release risk and time to target                                                                        | Missing | #530       |
-| EVC-4 | Market reference bands from public sources; an optional anonymised aggregate export the client reviews before sending                                      | Missing | #530       |
-| EVC-5 | Outputs: static report, dataset for the client's BI, auditor evidence pack; no client data leaves the client                                               | Missing | #530       |
-| EVC-6 | Knowledge intake: web pages, files, videos and conversations recorded with citations and turned into proposals against the catalogue, rules and book       | Partial | #531       |
-| EVC-7 | The QAOps loop (trigger, execute, report, learn) with roles and pipeline health ships in every generated framework                                         | Partial | #532       |
-| EVC-8 | Market and domain intelligence: cited signals (tool health, competitors, reviews, radars) become scored gap proposals against the SRS, rerun on a schedule | Missing | #537       |
-| EVC-9 | Clients get domain intelligence in their assessment and evidence center; research providers only as opt-in adapters on the user's licence                  | Missing | #537       |
+| Id     | Requirement                                                                                                                                                | Status  | Cards      |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
+| EVC-1  | Each client framework keeps an evidence center: results and evidence of every tool, run history, deployments, defects and tickets, KPIs                    | Partial | #530       |
+| EVC-2  | Before-and-after Keystone: the assessment baseline per KPI and the change since                                                                            | Missing | #530, #489 |
+| EVC-3  | Deterministic forecasts of each KPI with intervals; release risk and time to target                                                                        | Missing | #530       |
+| EVC-4  | Market reference bands from public sources; an optional anonymised aggregate export the client reviews before sending                                      | Missing | #530       |
+| EVC-5  | Outputs: static report, dataset for the client's BI, auditor evidence pack; no client data leaves the client                                               | Missing | #530       |
+| EVC-6  | Knowledge intake: web pages, files, videos and conversations recorded with citations and turned into proposals against the catalogue, rules and book       | Partial | #531       |
+| EVC-7  | The QAOps loop (trigger, execute, report, learn) with roles and pipeline health ships in every generated framework                                         | Partial | #532       |
+| EVC-8  | Market and domain intelligence: cited signals (tool health, competitors, reviews, radars) become scored gap proposals against the SRS, rerun on a schedule | Missing | #537       |
+| EVC-9  | Clients get domain intelligence in their assessment and evidence center; research providers only as opt-in adapters on the user's licence                  | Missing | #537       |
+| EVC-10 | Keystone 360 dashboard: the IP's QA/QE health and its whole operation, past, present and forecast, with drill-down                                         | Partial | #542       |
+| EVC-11 | Each client framework's dashboard shows QA/QE health per product and portfolio from the same engine                                                        | Missing | #530       |
 
 ### Adapters (ADP)
 
@@ -153,12 +155,14 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 
 ### Operation (OPS)
 
-| Id    | Requirement                                                                                                               | Status  | Cards      |
-| ----- | ------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
-| OPS-1 | Local-first execution; hosted CI only for shared gates; local GitHub runner on demand                                     | Partial | #223       |
-| OPS-2 | Deploy-triggered verification from the client's pipelines and GitOps                                                      | Partial | #261       |
-| OPS-3 | Client coding agents with read-only MCP, drafts reviewed before they run                                                  | Built   | #46        |
-| OPS-4 | Shift-right: traffic replay into regression, trace-based checks, synthetic monitoring, canary judgement by the same gates | Missing | #520, #286 |
+| Id    | Requirement                                                                                                                                                         | Status  | Cards      |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
+| OPS-1 | Local-first execution; hosted CI only for shared gates; local GitHub runner on demand                                                                               | Partial | #223       |
+| OPS-2 | Deploy-triggered verification from the client's pipelines and GitOps                                                                                                | Partial | #261       |
+| OPS-3 | Client coding agents with read-only MCP, drafts reviewed before they run                                                                                            | Built   | #46        |
+| OPS-4 | Shift-right: traffic replay into regression, trace-based checks, synthetic monitoring, canary judgement by the same gates                                           | Missing | #520, #286 |
+| OPS-5 | Observability: runs and deployments as events in the client's platform; each failing test links to its backend trace (New Relic, Datadog, Dynatrace, OpenTelemetry) | Missing | #203       |
+| OPS-6 | Synthetic monitoring: @monitor journeys run on a schedule or export to Checkly, New Relic, Grafana, Datadog                                                         | Partial | #286       |
 
 ### Battleground (BTG)
 

@@ -36,6 +36,8 @@ Requirements ([SRS](srs.md)) against the code, the cards and the owner's directi
 | 26  | The QAOps loop is built but not packaged in generated frameworks (roles, pipeline health, exploratory charters, location testing)                                                             | EVC-7                  | #532                  |
 | 27  | Traceability links requirements to cases, but no verdict says whether each requirement and acceptance criterion is proven; SRS statuses are written by hand                                   | TRC-7..9               | #535, #536            |
 | 28  | Market and domain research is manual; no signals, scoring or scheduled gap analysis                                                                                                           | EVC-8, EVC-9           | #537                  |
+| 29  | No single view of Keystone's own health and operation, nor of a client's QA/QE health per product                                                                                             | EVC-10, EVC-11         | #542, #530            |
+| 30  | Runs, deployments and failures do not reach the client's observability platform; synthetic monitors run only inside Keystone                                                                  | OPS-5, OPS-6           | #203, #286            |
 
 ## Deviations (said vs. built) and their resolution
 

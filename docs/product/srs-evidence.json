@@ -77,7 +77,9 @@
     "NFR-6": ["tests/core/platform.spec.ts"],
     "NFR-7": ["tests/core/generator.spec.ts"],
     "NFR-12": ["tests/core/failures.spec.ts"],
-    "TRC-9": ["tests/core/srs-status.spec.ts"]
+    "TRC-9": ["tests/core/srs-status.spec.ts"],
+    "EVC-10": ["tests/core/dashboard.spec.ts"],
+    "OPS-6": ["tests/modules/api/monitor.spec.ts"]
   },
   "policy": {
     "NFR-4": "No paid plans or owner cards (vision principle 'No surprise cost', ADR 0010)"

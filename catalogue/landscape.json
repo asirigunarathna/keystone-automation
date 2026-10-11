@@ -1157,6 +1157,56 @@
       "keystoneStatus": "partial"
     },
     {
+      "key": "synthetic-monitoring",
+      "name": "Synthetic monitoring",
+      "group": "non-functional",
+      "keystone": "@monitor journeys, read-only",
+      "keystoneStatus": "partial",
+      "tools": [
+        {
+          "name": "Keystone scheduled journeys",
+          "licence": "open-source"
+        },
+        {
+          "name": "Uptime Kuma",
+          "licence": "open-source"
+        },
+        {
+          "name": "Prometheus blackbox exporter",
+          "licence": "open-source"
+        },
+        {
+          "name": "Grafana k6",
+          "licence": "open-source"
+        },
+        {
+          "name": "Checkly",
+          "licence": "commercial"
+        },
+        {
+          "name": "New Relic Synthetics",
+          "licence": "commercial"
+        },
+        {
+          "name": "Datadog Synthetics",
+          "licence": "commercial"
+        },
+        {
+          "name": "Grafana Cloud Synthetic Monitoring",
+          "licence": "commercial"
+        },
+        {
+          "name": "Dynatrace Synthetic",
+          "licence": "commercial"
+        },
+        {
+          "name": "Elastic Synthetics",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#286", "#520"]
+    },
+    {
       "key": "agentic-authoring-and-healing",
       "name": "Agentic authoring and healing",
       "group": "agentic",
