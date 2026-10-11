@@ -177,7 +177,11 @@ function analyse(text, vocab) {
     .filter((t) => t.count)
     .sort((a, b) => b.count - a.count || a.term.localeCompare(b.term, 'en'));
   const fresh = terms.filter((t) => !t.inBook);
-  const sentences = text.split(/(?<=[.!?])\s/);
+  // Sentences, one line at a time, without Markdown heading marks.
+  const sentences = text
+    .split(/(?<=[.!?])\s|\n/)
+    .map((x) => x.replace(/^#{1,6}\s/, '').trim())
+    .filter(Boolean);
   const excerpts = [];
   for (const t of fresh) {
     // A full sentence (six words or more) that uses the term, not a bare heading.

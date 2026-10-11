@@ -449,6 +449,63 @@
       "cards": ["#285"]
     },
     {
+      "key": "requirements-traceability-and-verification",
+      "name": "Requirements traceability and verification",
+      "group": "functional",
+      "keystone": "requirement, test case and outcome links from tags",
+      "tools": [
+        {
+          "name": "OpenFastTrace",
+          "licence": "open-source"
+        },
+        {
+          "name": "LOBSTER",
+          "licence": "open-source"
+        },
+        {
+          "name": "StrictDoc",
+          "licence": "open-source"
+        },
+        {
+          "name": "Doorstop",
+          "licence": "open-source"
+        },
+        {
+          "name": "sphinx-needs",
+          "licence": "open-source"
+        },
+        {
+          "name": "Jama Connect",
+          "licence": "commercial"
+        },
+        {
+          "name": "Siemens Polarion",
+          "licence": "commercial"
+        },
+        {
+          "name": "PTC Codebeamer",
+          "licence": "commercial"
+        },
+        {
+          "name": "IBM DOORS Next",
+          "licence": "commercial"
+        },
+        {
+          "name": "Visure",
+          "licence": "commercial"
+        },
+        {
+          "name": "Ketryx",
+          "licence": "commercial"
+        },
+        {
+          "name": "Trace.Space",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#535", "#536", "#485"]
+    },
+    {
       "key": "data-quality-pipelines-and-big-data",
       "name": "Data quality: pipelines and big data",
       "group": "data-ai",

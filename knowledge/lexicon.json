@@ -68,7 +68,12 @@
     "test environment management",
     "golden path",
     "platform engineering",
-    "RACI"
+    "RACI",
+    "requirements traceability",
+    "bidirectional traceability",
+    "acceptance criteria",
+    "specification conformance",
+    "executable verification"
   ],
   "metrics": [
     "defect density",
