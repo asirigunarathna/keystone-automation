@@ -9,28 +9,37 @@
 <text x='345.0' y='160.0' font-size='11' fill='#ccfbf1' font-weight='normal' text-anchor='middle'>Acme's framework</text>
 <line x1='200.0' y1='145.0' x2='248.0' y2='145.0' stroke='#64748b' stroke-width='1.6' marker-end='url(#a)'/>
 <text x='224.0' y='136.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>generates</text>
-<rect x='490.0' y='50.0' width='440.0' height='200.0' rx='10' fill='#fff7ed' stroke='#b45309' stroke-width='1.5'/>
+<rect x='490.0' y='50.0' width='440.0' height='220.0' rx='10' fill='#fff7ed' stroke='#b45309' stroke-width='1.5'/>
 <text x='710.0' y='74.0' font-size='14' fill='#b45309' font-weight='bold' text-anchor='middle'>acme-forge — Acme’s product portfolio</text>
-<rect x='506.0' y='92.0' width='130.0' height='60.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
-<text x='571.0' y='118.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-shop-web</text>
-<text x='571.0' y='136.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>web shop</text>
-<rect x='646.0' y='92.0' width='130.0' height='60.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
-<text x='711.0' y='118.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-orders-api</text>
-<text x='711.0' y='136.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>orders API</text>
-<rect x='786.0' y='92.0' width='130.0' height='60.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
-<text x='851.0' y='118.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-web</text>
-<text x='851.0' y='136.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>code hosting UI</text>
-<rect x='506.0' y='166.0' width='130.0' height='60.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
-<text x='571.0' y='192.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-api</text>
-<text x='571.0' y='210.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>code hosting API</text>
-<rect x='646.0' y='166.0' width='130.0' height='60.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
-<text x='711.0' y='192.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-mobile</text>
-<text x='711.0' y='210.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>mobile (held)</text>
-<rect x='786.0' y='166.0' width='130.0' height='60.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
-<text x='851.0' y='192.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-shop-mobile</text>
-<text x='851.0' y='210.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>shop app (planned)</text>
+<rect x='506.0' y='88.0' width='130.0' height='52.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
+<text x='571.0' y='110.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-shop-web</text>
+<text x='571.0' y='127.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>web shop</text>
+<rect x='646.0' y='88.0' width='130.0' height='52.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
+<text x='711.0' y='110.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-orders-api</text>
+<text x='711.0' y='127.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>orders API</text>
+<rect x='786.0' y='88.0' width='130.0' height='52.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
+<text x='851.0' y='110.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-web</text>
+<text x='851.0' y='127.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>code hosting UI</text>
+<rect x='506.0' y='148.0' width='130.0' height='52.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
+<text x='571.0' y='170.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-api</text>
+<text x='571.0' y='187.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>code hosting API</text>
+<rect x='646.0' y='148.0' width='130.0' height='52.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
+<text x='711.0' y='170.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-mobile</text>
+<text x='711.0' y='187.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>mobile (held)</text>
+<rect x='786.0' y='148.0' width='130.0' height='52.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
+<text x='851.0' y='170.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-shop-mobile</text>
+<text x='851.0' y='187.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>shop app (planned)</text>
+<rect x='506.0' y='208.0' width='130.0' height='52.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
+<text x='571.0' y='230.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-data</text>
+<text x='571.0' y='247.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>pipeline (proposed)</text>
+<rect x='646.0' y='208.0' width='130.0' height='52.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
+<text x='711.0' y='230.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-warehouse</text>
+<text x='711.0' y='247.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>warehouse (proposed)</text>
+<rect x='786.0' y='208.0' width='130.0' height='52.0' rx='8' fill='#ffffff' stroke='#b45309' stroke-width='1'/>
+<text x='851.0' y='230.0' font-size='12' fill='#0f172a' font-weight='bold' text-anchor='middle'>forge-insights</text>
+<text x='851.0' y='247.0' font-size='10.5' fill='#64748b' font-weight='normal' text-anchor='middle'>dashboard (proposed)</text>
 <line x1='440.0' y1='145.0' x2='488.0' y2='145.0' stroke='#64748b' stroke-width='1.6' marker-end='url(#a)'/>
 <text x='464.0' y='136.0' font-size='10' fill='#64748b' font-weight='normal' text-anchor='middle'>tests</text>
-<path d='M710,252 C710,290 115,290 115,184' fill='none' stroke='#b91c1c' stroke-width='1.8' stroke-dasharray='6 4' marker-end='url(#a)'/>
+<path d='M710,272 C710,300 115,290 115,184' fill='none' stroke='#b91c1c' stroke-width='1.8' stroke-dasharray='6 4' marker-end='url(#a)'/>
 <text x='420.0' y='310.0' font-size='12' fill='#b91c1c' font-weight='normal' text-anchor='middle'>real defects with evidence → tracker → backlog: every capability proven here first</text>
 </svg>

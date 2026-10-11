@@ -72,24 +72,57 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | TPE-4 | Performance tools at parity P3: JMeter, Gatling, Locust, Artillery beside k6, with commercial-grade orchestration                                                                              | Partial | #498                  |
 | TPE-5 | Commercial tools driven through their CLI or API on the client's licence (NeoLoad, LoadRunner, BlazeMeter, Tosca, Katalon, testRigor, mabl, UFT One, Applitools …)                             | Missing | #499, #500, #504      |
 | TPE-6 | API, mobile, security, accessibility, visual, developer-test, BDD, virtualization, data and chaos tools at parity                                                                              | Missing | #501–#507, #200, #202 |
+| TPE-7 | Every carved capability has a conformance suite; a tool's parity level is what its bridge passes, never what is claimed                                                                        | Missing | #495                  |
+
+### Data, BI and AI assurance (DQA)
+
+| Id    | Requirement                                                                                                                                                                              | Status  | Cards      |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
+| DQA-1 | Data checks over warehouses, lakes and pipelines in one vocabulary, run through the client's tool (Great Expectations, Soda, dbt, Deequ) or the default                                  | Partial | #118, #512 |
+| DQA-2 | Source-to-target reconciliation for ETL, warehouse loads and migrations, at big-data scale (Spark engines, partitions, sampling with stated confidence)                                  | Missing | #512       |
+| DQA-3 | Data contracts (ODCS) validated in CI; breaking contract changes fail the change                                                                                                         | Missing | #512       |
+| DQA-4 | BI and dashboards: semantic-model rules, report figures reconciled to the source, regression across refreshes and releases, certification evidence (Power BI, Tableau, Looker, Superset) | Missing | #513       |
+| DQA-5 | ML models: data and prediction drift, performance and fairness thresholds as cases                                                                                                       | Missing | #519       |
+| DQA-6 | LLM, RAG and agent features: evaluation suites with thresholds for accuracy, grounding, safety and cost                                                                                  | Missing | #519, #48  |
+
+### Risk and intelligence (RSK)
+
+| Id    | Requirement                                                                                                                                         | Status  | Cards      |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
+| RSK-1 | Change impact from code-to-test maps, spec, schema and data-contract diffs, requirement risk and defect history, deterministic                      | Missing | #515       |
+| RSK-2 | Every selection explains what ran, what was skipped and why; full runs remain scheduled to measure escapes                                          | Missing | #515       |
+| RSK-3 | Predictive selection only through client-enabled adapters (CloudBees Smart Tests, SeaLights, Develocity)                                            | Missing | #515       |
+| RSK-4 | A backend change regenerates and runs the affected API layers; breaking changes become defects with layer evidence                                  | Partial | #465, #516 |
+| RSK-5 | Explainable quality KPIs and ROI (escaped defects, flaky tests, coverage gaps, execution cost, release risk, trends), exportable to the client's BI | Partial | #396, #517 |
+
+### Supervised agents (AGT)
+
+| Id    | Requirement                                                                                                                                                                       | Status  | Cards |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----- |
+| AGT-1 | Client-chosen agents act only through proposals: read-only by default, budgeted, logged, personal data redacted                                                                   | Built   | #46   |
+| AGT-2 | One supervised workflow: requirement → test design → automation → run → failure analysis → defect → fix verification → release recommendation; gates and people approve each step | Missing | #518  |
+| AGT-3 | Adapters for agentic QA tools (Playwright test agents, Tosca, mabl, KaneAI, testRigor) under the same proposal and approval rules                                                 | Missing | #518  |
 
 ### Adapters (ADP)
 
-| Id    | Requirement                                                                                                  | Status  | Cards |
-| ----- | ------------------------------------------------------------------------------------------------------------ | ------- | ----- |
-| ADP-1 | Every category keeps a built open-source or free option (ratchet)                                            | Built   | #461  |
-| ADP-2 | CI, secrets, notifications, test management, mailboxes, data sources, device clouds                          | Built   | M7    |
-| ADP-3 | Trackers: read tickets, file and update defects (Jira, Azure Boards, GitHub, GitLab, Linear, Gitea, Redmine) | Missing | #488  |
-| ADP-4 | Code-quality platforms (SonarQube) and cloud discovery (AWS, Azure, GCP, Terraform/OpenTofu, Kubernetes)     | Missing | #490  |
+| Id    | Requirement                                                                                                             | Status  | Cards      |
+| ----- | ----------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
+| ADP-1 | Every category keeps a built open-source or free option (ratchet)                                                       | Built   | #461       |
+| ADP-2 | CI, secrets, notifications, test management, mailboxes, data sources, device clouds                                     | Built   | M7         |
+| ADP-3 | Trackers: read tickets, file and update defects (Jira, Azure Boards, GitHub, GitLab, Linear, Gitea, Redmine)            | Missing | #488       |
+| ADP-4 | Code-quality platforms (SonarQube) and cloud discovery (AWS, Azure, GCP, Terraform/OpenTofu, Kubernetes)                | Missing | #490       |
+| ADP-5 | Data and BI platforms: Snowflake, Databricks, BigQuery, Redshift, Fabric, Power BI, Tableau, Looker, Superset, Metabase | Missing | #512, #513 |
 
 ### Traceability and evidence (TRC)
 
-| Id    | Requirement                                                                                                                                | Status  | Cards |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ----- |
-| TRC-1 | Requirement ↔ case ↔ outcome traceability                                                                                                  | Built   | #104  |
-| TRC-2 | Evidence per failed case (steps, request/response, trace, screenshot) in a defect bundle                                                   | Built   | #29   |
-| TRC-3 | Defects trace both ways: defect ↔ cases that reproduce it ↔ latest evidence ↔ tracker ticket; fixed defects are re-verified by their cases | Missing | #485  |
-| TRC-4 | Results mirror to the client's test management tool                                                                                        | Built   | #117  |
+| Id    | Requirement                                                                                                                                             | Status  | Cards            |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------- |
+| TRC-1 | Requirement ↔ case ↔ outcome traceability                                                                                                               | Built   | #104             |
+| TRC-2 | Evidence per failed case (steps, request/response, trace, screenshot) in a defect bundle                                                                | Built   | #29              |
+| TRC-3 | Defects trace both ways: defect ↔ cases that reproduce it ↔ latest evidence ↔ tracker ticket; fixed defects are re-verified by their cases              | Missing | #485             |
+| TRC-4 | Results mirror to the client's test management tool                                                                                                     | Built   | #117             |
+| TRC-5 | Evidence fits the branch: queries and masked sample rows for data, figures and source values for BI, prompts and outputs for AI, traces for shift-right | Missing | #512, #513, #519 |
+| TRC-6 | Agent proposals, approvals and gate decisions form an audit trail linked to the evidence                                                                | Missing | #518, #521       |
 
 ### Delivery and protection (DEL)
 
@@ -103,32 +136,38 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 
 ### Operation (OPS)
 
-| Id    | Requirement                                                                           | Status  | Cards |
-| ----- | ------------------------------------------------------------------------------------- | ------- | ----- |
-| OPS-1 | Local-first execution; hosted CI only for shared gates; local GitHub runner on demand | Partial | #223  |
-| OPS-2 | Deploy-triggered verification from the client's pipelines and GitOps                  | Partial | #261  |
-| OPS-3 | Client coding agents with read-only MCP, drafts reviewed before they run              | Built   | #46   |
+| Id    | Requirement                                                                                                               | Status  | Cards      |
+| ----- | ------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
+| OPS-1 | Local-first execution; hosted CI only for shared gates; local GitHub runner on demand                                     | Partial | #223       |
+| OPS-2 | Deploy-triggered verification from the client's pipelines and GitOps                                                      | Partial | #261       |
+| OPS-3 | Client coding agents with read-only MCP, drafts reviewed before they run                                                  | Built   | #46        |
+| OPS-4 | Shift-right: traffic replay into regression, trace-based checks, synthetic monitoring, canary judgement by the same gates | Missing | #520, #286 |
 
 ### Battleground (BTG)
 
-| Id    | Requirement                                                                                          | Status                  | Cards      |
-| ----- | ---------------------------------------------------------------------------------------------------- | ----------------------- | ---------- |
-| BTG-1 | Acme / keystone-acme / acme-forge run every released capability on real systems (forge-* products)   | Built (web, API, Forge) | #472       |
-| BTG-2 | Real defects of acme-forge systems are filed in a tracker with evidence and traced both ways (TRC-3) | Missing                 | #486, #485 |
-| BTG-3 | forge-mobile and forge-shop-mobile run on a free local emulator                                      | Missing                 | #27, #53   |
+| Id    | Requirement                                                                                            | Status                  | Cards      |
+| ----- | ------------------------------------------------------------------------------------------------------ | ----------------------- | ---------- |
+| BTG-1 | Acme / keystone-acme / acme-forge run every released capability on real systems (forge-* products)     | Built (web, API, Forge) | #472       |
+| BTG-2 | Real defects of acme-forge systems are filed in a tracker with evidence and traced both ways (TRC-3)   | Missing                 | #486, #485 |
+| BTG-3 | forge-mobile and forge-shop-mobile run on a free local emulator                                        | Missing                 | #27, #53   |
+| BTG-4 | acme-forge includes data products (forge-data, forge-warehouse, forge-insights) with real data defects | Missing                 | #514       |
 
 ## 4. Non-functional requirements
 
-| Id    | Requirement                                                                                                                   | Status         | Cards      |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------- | -------------- | ---------- |
-| NFR-1 | Deterministic: same inputs, same decisions; no model calls in core, modules, generators, CI or gates                          | Built          | ADR 0011   |
-| NFR-2 | Security: no credentials in code or config; least-privilege tokens; secrets from vaults (owner: macOS Keychain); TLS verified | Partial        | #484       |
-| NFR-3 | Code quality: Keystone and generated frameworks pass SonarQube Cloud quality gates                                            | Missing        | #484       |
-| NFR-4 | Cost: no paid plans or owner cards; free tiers stay free plans; local-first                                                   | Built (policy) | memory     |
-| NFR-5 | Compatibility: core changes additive; clients upgrade without rewrites                                                        | Built          | ADR 0006   |
-| NFR-6 | Usability: every client task is one CLI command or one guided flow, with plain-language output                                | Partial        | GEN-2, ASM |
-| NFR-7 | Portability: macOS, Linux, Windows; Docker-compatible runtimes; GitHub, GitLab, Jenkins, Azure, Gitea                         | Partial        | —          |
-| NFR-8 | Evidence retention and audit: runs and evidence kept per policy; Regulated edition signs run records                          | Missing        | #493       |
+| Id     | Requirement                                                                                                                   | Status         | Cards      |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------- | -------------- | ---------- |
+| NFR-1  | Deterministic: same inputs, same decisions; no model calls in core, modules, generators, CI or gates                          | Built          | ADR 0011   |
+| NFR-2  | Security: no credentials in code or config; least-privilege tokens; secrets from vaults (owner: macOS Keychain); TLS verified | Partial        | #484       |
+| NFR-3  | Code quality: Keystone and generated frameworks pass SonarQube Cloud quality gates                                            | Missing        | #484       |
+| NFR-4  | Cost: no paid plans or owner cards; free tiers stay free plans; local-first                                                   | Built (policy) | memory     |
+| NFR-5  | Compatibility: core changes additive; clients upgrade without rewrites                                                        | Built          | ADR 0006   |
+| NFR-6  | Usability: every client task is one CLI command or one guided flow, with plain-language output                                | Partial        | GEN-2, ASM |
+| NFR-7  | Portability: macOS, Linux, Windows; Docker-compatible runtimes; GitHub, GitLab, Jenkins, Azure, Gitea                         | Partial        | —          |
+| NFR-8  | Evidence retention and audit: runs and evidence kept per policy; Regulated edition signs run records                          | Missing        | #493       |
+| NFR-9  | Supply chain: SBOM, provenance and signatures for the library and every generated framework                                   | Missing        | #521       |
+| NFR-10 | Isolation: in Managed QA each client's data, secrets and evidence are separated; nothing crosses clients                      | Missing        | #521       |
+| NFR-11 | Cost visibility: execution time and compute cost recorded per run and trended                                                 | Missing        | #517       |
+| NFR-12 | Privacy in evidence: personal data masked in data, BI and AI evidence by default                                              | Partial        | #512, #519 |
 
 ## 5. Constraints
 

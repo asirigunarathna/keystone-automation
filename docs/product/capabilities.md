@@ -24,29 +24,38 @@ Target: P3 for every recognised open-source tool; P2 for commercial tools, drive
 
 ### Carved capabilities
 
-| Branch       | Idea and source                                                                                              | Engine capability for every tool in the branch                         |
-| ------------ | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| Web UI       | Auto-wait and actionability, trace, fixtures, routing, storage state (Playwright)                            | Wait policy, evidence trace, network control, session reuse            |
-| Web UI       | Time-travel snapshots, intercept (Cypress); services, multiremote (WebdriverIO); BiDi, Grid (Selenium)       | Step snapshots, stubbing, multi-session journeys, standards transport  |
-| Web UI       | Model- and risk-based design (Tosca); plain-language steps (testRigor); self-healing (mabl)                  | Risk-based selection, readable steps, deterministic locator healing    |
-| Performance  | As-code workload and SLA profiles, dynamic-value correlation, trend analysis (NeoLoad, LoadRunner)           | Workload models, SLA profiles, correlation rules, baselines and trends |
-| Performance  | Thresholds as code (k6); open and closed workload models (Gatling); protocol breadth (JMeter)                | SLA gate; one workload vocabulary across tools                         |
-| API          | Collections and environments (Postman); data-driven features (Karate); property-based fuzzing (Schemathesis) | Layers L0–L4 from one spec for any API tool                            |
-| Mobile       | Declarative flows and auto-wait (Maestro); in-process synchronisation (Espresso)                             | One device matrix and mobile wait policy                               |
-| Security     | Baselines with expiry (ZAP); fix advice (Snyk)                                                               | One findings model (SARIF), severity gate, expiring suppressions       |
-| Visual, a11y | Review-and-approve baselines (Percy, Chromatic); guided manual checks (Deque)                                | Baseline approval workflow; WCAG mapping with guided checks            |
+| Branch       | Idea and source                                                                                                                                         | Engine capability for every tool in the branch                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Web UI       | Auto-wait and actionability, trace, fixtures, routing, storage state (Playwright)                                                                       | Wait policy, evidence trace, network control, session reuse                                      |
+| Web UI       | Time-travel snapshots, intercept (Cypress); services, multiremote (WebdriverIO); BiDi, Grid (Selenium)                                                  | Step snapshots, stubbing, multi-session journeys, standards transport                            |
+| Web UI       | Model- and risk-based design (Tosca); plain-language steps (testRigor); self-healing (mabl)                                                             | Risk-based selection, readable steps, deterministic locator healing                              |
+| Performance  | As-code workload and SLA profiles, dynamic-value correlation, trend analysis (NeoLoad, LoadRunner)                                                      | Workload models, SLA profiles, correlation rules, baselines and trends                           |
+| Performance  | Thresholds as code (k6); open and closed workload models (Gatling); protocol breadth (JMeter)                                                           | SLA gate; one workload vocabulary across tools                                                   |
+| API          | Collections and environments (Postman); data-driven features (Karate); property-based fuzzing (Schemathesis)                                            | Layers L0–L4 from one spec for any API tool                                                      |
+| Mobile       | Declarative flows and auto-wait (Maestro); in-process synchronisation (Espresso)                                                                        | One device matrix and mobile wait policy                                                         |
+| Security     | Baselines with expiry (ZAP); fix advice (Snyk)                                                                                                          | One findings model (SARIF), severity gate, expiring suppressions                                 |
+| Visual, a11y | Review-and-approve baselines (Percy, Chromatic); guided manual checks (Deque)                                                                           | Baseline approval workflow; WCAG mapping with guided checks                                      |
+| API          | Spec-driven layers regenerated on every backend change (QA Automation 2.0); breaking-change rules (oasdiff); traffic record and replay (Keploy)         | Spec and traffic diffs regenerate and run the affected layers; breaking changes filed as defects |
+| Data         | Expectation library (Great Expectations); readable checks (SodaCL); data contracts (ODCS, datacontract CLI); reconciliation (QuerySurge, iCEDQ)         | One data-check vocabulary over any engine; source-to-target reconciliation; contract diff        |
+| BI           | Report certification and before/after regression (Wiiisdom); report figures against the source (QuerySurge BI Tester); model rules (Tabular Editor BPA) | Report-to-source reconciliation, model rules, refresh regression, certification evidence         |
+| Selection    | Code-to-test mapping (SeaLights); predictive selection (CloudBees Smart Tests, Develocity)                                                              | Deterministic change impact with an explanation; predictive selection as a client opt-in         |
+| Agents       | Planner, generator and healer roles (Playwright test agents); copilots (Tosca, mabl, KaneAI)                                                            | Supervised agent roles for any tool: proposals, approvals, audit trail                           |
 
 Carved capabilities stay deterministic (ADR 0011): healing and correlation are rules with recorded decisions, not model calls.
 
-## Coverage by test level
+## Coverage by level, shift-left to shift-right
 
-| Level                    | Branches that serve it                                                     |
-| ------------------------ | -------------------------------------------------------------------------- |
-| Component and unit       | Developer tests, mutation, static analysis                                 |
-| Integration and contract | API layers L0–L2, consumer-driven contracts, virtual services, data checks |
-| System                   | Web, API L3–L4, mobile, desktop, messaging, all non-functional branches    |
-| Acceptance               | BDD, end-to-end journeys, accessibility, localization, compliance          |
-| Production (shift-right) | Deploy-triggered checks, synthetic monitoring, observability links         |
+Everything before release is shift-left: the earlier a check runs, the cheaper the defect it finds. System and acceptance tests count as shift-left when they run automatically on every change in the pipeline; done as a late manual phase they are the traditional middle that Keystone removes. Release and production are shift-right: real traffic and real users feed tests back.
+
+| Shift | Level                    | What Keystone checks there                                                                                                        |
+| ----- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Left  | Requirements and design  | Testability and risk of stories (rules), BDD examples, spec and data-contract linting, threat models, accessibility of designs    |
+| Left  | Code and component       | Developer tests, static analysis, mutation, component tests, security scans of code and dependencies                              |
+| Left  | Integration and contract | API layers L0–L2 from specs, consumer-driven and data contracts, virtual services, database and pipeline checks                   |
+| Left  | System                   | Web, API L3–L4, mobile, desktop, messaging, data and BI, AI evaluation, all non-functional branches                               |
+| Left  | Acceptance               | BDD journeys, end-to-end flows, accessibility, localization, compliance, report certification                                     |
+| Right | Release                  | Deploy-triggered checks, canary and blue-green judgement by the same gates, feature-flag variants                                 |
+| Right | Production               | Synthetic monitoring, traffic replay into regression, trace-based checks, data freshness and drift, chaos, links to observability |
 
 ## The landscape: every branch, every recognised tool
 
@@ -65,9 +74,18 @@ Today: **✓** built (tool named at its parity level), **◐** built, live proof
 | BDD and acceptance       | Cucumber, Reqnroll, Behave, Gauge, Robot Framework                                                 | —                                                                              | ○                                                   | #202, #505     |
 | GraphQL, gRPC, messaging | GraphQL clients, grpcurl and ghz, Kafka and RabbitMQ through Testcontainers, AsyncAPI              | —                                                                              | ○                                                   | #48            |
 | Desktop                  | WinAppDriver, FlaUI, Appium Windows and Mac drivers, pywinauto                                     | Tosca, Ranorex, UFT One                                                        | ○                                                   | #48            |
-| Data and ETL             | PostgreSQL, MySQL/MariaDB, MongoDB/FerretDB checks, Great Expectations, Soda Core, dbt tests       | Tricentis Data Integrity, QuerySurge                                           | ✓ database checks                                   | #118           |
 | Email and one-time codes | Mailpit, GreenMail                                                                                 | Mailosaur                                                                      | ✓                                                   | #260           |
-| AI features and low-code | promptfoo, DeepEval, Ragas                                                                         | LangSmith, Arize                                                               | ○                                                   | #48, #285      |
+| Low-code and RPA         | Robot Framework (RPA)                                                                              | UiPath Test Suite, Tricentis Tosca, Power Automate testing                     | ○                                                   | #285           |
+
+### Data, BI and AI
+
+| Branch                               | Open source and free                                                                                                 | Commercial                                                                               | Today                                          | Cards      |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------- |
+| Data quality: pipelines and big data | Great Expectations, Soda Core, dbt tests, Deequ (Spark), Pandera, Elementary, datacontract CLI (ODCS)                | Monte Carlo, Bigeye, Anomalo, Soda Cloud, Informatica Data Quality                       | ✓ database checks (PostgreSQL, MySQL, MongoDB) | #118, #512 |
+| Warehouse, ETL and migration         | SQL reconciliation through the data-source port, dbt audit helpers                                                   | QuerySurge, iCEDQ, Datagaps ETL Validator, RightData, Tricentis Data Integrity, Datafold | ○                                              | #512       |
+| BI and dashboards                    | Tabular Editor Best Practice Analyzer, PBI Inspector, DAX Studio, Superset and Metabase APIs, UI tools on dashboards | Wiiisdom (Power BI, Tableau), QuerySurge BI Tester, Datagaps BI Validator, PowerTester   | ○                                              | #513       |
+| ML models and data science           | Evidently, Deepchecks, Giskard, MLflow evaluate                                                                      | Arize, Fiddler                                                                           | ○                                              | #519       |
+| LLM, RAG and agent features          | promptfoo, DeepEval, Ragas, Giskard, Opik, Arize Phoenix (source-available)                                          | LangSmith, Braintrust, Galileo, Patronus                                                 | ○                                              | #519, #48  |
 
 ### Non-functional (ISO/IEC 25010)
 
@@ -86,14 +104,46 @@ Today: **✓** built (tool named at its parity level), **◐** built, live proof
 | Virtual services and test data | WireMock, Mountebank, Hoverfly, Microcks, Testcontainers, Faker | Broadcom DevTest, Parasoft Virtualize, Tonic, Delphix, K2view | ○                             | #506, #204       |
 | Code quality and mutation      | SonarQube, Stryker, PIT                                         | SonarQube Cloud, Codacy                                       | ○ mutation KPI                | #505, #490       |
 
+### Agentic and AI-assisted QA
+
+Agents propose; Keystone's gates and people decide (ADR 0011). Each tool is reached as a client-enabled adapter.
+
+| Branch                        | Open source and free                                                                                              | Commercial                                                                                              | Today                                                  | Cards     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------- |
+| Agentic authoring and healing | Playwright test agents (planner, generator, healer), Playwright MCP, browser-use; coding agents with local models | mabl, Tricentis Tosca Copilot and agents, Katalon, testRigor, LambdaTest KaneAI, Momentic, QA.tech      | ✓ client agents with read-only MCP and reviewed drafts | #46, #518 |
+| Test impact and selection     | Keystone change impact (deterministic), coverage maps                                                             | CloudBees Smart Tests (Launchable), Tricentis SeaLights, Gradle Develocity, BrowserStack test selection | ◐ run policy, tags                                     | #515      |
+| Unit-test generation          | EvoSuite, Pynguin                                                                                                 | Diffblue Cover, Qodo                                                                                    | ○                                                      | #505      |
+| Traffic and trace based tests | Keploy, GoReplay, Tracetest                                                                                       | Speedscale                                                                                              | ○                                                      | #520      |
+
 ### Ecosystem (integrations)
 
-| Branch                             | Open source and free                              | Commercial                            | Today | Cards |
-| ---------------------------------- | ------------------------------------------------- | ------------------------------------- | :---: | ----- |
-| Test management                    | Kiwi TCMS (live-proven), TestLink, Qase free      | Xray, TestRail, Azure Test Plans      |   ✓   | #117  |
-| CI                                 | Jenkins, GitLab, Gitea/Forgejo Actions            | GitHub Actions, Azure Pipelines       |   ✓   | —     |
-| Secrets                            | OpenBao/Vault, Infisical, macOS Keychain          | 1Password, Bitwarden, AWS, Azure, GCP |   ✓   | —     |
-| Notifications                      | Mattermost, ntfy, webhook                         | Slack, Teams                          |   ✓   | —     |
-| Trackers (read tickets, file bugs) | GitHub Issues, GitLab, Gitea, Redmine             | Jira, Azure Boards, Linear            |   ○   | #488  |
-| Cloud and code discovery           | Terraform/OpenTofu, compose, Kubernetes manifests | AWS, Azure, GCP APIs                  |   ○   | #490  |
-| Coding agents (client opt-in)      | OpenCode, Continue, Goose, Cline with Ollama      | Claude Code, Codex, Copilot           |   ✓   | #46   |
+| Branch                             | Open source and free                                        | Commercial                                                                                | Today | Cards            |
+| ---------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------- | :---: | ---------------- |
+| Test management                    | Kiwi TCMS (live-proven), TestLink, Qase free                | Xray, TestRail, Azure Test Plans                                                          |   ✓   | #117             |
+| CI                                 | Jenkins, GitLab, Gitea/Forgejo Actions                      | GitHub Actions, Azure Pipelines                                                           |   ✓   | —                |
+| Secrets                            | OpenBao/Vault, Infisical, macOS Keychain                    | 1Password, Bitwarden, AWS, Azure, GCP                                                     |   ✓   | —                |
+| Notifications                      | Mattermost, ntfy, webhook                                   | Slack, Teams                                                                              |   ✓   | —                |
+| Trackers (read tickets, file bugs) | GitHub Issues, GitLab, Gitea, Redmine                       | Jira, Azure Boards, Linear                                                                |   ○   | #488             |
+| Cloud and code discovery           | Terraform/OpenTofu, compose, Kubernetes manifests           | AWS, Azure, GCP APIs                                                                      |   ○   | #490             |
+| Data and BI platforms              | PostgreSQL, DuckDB, Apache Spark, Trino, Superset, Metabase | Snowflake, Databricks, BigQuery, Redshift, Microsoft Fabric and Power BI, Tableau, Looker |   ◐   | #118, #512, #513 |
+| Coding agents (client opt-in)      | OpenCode, Continue, Goose, Cline with Ollama                | Claude Code, Codex, Copilot                                                               |   ✓   | #46              |
+
+## Practices Keystone carries
+
+The know-how behind the tools: each practice makes results more reliable or cheaper, and Keystone runs it the same way with whatever tool the client has.
+
+| Practice                                                                        | Reliable                                        | Saves cost                                                 | Keystone today                            | Cards           |
+| ------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------- | --------------- |
+| Spec-driven API layers, regenerated on every backend change (QA Automation 2.0) | Contract defects caught at the layer that broke | No hand-written API suites; changes absorbed automatically | ✓ layers L0–L4 · ○ regeneration on change | #22, #465, #516 |
+| Risk-based testing and change impact                                            | Effort follows business risk                    | Runs only what the change needs                            | ◐ risks in profile, run policy            | #515            |
+| Contracts between teams (consumer-driven, data contracts)                       | Integration breaks found before deploy          | Fewer end-to-end environments                              | ○                                         | #113, #512      |
+| Data reconciliation and quality checks in the pipeline                          | Wrong numbers never reach a dashboard           | Late data defects are the costliest                        | ◐ database checks                         | #512, #513      |
+| Shift-left static checks (story testability, spec lint, accessibility lint)     | Defects prevented, not found                    | Cheapest defect is the one never coded                     | ◐ rules, design check                     | #383            |
+| Mutation and property-based testing                                             | Tests proven to catch faults                    | Fewer weak tests to maintain                               | ○ mutation score KPI                      | #505            |
+| Service virtualization and ephemeral environments                               | Deterministic dependencies                      | No shared, idle environments                               | ◐ network control                         | #506, #204      |
+| Flaky-test quarantine with expiry                                               | Trustworthy red and green                       | No re-run waste                                            | ✓                                         | #109            |
+| Failure triage, known failures, defect bundles with evidence                    | Reproducible defects                            | Less investigation time                                    | ✓                                         | #29             |
+| Traffic replay and trace-based testing                                          | Tests reflect real use                          | Regression suites from production for free                 | ○                                         | #520            |
+| Synthetic monitoring and canary judgement                                       | Problems seen before users report them          | Smaller blast radius                                       | ○                                         | #520, #286      |
+| Quality intelligence and ROI                                                    | Decisions on evidence                           | Execution cost visible per run                             | ◐ KPI catalogue, gate                     | #517            |
+| Supervised agents in a governed workflow                                        | Every proposal reviewed and audited             | Faster authoring and triage                                | ◐ client agents                           | #518            |

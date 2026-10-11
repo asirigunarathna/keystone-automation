@@ -23,6 +23,7 @@ const chapters = [
   'product-journey.md',
   'srs.md',
   'gap-analysis.md',
+  'expansion.md',
   'plan.md',
 ];
 
