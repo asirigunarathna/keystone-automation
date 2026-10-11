@@ -109,7 +109,7 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | ----- | ----------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
 | ADP-1 | Every category keeps a built open-source or free option (ratchet)                                                       | Built   | #461       |
 | ADP-2 | CI, secrets, notifications, test management, mailboxes, data sources, device clouds                                     | Built   | M7         |
-| ADP-3 | Trackers: read tickets, file and update defects (Jira, Azure Boards, GitHub, GitLab, Linear, Gitea, Redmine)            | Missing | #488       |
+| ADP-3 | Trackers: read tickets, file and update defects (Jira, Azure Boards, GitHub, GitLab, Linear, Gitea, Redmine)            | Partial | #488       |
 | ADP-4 | Code-quality platforms (SonarQube) and cloud discovery (AWS, Azure, GCP, Terraform/OpenTofu, Kubernetes)                | Missing | #490       |
 | ADP-5 | Data and BI platforms: Snowflake, Databricks, BigQuery, Redshift, Fabric, Power BI, Tableau, Looker, Superset, Metabase | Missing | #512, #513 |
 

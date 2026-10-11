@@ -354,6 +354,61 @@
           "template": "scripts/agents-init.mjs"
         }
       ]
+    },
+    {
+      "key": "trackers",
+      "name": "Trackers (read tickets, file defects)",
+      "options": [
+        {
+          "adapter": "github-issues",
+          "tool": "GitHub Issues",
+          "licence": "free-tier",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "gitlab-issues",
+          "tool": "GitLab (gitlab.com or self-managed)",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "gitea-issues",
+          "tool": "Gitea and Forgejo",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "redmine",
+          "tool": "Redmine",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "jira",
+          "tool": "Jira Cloud",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "azure-boards",
+          "tool": "Azure Boards",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "linear",
+          "tool": "Linear",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#488"
+        }
+      ]
     }
   ]
 }

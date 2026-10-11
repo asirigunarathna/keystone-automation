@@ -83,3 +83,10 @@ Generated from code by `node scripts/catalogue-doc.mjs` (checked in `npm run ver
 | `testlink`            | reporter     | `test-management/testlink`         | experimental | Results to TestLink (open source) through its XML-RPC API, per test plan and build.                       |
 | `testrail`            | reporter     | `test-management/testrail`         | experimental | Results to TestRail: a run with the mapped cases and one result each.                                     |
 | `xray`                | reporter     | `test-management/xray`             | experimental | Results to Jira Xray (Cloud or Data Center) as a Test Execution against Jira test keys.                   |
+| `azure-boards`        | tracker      | `trackers/azure-boards`            | experimental | Azure Boards: reads epics, stories, tasks and bugs; files Bug work items and comments.                    |
+| `gitea-issues`        | tracker      | `trackers/gitea`                   | experimental | Gitea and Forgejo issues (self-hosted, open source): reads tickets; files and comments on defects.        |
+| `github-issues`       | tracker      | `trackers/github-issues`           | experimental | GitHub Issues: reads issues as epics, stories, tasks and bugs; files and comments on defects.             |
+| `gitlab-issues`       | tracker      | `trackers/gitlab`                  | experimental | GitLab issues (gitlab.com or self-managed): reads tickets; files and comments on defects.                 |
+| `jira`                | tracker      | `trackers/jira`                    | experimental | Jira Cloud: reads epics, stories, tasks and bugs; files and comments on defects.                          |
+| `linear`              | tracker      | `trackers/linear`                  | experimental |                                                                                                           |
+| `redmine`             | tracker      | `trackers/redmine`                 | experimental | Redmine (self-hosted, open source): reads issues by tracker; files defects and adds notes.                |

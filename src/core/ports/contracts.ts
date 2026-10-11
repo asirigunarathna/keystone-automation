@@ -150,6 +150,49 @@ export interface DataSourceProvider {
   open(source: string): Promise<DataSession>;
 }
 
+/** The kinds of ticket a tracker holds, normalised across tools (#488). */
+export const TICKET_TYPES = ['epic', 'story', 'task', 'bug', 'other'] as const;
+export type TicketType = (typeof TICKET_TYPES)[number];
+
+/** One ticket as any tracker returns it: Jira, Azure Boards, GitHub, GitLab, Gitea, Redmine, Linear. */
+export interface Ticket {
+  /** The tracker's own key: ACME-12, #34, 1207. */
+  key: string;
+  type: TicketType;
+  title: string;
+  /** The tracker's status name, as people read it. */
+  status: string;
+  /** False once the tracker considers it done, closed or resolved. */
+  open: boolean;
+  url: string;
+  labels: string[];
+  /** Key of the parent (epic or story) when the tracker links one. */
+  parent?: string;
+  updatedAt?: string;
+  /** Plain-text body; trackers that store rich text return its text. */
+  description?: string;
+}
+
+/** A defect Keystone files; the fingerprint keeps one ticket per defect across runs. */
+export interface DefectDraft {
+  title: string;
+  /** Markdown: failing step, expected and actual, reproduce, evidence links. */
+  body: string;
+  /** Stable id of the defect (lower-case letters, digits, dashes), written into the ticket. */
+  fingerprint: string;
+  labels?: string[];
+}
+
+/** The client's tracker (#488): reads their tickets, files and comments on defects. */
+export interface Tracker {
+  /** Tickets updated at or after `since`, newest first, at most `limit` (default 100). */
+  tickets(query?: { types?: readonly TicketType[]; since?: Date; limit?: number }): Promise<Ticket[]>;
+  /** Files the defect, or returns the open ticket that already carries its fingerprint. */
+  fileDefect(draft: DefectDraft): Promise<Ticket & { created: boolean }>;
+  /** Adds a comment (new evidence, a re-verification) to a ticket. */
+  comment(key: string, text: string): Promise<void>;
+}
+
 export interface PortMap {
   reporter: Reporter;
   notifier: Notifier;
@@ -160,6 +203,7 @@ export interface PortMap {
   'device-cloud': DeviceCloud;
   mailbox: Mailbox;
   'data-source': DataSourceProvider;
+  tracker: Tracker;
 }
 export type PortKind = keyof PortMap;
 export const PORT_KINDS = [
@@ -172,6 +216,7 @@ export const PORT_KINDS = [
   'device-cloud',
   'mailbox',
   'data-source',
+  'tracker',
 ] as const satisfies readonly PortKind[];
 
 /** What an adapter receives when it is created for a run. */

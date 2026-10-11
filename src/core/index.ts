@@ -139,6 +139,7 @@ export {
 export { attachMetric, METRIC_CONTENT_TYPE } from './results/metrics';
 export {
   PORT_KINDS,
+  TICKET_TYPES,
   type AdapterContext,
   type AdapterDescriptor,
   type AdapterInfo,
@@ -161,6 +162,10 @@ export {
   type Reporter,
   type RunStart,
   type SecretsProvider,
+  type DefectDraft,
+  type Ticket,
+  type TicketType,
+  type Tracker,
 } from './ports/contracts';
 export {
   defineAdapter,
