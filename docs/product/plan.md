@@ -48,6 +48,7 @@ Releases in the order the work happens; within a release, cards run top to botto
 | --- | ---------- | -------------------------------------------------------------- | ------------------- |
 | 1   | #517       | Quality intelligence and ROI, exported to the client's BI (E8) | RSK-5, NFR-11       |
 | 1a  | #532       | QAOps operating model in every generated framework             | EVC-7               |
+| 1b  | #544       | Bottleneck analysis and optimisation suggestions               | PRF-1..4            |
 | 2   | #518       | Supervised agent orchestration and quality workflow (E9)       | AGT-2, AGT-3, TRC-6 |
 | 3   | #519       | AI assurance: LLM, RAG, agent and ML features (E10)            | DQA-5, DQA-6        |
 | 4   | #114, #113 | Localization lens; Pact contracts                              | CAP-5, CAP-6        |

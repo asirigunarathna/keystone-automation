@@ -103,6 +103,15 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | AGT-2 | One supervised workflow: requirement → test design → automation → run → failure analysis → defect → fix verification → release recommendation; gates and people approve each step | Missing | #518  |
 | AGT-3 | Adapters for agentic QA tools (Playwright test agents, Tosca, mabl, KaneAI, testRigor) under the same proposal and approval rules                                                 | Missing | #518  |
 
+### Performance engineering (PRF)
+
+| Id    | Requirement                                                                                                                        | Status  | Cards      |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
+| PRF-1 | A broken performance budget leads to the slow page, endpoint, span, function or query behind it, with evidence                     | Missing | #544       |
+| PRF-2 | Time splits into application, database and external calls from the client's traces and profiles                                    | Missing | #544, #203 |
+| PRF-3 | Database bottlenecks show the query, its plan and its statistics, read-only                                                        | Missing | #544, #118 |
+| PRF-4 | Optimisation suggestions come from deterministic rules with evidence, ranked by expected effect, and are re-measured after the fix | Missing | #544       |
+
 ### Evidence and knowledge (EVC)
 
 | Id     | Requirement                                                                                                                                                | Status  | Cards      |
