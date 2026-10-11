@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-10-11
+
+Client adapters, open source first (ADR 0017), and the first portfolio client: every integration category offers an open-source or free option; secrets from any password manager or vault; results to six test management tools; database, email and fault-injection checks; deploy-triggered runs; client coding agents; Swagger 2.0; one client framework per product portfolio. Core 1.20.0. Mobile and device clouds ship as experimental code (live proof in 0.9.0).
+
 ### Added
 
 - One client framework tests a portfolio of products (#472): `systems` in client config names further products (kind, domains, address per environment); each gets its own projects (`web-chromium-<system>`, `api-<system>`) running only its domains, the default projects leave them alone, and the api fixture and sign-in sessions use the project's address. Core 1.20.0 (additive); single-product clients are unchanged. A product absent from an environment (no address there) gets no projects and its domains do not run; API layers whose spec is configured only for other environments declare one skipped case instead of stopping collection; `env check` names the setting that does not resolve. The generator maps a profile's further systems, refuses a domain on two systems of one kind, and adds their projects to CI.
