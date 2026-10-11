@@ -1,6 +1,7 @@
 # 0012 — k6 as the load tool behind the perf module
 
 - Status: accepted
+- Amended by: [ADR 0019](0019-tool-parity-carved-engine.md) — tools are peers; this choice is a recommendation for new work
 - Date: 2026-10-09
 
 ## Context
