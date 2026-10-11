@@ -112,12 +112,16 @@ const sonar = safe(() => {
 }, undefined);
 
 const roadmap = read('docs/roadmap.md');
-const statusLine = /\*\*(\d+) cards\*\* · (.*)/.exec(roadmap);
+const statusLine = /\*\*(\d{1,6}) cards\*\* · ([^\n]{0,400})/.exec(roadmap);
 const board = statusLine
   ? {
       total: Number(statusLine[1]),
+      // "Not Started 72 · In Progress 3 · …": name, then its count after the last space.
       ...Object.fromEntries(
-        [...statusLine[2].matchAll(/([A-Za-z ]+?) (\d+)/g)].map((m) => [m[1].trim(), Number(m[2])]),
+        statusLine[2].split(' · ').map((part) => {
+          const at = part.lastIndexOf(' ');
+          return [part.slice(0, at).trim(), Number(part.slice(at + 1))];
+        }),
       ),
     }
   : undefined;
@@ -127,7 +131,7 @@ const srsRows = read('docs/product/srs.md')
   .map((l) => l.split('|').map((c) => c.trim()))
   .filter((c) => /^[A-Z]{3}-\d+$/.test(c[1] ?? ''));
 const srsCount = (word) => srsRows.filter((c) => (c[3] ?? '').startsWith(word)).length;
-const srsProof = /(\d+)\/(\d+) claimed/.exec(
+const srsProof = /(\d{1,6})\/(\d{1,6}) claimed/.exec(
   safe(
     () =>
       execFileSync(process.execPath, [path.join(root, 'scripts/srs-status.mjs')], {
