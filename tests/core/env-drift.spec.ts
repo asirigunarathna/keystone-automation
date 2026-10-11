@@ -57,7 +57,11 @@ test('invalid environments and credentials written into config are reported; ref
     {
       dev: { adapters: { slack: { options: { webhookToken: 'xoxb-real-token' } } } },
       qa: {
-        adapters: { onepassword: { options: { map: { AUTH_ADMIN_PASSWORD: 'op://QA/admin/password' } } } },
+        adapters: {
+          onepassword: { options: { map: { AUTH_ADMIN_PASSWORD: 'op://QA/admin/password' } } },
+          // A keychain reference names service/account: still a reference, not a password.
+          'macos-keychain': { options: { map: { FORGE_ADMIN_PASSWORD: 'acme-forge-admin/owner' } } },
+        },
       },
     },
     { modules: { api: { apiKey: '<set in vault>' } } },

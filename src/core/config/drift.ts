@@ -86,7 +86,12 @@ export function environmentDrift(
   const sources: [string, Tree][] = [['defaults', defaults], ...Object.entries(rawEnvironments)];
   for (const [where, tree] of sources)
     for (const [path, value] of leaves(tree))
-      if (SECRET_KEY.test(path.split('.').at(-1) ?? '') && !PLACEHOLDER.test(value.trim()))
+      // A secrets adapter's map holds references (where a secret lives), never values (#32).
+      if (
+        SECRET_KEY.test(path.split('.').at(-1) ?? '') &&
+        !PLACEHOLDER.test(value.trim()) &&
+        !/^adapters\.[^.]+\.options\.map\./.test(path)
+      )
         findings.push({
           level: 'error',
           rule: 'secret-in-config',
