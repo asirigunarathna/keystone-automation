@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Live dashboards (#530, #542): `npm run insights -- up | load | provision | down` runs Postgres and Metabase locally (compose/insights.yaml, passwords in the Keychain), loads Keystone's and a client's quality data and provisions two dashboards from code — Keystone 360 and the client's portfolio (Acme: forge products) — with drill-through by product and domain; cases reproducing known defects are shown as such, not as new failures.
 - Sales brochure (docs/marketing): `npm run brochure` renders the client-facing brochure with its own versions and history; only capabilities available today appear in the editions matrix, the rest under Coming next; counts come from the catalogue, rounded down. Shared versioning and validation for every published PDF (`scripts/lib/publish.mjs`); the brochure check runs in `npm run verify`.
 - Keystone 360 dashboard (#542): `npm run dashboard` writes one page with requirements proven, SonarQube, tests, CI, tool parity, DORA for the IP, plan and forecast per release, book versions and knowledge intake; every number links to its source; unread sources are named, never shown as zero.
 - Keystone's own SRS claims are proven (#536): `docs/product/srs-evidence.json` names the tests behind every Built or Partial requirement; `node scripts/srs-status.mjs --check` in `npm run verify` fails a claim whose tests are missing or failed (reports/srs-status.md).

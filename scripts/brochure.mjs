@@ -21,7 +21,13 @@ const inline = (s) => esc(s).replaceAll(/\*\*([^*]{1,200})\*\*/g, '<strong>$1</s
 
 const readme = read('docs/marketing/README.md');
 const versioning = readVersioning(readme, 'docs/marketing/README.md');
-const contact = /^Contact: ([^\n]{1,200})$/m.exec(readme)?.[1] ?? '';
+const field = (name) => new RegExp(`^${name}: ([^\\n]{1,200})$`, 'm').exec(readme)?.[1] ?? '';
+const contact = field('Contact');
+const reach = [
+  ['WhatsApp', field('WhatsApp'), (v) => `https://wa.me/${v.replaceAll(/[^\d]/g, '')}`],
+  ['Email', field('Email'), (v) => `mailto:${v}`],
+  ['LinkedIn', field('LinkedIn'), (v) => `https://${v}`],
+].filter(([, value]) => value);
 
 // ---- source: sections (##) with optional cards (###), paragraphs and lists ------------------
 
@@ -131,7 +137,7 @@ table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 2mm 0 6m
 th { background: #1e3a5f; color: #fff; padding: 2mm; text-align: left; } td { padding: 1.6mm 2mm; border-bottom: .6pt solid #e2e8f0; }
 td:not(:first-child), th:not(:first-child) { text-align: center; }
 .steps ol { counter-reset: s; list-style: none; padding: 0; } .steps li { background: #ecfdf5; border-left: 3pt solid #0f766e; padding: 3mm 4mm; border-radius: 2mm; margin-bottom: 3mm; }
-.contact { margin-top: 6mm; font-size: 12pt; }
+.contact { margin-top: 6mm; font-size: 12pt; } .contact div { font-size: 10.5pt; margin-top: 1.5mm; } .contact a { color: #0f766e; text-decoration: none; }
 `;
 
 const problem = need('The problem');
@@ -183,7 +189,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><title>Keystone</
     .join('')}</tbody></table>
   <h3>Coming next</h3><ul>${coming.map((r) => `<li>${inline(r[0])} — release ${esc(r.at(-1))}</li>`).join('')}</ul>
   <h2>${esc(start.title)}</h2><div class="steps">${blocks(start.blocks)}</div>
-  ${contact ? `<div class="contact"><strong>${esc(contact)}</strong> · Keystone</div>` : ''}
+  ${contact ? `<div class="contact"><strong>${esc(contact)}</strong> · Keystone${reach.map(([label, value, href]) => `<div>${esc(label)}: <a href="${esc(href(value))}">${esc(value)}</a></div>`).join('')}</div>` : ''}
 </section>
 </body></html>`;
 
