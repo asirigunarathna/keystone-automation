@@ -12,6 +12,6 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
 WORKDIR /work
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund \
- && npx playwright install --with-deps --only-shell chromium \
+ && node node_modules/@playwright/test/cli.js install --with-deps --only-shell chromium \
  && npm cache clean --force \
  && rm -rf /var/lib/apt/lists/*

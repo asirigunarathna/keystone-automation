@@ -10,6 +10,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { nodeBin, packageArgs } from './lib/bin.mjs';
 import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
 
 const [command, ...argv] = process.argv.slice(2);
@@ -23,7 +24,10 @@ if (command !== 'convert' || !from || !client || !domain || !name) {
 }
 const outRoot = path.resolve(opt('out') ?? path.join(root, 'clients'));
 const pascal = (s) =>
-  s.replace(/(^|[^A-Za-z0-9]+)([A-Za-z0-9])/g, (_, __, c) => c.toUpperCase()).replace(/[^A-Za-z0-9]/g, '');
+  s
+    .split(/[^A-Za-z0-9]/)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join('');
 const camel = (s) => pascal(s).replace(/^./, (c) => c.toLowerCase()) || 'element';
 const slug = (s) =>
   s
@@ -206,14 +210,23 @@ write(
   true,
 );
 if (!opt('out'))
-  spawnSync('node', [path.join(import.meta.dirname, 'ui.mjs'), 'gen', '--client', client], {
+  spawnSync(nodeBin, [path.join(import.meta.dirname, 'ui.mjs'), 'gen', '--client', client], {
     cwd: root,
     stdio: 'ignore',
   });
-spawnSync('npx', ['prettier', '--write', '--log-level', 'warn', ...written.map((f) => path.join(root, f))], {
-  cwd: root,
-  stdio: 'ignore',
-});
+spawnSync(
+  nodeBin,
+  packageArgs('prettier', 'prettier', [
+    '--write',
+    '--log-level',
+    'warn',
+    ...written.map((f) => path.join(root, f)),
+  ]),
+  {
+    cwd: root,
+    stdio: 'ignore',
+  },
+);
 console.log(
   `record: ${actions.length} action(s), ${Object.keys(elements).length} element(s) → ${written.join(', ')}`,
 );

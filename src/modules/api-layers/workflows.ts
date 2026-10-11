@@ -20,7 +20,7 @@ export interface WorkflowStep {
   remove?: Operation;
 }
 
-const PARAM = /\{([^}]+)\}/g;
+const PARAM = /\{([^{}]{1,100})\}/g;
 const okSchema = (op: Operation) =>
   Object.entries(op.responses).find(([c]) => /^2/.test(c))?.[1]?.content?.['application/json']?.schema;
 
@@ -38,7 +38,7 @@ export function workflowChains(ops: Operation[]): WorkflowStep[][] {
         o.method === 'get' &&
         new RegExp(`^${create.path.replace(/[{}]/g, '\\$&')}/\\{[^}/]+\\}$`).test(o.path),
     );
-    const idParam = item?.path.match(/\{([^}]+)\}$/)?.[1];
+    const idParam = item?.path.match(/\{([^{}]{1,100})\}$/)?.[1];
     return { create, idParam, read: item, remove: item && byPath('delete', item.path) };
   };
   const chainFor = (create: Operation): WorkflowStep[] | undefined => {

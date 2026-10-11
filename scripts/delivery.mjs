@@ -19,6 +19,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import { nodeBin, tool } from './lib/bin.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const [sub, ...argv] = process.argv.slice(2);
@@ -39,7 +40,7 @@ const newer = (a, b) => {
 };
 const generate = (profile, out, extra = []) =>
   spawnSync(
-    'node',
+    nodeBin,
     [path.join(root, 'scripts/generate-client.mjs'), '--profile', profile, ...extra, ...out],
     { cwd: root, encoding: 'utf8' },
   );
@@ -113,7 +114,9 @@ if (sub === 'list') {
   if (!argv.includes('--no-tag')) {
     // A local tag only; pushing it is the owner's decision.
     const tag = `delivery/${client}/v${version}`;
-    execFileSync('git', ['tag', '-a', tag, '-m', `${client} delivery v${version}: ${notes}`], { cwd: root });
+    execFileSync(tool('git'), ['tag', '-a', tag, '-m', `${client} delivery v${version}: ${notes}`], {
+      cwd: root,
+    });
     console.log(`tagged ${tag} (local). Push with: git push origin ${tag}`);
   }
 } else if (sub === 'build') {
@@ -128,7 +131,14 @@ if (sub === 'list') {
     mkdirSync(repo, { recursive: true });
     copyFileSync(overrides, path.join(repo, 'keystone.rules.json'));
   }
-  const res = generate(path.join(dir, 'profile.json'), ['--repo', repo, '--runtime', release.runtime]);
+  const res = generate(path.join(dir, 'profile.json'), [
+    '--repo',
+    repo,
+    '--runtime',
+    release.runtime,
+    // The delivered package-lock.json; --no-lock skips the registry (offline rebuilds, tests).
+    ...(argv.includes('--no-lock') ? [] : ['--lock']),
+  ]);
   if (res.status !== 0) die(res.stderr);
   // The client licence (ADR 0016) is Keystone's to issue: the recorded one always replaces the repo's.
   const licence = path.join(dir, 'keystone.licence');

@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
+import { tool } from './lib/bin.mjs';
 
 const OPEN = new Set(['new', 'open', 'deferred', 'fixed']);
 const DONE = new Set(['confirmed', 'closed']);
@@ -357,7 +358,7 @@ export function computeKpis({
     const month = (d) => d.slice(0, 7);
     const months = [...new Set(defects.flatMap((d) => [month(d.opened), d.closed && month(d.closed)]))]
       .filter(Boolean)
-      .sort()
+      .sort((a, b) => a.localeCompare(b, 'en'))
       .slice(-3);
     set(
       'defect-find-fix-trend',
@@ -412,7 +413,7 @@ function main() {
     (d) => d.env === (opt('env') ?? 'production') && d.at >= since,
   );
   const git = (...args) => {
-    const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+    const r = spawnSync(tool('git'), args, { cwd: root, encoding: 'utf8' });
     return r.status === 0 ? r.stdout.trim() : '';
   };
   // In a client framework repo the client is the repo root; pathspecs must still be valid.
@@ -433,7 +434,7 @@ function main() {
   let coverage;
   if (opt('lcov') && opt('base')) {
     const repo = path.resolve(opt('repo') ?? root);
-    const diff = spawnSync('git', ['-C', repo, 'diff', '-U0', `${opt('base')}...HEAD`], {
+    const diff = spawnSync(tool('git'), ['-C', repo, 'diff', '-U0', `${opt('base')}...HEAD`], {
       encoding: 'utf8',
     }).stdout;
     coverage = changedBranchCoverage(readFileSync(path.resolve(opt('lcov')), 'utf8'), diff);

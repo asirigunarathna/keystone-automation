@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
+import { nodeBin } from './lib/bin.mjs';
 
 const [command, sub, ...rest] = process.argv.slice(2);
 const argv = [sub, ...rest];
@@ -42,7 +43,7 @@ if (command === 'pack' && sub === 'add') {
   writeFileSync(file, `${JSON.stringify(rules, null, 2)}\n`);
   // Regenerate: new scaffolds are added, nothing a tester wrote is overwritten.
   const res = spawnSync(
-    'node',
+    nodeBin,
     [
       path.join(import.meta.dirname, 'generate-client.mjs'),
       '--profile',
@@ -58,7 +59,7 @@ if (command === 'pack' && sub === 'add') {
   if (module && existsSync(ksFile)) {
     const ks = JSON.parse(readFileSync(ksFile, 'utf8'));
     if (!ks.modules.includes(module)) {
-      ks.modules = [...ks.modules, module].sort();
+      ks.modules = [...ks.modules, module].sort((a, b) => a.localeCompare(b, 'en'));
       writeFileSync(ksFile, `${JSON.stringify(ks, null, 2)}\n`);
     }
   }
@@ -129,7 +130,7 @@ if (command === 'pack' && sub === 'add') {
     `| Domain | ${levels.join(' | ')} |`,
     `| --- | ${levels.map(() => '---').join(' | ')} |`,
     ...Object.keys(cells)
-      .sort()
+      .sort((a, b) => a.localeCompare(b, 'en'))
       .map(
         (d) =>
           `| ${d} | ${levels.map((l) => (cells[d][l] ? `${cells[d][l].done} / ${cells[d][l].done + cells[d][l].open}` : '—')).join(' | ')} |`,

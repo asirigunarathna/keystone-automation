@@ -7,7 +7,14 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "verify": "npm run lint && npm run typecheck && npm test",
-    "report": "playwright show-report reports/html"
+    "report": "playwright show-report reports/html",
+    "browsers": "playwright install --with-deps chromium",
+    "test:ci": "playwright test --pass-with-no-tests {{CI_PROJECTS}}",
+    "sut:up": "keystone sut up",
+    "sut:down": "keystone sut down",
+    "design": "keystone design --client {{CLIENT}}",
+    "gate": "keystone gate --client {{CLIENT}}",
+    "ks": "keystone"
   },
   "devDependencies": {
     "@eslint/js": "{{ESLINT_JS}}",

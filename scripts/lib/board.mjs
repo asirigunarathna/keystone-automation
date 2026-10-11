@@ -5,13 +5,14 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { tool } from './bin.mjs';
 
 export const root = path.resolve(import.meta.dirname, '../..');
 export const board = JSON.parse(readFileSync(path.join(root, '.github/board.json'), 'utf8'));
 export const STATUSES = Object.keys(board.fields.status.options);
 export const TRACKS = Object.keys(board.fields.track.options);
 
-export const gh = (...args) => execFileSync('gh', args, { cwd: root, encoding: 'utf8' }).trim();
+export const gh = (...args) => execFileSync(tool('gh'), args, { cwd: root, encoding: 'utf8' }).trim();
 const graphql = (query, vars = {}) => {
   const args = ['api', 'graphql', '-f', `query=${query}`];
   for (const [k, v] of Object.entries(vars)) args.push(typeof v === 'number' ? '-F' : '-f', `${k}=${v}`);

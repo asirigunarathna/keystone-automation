@@ -47,7 +47,9 @@ export function linksFrom(message: Pick<MailMessage, 'text' | 'html'>, contains?
     m[1]!.replace(/&amp;/g, '&'),
   );
   // A sentence's closing punctuation is not part of the link.
-  const plain = (message.text.match(/https?:\/\/[^\s<>"')]+/g) ?? []).map((l) => l.replace(/[.,;:!?]+$/, ''));
+  const plain = (message.text.match(/https?:\/\/[^\s<>"')]{1,2048}/g) ?? []).map((l) =>
+    l.replace(/[.,;:!?]{1,8}$/, ''),
+  );
   return [...new Set([...hrefs, ...plain])].filter((l) => !contains || l.includes(contains));
 }
 

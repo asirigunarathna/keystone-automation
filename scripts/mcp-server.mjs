@@ -14,6 +14,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { projectRoot as root } from './lib/project.mjs';
+import { nodeBin, packageArgs } from './lib/bin.mjs';
 
 const MAX_CHARS = 8_000;
 const allowRun = process.env.KEYSTONE_MCP_ALLOW_RUN === 'true';
@@ -73,7 +74,11 @@ server.registerTool(
       ...(client ? { CLIENT: client } : {}),
       ...(trigger ? { RUN_TRIGGER: trigger } : {}),
     };
-    const out = spawnSync('npx', ['playwright', 'test', '--list'], { cwd: root, env, encoding: 'utf8' });
+    const out = spawnSync(nodeBin, packageArgs('@playwright/test', 'playwright', ['test', '--list']), {
+      cwd: root,
+      env,
+      encoding: 'utf8',
+    });
     return reply(out.status === 0 ? out.stdout : `Listing failed: ${out.stderr}`);
   },
 );
@@ -85,9 +90,12 @@ server.registerTool(
       ? 'Runs a run-policy trigger for a client on the local or container target, then returns the summary.'
       : 'Disabled: the owner has not allowed agent-started runs (KEYSTONE_MCP_ALLOW_RUN).',
     inputSchema: {
-      client: z.string(),
+      client: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'a client name: lower-case letters, digits, dashes'),
       trigger: z.enum(['pre-push', 'pr', 'pre-stage', 'stage', 'main', 'nightly']),
-      env: z.string().optional(),
+      env: z
+        .string()
+        .regex(/^[a-z0-9][a-z0-9-]*$/)
+        .optional(),
       target: z.enum(['local', 'container']).default('local'),
     },
   },
@@ -100,7 +108,7 @@ server.registerTool(
     const ks = path.join(import.meta.dirname, 'ks.mjs');
     const run = existsSync(ks)
       ? spawnSync(
-          'node',
+          nodeBin,
           [
             ks,
             'run',
@@ -114,7 +122,7 @@ server.registerTool(
           ],
           { cwd: root, encoding: 'utf8' },
         )
-      : spawnSync('npx', ['playwright', 'test'], {
+      : spawnSync(nodeBin, packageArgs('@playwright/test', 'playwright', ['test']), {
           cwd: root,
           encoding: 'utf8',
           env: { ...process.env, RUN_TRIGGER: trigger, ...(env ? { TEST_ENV: env } : {}) },

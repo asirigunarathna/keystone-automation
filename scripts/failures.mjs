@@ -23,7 +23,7 @@ const kb = existsSync(kbFile) ? JSON.parse(readFileSync(kbFile, 'utf8')) : [];
 
 const redact = (s) =>
   s
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '<email>')
+    .replace(/[A-Z0-9._%+-]{1,64}@[A-Z0-9-]{1,63}(?:\.[A-Z0-9-]{1,63}){0,8}\.[A-Z]{2,24}/gi, '<email>')
     .replace(/(bearer|token|password|secret|api[-_]?key)[=:\s"]+\S+/gi, '$1 <redacted>')
     .replace(/[A-Za-z0-9_-]{32,}/g, '<token>')
     .replace(/\?[^\s"']+/g, '?<query>');

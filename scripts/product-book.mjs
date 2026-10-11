@@ -86,7 +86,7 @@ function inline(text) {
   const codes = [];
   let s = text.replaceAll(/`([^`]+)`/g, (_, c) => `\uE000${codes.push(escapeHtml(c)) - 1}\uE000`);
   s = escapeHtml(s);
-  s = s.replaceAll(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+  s = s.replaceAll(/\[([^\]\n]{1,200})\]\(([^()\s]{1,300})\)/g, (_, label, href) => {
     const [file] = href.split('#');
     const target = chapters.includes(file) ? `#${chapterId(file)}` : href;
     return `<a href="${target}">${label}</a>`;
@@ -190,7 +190,7 @@ function glance(byFile) {
   const tools = new Set(
     landscape
       .flatMap((r) => [r[1], r[2]])
-      .flatMap((c) => c.replaceAll(/\([^)]*\)/g, '').split(','))
+      .flatMap((c) => c.replaceAll(/\([^()]{0,200}\)/g, '').split(','))
       .map((t) => t.trim())
       .filter((t) => t && t !== '—'),
   );

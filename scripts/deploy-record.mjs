@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { projectRoot as root } from './lib/project.mjs';
+import { tool } from './lib/bin.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
@@ -33,7 +34,7 @@ if (
   process.exit(1);
 }
 const repo = path.resolve(opt('repo') ?? root);
-const git = (...args) => spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).stdout.trim();
+const git = (...args) => spawnSync(tool('git'), ['-C', repo, ...args], { encoding: 'utf8' }).stdout.trim();
 const commit =
   opt('commit') ?? process.env.GITHUB_SHA ?? process.env.CI_COMMIT_SHA ?? git('rev-parse', 'HEAD');
 const committedAt = git('show', '-s', '--format=%cI', commit) || undefined;

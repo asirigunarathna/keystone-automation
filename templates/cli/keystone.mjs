@@ -75,7 +75,7 @@ if (!tool || !TOOLS[tool]) {
   process.exit(tool ? 1 : 0);
 }
 const [file, , prefix = []] = TOOLS[tool];
-const r = spawnSync('node', [path.join(import.meta.dirname, file), ...prefix, ...args], {
+const r = spawnSync(process.execPath, [path.join(import.meta.dirname, file), ...prefix, ...args], {
   stdio: 'inherit',
   env: { ...process.env, KEYSTONE_ROOT: process.env.KEYSTONE_ROOT ?? process.cwd() },
 });
