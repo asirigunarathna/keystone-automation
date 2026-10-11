@@ -1,6 +1,6 @@
 # 7 · Expansion assessment
 
-Where Keystone grows next, judged against what is built and the SRS. Inputs: the owner's direction (data, BI and AI assurance; agentic QA; practices such as spec-driven regeneration), an external review recommending "foundations first, then supervised AI and risk intelligence", and market research (October 2026). Every proposal below is a `proposed` card; nothing moves on the board until the owner approves the direction.
+Where Keystone grows next, judged against what is built and the SRS. Inputs: the owner's direction (data, BI and AI assurance; agentic QA; practices such as spec-driven regeneration), an external review recommending "foundations first, then supervised AI and risk intelligence", and market research (October 2026). The owner approved the direction on 2026-10-11 (OD-5); the proposals are cards in the [plan](plan.md).
 
 ## Verdict on the external review
 
