@@ -28,6 +28,7 @@
     "sut:down": "node scripts/sut.mjs down",
     "board": "node scripts/board.mjs",
     "roadmap": "node scripts/board.mjs roadmap",
+    "product:book": "node scripts/product-book.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
