@@ -167,6 +167,7 @@ environments: { local: { systems: { 'code-web': { baseUrl: 'http://localhost:330
 - Each further system gets its own projects (`web-chromium-code-web`, `api-code-api`) running only its domains against its address; the default projects leave those domains alone. Single-product clients see no change.
 - A domain belongs to one web and one api system; the generator refuses a domain that lists two of a kind and maps the profile's further systems, environments and CI projects.
 - Sign-in sessions use the project's address; API layers keep their spec's own base URL.
+- A product need not exist in every environment: without an address there it gets no projects and its domains do not run; API layers whose spec is configured elsewhere declare one skipped case with the reason.
 
 ## Reliable UI automation (Playwright and TypeScript)
 

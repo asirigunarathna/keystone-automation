@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { APIRequestContext, PlaywrightWorkerArgs, TestType } from '@playwright/test';
-import { FrameworkError, loadConfig, PROJECT_ROOT, useModule } from '@core';
+import { FrameworkError, loadClientEnvironments, loadConfig, PROJECT_ROOT, useModule } from '@core';
 import { contractChecker } from './contract';
 import { applyDeviations, environmentKnowledge, knowledgeDir, namesOperation } from './knowledge';
 import { apiLayersModule } from './module';
@@ -56,8 +56,22 @@ export function defineApiLayers(
   useModule(apiLayersModule.name, config);
   const options = resolveApiLayersOptions(config);
   const source = options.specs[name];
-  if (!source)
-    throw new FrameworkError(`No spec "${name}" in modules.api-layers.specs`, 'API_LAYERS_UNKNOWN_SPEC');
+  if (!source) {
+    // A spec configured in no environment is a typo: fail. One configured elsewhere only means the
+    // API is not tested here (#472): say so in one skipped case instead of stopping every other test.
+    const known = loadClientEnvironments().file;
+    const elsewhere = Object.values({ ...known.environments, defaults: known.defaults ?? {} }).some(
+      (e) =>
+        (e as { modules?: Record<string, { specs?: Record<string, unknown> }> }).modules?.['api-layers']
+          ?.specs?.[name],
+    );
+    if (!elsewhere)
+      throw new FrameworkError(`No spec "${name}" in modules.api-layers.specs`, 'API_LAYERS_UNKNOWN_SPEC');
+    test(`${name} API layers`, { tag: layerTags('L0', domain) }, () => {
+      test.skip(true, `spec "${name}" is not configured for environment ${config.env}`);
+    });
+    return;
+  }
   const spec = loadSpec({
     name,
     url: source.url,

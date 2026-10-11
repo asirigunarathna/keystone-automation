@@ -1,7 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { CLIENTS_DIR, domainSpecs, resetConfigCache, systemsOf, type FrameworkConfig } from '../../src/core';
+import {
+  CLIENTS_DIR,
+  domainSpecs,
+  resetConfigCache,
+  systemDomains,
+  systemsOf,
+  type FrameworkConfig,
+} from '../../src/core';
+import { defineApiLayers } from '../../src/modules/api-layers';
 import { defineKeystoneConfig } from '../../src/runner/config';
 
 /** Product portfolios (#472): one framework, each domain against its own system. */
@@ -26,6 +34,14 @@ test('systems are listed by kind, and their domains map to spec files', () => {
     '**/domains/a/tests/web/**/*.spec.ts',
     '**/domains/b/tests/web/**/*.spec.ts',
   ]);
+});
+
+test('a product absent from an environment gets no projects, and its domains still stay off the defaults', () => {
+  const config = {
+    systems: { 'code-web': { kind: 'web', domains: ['code-accounts'] } },
+  } as unknown as FrameworkConfig;
+  expect(systemsOf(config, 'web')).toEqual([]);
+  expect(systemDomains(config, 'web')).toEqual(['code-accounts']);
 });
 
 test('a portfolio client gets a project per further system, and the defaults leave its domains alone', () => {
@@ -85,4 +101,43 @@ test('a single-product client is unchanged: no system projects, no ignores', () 
   const projects = defineKeystoneConfig().projects ?? [];
   expect(projects.filter((p) => p.metadata?.system)).toEqual([]);
   expect(projects.find((p) => p.name === 'web-chromium')?.testIgnore).toBeUndefined();
+});
+
+test('API layers configured only in another environment declare one skipped case here, not a failure', () => {
+  const client = `selftest-layers-${process.pid}`;
+  const dir = path.join(CLIENTS_DIR, client);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, 'client.config.ts'),
+    `import { defineClientConfig } from '@framework';
+export default defineClientConfig({
+  name: '${client}',
+  defaults: { api: { baseUrl: 'http://orders.test/' } },
+  environments: {
+    local: { modules: { 'api-layers': { specs: { orders: { url: 'http://orders.test/openapi.json' } } } } },
+    dev: {},
+  },
+});
+`,
+  );
+  const saved = { CLIENT: process.env.CLIENT, TEST_ENV: process.env.TEST_ENV };
+  process.env.CLIENT = client;
+  process.env.TEST_ENV = 'dev';
+  resetConfigCache();
+  const declared: string[] = [];
+  const fake = Object.assign((title: string) => void declared.push(title), {
+    skip: () => undefined,
+    describe: () => undefined,
+  });
+  try {
+    defineApiLayers(fake as never, { name: 'orders', domain: 'checkout' });
+    expect(declared).toEqual(['orders API layers']);
+    expect(() => defineApiLayers(fake as never, { name: 'ordres' })).toThrow(
+      expect.objectContaining({ code: 'API_LAYERS_UNKNOWN_SPEC' }),
+    );
+  } finally {
+    restore(saved);
+    resetConfigCache();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
