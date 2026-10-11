@@ -34,13 +34,12 @@ const suites = new Map(
   ]),
 );
 
-const rows = [...srs.matchAll(/^\|\s*([A-Z]{3}-\d+)\s*\|[^|]*\|\s*([^|]*?)\s*\|/gm)].map(
-  ([, id, status]) => ({
-    id,
-    status,
-    claimed: /^(Built|Partial)/.test(status),
-  }),
-);
+// Table rows "| ID | requirement | status | cards |", split by cell (no backtracking regex).
+const rows = srs
+  .split('\n')
+  .map((line) => line.split('|').map((cell) => cell.trim()))
+  .filter((cells) => /^[A-Z]{3}-\d+$/.test(cells[1] ?? ''))
+  .map((cells) => ({ id: cells[1], status: cells[3], claimed: /^(Built|Partial)/.test(cells[3]) }));
 const ids = new Set(rows.map((r) => r.id));
 const problems = [];
 for (const id of Object.keys(evidence))
