@@ -6,7 +6,7 @@ import {
   DEFECT_LABEL,
   defectBody,
   limitOf,
-  marker,
+  hasMarker,
   need,
   secret,
   ticketType,
@@ -92,7 +92,7 @@ export const linear = defineAdapter({
           { labels: { name: { eq: label } }, state: { type: { nin: ['completed', 'canceled'] } } },
           100,
         );
-        const hit = open.find((i) => i.description?.includes(marker(draft.fingerprint)));
+        const hit = open.find((i) => hasMarker(i.description, draft.fingerprint));
         if (hit) return { ...toTicket(hit), created: false };
         const ids = await gql<{
           teams: { nodes: { id: string }[] };

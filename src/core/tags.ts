@@ -10,7 +10,8 @@ import { FrameworkError } from './errors';
 export const SUITE_TAGS = ['@smoke', '@sanity', '@regression', '@e2e', '@monitor'] as const;
 
 /** Control tags change how a case is treated, not which suite it is in. */
-export const CONTROL_TAGS = ['@quarantine'] as const;
+/** @isolated: the case changes state other cases read, so it runs alone after them (#486). */
+export const CONTROL_TAGS = ['@quarantine', '@isolated'] as const;
 
 /**
  * Test design techniques by family (#383, rules DES-001, DES-010): `@technique:<name>`. Families follow
@@ -50,6 +51,8 @@ export const TAG_PREFIXES = {
   req: /^[A-Za-z][A-Za-z0-9._-]*$/,
   /** Test case id for traceability: `@tc:TC-310`. */
   tc: /^[A-Za-z][A-Za-z0-9._-]*$/,
+  /** Defect the case reproduces, traced both ways (#485): `@bug:ACME-6`. */
+  bug: /^[A-Za-z][A-Za-z0-9._-]*$/,
   /** API operation the case exercises (OpenAPI operationId): `@op:getPetById` (#75). */
   op: /^[A-Za-z][A-Za-z0-9._-]*$/,
   /** Design technique that derived the case: `@technique:boundary-value` (#383). */

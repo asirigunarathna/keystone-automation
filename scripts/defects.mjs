@@ -185,7 +185,14 @@ function trace(argv, opt) {
     process.exit(1);
   }
   const run = JSON.parse(readFileSync(resultsFile, 'utf8'));
-  const cases = (run.suites ?? []).flatMap((s) => s.cases);
+  // Evidence paths relative to the project: a ticket never carries a machine's own directories.
+  const relative = (a) => ({
+    ...a,
+    ...(a.path ? { path: path.relative(root, a.path).split(path.sep).join('/') } : {}),
+  });
+  const cases = (run.suites ?? [])
+    .flatMap((s) => s.cases)
+    .map((c) => ({ ...c, artifacts: (c.artifacts ?? []).map(relative) }));
   const result = traceDefects({ defects, cases, knownFailures });
   const reports = path.join(root, 'reports');
   mkdirSync(reports, { recursive: true });

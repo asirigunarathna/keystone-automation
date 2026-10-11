@@ -5,6 +5,7 @@ import {
   checkDraft,
   defectBody,
   limitOf,
+  hasMarker,
   marker,
   need,
   secret,
@@ -82,7 +83,7 @@ export const redmine = defineAdapter({
         params.set('op[description]', '~');
         params.append('v[description][]', marker(draft.fingerprint));
         const { issues } = await rm<{ issues: Issue[] }>('GET', `/issues.json?${params}`);
-        const found = issues.find((i) => i.description?.includes(marker(draft.fingerprint)));
+        const found = issues.find((i) => hasMarker(i.description, draft.fingerprint));
         if (found) return { ...toTicket(found), created: false };
         const { issue } = await rm<{ issue: Issue }>('POST', '/issues.json', {
           issue: {

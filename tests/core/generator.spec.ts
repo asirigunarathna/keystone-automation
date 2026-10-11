@@ -191,7 +191,7 @@ test.describe('framework generator (#295)', () => {
     expect(workflow).toContain("vars.KEYSTONE_DESIGN_STRICT == 'true' && '--strict'"); // #419
     expect(workflow).toContain('npm run -s test:ci'); // #484: npm scripts, never npx
     expect(JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8')).scripts['test:ci']).toBe(
-      'playwright test --pass-with-no-tests --project=web-chromium --project=api',
+      'playwright test --pass-with-no-tests --project=web-chromium --project=api --project=web-chromium-isolated --project=api-isolated',
     ); // #429
     expect(workflow).toContain("if: hashFiles('compose/sut.yaml') != ''");
     // #445: the design check lists tests, which loads API specs from the running systems.
@@ -343,7 +343,7 @@ test.describe('framework generator (#295)', () => {
       "systems: { 'code-web': { baseUrl: 'https://code.dev.example.com/' }, 'code-api': { baseUrl: 'https://code.dev.example.com/api/v1/' } }",
     );
     expect(JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8')).scripts['test:ci']).toBe(
-      'playwright test --pass-with-no-tests --project=web-chromium --project=api --project=web-chromium-code-web --project=api-code-api',
+      'playwright test --pass-with-no-tests --project=web-chromium --project=api --project=web-chromium-code-web --project=api-code-api --project=web-chromium-isolated --project=api-isolated --project=web-chromium-code-web-isolated --project=api-code-api-isolated',
     );
     // One domain on two web systems cannot know its address.
     profile.domains.push({ name: 'mixed', risk: 'low', systems: ['shop', 'code-web'] });

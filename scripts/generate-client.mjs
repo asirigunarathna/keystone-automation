@@ -424,13 +424,13 @@ function furtherSystems(p) {
 /** The projects shared CI runs: browser and API, for the default system and each further one (#429, #472). */
 function ciProjects(p) {
   const kinds = (k) => p.systems.some((s) => s.kind === k);
-  return [
-    ...(kinds('web') ? ['--project=web-chromium'] : []),
-    ...(kinds('api') ? ['--project=api'] : []),
-    ...furtherSystems(p).map((s) =>
-      s.kind === 'web' ? `--project=web-chromium-${s.name}` : `--project=api-${s.name}`,
-    ),
-  ].join(' ');
+  const names = [
+    ...(kinds('web') ? ['web-chromium'] : []),
+    ...(kinds('api') ? ['api'] : []),
+    ...furtherSystems(p).map((s) => (s.kind === 'web' ? `web-chromium-${s.name}` : `api-${s.name}`)),
+  ];
+  // Each project's @isolated cases run in its "-isolated" companion, after the parallel ones (#486).
+  return [...names, ...names.map((n) => `${n}-isolated`)].map((n) => `--project=${n}`).join(' ');
 }
 
 function clientConfig(p, facts) {

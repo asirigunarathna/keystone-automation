@@ -7,7 +7,7 @@ import {
   DEFECT_LABEL,
   defectBody,
   limitOf,
-  marker,
+  hasMarker,
   need,
   secret,
   ticketType,
@@ -103,7 +103,7 @@ export const jira = defineAdapter({
           `project = ${quoted} AND labels = ${JSON.stringify(label)} AND statusCategory != Done`,
           100,
         );
-        const found = open.find((i) => plain(i.fields.description).includes(marker(draft.fingerprint)));
+        const found = open.find((i) => hasMarker(plain(i.fields.description), draft.fingerprint));
         if (found) return { ...toTicket(found), created: false };
         const type = String(options.bugType ?? 'Bug');
         const labels = [label, ...(draft.labels ?? [])].map((l) => l.replaceAll(/\s+/g, '-'));
