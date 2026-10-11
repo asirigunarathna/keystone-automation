@@ -1,7 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type PlaywrightTestConfig, type Project } from '@playwright/test';
-import { clientRoot, loadConfig, PROJECT_ROOT, resolveRunPolicy, SINGLE_CLIENT } from '../core';
+import {
+  clientRoot,
+  domainSpecs,
+  loadConfig,
+  PROJECT_ROOT,
+  resolveRunPolicy,
+  SINGLE_CLIENT,
+  systemDomains,
+  systemsOf,
+} from '../core';
+import { webSettingsSchema } from '../core/config/schema';
 import { enforceLicence } from './licence-check';
 // Device-cloud and other adapters must be registered before projects are built from client config.
 import '../adapters';
@@ -40,10 +50,42 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
   if (!SINGLE_CLIENT && fs.existsSync(selfTests))
     projects.push({ name: 'framework', testDir: selfTests, grep: /.*/, metadata: { module: 'core' } });
 
+  // A client's further products (#472): each system's domains run in its own projects, against its
+  // own address; the default projects leave those domains to them.
+  const webSystems = systemsOf(config, 'web');
+  const apiSystems = systemsOf(config, 'api');
+  // A further product's domains never run against the default system, even in an environment
+  // where that product has no address (then they do not run at all).
+  const otherWeb = domainSpecs(systemDomains(config, 'web'), 'web');
+  const otherApi = domainSpecs(systemDomains(config, 'api'), 'api');
   if (hasModule('web')) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { webProjects } = require(modulePath('web')) as WebModule;
-    projects.push(...webProjects(config, { testDir: clientDir, browsers }));
+    projects.push(
+      ...webProjects(config, { testDir: clientDir, browsers }).map((p) =>
+        otherWeb.length ? { ...p, testIgnore: otherWeb } : p,
+      ),
+    );
+    for (const system of webSystems) {
+      const web = {
+        ...(config.web ?? webSettingsSchema.parse({ baseUrl: system.baseUrl })),
+        baseUrl: system.baseUrl,
+      };
+      projects.push(
+        ...webProjects(
+          { ...config, web },
+          {
+            testDir: clientDir,
+            testMatch: domainSpecs(system.domains, 'web'),
+            browsers,
+          },
+        ).map((p) => ({
+          ...p,
+          name: `${p.name}-${system.name}`,
+          metadata: { ...p.metadata, system: system.name },
+        })),
+      );
+    }
     // UI scan (#110): only when asked (npm run ui -- scan), never part of a suite.
     if (process.env.KEYSTONE_UI_SCAN) {
       const [scan] = webProjects(config, { testDir: __dirname, testMatch: TASK('ui-scan') });
@@ -68,7 +110,17 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       name: 'api',
       testDir: clientDir,
       testMatch: '**/tests/api/**/*.spec.ts',
+      ...(otherApi.length ? { testIgnore: otherApi } : {}),
       metadata: { module: 'api' },
+    });
+  for (const system of apiSystems)
+    projects.push({
+      name: `api-${system.name}`,
+      testDir: clientDir,
+      testMatch: domainSpecs(system.domains, 'api'),
+      metadata: { module: 'api', system: system.name },
+      // The api fixture calls this system instead of the default api (#472).
+      use: { apiBaseUrl: system.baseUrl } as Project['use'],
     });
   // Perf and security start their own containers (k6, ZAP). In the runner container they would need
   // the host's container socket, root-equivalent access we do not grant (#410, SEC-005): there they

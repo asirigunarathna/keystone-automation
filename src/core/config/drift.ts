@@ -55,7 +55,13 @@ export function environmentDrift(
         level: 'error',
         rule: 'invalid',
         envs: [env],
-        message: `${env} does not resolve: ${r.error.split('\n')[0]}`,
+        // The reason and where: zod puts the path on the line after the reason.
+        message: `${env} does not resolve: ${r.error
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .slice(0, 2)
+          .join(' ')}`,
       });
 
   const byPath = new Map<string, Map<string, string[]>>();

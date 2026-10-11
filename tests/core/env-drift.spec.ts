@@ -52,7 +52,7 @@ test('invalid environments and credentials written into config are reported; ref
   const findings = environmentDrift(
     {
       dev: { config: cfg('dev', 'https://dev.shop.test/') },
-      qa: { error: 'web.baseUrl: Invalid URL\nmore' },
+      qa: { error: '✖ Invalid URL\n  → at web.baseUrl\nmore' },
     },
     {
       dev: { adapters: { slack: { options: { webhookToken: 'xoxb-real-token' } } } },
@@ -67,7 +67,7 @@ test('invalid environments and credentials written into config are reported; ref
       level: 'error',
       rule: 'invalid',
       envs: ['qa'],
-      message: 'qa does not resolve: web.baseUrl: Invalid URL',
+      message: 'qa does not resolve: ✖ Invalid URL → at web.baseUrl',
     },
     {
       level: 'error',

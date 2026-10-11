@@ -37,11 +37,12 @@ export interface AuthSessionOptions {
 
 export const test = base.extend<AuthSessionFixtures, AuthSessionOptions>({
   authRoles: [{}, { option: true, scope: 'worker' }],
-  signedIn: async ({ browser, authRoles }, use) => {
+  signedIn: async ({ browser, authRoles, baseURL: projectBaseUrl }, use) => {
     const config = loadConfig();
     useModule(authSessionModule.name, config);
     const { maxAgeMinutes } = optionsSchema.parse(config.modules[authSessionModule.name] ?? {});
-    const baseURL = config.web?.baseUrl;
+    // The project's address: a further system's projects point at that system (#472).
+    const baseURL = projectBaseUrl ?? config.web?.baseUrl;
     const secrets = resolveSecrets(config);
     const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
 
