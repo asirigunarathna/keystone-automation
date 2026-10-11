@@ -1,14 +1,20 @@
 /**
  * Renders the product set (docs/product) into one versioned PDF book.
  *
- *   npm run product:book
+ *   npm run product:book            render, validate, archive docs/product/versions/…-v<version>.pdf
+ *   node scripts/product-book.mjs --check   validate only (npm run verify)
  *
  * The Markdown chapters stay the single source: this script redraws the requirement-status chart
  * from the SRS, converts the chapters (the Markdown subset they use: headings, paragraphs, lists,
- * tables, images, links, emphasis, code) and prints them with the local Playwright Chromium.
- * The version and date come from docs/product/README.md.
+ * tables, images, links, emphasis, code; HTML comments are dropped) and prints them with the local
+ * Playwright Chromium. The version, date and change come from docs/product/README.md.
+ *
+ * Version control: every published version is archived and never rewritten. versions/index.json
+ * records each version's source fingerprint; content that differs from the published version under
+ * the same number fails until the README gains a new version and its history row.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
@@ -16,11 +22,15 @@ import { chromium } from '@playwright/test';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'docs/product');
 const out = path.join(dir, 'keystone-product-book.pdf');
+const versionsDir = path.join(dir, 'versions');
+const indexFile = path.join(versionsDir, 'index.json');
+const checkOnly = process.argv.includes('--check');
 const chapters = [
   'vision-strategy.md',
   'capabilities.md',
   'portfolio.md',
   'product-journey.md',
+  'qaops.md',
   'srs.md',
   'gap-analysis.md',
   'expansion.md',
@@ -119,6 +129,10 @@ function markdown(md, file) {
     const img = /^!\[([^\]]*)\]\(([^)]+)\)\s*$/.exec(line);
     if (!line.trim()) {
       i++;
+    } else if (line.trim().startsWith('<!--')) {
+      // Generator markers and notes are for editors, never for readers.
+      while (i < lines.length && !lines[i].includes('-->')) i++;
+      i++;
     } else if (heading) {
       const level = heading[1].length;
       const id = level === 1 ? chapterId(file) : `${chapterId(file)}-${slug(heading[2])}`;
@@ -152,7 +166,7 @@ function markdown(md, file) {
       html.push(`<${tag}>${items.map((it) => `<li>${inline(it)}</li>`).join('')}</${tag}>`);
     } else {
       const para = [lines[i++]];
-      while (i < lines.length && lines[i].trim() && !/^(#{1,4} |\||!\[|- |\d+\. )/.test(lines[i]))
+      while (i < lines.length && lines[i].trim() && !/^(#{1,4} |\||!\[|- |\d+\. |<!--)/.test(lines[i]))
         para.push(lines[i++]);
       html.push(`<p>${inline(para.join(' '))}</p>`);
     }
@@ -210,6 +224,16 @@ function glance(byFile) {
 const history = readme
   .slice(readme.indexOf('## Version history'))
   .replace('## Version history', '# Version history');
+// What changed in this version: the history row of the current version, shown before the chapters.
+const changeRow = history
+  .split('\n')
+  .map(cells)
+  .find((c) => c[0] === version);
+if (!changeRow?.[2]) throw new Error(`docs/product/README.md has no history row for version ${version}`);
+const previous = history
+  .split('\n')
+  .map(cells)
+  .filter((c) => /^\d+\.\d+\.\d+$/.test(c[0] ?? '') && c[0] !== version)[0]?.[0];
 
 const css = `
 @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
@@ -241,6 +265,8 @@ figure img { max-width: 100%; max-height: 120mm; }
 .glance div { flex: 1; background: #f1f5f9; border-top: 3pt solid #0f766e; padding: 6pt 8pt; border-radius: 3pt; }
 .glance b { display: block; font-size: 17pt; color: #1e3a5f; }
 .glance span { font-size: 8.4pt; color: #475569; }
+.changed { border-left: 3pt solid #b45309; background: #fff7ed; padding: 6pt 9pt; margin: 0 0 14pt; font-size: 9.4pt; }
+.changed b { color: #b45309; }
 .toc ol { list-style: none; padding: 0; }
 .toc li { margin: 0 0 9pt; font-size: 12pt; }
 .toc li span { display: block; font-size: 8.8pt; color: #64748b; margin-top: 2pt; }
@@ -253,10 +279,47 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><title>Keystone p
   <div class="l">One brain, many tentacles: the owner's quality-engineering IP that gives every client a bespoke, client-owned framework working with every recognised QA/QE tool — and takes responsibility for assuring quality.</div>
   <div class="v">Version ${version} · ${date} · Confidential — owner's intellectual property</div>
 </section>
-<section class="toc"><h1 id="contents">Contents</h1>${glance(Object.fromEntries(sources.map(({ file, md }) => [file, md])))}<ol>${contents}<li><a href="#ch-history">Version history</a></li></ol></section>
+<section class="toc"><h1 id="contents">Contents</h1>${glance(Object.fromEntries(sources.map(({ file, md }) => [file, md])))}<div class="changed"><b>What changed in ${version}</b>${previous ? ` (since ${previous})` : ''}: ${inline(changeRow[2])}</div><ol>${contents}<li><a href="#ch-history">Version history</a></li></ol></section>
 ${sources.map(({ file, md }) => markdown(md, file)).join('\n')}
 ${markdown(history, 'history.md')}
 </body></html>`;
+
+// ---- quality of the book itself ------------------------------------------------------------
+
+/** Defects a reader would see: leaked markup or placeholders, missing chapters or diagrams. */
+function validate(page) {
+  const problems = [];
+  const text = page.replaceAll(/<style>[\s\S]*?<\/style>/g, '').replaceAll(/src="data:[^"]*"/g, '');
+  if (/&lt;!--|<!--/.test(text)) problems.push('an HTML comment or generator marker is visible');
+  if (/\{\{|\}\}/.test(text)) problems.push('a {{placeholder}} is unfilled');
+  if (/&lt;\/?[a-z]+[ >]/i.test(text)) problems.push('raw HTML tags are visible as text');
+  if (/\bundefined\b|\bNaN\b|\[object Object\]/.test(text)) problems.push('a value is undefined or NaN');
+  for (const file of chapters)
+    if (!page.includes(`id="${chapterId(file)}"`)) problems.push(`chapter ${file} is missing`);
+  const images = sources.reduce((n, { md }) => n + (md.match(/^!\[[^\]]*\]\([^)]+\)\s*$/gm) ?? []).length, 0);
+  const figures = (page.match(/<figure>/g) ?? []).length;
+  if (figures !== images) problems.push(`${images} diagrams referenced, ${figures} rendered`);
+  return problems;
+}
+
+const problems = validate(html);
+const fingerprint = createHash('sha256').update(html).digest('hex');
+const index = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : { versions: [] };
+const published = index.versions.find((v) => v.version === version);
+if (published?.sha256 && published.sha256 !== fingerprint)
+  problems.push(
+    `the content differs from published version ${version}: add a new version and its history row in docs/product/README.md`,
+  );
+if (checkOnly && !published)
+  problems.push(`version ${version} is not rendered yet: run npm run product:book`);
+if (problems.length) {
+  console.error(`product book ${version}:\n- ${problems.join('\n- ')}`);
+  process.exit(1);
+}
+if (checkOnly) {
+  console.log(`product book ${version}: valid and published`);
+  process.exit(0);
+}
 
 const browser = await chromium.launch();
 try {
@@ -273,4 +336,12 @@ try {
 } finally {
   await browser.close();
 }
-console.log(`${path.relative(root, out)} (v${version})`);
+// Archive: a version is written once and never rewritten.
+mkdirSync(versionsDir, { recursive: true });
+const archived = path.join(versionsDir, `keystone-product-book-v${version}.pdf`);
+if (!published) {
+  copyFileSync(out, archived);
+  index.versions.unshift({ version, date, change: changeRow[2], sha256: fingerprint });
+  writeFileSync(indexFile, `${JSON.stringify(index, null, 2)}\n`);
+}
+console.log(`${path.relative(root, out)} (v${version}); archived ${path.relative(root, archived)}`);
