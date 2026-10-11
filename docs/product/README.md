@@ -1,6 +1,6 @@
 # Keystone product book
 
-**Version 1.3.1 · 2026-10-11**
+**Version 1.3.2 · 2026-10-11**
 
 The owner's vision, offering, requirements and plan, each stated once. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set).
 
@@ -24,6 +24,7 @@ The owner's vision, offering, requirements and plan, each stated once. **Every s
 
 | Version | Date       | Change                                                                                                                                                                                                                                                                                                         |
 | ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.2   | 2026-10-11 | Every Built or Partial requirement is now proven by named, passing tests (46 of 46; #536); defects filed live on Acme's Forge (#486): ACME-1..10, two found new                                                                                                                                                |
 | 1.3.1   | 2026-10-11 | Defects traced both ways built (#485, TRC-3 Partial until Acme's defects are filed with #486); the current book's file name carries its version                                                                                                                                                                |
 | 1.3.0   | 2026-10-11 | Requirement verification: evidence-backed verdicts per requirement and acceptance criterion, Keystone's own SRS computed (#535, #536); market and domain intelligence (#537); traceability tools in the landscape (validated: unverifiable names left out); external reviews recorded through knowledge intake |
 | 1.2.1   | 2026-10-11 | First knowledge intake applied (#531): seven QAOps sources recorded in knowledge/; secret detection (Gitleaks, TruffleHog, GitGuardian), dependency scanning, penetration testing, ephemeral environments and smoke build verification added                                                                   |
