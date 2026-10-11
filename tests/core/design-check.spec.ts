@@ -79,3 +79,13 @@ test.describe('test design check (#383)', () => {
     expect(() => parseList('Error: config failed')).toThrow('did not return a JSON test list');
   });
 });
+
+test('the design check lists the whole suite, whatever the run trigger (#445)', async () => {
+  const { listEnv } = (await import(
+    pathToFileURL(path.join(PROJECT_ROOT, 'scripts/design-check.mjs')).href
+  )) as {
+    listEnv: (e: Record<string, string>, c: string, t: string) => Record<string, string>;
+  };
+  const env = listEnv({ RUN_TRIGGER: 'pr', PATH: '/bin' }, 'acme', 'local');
+  expect(env).toEqual({ PATH: '/bin', CLIENT: 'acme', TEST_ENV: 'local', RUN_QUARANTINE: 'true' });
+});
