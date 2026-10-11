@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.3.2",
+      "date": "2026-10-11",
+      "change": "Every Built or Partial requirement is now proven by named, passing tests (46 of 46; #536); defects filed live on Acme's Forge (#486): ACME-1..10, two found new",
+      "sha256": "dc92e7ac54914d36f8f20b888175494ac5d0468b50f2deb1896ace0c284c6415"
+    },
+    {
       "version": "1.3.1",
       "date": "2026-10-11",
       "change": "Defects traced both ways built (#485, TRC-3 Partial until Acme's defects are filed with #486); the current book's file name carries its version",

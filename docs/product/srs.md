@@ -1,6 +1,6 @@
 # 6 · Software requirements specification
 
-Structure after ISO/IEC/IEEE 29148. Each requirement has an id, a statement, its status in the code today and the cards that carry it. Status: **Built** (in a release, proven), **Partial** (built, part missing or not proven live), **Missing** (not built). The gap analysis ([gap-analysis.md](gap-analysis.md)) and the plan ([plan.md](plan.md)) are derived from this table; cards cite requirement ids.
+Structure after ISO/IEC/IEEE 29148. Each requirement has an id, a statement, its status in the code today and the cards that carry it. Status: **Built** (in a release, proven), **Partial** (built, part missing or not proven live), **Missing** (not built). Every Built or Partial claim is proven by the tests named in `docs/product/srs-evidence.json`; `npm run verify` fails a claim whose tests are missing or failing (#536). The gap analysis ([gap-analysis.md](gap-analysis.md)) and the plan ([plan.md](plan.md)) are derived from this table; cards cite requirement ids.
 
 ## 1. Scope
 
@@ -139,7 +139,7 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | TRC-6 | Agent proposals, approvals and gate decisions form an audit trail linked to the evidence                                                                | Missing | #518, #521       |
 | TRC-7 | Every requirement and acceptance criterion has an evidence-backed verdict: Verified, Partially verified, Failing, Unverified, Missing or Stale          | Missing | #535             |
 | TRC-8 | A verdict counts only executed evidence in the right environment; code links and static traces alone read Unverified                                    | Missing | #535             |
-| TRC-9 | Keystone's own SRS statuses are computed from its tests and checked in verify                                                                           | Missing | #536             |
+| TRC-9 | Keystone's own SRS statuses are computed from its tests and checked in verify                                                                           | Built   | #536             |
 
 ### Delivery and protection (DEL)
 
