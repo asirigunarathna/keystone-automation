@@ -133,7 +133,7 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------- |
 | TRC-1 | Requirement ↔ case ↔ outcome traceability                                                                                                               | Built   | #104             |
 | TRC-2 | Evidence per failed case (steps, request/response, trace, screenshot) in a defect bundle                                                                | Built   | #29              |
-| TRC-3 | Defects trace both ways: defect ↔ cases that reproduce it ↔ latest evidence ↔ tracker ticket; fixed defects are re-verified by their cases              | Missing | #485             |
+| TRC-3 | Defects trace both ways: defect ↔ cases that reproduce it ↔ latest evidence ↔ tracker ticket; fixed defects are re-verified by their cases              | Partial | #485             |
 | TRC-4 | Results mirror to the client's test management tool                                                                                                     | Built   | #117             |
 | TRC-5 | Evidence fits the branch: queries and masked sample rows for data, figures and source values for BI, prompts and outputs for AI, traces for shift-right | Missing | #512, #513, #519 |
 | TRC-6 | Agent proposals, approvals and gate decisions form an audit trail linked to the evidence                                                                | Missing | #518, #521       |

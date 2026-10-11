@@ -5,6 +5,12 @@
  * mapped to the same fields (--file). Deterministic; --strict exits 1 on any finding.
  *
  *   npm run defects -- --client <name> [--file <defects.json>] [--strict]
+ *
+ * Traced both ways (#485, SRS TRC-3): `trace` joins each defect to the cases that reproduce it
+ * (`@bug:<id>` tags, or known failures naming it), their latest outcome and evidence, and its tracker
+ * ticket; it says which defects need re-verifying or reopening and which failures no defect explains.
+ *
+ *   npm run defects -- trace --client <name> [--results reports/keystone-results.json] [--strict]
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -58,6 +64,8 @@ export const defectSchema = z.strictObject({
   reportedBy: z.enum(['customer', 'monitoring', 'testing', 'support']).optional(),
   /** Link to the blameless root-cause review of an escaped or critical defect. */
   review: z.string().min(3).optional(),
+  /** The tracker ticket (#488): key and address. */
+  ticket: z.strictObject({ key: z.string().min(1), url: z.url() }).optional(),
 });
 export const defectsFileSchema = z.strictObject({ defects: z.array(defectSchema).default([]) });
 
@@ -102,9 +110,116 @@ export function summarise(defects) {
   return { states: count('state', STATES), severities: count('severity', SEVERITIES) };
 }
 
+const FIXED = new Set(['fixed', 'confirmed', 'closed']);
+const NOT_A_DEFECT = new Set(['rejected']);
+const linkedBy = (c, d, knownFailures) => {
+  if ((c.tags ?? []).some((t) => t.toLowerCase() === `@bug:${d.id.toLowerCase()}`)) return 'tag';
+  const kf = knownFailures.find(
+    (k) =>
+      (k.bug === d.id || k.bug === d.ticket?.url || (k.reason ?? '').includes(`(${d.id})`)) &&
+      (k.contains ? c.title.includes(k.case) : c.title === k.case),
+  );
+  return kf ? 'known-failure' : undefined;
+};
+
+/**
+ * Defects ↔ cases ↔ outcome ↔ evidence ↔ ticket (#485). `cases` are the latest run's results-model
+ * cases; `knownFailures` the client's registry. A verdict per defect, and failures nobody tracks.
+ */
+export function traceDefects({ defects, cases, knownFailures = [] }) {
+  const linkedCases = new Set();
+  const traced = defects
+    .filter((d) => !NOT_A_DEFECT.has(d.state))
+    .map((d) => {
+      const links = cases
+        .map((c) => ({ c, via: linkedBy(c, d, knownFailures) }))
+        .filter((x) => x.via)
+        .map(({ c, via }) => {
+          linkedCases.add(c);
+          return {
+            case: c.title,
+            status: c.status,
+            via,
+            evidence: (c.artifacts ?? []).map((a) => a.path ?? a.uri).filter(Boolean),
+          };
+        });
+      const failing = links.some((l) => ['failed', 'timedOut'].includes(l.status));
+      const ran = links.filter((l) => l.status !== 'skipped');
+      const verdict = !links.length
+        ? 'no reproducing case'
+        : failing
+          ? FIXED.has(d.state)
+            ? 'regressed: reopen'
+            : 'reproduced'
+          : !ran.length
+            ? 'not run'
+            : FIXED.has(d.state)
+              ? 'verified: cases pass'
+              : 're-verify: its cases now pass';
+      return { id: d.id, title: d.title, state: d.state, ticket: d.ticket, links, verdict };
+    });
+  const untracked = cases
+    .filter((c) => ['failed', 'timedOut'].includes(c.status) && !linkedCases.has(c))
+    .map((c) => ({ case: c.title, error: (c.error?.message ?? '').split('\n')[0] }));
+  return { defects: traced, untracked };
+}
+
+const ATTENTION = new Set(['no reproducing case', 'regressed: reopen', 're-verify: its cases now pass']);
+
+function trace(argv, opt) {
+  const client = opt('client');
+  const dir = workspaceOf(client);
+  const read = (file, fallback) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : fallback);
+  const { defects } = defectsFileSchema.parse(read(path.join(dir, 'defects.json'), { defects: [] }));
+  const { failures: knownFailures = [] } = read(path.join(dir, 'known-failures.json'), {});
+  const resultsFile = path.resolve(opt('results') ?? path.join(root, 'reports/keystone-results.json'));
+  if (!existsSync(resultsFile)) {
+    console.error(
+      `defects trace: no results at ${path.relative(root, resultsFile)} (enable the json-results adapter and run)`,
+    );
+    process.exit(1);
+  }
+  const run = JSON.parse(readFileSync(resultsFile, 'utf8'));
+  const cases = (run.suites ?? []).flatMap((s) => s.cases);
+  const result = traceDefects({ defects, cases, knownFailures });
+  const reports = path.join(root, 'reports');
+  mkdirSync(reports, { recursive: true });
+  writeFileSync(
+    path.join(reports, 'defect-trace.json'),
+    `${JSON.stringify({ run: run.id, env: run.env, ...result }, null, 2)}\n`,
+  );
+  const ticket = (d) => (d.ticket ? `[${d.ticket.key}](${d.ticket.url})` : 'no ticket');
+  writeFileSync(
+    path.join(reports, 'defect-trace.md'),
+    [
+      `# Defects traced both ways — ${client ?? run.client} (${run.env}, run ${run.id})`,
+      '',
+      '| Defect | State | Ticket | Verdict | Cases (latest outcome) | Evidence |',
+      '| --- | --- | --- | --- | --- | --- |',
+      ...result.defects.map(
+        (d) =>
+          `| ${d.id} ${d.title} | ${d.state} | ${ticket(d)} | ${d.verdict} | ${d.links.map((l) => `${l.case} (${l.status}, ${l.via})`).join('<br>') || '—'} | ${d.links.flatMap((l) => l.evidence).length} file(s) |`,
+      ),
+      '',
+      '## Failures no defect explains',
+      '',
+      ...(result.untracked.length
+        ? result.untracked.map((u) => `- ${u.case}: ${u.error}`)
+        : ['- None: every failure is linked to a defect.']),
+      '',
+    ].join('\n'),
+  );
+  const attention = result.defects.filter((d) => ATTENTION.has(d.verdict)).length;
+  console.log(
+    `defects trace: ${result.defects.length} defect(s), ${attention} need attention, ${result.untracked.length} untracked failure(s) → reports/defect-trace.md`,
+  );
+  if (argv.includes('--strict') && (attention || result.untracked.length)) process.exit(1);
+}
+
 function main() {
   const argv = process.argv.slice(2);
   const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
+  if (argv[0] === 'trace') return trace(argv, opt);
   const client = opt('client');
   if (!client && !opt('file')) {
     console.error('Usage: npm run defects -- --client <name> [--file <defects.json>] [--strict]');
