@@ -91,20 +91,20 @@ Today: **✓** built (tool named at its parity level), **◐** built, live proof
 
 ### Non-functional (ISO/IEC 25010)
 
-| Branch                         | Open source and free                                            | Commercial                                                    | Today                                                        | Cards            |
-| ------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------ | ---------------- |
-| Performance and load           | k6, JMeter, Gatling, Locust, Artillery                          | NeoLoad, OpenText LoadRunner, BlazeMeter, Grafana Cloud k6    | ✓ k6 P3 · JMeter, Gatling P1                                 | #498, #499       |
-| Front-end speed and render     | Lighthouse, WebPageTest, browser timing                         | SpeedCurve, Calibre                                           | ✓ browser timing P3                                          | —                |
-| Security                       | ZAP, Nuclei, Trivy, Semgrep, OSV-Scanner, Dependency-Check      | Burp Suite Enterprise, Snyk, Checkmarx, Veracode              | ✓ ZAP P3 · authorization and injection tests from the spec   | #503, #280, #282 |
-| Accessibility                  | axe-core, Pa11y, Lighthouse                                     | Deque axe DevTools, Siteimprove, Level Access                 | ✓ axe-core P3                                                | #504             |
-| Visual                         | Keystone visual lens, BackstopJS, Lost Pixel                    | Applitools, Percy, Chromatic                                  | ✓ Keystone visual lens P3                                    | #504             |
-| Responsive and compatibility   | Viewport matrix, device emulation                               | Device clouds                                                 | ✓ Viewport matrix P3 · device emulation P3 · ◐ Device clouds | #116             |
-| Resilience and chaos           | Toxiproxy, Chaos Mesh, LitmusChaos                              | Gremlin, AWS FIS, Azure Chaos Studio                          | ✓ route faults                                               | #507, #115       |
-| Localization                   | Locale matrix, pseudo-localization                              | —                                                             | ○                                                            | #114             |
-| Compliance and privacy         | Keystone rule engine                                            | —                                                             | ◐ rule engine (planned checks)                               | #287             |
-| Observability and monitoring   | OpenTelemetry, Prometheus, Grafana, journeys as monitors        | Datadog, Dynatrace, New Relic, Checkly                        | ○                                                            | #203, #286       |
-| Virtual services and test data | WireMock, Mountebank, Hoverfly, Microcks, Testcontainers, Faker | Broadcom DevTest, Parasoft Virtualize, Tonic, Delphix, K2view | ○                                                            | #506, #204       |
-| Code quality and mutation      | SonarQube, Stryker, PIT                                         | SonarQube Cloud, Codacy                                       | ◐ mutation score KPI                                         | #505, #490       |
+| Branch                         | Open source and free                                                             | Commercial                                                    | Today                                                        | Cards            |
+| ------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------ | ---------------- |
+| Performance and load           | k6, JMeter, Gatling, Locust, Artillery                                           | NeoLoad, OpenText LoadRunner, BlazeMeter, Grafana Cloud k6    | ✓ k6 P3 · JMeter, Gatling P1                                 | #498, #499       |
+| Front-end speed and render     | Lighthouse, WebPageTest, browser timing                                          | SpeedCurve, Calibre                                           | ✓ browser timing P3                                          | —                |
+| Security                       | ZAP, Nuclei, Trivy, Semgrep, OSV-Scanner, Dependency-Check, Gitleaks, TruffleHog | Burp Suite Enterprise, Snyk, Checkmarx, Veracode, GitGuardian | ✓ ZAP P3 · authorization and injection tests from the spec   | #503, #280, #282 |
+| Accessibility                  | axe-core, Pa11y, Lighthouse                                                      | Deque axe DevTools, Siteimprove, Level Access                 | ✓ axe-core P3                                                | #504             |
+| Visual                         | Keystone visual lens, BackstopJS, Lost Pixel                                     | Applitools, Percy, Chromatic                                  | ✓ Keystone visual lens P3                                    | #504             |
+| Responsive and compatibility   | Viewport matrix, device emulation                                                | Device clouds                                                 | ✓ Viewport matrix P3 · device emulation P3 · ◐ Device clouds | #116             |
+| Resilience and chaos           | Toxiproxy, Chaos Mesh, LitmusChaos                                               | Gremlin, AWS FIS, Azure Chaos Studio                          | ✓ route faults                                               | #507, #115       |
+| Localization                   | Locale matrix, pseudo-localization                                               | —                                                             | ○                                                            | #114             |
+| Compliance and privacy         | Keystone rule engine                                                             | —                                                             | ◐ rule engine (planned checks)                               | #287             |
+| Observability and monitoring   | OpenTelemetry, Prometheus, Grafana, journeys as monitors                         | Datadog, Dynatrace, New Relic, Checkly                        | ○                                                            | #203, #286       |
+| Virtual services and test data | WireMock, Mountebank, Hoverfly, Microcks, Testcontainers, Faker                  | Broadcom DevTest, Parasoft Virtualize, Tonic, Delphix, K2view | ○                                                            | #506, #204       |
+| Code quality and mutation      | SonarQube, Stryker, PIT                                                          | SonarQube Cloud, Codacy                                       | ◐ mutation score KPI                                         | #505, #490       |
 
 ### Agentic and AI-assisted QA
 
@@ -153,14 +153,14 @@ Outputs: a static report in the repository, a dataset (CSV, JSON, Parquet) for t
 
 ## Knowledge intake
 
-Keystone learns the way its owner does (#531): from a web page, a document, a YouTube talk, a chat or agent session. Each source is recorded with its address, date and fingerprint; the practices, tools and metrics it mentions are matched against the catalogue; what is new becomes a proposal the owner approves into the landscape, the rules, the practices or the book. Capture and matching are deterministic; a summary by a model is only an opt-in adapter (ADR 0011). Short cited excerpts are kept, never whole copies of someone else's work.
+Keystone learns the way its owner does (#531, `npm run knowledge -- add <url|file>`; records in `knowledge/`): from a web page, a document, a YouTube talk, a chat or agent session. Each source is recorded with its address, date and fingerprint; the practices, tools and metrics it mentions are matched against the catalogue; what is new becomes a proposal the owner approves into the landscape, the rules, the practices or the book. Capture and matching are deterministic; a summary by a model is only an opt-in adapter (ADR 0011). Short cited excerpts are kept, never whole copies of someone else's work.
 
-| Source       | Captured by                                 |
-| ------------ | ------------------------------------------- |
-| Web page     | URL, readable text                          |
-| File         | Markdown, text, PDF, Word                   |
-| Video        | YouTube captions (the published transcript) |
-| Conversation | An exported chat or agent session           |
+| Source       | Captured by                                                                   |
+| ------------ | ----------------------------------------------------------------------------- |
+| Web page     | URL, readable text                                                            |
+| File         | Markdown, text, HTML, captions (VTT, SRT); PDF and Word once exported to text |
+| Video        | YouTube captions (the published transcript)                                   |
+| Conversation | An exported chat or agent session (JSON)                                      |
 
 ## Practices Keystone carries
 

@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.2.1",
+      "date": "2026-10-11",
+      "change": "First knowledge intake applied (#531): seven QAOps sources recorded in knowledge/; secret detection (Gitleaks, TruffleHog, GitGuardian), dependency scanning, penetration testing, ephemeral environments and smoke build verification added",
+      "sha256": "ac85524fdf4dde88b2768372d4a2c1694bdb54c76560e087a4d5cdfaa1f07bf4"
+    },
+    {
       "version": "1.2.0",
       "date": "2026-10-11",
       "change": "New chapter QAOps (seven sources mapped to Keystone); evidence center and the no-client-data position; knowledge intake; tracker adapters built (#488); book version control: archive of every version, validation, what-changed page; generator markers no longer leak into the PDF",
