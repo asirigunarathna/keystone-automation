@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.4.0",
+      "date": "2026-10-11",
+      "change": "Dashboards: Keystone 360 (built, #542) and the client evidence center view, one engine; observability adapters (New Relic, Datadog, Dynatrace, OpenTelemetry, #203) and synthetic monitoring exporters (Checkly, New Relic, Grafana, Datadog, #286); synthetic monitoring branch in the landscape",
+      "sha256": "b2fe9e413d493e6ea4b0e4f3e5dd3d9b59f34af1477f8a0fe52022e7f034dca4"
+    },
+    {
       "version": "1.3.2",
       "date": "2026-10-11",
       "change": "Every Built or Partial requirement is now proven by named, passing tests (46 of 46; #536); defects filed live on Acme's Forge (#486): ACME-1..10, two found new",

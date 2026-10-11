@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Keystone 360 dashboard (#542): `npm run dashboard` writes one page with requirements proven, SonarQube, tests, CI, tool parity, DORA for the IP, plan and forecast per release, book versions and knowledge intake; every number links to its source; unread sources are named, never shown as zero.
 - Keystone's own SRS claims are proven (#536): `docs/product/srs-evidence.json` names the tests behind every Built or Partial requirement; `node scripts/srs-status.mjs --check` in `npm run verify` fails a claim whose tests are missing or failed (reports/srs-status.md).
 - Defects reach the client's tracker (#486): `npx keystone defects file`; `@bug:` tags; `@isolated` cases run alone after the parallel ones; load and security projects run last; write layers delete what they create; `accessibilityViolations(page)` for gating tests. Proven on Acme's Forge: ACME-1..10 filed with evidence.
 - Defects traced both ways (#485): `npx keystone defects trace` joins each defect to the cases that reproduce it (`@bug:<id>` tags or known failures naming it), their latest outcome and evidence files, and its tracker ticket (`ticket` in defects.json); verdicts reproduced, re-verify (its cases now pass), regressed (closed but failing), verified, not run, no reproducing case; and lists the failures no defect explains. `reports/defect-trace.md` and `.json`; `--strict` fails on anything needing attention.

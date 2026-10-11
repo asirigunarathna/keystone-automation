@@ -13,6 +13,7 @@ Releases in the order the work happens; within a release, cards run top to botto
 | 3   | #495             | Tool-parity engine contract with conformance suites (E1)                               | TPE-2, TPE-7        |
 | 4   | #497             | Tool landscape catalogue: every recognised tool per branch, as peers                   | TPE-1               |
 | 4a  | #531             | Knowledge intake: sources become reviewed proposals                                    | EVC-6               |
+| 4b  | #542             | Keystone 360 dashboard                                                                 | EVC-10              |
 | 5   | #488             | Tracker adapters: GitHub, GitLab, Gitea, Redmine, Jira, Azure Boards, Linear           | ADP-3               |
 | 6   | #485             | Defects traced both ways to cases, evidence and tickets                                | TRC-3               |
 | 6a  | #536             | Keystone's own SRS statuses computed from its tests                                    | TRC-9               |
@@ -54,12 +55,12 @@ Releases in the order the work happens; within a release, cards run top to botto
 
 ## 0.12.0 — Tool parity breadth by demand, shift-right (new milestone)
 
-| #   | Card                        | Outcome                                                                                                                                           | SRS          |
-| --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1   | #499                        | NeoLoad, LoadRunner, BlazeMeter, Grafana Cloud k6 on the client's licence                                                                         | TPE-5        |
-| 2   | #501–#507, #500, #200, #202 | API, mobile, security, a11y and visual, developer-test and BDD, virtualization, chaos, codeless tools — in demand order, each passing conformance | TPE-5, TPE-6 |
-| 3   | #520, #203                  | Shift-right: traffic replay, trace-based tests, monitors, canaries; observability links                                                           | OPS-4        |
-| 4   | #523                        | Release 0.12.0                                                                                                                                    | —            |
+| #   | Card                        | Outcome                                                                                                                                                                       | SRS          |
+| --- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 1   | #499                        | NeoLoad, LoadRunner, BlazeMeter, Grafana Cloud k6 on the client's licence                                                                                                     | TPE-5        |
+| 2   | #501–#507, #500, #200, #202 | API, mobile, security, a11y and visual, developer-test and BDD, virtualization, chaos, codeless tools — in demand order, each passing conformance                             | TPE-5, TPE-6 |
+| 3   | #520, #203, #286            | Shift-right: traffic replay, trace-based tests, synthetic monitoring exported to the client's platform, observability adapters (New Relic, Datadog, Dynatrace, OpenTelemetry) | OPS-4..6     |
+| 4   | #523                        | Release 0.12.0                                                                                                                                                                | —            |
 
 ## 1.0.0 — Distribution and commercial launch (M6)
 
