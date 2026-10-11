@@ -1,0 +1,242 @@
+{
+  "$comment": "Recognised QA/QE standards (#548): the standards matrix (npm run matrices) counts the rules whose sources match each one; a standard with no rule shows the card and release that will add it, or \"not planned\".",
+  "standards": [
+    {
+      "id": "iso-29119",
+      "name": "ISO/IEC/IEEE 29119 (software testing)",
+      "match": ["29119"],
+      "group": "Testing and quality foundations"
+    },
+    {
+      "id": "iso-25010",
+      "name": "ISO/IEC 25010 (product quality model)",
+      "match": ["25010"],
+      "group": "Testing and quality foundations"
+    },
+    {
+      "id": "ieee-730",
+      "name": "IEEE 730 (software quality assurance)",
+      "match": ["IEEE 730"],
+      "note": "current edition 2014",
+      "group": "Testing and quality foundations"
+    },
+    {
+      "id": "ieee-1012",
+      "name": "IEEE 1012 (verification and validation)",
+      "match": ["IEEE 1012"],
+      "group": "Testing and quality foundations"
+    },
+    {
+      "id": "ieee-1044",
+      "name": "IEEE 1044 (software anomalies)",
+      "match": ["IEEE 1044"],
+      "group": "Testing and quality foundations"
+    },
+    {
+      "id": "istqb",
+      "name": "ISTQB syllabi (Foundation, Test Analyst, Test Manager, Technical Test Analyst)",
+      "match": ["Software Testing Foundations", "Advanced Software Testing", "ISTQB"],
+      "group": "Testing and quality foundations"
+    },
+    {
+      "id": "w3c-webdriver",
+      "name": "W3C WebDriver",
+      "match": ["WebDriver"],
+      "card": "#548",
+      "group": "Testing and quality foundations"
+    },
+    {
+      "id": "iso-29148",
+      "name": "ISO/IEC/IEEE 29148 (requirements engineering)",
+      "match": ["29148"],
+      "card": "#548",
+      "group": "Requirements and architecture"
+    },
+    {
+      "id": "iso-42010",
+      "name": "ISO/IEC/IEEE 42010 (architecture description)",
+      "match": ["42010"],
+      "card": "#548",
+      "group": "Requirements and architecture"
+    },
+    {
+      "id": "babok",
+      "name": "IIBA BABOK (business analysis)",
+      "match": ["BABOK"],
+      "card": "#548",
+      "group": "Requirements and architecture"
+    },
+    {
+      "id": "scrum",
+      "name": "Scrum Guide",
+      "match": ["Scrum Guide"],
+      "group": "Agile, delivery and operations"
+    },
+    {
+      "id": "agile-manifesto",
+      "name": "Agile Manifesto",
+      "match": ["Agile Manifesto"],
+      "group": "Agile, delivery and operations"
+    },
+    {
+      "id": "safe",
+      "name": "SAFe built-in quality",
+      "match": ["SAFe"],
+      "group": "Agile, delivery and operations"
+    },
+    {
+      "id": "continuous-delivery",
+      "name": "Continuous Delivery (Humble, Farley)",
+      "match": ["Continuous Delivery"],
+      "group": "Agile, delivery and operations"
+    },
+    {
+      "id": "dora",
+      "name": "DORA, Accelerate State of DevOps",
+      "match": ["DORA"],
+      "group": "Agile, delivery and operations"
+    },
+    {
+      "id": "sre",
+      "name": "Google SRE principles",
+      "match": ["SRE"],
+      "card": "#548",
+      "group": "Agile, delivery and operations"
+    },
+    {
+      "id": "itil",
+      "name": "ITIL 4 change enablement",
+      "match": ["ITIL"],
+      "card": "#548",
+      "group": "Agile, delivery and operations"
+    },
+    {
+      "id": "iso-20000",
+      "name": "ISO/IEC 20000 (service management)",
+      "match": ["20000"],
+      "card": "#548",
+      "group": "Agile, delivery and operations"
+    },
+    {
+      "id": "cmmi",
+      "name": "CMMI",
+      "match": ["CMMI"],
+      "group": "Process maturity"
+    },
+    {
+      "id": "tmmi",
+      "name": "TMMi (test maturity)",
+      "match": ["TMMi"],
+      "card": "#548",
+      "group": "Process maturity"
+    },
+    {
+      "id": "owasp-top10",
+      "name": "OWASP Top 10",
+      "match": ["OWASP Top 10"],
+      "group": "Security and privacy"
+    },
+    {
+      "id": "owasp-asvs",
+      "name": "OWASP ASVS",
+      "match": ["ASVS"],
+      "group": "Security and privacy"
+    },
+    {
+      "id": "nist-800-115",
+      "name": "NIST SP 800-115 (security testing)",
+      "match": ["800-115"],
+      "card": "#548",
+      "group": "Security and privacy"
+    },
+    {
+      "id": "sei-cert",
+      "name": "SEI CERT secure coding",
+      "match": ["CERT"],
+      "card": "#548",
+      "group": "Security and privacy"
+    },
+    {
+      "id": "misra",
+      "name": "MISRA C/C++",
+      "match": ["MISRA"],
+      "card": "#548",
+      "group": "Security and privacy"
+    },
+    {
+      "id": "pci-dss",
+      "name": "PCI DSS",
+      "match": ["PCI DSS"],
+      "group": "Security and privacy"
+    },
+    {
+      "id": "gdpr",
+      "name": "GDPR",
+      "match": ["GDPR"],
+      "group": "Security and privacy"
+    },
+    {
+      "id": "hipaa",
+      "name": "HIPAA",
+      "match": ["HIPAA"],
+      "group": "Security and privacy"
+    },
+    {
+      "id": "wcag",
+      "name": "WCAG 2.2 (accessibility)",
+      "match": ["WCAG"],
+      "group": "Security and privacy"
+    },
+    {
+      "id": "do-178c",
+      "name": "DO-178C (airborne software)",
+      "match": ["DO-178C"],
+      "group": "Regulated and safety-critical"
+    },
+    {
+      "id": "do-330",
+      "name": "DO-330 (tool qualification)",
+      "match": ["DO-330"],
+      "group": "Regulated and safety-critical"
+    },
+    {
+      "id": "iso-26262",
+      "name": "ISO 26262 (automotive)",
+      "match": ["26262"],
+      "group": "Regulated and safety-critical"
+    },
+    {
+      "id": "iec-62304",
+      "name": "IEC 62304 (medical device software)",
+      "match": ["62304"],
+      "group": "Regulated and safety-critical"
+    },
+    {
+      "id": "fda-csa",
+      "name": "FDA computer software assurance",
+      "match": ["FDA"],
+      "group": "Regulated and safety-critical"
+    },
+    {
+      "id": "iso-22989",
+      "name": "ISO/IEC 22989 (AI concepts)",
+      "match": ["22989"],
+      "card": "#548",
+      "group": "AI systems"
+    },
+    {
+      "id": "iso-24029",
+      "name": "ISO/IEC TR 24029 (neural network robustness)",
+      "match": ["24029"],
+      "card": "#548",
+      "group": "AI systems"
+    },
+    {
+      "id": "iso-42001",
+      "name": "ISO/IEC 42001 (AI management system)",
+      "match": ["42001"],
+      "card": "#548",
+      "group": "AI systems"
+    }
+  ]
+}
