@@ -1207,6 +1207,110 @@
       "cards": ["#286", "#520"]
     },
     {
+      "key": "profiling-and-bottleneck-analysis",
+      "name": "Profiling and bottleneck analysis (code, API)",
+      "group": "non-functional",
+      "keystone": "perf budgets with metrics per run",
+      "keystoneStatus": "partial",
+      "tools": [
+        {
+          "name": "Grafana Pyroscope",
+          "licence": "open-source"
+        },
+        {
+          "name": "async-profiler",
+          "licence": "open-source"
+        },
+        {
+          "name": "clinic.js",
+          "licence": "open-source"
+        },
+        {
+          "name": "py-spy",
+          "licence": "open-source"
+        },
+        {
+          "name": "pprof",
+          "licence": "open-source"
+        },
+        {
+          "name": "dotnet-trace",
+          "licence": "open-source"
+        },
+        {
+          "name": "Chrome DevTools performance traces",
+          "licence": "free-tier"
+        },
+        {
+          "name": "New Relic",
+          "licence": "commercial"
+        },
+        {
+          "name": "Datadog Continuous Profiler",
+          "licence": "commercial"
+        },
+        {
+          "name": "Dynatrace",
+          "licence": "commercial"
+        },
+        {
+          "name": "AppDynamics",
+          "licence": "commercial"
+        },
+        {
+          "name": "JProfiler",
+          "licence": "commercial"
+        },
+        {
+          "name": "YourKit",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#544", "#203"]
+    },
+    {
+      "key": "database-performance-analysis",
+      "name": "Database performance analysis",
+      "group": "non-functional",
+      "keystone": "read-only database checks",
+      "keystoneStatus": "partial",
+      "tools": [
+        {
+          "name": "EXPLAIN ANALYZE",
+          "licence": "open-source"
+        },
+        {
+          "name": "pg_stat_statements",
+          "licence": "open-source"
+        },
+        {
+          "name": "pgBadger",
+          "licence": "open-source"
+        },
+        {
+          "name": "pt-query-digest",
+          "licence": "open-source"
+        },
+        {
+          "name": "MongoDB profiler",
+          "licence": "open-source"
+        },
+        {
+          "name": "Datadog Database Monitoring",
+          "licence": "commercial"
+        },
+        {
+          "name": "SolarWinds Database Performance Analyzer",
+          "licence": "commercial"
+        },
+        {
+          "name": "Redgate SQL Monitor",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#544", "#118"]
+    },
+    {
       "key": "agentic-authoring-and-healing",
       "name": "Agentic authoring and healing",
       "group": "agentic",

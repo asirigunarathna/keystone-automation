@@ -16,26 +16,26 @@ What the owner sells. Every offering is the same protected library and generator
 
 ## Editions of the Framework
 
-| Capability                                                                                                                          |   Essentials   | Professional |         Regulated         |
-| ----------------------------------------------------------------------------------------------------------------------------------- | :------------: | :----------: | :-----------------------: |
-| Web and API functional; API layers L0–L4 from OpenAPI or Swagger 2.0                                                                |       ✓        |      ✓       |             ✓             |
-| Domain layout, tags, run policy, CI gates, summaries, defect bundles                                                                |       ✓        |      ✓       |             ✓             |
-| QA engine: rules, design check, release gate, KPIs                                                                                  |       ✓        |      ✓       |             ✓             |
-| Open-source tools at parity (Cypress, Selenium, WebdriverIO, JMeter, Gatling, Locust …)                                             | one per branch |     all      |            all            |
-| Commercial tools driven on the client's licence (NeoLoad, LoadRunner, Tosca, Applitools …)                                          |       —        |      ✓       |             ✓             |
-| Non-functional branches: performance, security, accessibility, visual, render, responsive, resilience                               |       —        |      ✓       |             ✓             |
-| Email and one-time codes, data checks, environment knowledge, deploy-triggered runs                                                 |       —        |      ✓       |             ✓             |
-| Mobile (native, hybrid, mobile web) and device clouds                                                                               |       —        |      ✓       |             ✓             |
-| Integrations: test management, secrets, notifications, trackers, coding agents                                                      |    one each    |     all      |            all            |
-| Product portfolio (several products in one framework)                                                                               |       —        |      ✓       |             ✓             |
-| Data quality, warehouse and BI testing                                                                                              |       —        |      ✓       |             ✓             |
-| AI and ML evaluation                                                                                                                |       —        |      ✓       |             ✓             |
-| Risk-based selection with explanations                                                                                              |     basic      |      ✓       |             ✓             |
-| Supervised agent workflow (client's agents)                                                                                         |  drafts only   |      ✓       |    ✓ with audit trail     |
-| Quality intelligence and ROI dataset                                                                                                |    summary     |      ✓       |             ✓             |
-| SBOM, provenance, signed evidence                                                                                                   |       —        |      —       |             ✓             |
-| Ecosystem assessment                                                                                                                |      once      |  quarterly   |         quarterly         |
-| Standards rule packs and audit evidence (ISO 29119, 25010, IEEE 730/1012, FDA, IEC 62304, ISO 26262, DO-178C, PCI DSS, GDPR, HIPAA) |       —        |      —       |             ✓             |
-| Traceability requirement ↔ case ↔ evidence ↔ defect ↔ ticket                                                                        |     basic      |     full     | full, signed and retained |
+| Capability                                                                                                                          |   Essentials   | Professional |         Regulated         | Today  |
+| ----------------------------------------------------------------------------------------------------------------------------------- | :------------: | :----------: | :-----------------------: | :----: |
+| Web and API functional; API layers L0–L4 from OpenAPI or Swagger 2.0                                                                |       ✓        |      ✓       |             ✓             |   ✓    |
+| Domain layout, tags, run policy, CI gates, summaries, defect bundles                                                                |       ✓        |      ✓       |             ✓             |   ✓    |
+| QA engine: rules, design check, release gate, KPIs                                                                                  |       ✓        |      ✓       |             ✓             |   ✓    |
+| Open-source tools at parity (Cypress, Selenium, WebdriverIO, JMeter, Gatling, Locust …)                                             | one per branch |     all      |            all            | 0.10.0 |
+| Commercial tools driven on the client's licence (NeoLoad, LoadRunner, Tosca, Applitools …)                                          |       —        |      ✓       |             ✓             | 0.10.0 |
+| Non-functional branches: performance, security, accessibility, visual, render, responsive, resilience                               |       —        |      ✓       |             ✓             |   ✓    |
+| Email and one-time codes, data checks, environment knowledge, deploy-triggered runs                                                 |       —        |      ✓       |             ✓             |   ✓    |
+| Mobile (native, hybrid, mobile web) and device clouds                                                                               |       —        |      ✓       |             ✓             | 0.9.0  |
+| Integrations: test management, secrets, notifications, trackers, coding agents                                                      |    one each    |     all      |            all            |   ✓    |
+| Product portfolio (several products in one framework)                                                                               |       —        |      ✓       |             ✓             |   ✓    |
+| Data quality, warehouse and BI testing                                                                                              |       —        |      ✓       |             ✓             | 0.10.0 |
+| AI and ML evaluation                                                                                                                |       —        |      ✓       |             ✓             | 0.11.0 |
+| Risk-based selection with explanations                                                                                              |     basic      |      ✓       |             ✓             | 0.10.0 |
+| Supervised agent workflow (client's agents)                                                                                         |  drafts only   |      ✓       |    ✓ with audit trail     | 0.11.0 |
+| Quality intelligence and ROI dataset                                                                                                |    summary     |      ✓       |             ✓             | 0.11.0 |
+| SBOM, provenance, signed evidence                                                                                                   |       —        |      —       |             ✓             | 1.0.0  |
+| Ecosystem assessment                                                                                                                |      once      |  quarterly   |         quarterly         | 0.10.0 |
+| Standards rule packs and audit evidence (ISO 29119, 25010, IEEE 730/1012, FDA, IEC 62304, ISO 26262, DO-178C, PCI DSS, GDPR, HIPAA) |       —        |      —       |             ✓             |   ✓    |
+| Traceability requirement ↔ case ↔ evidence ↔ defect ↔ ticket                                                                        |     basic      |     full     | full, signed and retained |   ✓    |
 
-The branches and tools behind each row are in [capabilities](capabilities.md); the licence enforces the edition (#491).
+The branches and tools behind each row are in [capabilities](capabilities.md); the licence enforces the edition (#491). **Today** shows what a client can buy now (✓) or the release that brings it; client-facing material shows only what is available.

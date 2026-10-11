@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.5.0",
+      "date": "2026-10-11",
+      "change": "NFR bottleneck analysis and optimisation suggestions from graph to code, API and database (#544; profiling and database-analysis branches in the landscape; SRS PRF-1..4); editions show what is available today; the client-facing sales brochure is published beside the book (docs/marketing, its own versions)",
+      "sha256": "2b7f5efdd8e03227b65ef111505b699239ee4e170a64d21e49a825c279e6fac2"
+    },
+    {
       "version": "1.4.0",
       "date": "2026-10-11",
       "change": "Dashboards: Keystone 360 (built, #542) and the client evidence center view, one engine; observability adapters (New Relic, Datadog, Dynatrace, OpenTelemetry, #203) and synthetic monitoring exporters (Checkly, New Relic, Grafana, Datadog, #286); synthetic monitoring branch in the landscape",

@@ -38,6 +38,7 @@ Requirements ([SRS](srs.md)) against the code, the cards and the owner's directi
 | 28  | Market and domain research is manual; no signals, scoring or scheduled gap analysis                                                                                                           | EVC-8, EVC-9           | #537                  |
 | 29  | No single view of Keystone's own health and operation, nor of a client's QA/QE health per product                                                                                             | EVC-10, EVC-11         | #542, #530            |
 | 30  | Runs, deployments and failures do not reach the client's observability platform; synthetic monitors run only inside Keystone                                                                  | OPS-5, OPS-6           | #203, #286            |
+| 31  | Performance results stop at the broken budget: no path to the code, query or call behind it, and no suggestion                                                                                | PRF-1..4               | #544                  |
 
 ## Deviations (said vs. built) and their resolution
 
