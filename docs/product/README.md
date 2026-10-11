@@ -1,6 +1,6 @@
 # Keystone product book
 
-**Version 1.5.1 · 2026-10-11**
+**Version 1.5.2 · 2026-10-12**
 
 The owner's vision, offering, requirements and plan, each stated once. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set).
 
@@ -28,6 +28,7 @@ The client-facing brochure lives in [docs/marketing](../marketing/README.md) wit
 
 | Version | Date       | Change                                                                                                                                                                                                                                                                                                             |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.5.2   | 2026-10-12 | Keystone 360 holds the whole product set (scorecard against targets, plan and forecast, requirements and proof, rules and standards, capabilities and tools, SDLC stacks, KPIs, market, documents, delivery); the client dashboard opens on health per product                                                     |
 | 1.5.1   | 2026-10-11 | Live interactive dashboards in Metabase over a local insights store: Keystone 360 and Acme's forge portfolio, drill-through by product and domain (EVC-10, EVC-11 Partial)                                                                                                                                         |
 | 1.5.0   | 2026-10-11 | NFR bottleneck analysis and optimisation suggestions from graph to code, API and database (#544; profiling and database-analysis branches in the landscape; SRS PRF-1..4); editions show what is available today; the client-facing sales brochure is published beside the book (docs/marketing, its own versions) |
 | 1.4.0   | 2026-10-11 | Dashboards: Keystone 360 (built, #542) and the client evidence center view, one engine; observability adapters (New Relic, Datadog, Dynatrace, OpenTelemetry, #203) and synthetic monitoring exporters (Checkly, New Relic, Grafana, Datadog, #286); synthetic monitoring branch in the landscape                  |
