@@ -6,7 +6,7 @@ import {
   DEFECT_LABEL,
   defectBody,
   limitOf,
-  marker,
+  hasMarker,
   need,
   secret,
   ticketType,
@@ -80,7 +80,7 @@ export const gitlabIssues = defineAdapter({
           'GET',
           `/issues?state=opened&labels=${encodeURIComponent(label)}&per_page=100`,
         );
-        const found = open.find((i) => i.description?.includes(marker(draft.fingerprint)));
+        const found = open.find((i) => hasMarker(i.description, draft.fingerprint));
         if (found) return { ...toTicket(found), created: false };
         const made = await gl<Issue>('POST', '/issues', {
           title: draft.title,

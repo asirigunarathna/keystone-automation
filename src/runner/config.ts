@@ -33,6 +33,48 @@ type MobileModule = {
  * Projects come from the client's configuration and the modules present; paths resolve from the
  * project root and from this library, so the same config works in both layouts.
  */
+/** Projects that run client cases; framework self-tests and on-demand tasks are left as they are. */
+const runsClientCases = (p: Project) =>
+  p.name !== 'framework' && !p.name?.startsWith('keystone-') && p.name !== 'ui-scan';
+
+/** Load and security scans own the system while they run: measurements stay clean, state stays shared. */
+const exclusive = (p: Project) =>
+  ['perf', 'security'].includes(String((p.metadata as { module?: string } | undefined)?.module));
+
+/**
+ * Cases tagged @isolated change state other cases read (#486): every client project leaves them
+ * out, and an "<name>-isolated" companion runs them afterwards, one project after another, still
+ * selected by the run policy and the quarantine rule. Load and security projects run last, alone.
+ */
+export function isolate(
+  projects: Project[],
+  runGrep: RegExp | undefined,
+  skipQuarantine: boolean,
+): Project[] {
+  const invert = skipQuarantine ? /@quarantine|@isolated/ : /@isolated/;
+  const functional = projects.filter((p) => runsClientCases(p) && !exclusive(p));
+  const names = functional.map((c) => c.name!);
+  const base = projects.map((p) => (functional.includes(p) ? { ...p, grepInvert: invert } : p));
+  const isolated = functional.map<Project>((p, i) => ({
+    ...p,
+    name: `${p.name}-isolated`,
+    grep: runGrep ? new RegExp(`^(?=.*@isolated)(?=.*(?:${runGrep.source}))`) : /@isolated/,
+    grepInvert: skipQuarantine ? /@quarantine/ : undefined,
+    fullyParallel: false,
+    dependencies: [...names, ...(i ? [`${names[i - 1]}-isolated`] : [])],
+  }));
+  // Exclusive projects (load, security) after every functional and isolated one, one at a time.
+  const after = [...names, ...isolated.map((p) => p.name!)];
+  let previous: string | undefined;
+  const ordered = base.map((p) => {
+    if (!runsClientCases(p) || !exclusive(p)) return p;
+    const next = { ...p, dependencies: [...after, ...(previous ? [previous] : [])] };
+    previous = p.name;
+    return next;
+  });
+  return [...ordered, ...isolated];
+}
+
 export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): PlaywrightTestConfig {
   // The locked build runs only with a valid client licence (ADR 0016); a no-op from source.
   enforceLicence();
@@ -100,6 +142,14 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       testMatch: TASK('env'),
       metadata: { module: 'core' },
     });
+  // Defect filing into the client's tracker (#486): only when asked (npx keystone defects file).
+  if (process.env.KEYSTONE_DEFECTS_TASK)
+    projects.push({
+      name: 'keystone-defects',
+      testDir: __dirname,
+      testMatch: TASK('defects'),
+      metadata: { module: 'core' },
+    });
   if (hasModule('mobile') && config.modules.mobile && config.modules.mobile.enabled !== false) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { mobileProjects } = require(modulePath('mobile')) as MobileModule;
@@ -154,6 +204,8 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
     ? resolveRunPolicy(config.runPolicy, process.env.RUN_TRIGGER)
     : undefined;
 
+  const skipQuarantine = lean.skipQuarantined && !runQuarantined;
+
   return defineConfig({
     fullyParallel: true,
     forbidOnly: isCI,
@@ -161,7 +213,7 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
     maxFailures: isCI ? lean.maxFailures : 0,
     workers: isCI ? 2 : undefined,
     grep: run?.grep,
-    grepInvert: lean.skipQuarantined && !runQuarantined ? /@quarantine/ : undefined,
+    grepInvert: skipQuarantine ? /@quarantine/ : undefined,
     // Agent drafts (#46) never run until a person reviews one and renames it to .spec.ts; live
     // checks against real tools run only when asked (KEYSTONE_LIVE=1, e.g. the tm-live workflow).
     testIgnore: ['**/*.draft.spec.ts', ...(process.env.KEYSTONE_LIVE ? [] : ['**/*.live.spec.ts'])],
@@ -180,7 +232,7 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       video: lean.video ? 'retain-on-failure' : 'off',
     },
     metadata: { client: config.client, env: config.env, trigger: run?.trigger, target: run?.target },
-    projects,
+    projects: isolate(projects, run?.grep, skipQuarantine),
     ...overrides,
   });
 }

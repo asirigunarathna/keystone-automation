@@ -6,7 +6,7 @@ import {
   DEFECT_LABEL,
   defectBody,
   limitOf,
-  marker,
+  hasMarker,
   need,
   secret,
   ticketType,
@@ -90,7 +90,7 @@ export const giteaIssues = defineAdapter({
           'GET',
           `/repos/${repo}/issues?type=issues&state=open&labels=${encodeURIComponent(label)}&limit=100`,
         );
-        const found = open.find((i) => i.body?.includes(marker(draft.fingerprint)));
+        const found = open.find((i) => hasMarker(i.body, draft.fingerprint));
         if (found) return { ...toTicket(found), created: false };
         const made = await gt<Issue>('POST', `/repos/${repo}/issues`, {
           title: draft.title,

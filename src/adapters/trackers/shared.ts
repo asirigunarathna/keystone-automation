@@ -6,6 +6,10 @@ export const DEFECT_LABEL = 'keystone-defect';
 /** The line that ties a ticket to its defect across runs. */
 export const marker = (fingerprint: string) => `keystone-defect: ${fingerprint}`;
 
+/** True when the text carries exactly this fingerprint's line: acme-1 never matches acme-10. */
+export const hasMarker = (text: string | null | undefined, fingerprint: string) =>
+  (text ?? '').split('\n').some((line) => line.trim() === marker(fingerprint));
+
 export function checkDraft(draft: DefectDraft): void {
   if (!/^[a-z0-9][a-z0-9-]{6,62}[a-z0-9]$/.test(draft.fingerprint))
     throw new FrameworkError(

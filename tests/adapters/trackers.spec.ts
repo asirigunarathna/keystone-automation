@@ -391,3 +391,39 @@ test('a tracker without its credential says which secret it needs', async () => 
   ).rejects.toThrow('Jira needs the secret JIRA_EMAIL');
   expect(() => tracker(githubIssues, {}, {})).toThrow('github-issues needs options.repo');
 });
+
+test('a fingerprint matches only its own line: acme-1 never takes the ticket of acme-10', async () => {
+  const ten = {
+    number: 10,
+    title: 'ACME-10',
+    state: 'open',
+    html_url: 'https://gh/10',
+    labels: [{ name: 'keystone-defect' }],
+    updated_at: '2026-10-11T00:00:00Z',
+    body: 'x\n\nkeystone-defect: keystone-acme-10',
+  };
+  const tool = await standIn({
+    'GET /repos/acme/forge/issues': [ten],
+    'POST /repos/acme/forge/issues': {
+      number: 11,
+      title: 'ACME-1',
+      state: 'open',
+      html_url: 'https://gh/11',
+      labels: [],
+      updated_at: '2026-10-11T00:00:00Z',
+    },
+  });
+  try {
+    const gh = tracker(githubIssues, { repo: 'acme/forge', url: tool.url }, { GITHUB_TOKEN: 't' });
+    expect(await gh.fileDefect({ ...DRAFT, fingerprint: 'keystone-acme-1' })).toMatchObject({
+      key: '#11',
+      created: true,
+    });
+    expect(await gh.fileDefect({ ...DRAFT, fingerprint: 'keystone-acme-10' })).toMatchObject({
+      key: '#10',
+      created: false,
+    });
+  } finally {
+    await tool.close();
+  }
+});

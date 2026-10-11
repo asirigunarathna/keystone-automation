@@ -7,7 +7,7 @@ import {
   DEFECT_LABEL,
   defectBody,
   limitOf,
-  marker,
+  hasMarker,
   need,
   secret,
   ticketType,
@@ -108,7 +108,7 @@ export const azureBoards = defineAdapter({
           ` And [System.Tags] Contains '${label}' And [System.State] Not In ('Closed', 'Done', 'Removed', 'Resolved')`,
           100,
         );
-        const found = open.map(toTicket).find((t) => t.description?.includes(marker(draft.fingerprint)));
+        const found = open.map(toTicket).find((t) => hasMarker(t.description, draft.fingerprint));
         if (found) return { ...found, created: false };
         const made = await az<WorkItem>(
           'POST',

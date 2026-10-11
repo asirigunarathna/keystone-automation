@@ -11,11 +11,16 @@
  * ticket; it says which defects need re-verifying or reopening and which failures no defect explains.
  *
  *   npm run defects -- trace --client <name> [--results reports/keystone-results.json] [--strict]
+ *   npm run defects -- file [--client <name>] [--env <env>]
+ *       files the open defects into the tracker adapter enabled in client.config.ts (#486), with the
+ *       trace's cases, verdict and evidence; writes the tickets back to defects.json
  */
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
+import { nodeBin, packageArgs } from './lib/bin.mjs';
 import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
 
 export const STATES = ['new', 'open', 'deferred', 'rejected', 'fixed', 'confirmed', 'closed'];
@@ -180,13 +185,20 @@ function trace(argv, opt) {
     process.exit(1);
   }
   const run = JSON.parse(readFileSync(resultsFile, 'utf8'));
-  const cases = (run.suites ?? []).flatMap((s) => s.cases);
+  // Evidence paths relative to the project: a ticket never carries a machine's own directories.
+  const relative = (a) => ({
+    ...a,
+    ...(a.path ? { path: path.relative(root, a.path).split(path.sep).join('/') } : {}),
+  });
+  const cases = (run.suites ?? [])
+    .flatMap((s) => s.cases)
+    .map((c) => ({ ...c, artifacts: (c.artifacts ?? []).map(relative) }));
   const result = traceDefects({ defects, cases, knownFailures });
   const reports = path.join(root, 'reports');
   mkdirSync(reports, { recursive: true });
   writeFileSync(
     path.join(reports, 'defect-trace.json'),
-    `${JSON.stringify({ run: run.id, env: run.env, ...result }, null, 2)}\n`,
+    `${JSON.stringify({ run: run.id, env: run.env, runUrl: run.ci?.runUrl, ...result }, null, 2)}\n`,
   );
   const ticket = (d) => (d.ticket ? `[${d.ticket.key}](${d.ticket.url})` : 'no ticket');
   writeFileSync(
@@ -216,10 +228,27 @@ function trace(argv, opt) {
   if (argv.includes('--strict') && (attention || result.untracked.length)) process.exit(1);
 }
 
+/** Filing runs inside the test runner, where client.config.ts and the tracker adapters load. */
+function fileTask(opt) {
+  const env = { ...process.env, KEYSTONE_DEFECTS_TASK: 'file' };
+  delete env.RUN_TRIGGER;
+  if (opt('client')) env.CLIENT = opt('client');
+  if (opt('env')) env.TEST_ENV = opt('env');
+  const res = spawnSync(
+    nodeBin,
+    packageArgs('@playwright/test', 'playwright', ['test', '--project=keystone-defects', '--reporter=line']),
+    { cwd: root, env, stdio: ['ignore', 'inherit', 'inherit'] },
+  );
+  const report = path.join(root, 'reports/defects-file.md');
+  if (existsSync(report)) console.log(readFileSync(report, 'utf8'));
+  process.exit(res.status ?? 1);
+}
+
 function main() {
   const argv = process.argv.slice(2);
   const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
   if (argv[0] === 'trace') return trace(argv, opt);
+  if (argv[0] === 'file') return fileTask(opt);
   const client = opt('client');
   if (!client && !opt('file')) {
     console.error('Usage: npm run defects -- --client <name> [--file <defects.json>] [--strict]');
