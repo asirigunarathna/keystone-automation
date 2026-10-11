@@ -33,6 +33,7 @@
     "knowledge": "node scripts/knowledge.mjs",
     "dashboard": "node scripts/dashboard.mjs",
     "brochure": "node scripts/brochure.mjs",
+    "insights": "node scripts/insights.mjs",
     "matrices": "node scripts/matrices.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

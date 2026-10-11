@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.5.1",
+      "date": "2026-10-11",
+      "change": "Live interactive dashboards in Metabase over a local insights store: Keystone 360 and Acme's forge portfolio, drill-through by product and domain (EVC-10, EVC-11 Partial)",
+      "sha256": "69a9e635e69409c2dea1f58582fba83c21972b639738a6961dcf22d3a9da3243"
+    },
+    {
       "version": "1.5.0",
       "date": "2026-10-11",
       "change": "NFR bottleneck analysis and optimisation suggestions from graph to code, API and database (#544; profiling and database-analysis branches in the landscape; SRS PRF-1..4); editions show what is available today; the client-facing sales brochure is published beside the book (docs/marketing, its own versions)",
