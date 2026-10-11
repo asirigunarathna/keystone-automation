@@ -162,6 +162,7 @@ const toolsAll = landscape.branches.flatMap((b) => b.tools);
 const level = (l) => toolsAll.filter((t) => t.level === l).length;
 
 const book = safe(() => JSON.parse(read('docs/product/versions/index.json')).versions, []);
+const brochure = safe(() => JSON.parse(read('docs/marketing/versions/index.json')).versions, []);
 const knowledge = safe(
   () =>
     readdirSync(path.join(root, 'knowledge/sources')).map((f) => JSON.parse(read(`knowledge/sources/${f}`))),
@@ -297,6 +298,12 @@ const minds = [
     `v${book[0]?.version ?? '—'}`,
     `${book.length} versions archived`,
     'docs/product/versions/index.json',
+  ),
+  tile(
+    'sales brochure',
+    `v${brochure[0]?.version ?? '—'}`,
+    `${brochure.length} versions archived`,
+    'docs/marketing/versions/index.json',
   ),
   tile(
     'knowledge sources',
