@@ -42,7 +42,7 @@ function shape(doc, schema, depth = 0) {
   const props = {};
   for (const [k, v] of Object.entries(s.properties ?? {}))
     props[k] = ref(doc, v)?.type ?? (ref(doc, v)?.properties ? 'object' : 'any');
-  return { props, required: [...(s.required ?? [])].sort() };
+  return { props, required: [...(s.required ?? [])].sort((a, b) => a.localeCompare(b, 'en')) };
 }
 
 function operations(doc) {

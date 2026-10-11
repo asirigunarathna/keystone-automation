@@ -11,6 +11,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { nodeBin, packageArgs } from './lib/bin.mjs';
 import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
 
 const [command, ...argv] = process.argv.slice(2);
@@ -91,7 +92,7 @@ export class ${screen.name} extends ${screen.name}Base {}
 
 function prettier(files) {
   if (files.length)
-    spawnSync('npx', ['prettier', '--write', '--log-level', 'warn', ...files], {
+    spawnSync(nodeBin, packageArgs('prettier', 'prettier', ['--write', '--log-level', 'warn', ...files]), {
       cwd: root,
       stdio: 'inherit',
     });
@@ -118,11 +119,15 @@ if (command === 'gen') {
   };
   if (opt('env')) env.TEST_ENV = opt('env');
   rmSync(path.join(root, 'reports/ui-scan'), { recursive: true, force: true });
-  const res = spawnSync('npx', ['playwright', 'test', '--project=ui-scan'], {
-    cwd: root,
-    env,
-    stdio: 'ignore',
-  });
+  const res = spawnSync(
+    nodeBin,
+    packageArgs('@playwright/test', 'playwright', ['test', '--project=ui-scan']),
+    {
+      cwd: root,
+      env,
+      stdio: 'ignore',
+    },
+  );
   // One report for people and agents: changes per screen with the code and tests they affect.
   const dir = path.join(root, 'reports/ui-scan');
   const results = existsSync(dir)

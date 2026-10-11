@@ -116,7 +116,9 @@ function orderedSchemas() {
     state.set(n, 'done');
     order.push(n);
   };
-  Object.keys(all).sort().forEach(visit);
+  Object.keys(all)
+    .sort((a, b) => a.localeCompare(b, 'en'))
+    .forEach(visit);
   return order.map((n) => [n, all[n]]);
 }
 
@@ -186,7 +188,7 @@ lines.push(`/** Typed calls for ${domain}: one per operation, validating 2xx bod
 lines.push(`export const ${camel(base)}Api = (api: ApiClient) => ({`);
 for (const o of ops) {
   const args = o.pathParams.map((p) => `${camel(p)}: string | number`);
-  const url = o.path.replace(/^\//, '').replace(/\{([^}]+)\}/g, (_, p) => `\${${camel(p)}}`);
+  const url = o.path.replace(/^\//, '').replace(/\{([^{}]{1,100})\}/g, (_, p) => `\${${camel(p)}}`);
   const schemaOpt = o.schema ? `schema: ${zod(o.schema)}, ` : '';
   const status = o.status ? `expectStatus: ${o.status}, ` : '';
   lines.push(

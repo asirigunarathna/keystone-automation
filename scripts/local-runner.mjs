@@ -17,6 +17,7 @@
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { tool } from './lib/bin.mjs';
 
 const IMAGE = 'ghcr.io/actions/actions-runner:2.338.0';
 const PREFIX = 'keystone-runner-';
@@ -29,7 +30,7 @@ const fail = (m) => {
   process.exit(1);
 };
 const gh = (...args) => {
-  const r = spawnSync('gh', args, { encoding: 'utf8' });
+  const r = spawnSync(tool('gh'), args, { encoding: 'utf8' });
   if (r.status !== 0)
     fail(`gh ${args.slice(0, 3).join(' ')} failed: ${(r.stderr || r.error?.message || '').split('\n')[0]}`);
   return r.stdout.trim();

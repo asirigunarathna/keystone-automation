@@ -9,6 +9,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { nodeBin, packageArgs } from './lib/bin.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const [trigger, ...rest] = process.argv.slice(2);
@@ -24,7 +25,7 @@ if (['pre-push', 'pr'].includes(trigger) && !args.some((a) => a.startsWith('--on
 
 const env = { ...process.env, RUN_TRIGGER: trigger };
 const cmd = container
-  ? ['node', [path.join(root, 'scripts/container.mjs'), ...args]]
-  : ['npx', ['playwright', 'test', ...args]];
+  ? [nodeBin, [path.join(root, 'scripts/container.mjs'), ...args]]
+  : [nodeBin, packageArgs('@playwright/test', 'playwright', ['test', ...args])];
 const result = spawnSync(cmd[0], cmd[1], { stdio: 'inherit', cwd: root, env });
 process.exit(result.status ?? 1);
