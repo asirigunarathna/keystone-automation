@@ -101,10 +101,10 @@ Today: **✓** built (tool named at its parity level), **◐** built, live proof
 | Responsive and compatibility   | Viewport matrix, device emulation                               | Device clouds                                                 | ✓ Viewport matrix P3 · device emulation P3 · ◐ Device clouds | #116             |
 | Resilience and chaos           | Toxiproxy, Chaos Mesh, LitmusChaos                              | Gremlin, AWS FIS, Azure Chaos Studio                          | ✓ route faults                                               | #507, #115       |
 | Localization                   | Locale matrix, pseudo-localization                              | —                                                             | ○                                                            | #114             |
-| Compliance and privacy         | Keystone rule engine                                            | —                                                             | ✓ rule engine (planned checks)                               | #287             |
+| Compliance and privacy         | Keystone rule engine                                            | —                                                             | ◐ rule engine (planned checks)                               | #287             |
 | Observability and monitoring   | OpenTelemetry, Prometheus, Grafana, journeys as monitors        | Datadog, Dynatrace, New Relic, Checkly                        | ○                                                            | #203, #286       |
 | Virtual services and test data | WireMock, Mountebank, Hoverfly, Microcks, Testcontainers, Faker | Broadcom DevTest, Parasoft Virtualize, Tonic, Delphix, K2view | ○                                                            | #506, #204       |
-| Code quality and mutation      | SonarQube, Stryker, PIT                                         | SonarQube Cloud, Codacy                                       | ✓ mutation score KPI                                         | #505, #490       |
+| Code quality and mutation      | SonarQube, Stryker, PIT                                         | SonarQube Cloud, Codacy                                       | ◐ mutation score KPI                                         | #505, #490       |
 
 ### Agentic and AI-assisted QA
 
@@ -113,7 +113,7 @@ Agents propose; Keystone's gates and people decide (ADR 0011). Each tool is reac
 | Branch                        | Open source and free                                                                                              | Commercial                                                                                              | Today                                                                                                        | Cards     |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------- |
 | Agentic authoring and healing | Playwright test agents (planner, generator, healer), Playwright MCP, browser-use; coding agents with local models | mabl, Tricentis Tosca Copilot and agents, Katalon, testRigor, LambdaTest KaneAI, Momentic, QA.tech      | ✓ Playwright test agents (planner, generator, healer) · client agents with read-only MCP and reviewed drafts | #46, #518 |
-| Test impact and selection     | Keystone change impact (deterministic), coverage maps                                                             | CloudBees Smart Tests (Launchable), Tricentis SeaLights, Gradle Develocity, BrowserStack test selection | ✓ run policy by tags, changed-file runs                                                                      | #515      |
+| Test impact and selection     | Keystone change impact (deterministic), coverage maps                                                             | CloudBees Smart Tests (Launchable), Tricentis SeaLights, Gradle Develocity, BrowserStack test selection | ◐ run policy by tags, changed-file runs                                                                      | #515      |
 | Unit-test generation          | EvoSuite, Pynguin                                                                                                 | Diffblue Cover, Qodo                                                                                    | ○                                                                                                            | #505      |
 | Traffic and trace based tests | Keploy, GoReplay, Tracetest                                                                                       | Speedscale                                                                                              | ○                                                                                                            | #520      |
 
@@ -131,6 +131,36 @@ Agents propose; Keystone's gates and people decide (ADR 0011). Each tool is reac
 | Cloud and code discovery           | Terraform/OpenTofu, compose, Kubernetes manifests           | AWS, Azure, GCP APIs                                                                      |   ○   | #490             |
 | Data and BI platforms              | PostgreSQL, DuckDB, Apache Spark, Trino, Superset, Metabase | Snowflake, Databricks, BigQuery, Redshift, Microsoft Fabric and Power BI, Tableau, Looker |   ◐   | #118, #512, #513 |
 | Coding agents (client opt-in)      | OpenCode, Continue, Goose, Cline with Ollama                | Claude Code, Codex, Copilot                                                               |   ✓   | #46              |
+
+## Evidence center
+
+Every client framework keeps its own evidence center (#530): the place a sponsor, an auditor or a tester goes to see what quality was, is and will be. It runs where the framework runs; its data never leaves the client.
+
+![Evidence center](diagrams/evidence-center.svg)
+
+| Holds                         | From                                                                                       | Gives                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Results and evidence          | Every run of every tool (results model), defect bundles, traces, screenshots, data samples | Drill-down from any number to the case, step and evidence behind it           |
+| History                       | Run history, deployments (DORA), defects and their tickets, quarantine                     | Trends per domain, product, branch and tool                                   |
+| KPIs and QA metrics           | The KPI catalogue: book metrics, DORA, SLOs, flakiness, coverage, leakage, cost per run    | Explained values with targets and the evidence each is computed from          |
+| Baseline and before-and-after | The assessment's as-is, captured before Keystone (#489)                                    | Progress since Keystone started, per KPI: what changed and by how much        |
+| Forecasts                     | Trends of the history (deterministic, with intervals)                                      | Where each KPI is heading, release risk, when a target will be met            |
+| Market reference              | Public benchmarks (DORA bands, industry surveys) curated through knowledge intake          | Where the client stands against the market, without sharing any of their data |
+
+Outputs: a static report in the repository, a dataset (CSV, JSON, Parquet) for the client's BI (Power BI, Grafana, Superset), and the evidence pack an auditor signs off.
+
+**No client data in Keystone — by design.** Keystone is a library the client runs, not a service they send data to. SaaS quality platforms gather every customer's data centrally and learn across it; that brings lock-in, data-residency reviews and a processor role in every contract. Keystone takes the other road: the client keeps all data; Keystone's intelligence comes from the rules and practices in the library, the client's own history, public market benchmarks, the Acme battleground, and — only if a client chooses — an anonymised aggregate KPI snapshot they review before sending (no names, no test content, values in bands). Regulated, air-gapped and privacy-first clients can buy it for exactly that reason.
+
+## Knowledge intake
+
+Keystone learns the way its owner does (#531): from a web page, a document, a YouTube talk, a chat or agent session. Each source is recorded with its address, date and fingerprint; the practices, tools and metrics it mentions are matched against the catalogue; what is new becomes a proposal the owner approves into the landscape, the rules, the practices or the book. Capture and matching are deterministic; a summary by a model is only an opt-in adapter (ADR 0011). Short cited excerpts are kept, never whole copies of someone else's work.
+
+| Source       | Captured by                                 |
+| ------------ | ------------------------------------------- |
+| Web page     | URL, readable text                          |
+| File         | Markdown, text, PDF, Word                   |
+| Video        | YouTube captions (the published transcript) |
+| Conversation | An exported chat or agent session           |
 
 ## Practices Keystone carries
 

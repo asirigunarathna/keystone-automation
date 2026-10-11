@@ -1,4 +1,4 @@
-# 6 · Gap analysis
+# 7 · Gap analysis
 
 Requirements ([SRS](srs.md)) against the code, the cards and the owner's direction, as of the book's date. Gaps become cards; deviations are corrected or recorded as decisions.
 
@@ -31,6 +31,9 @@ Requirements ([SRS](srs.md)) against the code, the cards and the owner's directi
 | 21  | No conformance suites: parity levels would be claims                                                                                                                                          | TPE-7                  | #495                  |
 | 22  | No shift-right practice beyond deploy-triggered checks                                                                                                                                        | OPS-4                  | #520                  |
 | 23  | No SBOM, provenance or signatures; no per-client isolation for Managed QA                                                                                                                     | NFR-9, NFR-10          | #521                  |
+| 24  | No evidence center: history, KPIs and trends exist, but no baseline, before-and-after, forecast or market reference in one place                                                              | EVC-1..5               | #530                  |
+| 25  | Keystone cannot take in new knowledge except through the owner's conversations                                                                                                                | EVC-6                  | #531                  |
+| 26  | The QAOps loop is built but not packaged in generated frameworks (roles, pipeline health, exploratory charters, location testing)                                                             | EVC-7                  | #532                  |
 
 ## Deviations (said vs. built) and their resolution
 
@@ -45,4 +48,5 @@ Requirements ([SRS](srs.md)) against the code, the cards and the owner's directi
 | Data quality, BI dashboards (Power BI) and data science are now client requirements | Only database checks exist                                                                    | Proposals E2–E4 in 0.10.0 with acme-forge data products; Power BI proven by contract tests until a client tenant exists (no paid plan)                                                                                        |
 | "Autonomous" quality workflows (external review)                                    | Keystone decides deterministically                                                            | Supervised workflow (E9): agents propose, gates and people approve                                                                                                                                                            |
 | Every tool at parity (owner) vs. depth before breadth (external review)             | 151 tools catalogued, few at depth                                                            | Catalogue everything (P0); build depth in demand order, proven by conformance suites (E1, E11)                                                                                                                                |
+| "Use all the data the client has" like SaaS platforms                               | Keystone is a library; it receives no client data                                             | Evidence center in the client's house; benchmarks from public data and reviewed, anonymised opt-in snapshots — privacy as a selling point (#530)                                                                              |
 | Setup through a guided CLI                                                          | Profiles are JSON                                                                             | GEN-2 (#487)                                                                                                                                                                                                                  |

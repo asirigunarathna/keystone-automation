@@ -15,6 +15,7 @@ interface Branch {
   name: string;
   group: string;
   capability?: string;
+  keystoneStatus?: string;
   tools: Tool[];
   cards: string[];
 }
@@ -40,6 +41,7 @@ test('every branch keeps an open-source or free tool, and every entry is well fo
       expect([undefined, ...PARITY_LEVELS.slice(1)], `${t.name}`).toContain(t.level);
       expect([undefined, 'built', 'partial'], `${t.name}`).toContain(t.status);
     }
+    expect([undefined, 'partial'], `${b.name} keystoneStatus`).toContain(b.keystoneStatus);
     for (const c of b.cards) expect(c).toMatch(/^#\d+$/);
   }
 });

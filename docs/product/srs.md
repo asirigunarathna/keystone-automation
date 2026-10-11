@@ -1,4 +1,4 @@
-# 5 · Software requirements specification
+# 6 · Software requirements specification
 
 Structure after ISO/IEC/IEEE 29148. Each requirement has an id, a statement, its status in the code today and the cards that carry it. Status: **Built** (in a release, proven), **Partial** (built, part missing or not proven live), **Missing** (not built). The gap analysis ([gap-analysis.md](gap-analysis.md)) and the plan ([plan.md](plan.md)) are derived from this table; cards cite requirement ids.
 
@@ -102,6 +102,18 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | AGT-1 | Client-chosen agents act only through proposals: read-only by default, budgeted, logged, personal data redacted                                                                   | Built   | #46   |
 | AGT-2 | One supervised workflow: requirement → test design → automation → run → failure analysis → defect → fix verification → release recommendation; gates and people approve each step | Missing | #518  |
 | AGT-3 | Adapters for agentic QA tools (Playwright test agents, Tosca, mabl, KaneAI, testRigor) under the same proposal and approval rules                                                 | Missing | #518  |
+
+### Evidence and knowledge (EVC)
+
+| Id    | Requirement                                                                                                                                          | Status  | Cards      |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
+| EVC-1 | Each client framework keeps an evidence center: results and evidence of every tool, run history, deployments, defects and tickets, KPIs              | Partial | #530       |
+| EVC-2 | Before-and-after Keystone: the assessment baseline per KPI and the change since                                                                      | Missing | #530, #489 |
+| EVC-3 | Deterministic forecasts of each KPI with intervals; release risk and time to target                                                                  | Missing | #530       |
+| EVC-4 | Market reference bands from public sources; an optional anonymised aggregate export the client reviews before sending                                | Missing | #530       |
+| EVC-5 | Outputs: static report, dataset for the client's BI, auditor evidence pack; no client data leaves the client                                         | Missing | #530       |
+| EVC-6 | Knowledge intake: web pages, files, videos and conversations recorded with citations and turned into proposals against the catalogue, rules and book | Missing | #531       |
+| EVC-7 | The QAOps loop (trigger, execute, report, learn) with roles and pipeline health ships in every generated framework                                   | Partial | #532       |
 
 ### Adapters (ADP)
 

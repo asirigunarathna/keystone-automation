@@ -961,7 +961,8 @@
           "licence": "open-source"
         }
       ],
-      "cards": ["#287"]
+      "cards": ["#287"],
+      "keystoneStatus": "partial"
     },
     {
       "key": "observability-and-monitoring",
@@ -1083,7 +1084,8 @@
           "licence": "commercial"
         }
       ],
-      "cards": ["#505", "#490"]
+      "cards": ["#505", "#490"],
+      "keystoneStatus": "partial"
     },
     {
       "key": "agentic-authoring-and-healing",
@@ -1166,7 +1168,8 @@
           "licence": "commercial"
         }
       ],
-      "cards": ["#515"]
+      "cards": ["#515"],
+      "keystoneStatus": "partial"
     },
     {
       "key": "unit-test-generation",

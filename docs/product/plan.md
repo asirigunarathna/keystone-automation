@@ -1,4 +1,4 @@
-# 8 · Plan
+# 9 · Plan
 
 Releases in the order the work happens; within a release, cards run top to bottom. The 0.10.0–0.12.0 order follows the [expansion assessment](expansion.md), approved by the owner on 2026-10-11. Every card cites SRS ids. The plan changes only when the owner's thinking changes: brainstorm first, then a new version of this product set.
 
@@ -12,6 +12,7 @@ Releases in the order the work happens; within a release, cards run top to botto
 | 2   | #484             | Keystone and generated frameworks pass SonarQube Cloud                                 | NFR-2, NFR-3, GEN-4 |
 | 3   | #495             | Tool-parity engine contract with conformance suites (E1)                               | TPE-2, TPE-7        |
 | 4   | #497             | Tool landscape catalogue: every recognised tool per branch, as peers                   | TPE-1               |
+| 4a  | #531             | Knowledge intake: sources become reviewed proposals                                    | EVC-6               |
 | 5   | #488             | Tracker adapters: GitHub, GitLab, Gitea, Redmine, Jira, Azure Boards, Linear           | ADP-3               |
 | 6   | #485             | Defects traced both ways to cases, evidence and tickets                                | TRC-3               |
 | 7   | #486             | Acme's real defects filed with evidence                                                | BTG-2               |
@@ -23,24 +24,26 @@ Releases in the order the work happens; within a release, cards run top to botto
 
 ## 0.10.0 — Assessment, risk intelligence, data and BI assurance, web and performance parity (M8)
 
-| #   | Card     | Outcome                                                                     | SRS             |
-| --- | -------- | --------------------------------------------------------------------------- | --------------- |
-| 1   | #489     | Assessment: as-is, to-be and a costed roadmap re-measured quarterly (E7)    | ASM-1..6        |
-| 2   | #516     | Spec-driven regeneration on every backend change (E5)                       | RSK-4           |
-| 3   | #515     | Risk intelligence and change impact (E6)                                    | RSK-1..3        |
-| 4   | #514     | acme-forge data products (E4)                                               | BTG-4           |
-| 5   | #512     | Data quality: pipelines, big data, warehouses, ETL, contracts (E2)          | DQA-1..3, ADP-5 |
-| 6   | #513     | BI and dashboard testing (E3)                                               | DQA-4, ADP-5    |
-| 7   | #490     | Code-quality and cloud discovery adapters                                   | ADP-4           |
-| 8   | #72, #73 | Cypress, Selenium and WebdriverIO at parity P3                              | TPE-3           |
-| 9   | #498     | JMeter, Gatling, Locust, Artillery at parity with workload and SLA profiles | TPE-4           |
-| 10  | #508     | Release 0.10.0                                                              | —               |
+| #   | Card     | Outcome                                                                       | SRS             |
+| --- | -------- | ----------------------------------------------------------------------------- | --------------- |
+| 1   | #489     | Assessment: as-is, to-be and a costed roadmap re-measured quarterly (E7)      | ASM-1..6        |
+| 1a  | #530     | Evidence center in every client framework: baseline, history, KPIs, forecasts | EVC-1..5        |
+| 2   | #516     | Spec-driven regeneration on every backend change (E5)                         | RSK-4           |
+| 3   | #515     | Risk intelligence and change impact (E6)                                      | RSK-1..3        |
+| 4   | #514     | acme-forge data products (E4)                                                 | BTG-4           |
+| 5   | #512     | Data quality: pipelines, big data, warehouses, ETL, contracts (E2)            | DQA-1..3, ADP-5 |
+| 6   | #513     | BI and dashboard testing (E3)                                                 | DQA-4, ADP-5    |
+| 7   | #490     | Code-quality and cloud discovery adapters                                     | ADP-4           |
+| 8   | #72, #73 | Cypress, Selenium and WebdriverIO at parity P3                                | TPE-3           |
+| 9   | #498     | JMeter, Gatling, Locust, Artillery at parity with workload and SLA profiles   | TPE-4           |
+| 10  | #508     | Release 0.10.0                                                                | —               |
 
 ## 0.11.0 — Differentiators: quality intelligence, supervised agents, AI assurance (M9)
 
 | #   | Card       | Outcome                                                        | SRS                 |
 | --- | ---------- | -------------------------------------------------------------- | ------------------- |
 | 1   | #517       | Quality intelligence and ROI, exported to the client's BI (E8) | RSK-5, NFR-11       |
+| 1a  | #532       | QAOps operating model in every generated framework             | EVC-7               |
 | 2   | #518       | Supervised agent orchestration and quality workflow (E9)       | AGT-2, AGT-3, TRC-6 |
 | 3   | #519       | AI assurance: LLM, RAG, agent and ML features (E10)            | DQA-5, DQA-6        |
 | 4   | #114, #113 | Localization lens; Pact contracts                              | CAP-5, CAP-6        |

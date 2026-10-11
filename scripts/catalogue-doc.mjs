@@ -86,11 +86,13 @@ const today = (b) => {
   const at = (level) => b.tools.filter((t) => t.level === level).map((t) => t.name);
   const built = b.tools.filter((t) => t.status === 'built' && !t.level).map((t) => t.name);
   const partial = b.tools.filter((t) => t.status === 'partial').map((t) => t.name);
+  // Keystone's own part of a branch counts as built unless marked partial (keystoneStatus).
+  if (b.keystone && b.keystoneStatus === 'partial') partial.push(b.keystone);
   const parts = [
     ...at('P3').map((n) => `${n} P3`),
     ...(at('P1').length ? [`${at('P1').join(', ')} P1`] : []),
     ...built,
-    ...(b.keystone ? [b.keystone] : []),
+    ...(b.keystone && b.keystoneStatus !== 'partial' ? [b.keystone] : []),
   ];
   if (parts.length) return `✓ ${parts.join(' · ')}${partial.length ? ` · ◐ ${partial.join(', ')}` : ''}`;
   return partial.length ? `◐ ${partial.join(', ')}` : '○';

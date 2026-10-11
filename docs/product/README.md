@@ -1,30 +1,32 @@
 # Keystone product book
 
-**Version 1.1.2 · 2026-10-11**
+**Version 1.2.0 · 2026-10-11**
 
 The owner's vision, offering, requirements and plan, each stated once. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set).
 
-| Chapter                                       | Answers                                                                                  |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| 1 · [Vision and strategy](vision-strategy.md) | Why Keystone exists, objectives, principles, strategy, the Acme battleground, the market |
-| 2 · [Capabilities](capabilities.md)           | How it fits together, tool parity, every QA/QE branch and tool, coverage by level        |
-| 3 · [Portfolio](portfolio.md)                 | What is sold: offerings and editions                                                     |
-| 4 · [Product journey](product-journey.md)     | The client's path and the owner's loop                                                   |
-| 5 · [SRS](srs.md)                             | Numbered requirements with status and cards                                              |
-| 6 · [Gap analysis](gap-analysis.md)           | What is missing or deviates, and how it is resolved                                      |
-| 7 · [Expansion](expansion.md)                 | Proposals judged by value, reuse, architecture, effort, risk, acceptance and ROI         |
-| 8 · [Plan](plan.md)                           | Releases, card order, owner decisions                                                    |
+| Chapter                                       | Answers                                                                                                |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 1 · [Vision and strategy](vision-strategy.md) | Why Keystone exists, objectives, principles, strategy, the Acme battleground, the market               |
+| 2 · [Capabilities](capabilities.md)           | How it fits together, tool parity, every QA/QE branch and tool, coverage by level                      |
+| 3 · [Portfolio](portfolio.md)                 | What is sold: offerings and editions                                                                   |
+| 4 · [Product journey](product-journey.md)     | The client's path and the owner's loop                                                                 |
+| 5 · [QAOps](qaops.md)                         | Quality as an operation: the trigger, execute, report, learn loop, practices, roles, metrics, adoption |
+| 6 · [SRS](srs.md)                             | Numbered requirements with status and cards                                                            |
+| 7 · [Gap analysis](gap-analysis.md)           | What is missing or deviates, and how it is resolved                                                    |
+| 8 · [Expansion](expansion.md)                 | Proposals judged by value, reuse, architecture, effort, risk, acceptance and ROI                       |
+| 9 · [Plan](plan.md)                           | Releases, card order, owner decisions                                                                  |
 
 ## The book (PDF)
 
-`npm run product:book` renders these chapters, with the diagrams in `diagrams/`, into `keystone-product-book.pdf` and redraws the requirement-status chart from the SRS. The version above is printed on the cover; bump it whenever the thinking changes (major: direction, minor: new chapter content, patch: corrections).
+`npm run product:book` renders these chapters, with the diagrams in `diagrams/` (drawn by `diagrams/diagrams.py`), into `keystone-product-book.pdf`, validates the result (no leaked markup or placeholders, every chapter and diagram present) and archives it as `versions/keystone-product-book-v<version>.pdf`. A published version is never rewritten: `versions/index.json` fingerprints each one, and `npm run verify` fails when the content changes under the same number. Every change to these chapters therefore comes with a new version and a history row (major: direction, minor: new content, patch: corrections), and the book opens with what changed.
 
 ## Version history
 
-| Version | Date       | Change                                                                                                                                                                                                                                                  |
-| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.1.2   | 2026-10-11 | Landscape generated from `catalogue/landscape.json`; parity levels measured by the conformance suite (#495, #497); SonarQube clean (#484)                                                                                                               |
-| 1.1.1   | 2026-10-11 | Expansion direction approved (OD-5): proposals accepted into 0.10.0–0.12.0 and 1.0.0; milestone M10 and release #523                                                                                                                                    |
-| 1.1.0   | 2026-10-11 | Data, BI and AI assurance; agentic QA tools; shift-left to shift-right coverage; practices Keystone carries; expansion assessment (13 proposals, external review judged); requirements DQA, RSK, AGT, TPE-7, NFR-9..12; proposed 0.10.0–0.12.0 sequence |
-| 1.0.0   | 2026-10-11 | First consolidated book: tool parity (ADR 0019) — every recognised tool a peer, best ideas carved into the engine; full QA/QE landscape; releases 0.10.0 and 0.11.0 re-planned around parity                                                            |
-| 0.1.0   | 2026-10-11 | Product set created: vision, portfolio, SRS, journey, gap analysis, plan (#483)                                                                                                                                                                         |
+| Version | Date       | Change                                                                                                                                                                                                                                                                               |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.2.0   | 2026-10-11 | New chapter QAOps (seven sources mapped to Keystone); evidence center and the no-client-data position; knowledge intake; tracker adapters built (#488); book version control: archive of every version, validation, what-changed page; generator markers no longer leak into the PDF |
+| 1.1.2   | 2026-10-11 | Landscape generated from `catalogue/landscape.json`; parity levels measured by the conformance suite (#495, #497); SonarQube clean (#484)                                                                                                                                            |
+| 1.1.1   | 2026-10-11 | Expansion direction approved (OD-5): proposals accepted into 0.10.0–0.12.0 and 1.0.0; milestone M10 and release #523                                                                                                                                                                 |
+| 1.1.0   | 2026-10-11 | Data, BI and AI assurance; agentic QA tools; shift-left to shift-right coverage; practices Keystone carries; expansion assessment (13 proposals, external review judged); requirements DQA, RSK, AGT, TPE-7, NFR-9..12; proposed 0.10.0–0.12.0 sequence                              |
+| 1.0.0   | 2026-10-11 | First consolidated book: tool parity (ADR 0019) — every recognised tool a peer, best ideas carved into the engine; full QA/QE landscape; releases 0.10.0 and 0.11.0 re-planned around parity                                                                                         |
+| 0.1.0   | 2026-10-11 | Product set created: vision, portfolio, SRS, journey, gap analysis, plan (#483)                                                                                                                                                                                                      |
