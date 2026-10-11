@@ -2,7 +2,8 @@
  * Capability catalogue for client conversations (#63), generated from code: the capability
  * catalogue plus each module's and adapter's own descriptor. `--check` fails when it is stale.
  *
- *   node scripts/catalogue-doc.mjs [--check]   → docs/catalogue.md
+ *   node scripts/catalogue-doc.mjs [--check]   → docs/catalogue.md and the tool landscape in
+ *                                               docs/product/capabilities.md (catalogue/landscape.json)
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -78,17 +79,71 @@ const lines = [
   '',
 ];
 const text = `${lines.join('\n')}`;
+
+// The tool landscape (ADR 0019, #497): every recognised tool per QA/QE branch, from one file.
+const landscape = JSON.parse(readFileSync(path.join(root, 'catalogue/landscape.json'), 'utf8'));
+const today = (b) => {
+  const at = (level) => b.tools.filter((t) => t.level === level).map((t) => t.name);
+  const built = b.tools.filter((t) => t.status === 'built' && !t.level).map((t) => t.name);
+  const partial = b.tools.filter((t) => t.status === 'partial').map((t) => t.name);
+  const parts = [
+    ...at('P3').map((n) => `${n} P3`),
+    ...(at('P1').length ? [`${at('P1').join(', ')} P1`] : []),
+    ...built,
+    ...(b.keystone ? [b.keystone] : []),
+  ];
+  if (parts.length) return `✓ ${parts.join(' · ')}${partial.length ? ` · ◐ ${partial.join(', ')}` : ''}`;
+  return partial.length ? `◐ ${partial.join(', ')}` : '○';
+};
+const names = (b, free) =>
+  b.tools
+    .filter((t) => (t.licence === 'commercial') !== free)
+    .map((t) => t.name)
+    .join(', ') || '—';
+const landscapeText = [
+  '<!-- landscape:start (generated from catalogue/landscape.json by node scripts/catalogue-doc.mjs) -->',
+  '',
+  ...landscape.groups.flatMap((g) => [
+    `### ${g.name}`,
+    '',
+    ...(g.intro ? [g.intro, ''] : []),
+    '| Branch | Open source and free | Commercial | Today | Cards |',
+    '| --- | --- | --- | --- | --- |',
+    ...landscape.branches
+      .filter((b) => b.group === g.key)
+      .map(
+        (b) =>
+          `| ${b.name} | ${names(b, true)} | ${names(b, false)} | ${today(b)} | ${b.cards.join(', ') || '—'} |`,
+      ),
+    '',
+  ]),
+  '<!-- landscape:end -->',
+].join('\n');
+const capsDoc = path.join(root, 'docs/product/capabilities.md');
+const capsText = readFileSync(capsDoc, 'utf8');
+const start = capsText.indexOf('<!-- landscape:start');
+const end = capsText.indexOf('<!-- landscape:end -->') + '<!-- landscape:end -->'.length;
+if (start < 0 || end < start) throw new Error('docs/product/capabilities.md has no landscape markers');
+const capsNext = `${capsText.slice(0, start)}${landscapeText}${capsText.slice(end)}`;
+
 if (process.argv.includes('--check')) {
-  const current = existsSync(out) ? readFileSync(out, 'utf8') : '';
   // Prettier pads tables; compare content, not padding.
   const norm = (t) => t.replace(/-{3,}/g, '---').replace(/\s+/g, ' ');
+  const current = existsSync(out) ? readFileSync(out, 'utf8') : '';
   if (norm(current) !== norm(text)) {
     console.error('docs/catalogue.md is stale: run node scripts/catalogue-doc.mjs');
     process.exit(1);
   }
+  if (norm(capsText) !== norm(capsNext)) {
+    console.error(
+      'the tool landscape in docs/product/capabilities.md is stale: run node scripts/catalogue-doc.mjs',
+    );
+    process.exit(1);
+  }
 } else {
   writeFileSync(out, text);
+  writeFileSync(capsDoc, capsNext);
   console.log(
-    `catalogue: ${caps.length} capabilities, ${modules.length} modules, ${adapters.length} adapters → docs/catalogue.md`,
+    `catalogue: ${caps.length} capabilities, ${modules.length} modules, ${adapters.length} adapters → docs/catalogue.md; landscape: ${landscape.branches.length} branches, ${landscape.branches.reduce((n, b) => n + b.tools.length, 0)} tools`,
   );
 }

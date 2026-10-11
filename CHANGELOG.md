@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- The QA/QE tool landscape is one file (#497): `catalogue/landscape.json` lists 214 tools across 32 branches as peers, with licence, integration status and the parity level proven by the conformance suite; the landscape in the product book is generated from it and checked in `npm run verify`; a ratchet keeps an open-source or free tool in every branch and the capability catalogue consistent with it.
 - Tool parity is proven, not claimed (ADR 0019, #495): the engine contract (`src/core/engine/conformance.ts`) defines one reference scenario and checks per parity level; each tool bridge runs the scenario in its own tool and its level is computed from the results. Today: the Playwright bridge reaches P3 (statuses, failure messages, steps with expected and actual, tags to requirements, retries, evidence, metrics with budgets); JUnit-reporting tools (Cypress, Selenium, JMeter, pytest) reach P1 through import. Engine services (waits, healing, network control, sessions, data, workload and SLA profiles, baselines) are listed as unchecked until their cards add checks. Core 1.21.0 (additive).
 
 ### Fixed
