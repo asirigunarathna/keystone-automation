@@ -1,0 +1,143 @@
+{
+  "source": "https://testgrid.io/blog/qaops/",
+  "kind": "web",
+  "title": "What is QAOps? Lifecycle, Benefits & Best Practices Guide",
+  "capturedAt": "2026-10-11T13:31:19.866Z",
+  "sha256": "86bd19f5ed1ecc3ad98ed86a9dc22f1668588f24afd75487e1ef68706b8996d6",
+  "words": 2839,
+  "tools": [
+    {
+      "name": "Appium",
+      "branch": "Mobile native and hybrid",
+      "count": 4
+    },
+    {
+      "name": "Cypress",
+      "branch": "Web UI",
+      "count": 3
+    },
+    {
+      "name": "Selenium",
+      "branch": "Web UI",
+      "count": 3
+    },
+    {
+      "name": "Playwright",
+      "branch": "Web UI",
+      "count": 1
+    }
+  ],
+  "kpis": [
+    {
+      "name": "Defect density",
+      "count": 1
+    },
+    {
+      "name": "Pass rate",
+      "count": 1
+    },
+    {
+      "name": "Deployment frequency",
+      "count": 1
+    }
+  ],
+  "terms": [
+    {
+      "term": "QAOps",
+      "category": "practices",
+      "count": 54,
+      "inBook": true
+    },
+    {
+      "term": "continuous testing",
+      "category": "practices",
+      "count": 8,
+      "inBook": true
+    },
+    {
+      "term": "infrastructure as code",
+      "category": "practices",
+      "count": 5,
+      "inBook": true
+    },
+    {
+      "term": "shift-left",
+      "category": "practices",
+      "count": 5,
+      "inBook": true
+    },
+    {
+      "term": "regression testing",
+      "category": "practices",
+      "count": 4,
+      "inBook": true
+    },
+    {
+      "term": "parallel testing",
+      "category": "practices",
+      "count": 3,
+      "inBook": true
+    },
+    {
+      "term": "scalability testing",
+      "category": "practices",
+      "count": 3,
+      "inBook": true
+    },
+    {
+      "term": "test coverage",
+      "category": "metrics",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "defect density",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "defect leakage",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "deployment frequency",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "end-to-end testing",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "exploratory testing",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "observability",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "pass rate",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "risk-based testing",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    }
+  ],
+  "excerpts": []
+}

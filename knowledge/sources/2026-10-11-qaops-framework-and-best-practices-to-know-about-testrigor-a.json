@@ -1,0 +1,211 @@
+{
+  "source": "https://testrigor.com/blog/qaops-framework-and-best-practices-to-know-about/",
+  "kind": "web",
+  "title": "QAOps: Framework and Best Practices to Know About - testRigor AI-Based Automated Testing Tool",
+  "capturedAt": "2026-10-11T13:31:16.182Z",
+  "sha256": "85ca5e91ce613d59aefde0ca79cb1f35b4f653a3e49db0b875f12bddd2ce5b47",
+  "words": 2665,
+  "tools": [
+    {
+      "name": "testRigor",
+      "branch": "Web UI",
+      "count": 14
+    },
+    {
+      "name": "testRigor",
+      "branch": "Agentic authoring and healing",
+      "count": 14
+    },
+    {
+      "name": "Selenium",
+      "branch": "Web UI",
+      "count": 3
+    },
+    {
+      "name": "Appium",
+      "branch": "Mobile native and hybrid",
+      "count": 1
+    },
+    {
+      "name": "Cypress",
+      "branch": "Web UI",
+      "count": 1
+    },
+    {
+      "name": "JMeter",
+      "branch": "Performance and load",
+      "count": 1
+    }
+  ],
+  "kpis": [
+    {
+      "name": "Defect density",
+      "count": 1
+    }
+  ],
+  "terms": [
+    {
+      "term": "QAOps",
+      "category": "practices",
+      "count": 44,
+      "inBook": true
+    },
+    {
+      "term": "continuous testing",
+      "category": "practices",
+      "count": 7,
+      "inBook": true
+    },
+    {
+      "term": "observability",
+      "category": "practices",
+      "count": 7,
+      "inBook": true
+    },
+    {
+      "term": "shift-left",
+      "category": "practices",
+      "count": 6,
+      "inBook": true
+    },
+    {
+      "term": "infrastructure as code",
+      "category": "practices",
+      "count": 4,
+      "inBook": true
+    },
+    {
+      "term": "parallel testing",
+      "category": "practices",
+      "count": 4,
+      "inBook": true
+    },
+    {
+      "term": "shift-right",
+      "category": "practices",
+      "count": 3,
+      "inBook": true
+    },
+    {
+      "term": "DevSecOps",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "exploratory testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "geolocation testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "regression testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "risk-based testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "scalability testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "self-healing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "service virtualization",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "test data management",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "test stability",
+      "category": "metrics",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "A/B testing",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "DAST",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "defect density",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "dependency scanning",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "end-to-end testing",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "infrastructure efficiency",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "pipeline health",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "SAST",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "secret detection",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "test coverage",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    }
+  ],
+  "excerpts": []
+}

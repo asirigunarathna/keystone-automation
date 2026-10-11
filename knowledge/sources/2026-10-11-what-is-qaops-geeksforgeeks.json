@@ -1,0 +1,49 @@
+{
+  "source": "https://www.geeksforgeeks.org/software-engineering/what-is-qaops/",
+  "kind": "web",
+  "title": "What is QAOps? - GeeksforGeeks",
+  "capturedAt": "2026-10-11T13:31:20.349Z",
+  "sha256": "0dd3e78332fcba80fe1fe57e2fe4a7b15e013277db1ea1adb444b53bcec2828d",
+  "words": 1256,
+  "tools": [],
+  "kpis": [],
+  "terms": [
+    {
+      "term": "QAOps",
+      "category": "practices",
+      "count": 25,
+      "inBook": true
+    },
+    {
+      "term": "parallel testing",
+      "category": "practices",
+      "count": 4,
+      "inBook": true
+    },
+    {
+      "term": "continuous testing",
+      "category": "practices",
+      "count": 3,
+      "inBook": true
+    },
+    {
+      "term": "scalability testing",
+      "category": "practices",
+      "count": 3,
+      "inBook": true
+    },
+    {
+      "term": "smoke testing",
+      "category": "practices",
+      "count": 3,
+      "inBook": true
+    },
+    {
+      "term": "regression testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    }
+  ],
+  "excerpts": []
+}
