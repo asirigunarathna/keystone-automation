@@ -396,14 +396,54 @@ function mobileConfig(p, web) {
   return parts.join(', ');
 }
 
+/**
+ * A portfolio's further products (#472): the first web and api systems are the defaults; every
+ * other web or api system tests the domains that list it. A domain on two web (or two api)
+ * systems is ambiguous: its tests could not know which address they run against.
+ */
+function furtherSystems(p) {
+  const defaults = new Set(
+    ['web', 'api'].map((k) => p.systems.find((s) => s.kind === k)?.name).filter(Boolean),
+  );
+  const others = p.systems.filter((s) => ['web', 'api'].includes(s.kind) && !defaults.has(s.name));
+  for (const d of p.domains)
+    for (const kind of ['web', 'api']) {
+      const own = d.systems.filter((n) => p.systems.find((s) => s.name === n)?.kind === kind);
+      if (own.length > 1)
+        fail(
+          `Domain ${d.name} uses two ${kind} systems (${own.join(', ')}); split it so each domain has one (#472).`,
+        );
+    }
+  return others
+    .map((s) => ({ ...s, domains: p.domains.filter((d) => d.systems.includes(s.name)).map((d) => d.name) }))
+    .filter((s) => s.domains.length);
+}
+
+/** The projects shared CI runs: browser and API, for the default system and each further one (#429, #472). */
+function ciProjects(p) {
+  const kinds = (k) => p.systems.some((s) => s.kind === k);
+  return [
+    ...(kinds('web') ? ['--project=web-chromium'] : []),
+    ...(kinds('api') ? ['--project=api'] : []),
+    ...furtherSystems(p).map((s) =>
+      s.kind === 'web' ? `--project=web-chromium-${s.name}` : `--project=api-${s.name}`,
+    ),
+  ].join(' ');
+}
+
 function clientConfig(p, facts) {
   const web = p.systems.find((s) => s.kind === 'web');
   const api = p.systems.find((s) => s.kind === 'api');
+  const further = furtherSystems(p);
   const envs = p.environments
     .map((env) => {
       const parts = [];
       if (web?.urls[env]) parts.push(`web: { baseUrl: '${web.urls[env]}' }`);
       if (api?.urls[env]) parts.push(`api: { baseUrl: '${api.urls[env]}' }`);
+      const systems = further
+        .filter((s) => s.urls[env])
+        .map((s) => `'${s.name}': { baseUrl: '${s.urls[env]}' }`);
+      if (systems.length) parts.push(`systems: { ${systems.join(', ')} }`);
       return `    ${env.includes('-') ? `'${env}'` : env}: {${parts.length ? ` ${parts.join(', ')} ` : ''}},`;
     })
     .join('\n');
@@ -433,13 +473,21 @@ function clientConfig(p, facts) {
     ? `    // Lenses report first; set enforce: true per lens once its baseline is clean.\n    lenses: { ${lenses.join(', ')} },\n`
     : '';
   const mainTags = p.cadence === 'continuous' ? `['@smoke']` : `['@smoke', '@e2e']`;
+  const systemsLine = further.length
+    ? `    // Further products (#472): each runs its domains' tests in its own projects.\n    systems: { ${further
+        .map(
+          (s) =>
+            `'${s.name}': { kind: '${s.kind}', domains: [${s.domains.map((d) => `'${d}'`).join(', ')}] }`,
+        )
+        .join(', ')} },\n`
+    : '';
   return `import { defineClientConfig } from '@framework';
 
 // Generated once by the framework generator from profile.json; edit freely afterwards.
 export default defineClientConfig({
   name: '${p.client}',
   defaults: {
-${fallback}${apiFallback}    modules: { ${modules.join(', ')} },
+${fallback}${apiFallback}${systemsLine}    modules: { ${modules.join(', ')} },
     adapters: ${adapterConfig(p)},
     runPolicy: { main: { tags: ${mainTags}, target: 'cloud' } },
 ${lensLine}  },
@@ -896,13 +944,7 @@ if (ciEntry?.template && (repoDir || !ciEntry.repoPath)) {
         ),
       )
       // The projects shared CI runs: browser and API; perf and security stay local (#429).
-      .replaceAll(
-        '{{CI_PROJECTS}}',
-        [
-          ...(p.systems.some((s) => s.kind === 'web') ? ['--project=web-chromium'] : []),
-          ...(p.systems.some((s) => s.kind === 'api') ? ['--project=api'] : []),
-        ].join(' '),
-      ),
+      .replaceAll('{{CI_PROJECTS}}', ciProjects(p)),
     created,
   );
 }
@@ -915,10 +957,7 @@ const WORKFLOWS = {
 };
 if (repoDir && WORKFLOWS[p.constraints.ci]) {
   const workflows = WORKFLOWS[p.constraints.ci];
-  const projects = [
-    ...(p.systems.some((s) => s.kind === 'web') ? ['--project=web-chromium'] : []),
-    ...(p.systems.some((s) => s.kind === 'api') ? ['--project=api'] : []),
-  ].join(' ');
+  const projects = ciProjects(p);
   const render = (t) =>
     readFileSync(path.join(root, 'templates/ci', t), 'utf8')
       .replaceAll('{{CLIENT}}', p.client)

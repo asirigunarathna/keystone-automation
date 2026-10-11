@@ -65,9 +65,21 @@ export const sustainabilitySettingsSchema = z.object({
     .default({ maxFailures: 10, maxErrorChars: 600 }),
 });
 
+/**
+ * A further product in a client's portfolio (#472): its kind, its address in this environment and
+ * the business domains whose tests run against it. `web` and `api` stay the default system.
+ */
+export const systemSettingsSchema = z.object({
+  kind: z.enum(['web', 'api']),
+  baseUrl: z.url(),
+  domains: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1),
+});
+
 export const settingsSchema = z.object({
   web: webSettingsSchema.optional(),
   api: apiSettingsSchema.optional(),
+  /** Further systems under test, keyed by name; their domains run against them (#472). */
+  systems: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), systemSettingsSchema).default({}),
   modules: z.record(z.string(), moduleSettingsSchema).default({}),
   /** Keyed by adapter name; only listed adapters take part in a run. */
   adapters: z.record(z.string(), adapterSettingsSchema).default({}),

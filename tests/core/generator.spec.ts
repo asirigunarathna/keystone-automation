@@ -306,6 +306,53 @@ test.describe('framework generator (#295)', () => {
     expect(config).toContain("'mattermost': { enabled: false }");
   });
 
+  test('a product portfolio maps each further system to its domains, projects and CI (#472)', () => {
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.systems.push(
+      { name: 'code-web', kind: 'web', urls: { dev: 'https://code.dev.example.com/' } },
+      { name: 'code-api', kind: 'api', urls: { dev: 'https://code.dev.example.com/api/v1/' } },
+    );
+    profile.domains.push(
+      {
+        name: 'code-accounts',
+        risk: 'high',
+        systems: ['code-web'],
+        journeys: ['Register and confirm by email'],
+      },
+      {
+        name: 'code-repositories',
+        risk: 'high',
+        systems: ['code-web', 'code-api'],
+        journeys: ['Create a repository'],
+      },
+    );
+    const file = path.join(out, 'profile.json');
+    fs.writeFileSync(file, JSON.stringify(profile));
+    const repo = path.join(out, 'acme-portfolio');
+    const res = spawnSync('node', [script, '--profile', file, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    const config = fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8');
+    expect(config).toContain(
+      "systems: { 'code-web': { kind: 'web', domains: ['code-accounts', 'code-repositories'] }, 'code-api': { kind: 'api', domains: ['code-repositories'] } },",
+    );
+    expect(config).toContain(
+      "systems: { 'code-web': { baseUrl: 'https://code.dev.example.com/' }, 'code-api': { baseUrl: 'https://code.dev.example.com/api/v1/' } }",
+    );
+    expect(fs.readFileSync(path.join(repo, '.github/workflows/keystone.yml'), 'utf8')).toContain(
+      'npx playwright test --pass-with-no-tests --project=web-chromium --project=api --project=web-chromium-code-web --project=api-code-api',
+    );
+    // One domain on two web systems cannot know its address.
+    profile.domains.push({ name: 'mixed', risk: 'low', systems: ['shop', 'code-web'] });
+    fs.writeFileSync(file, JSON.stringify(profile));
+    const bad = spawnSync('node', [script, '--profile', file, '--out', path.join(out, 'bad')], {
+      encoding: 'utf8',
+    });
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toContain('Domain mixed uses two web systems (shop, code-web)');
+  });
+
   test('is idempotent and never overwrites hand-written files', () => {
     generate(example, out);
     const config = path.join(out, 'acme/client.config.ts');
