@@ -784,6 +784,14 @@
           "licence": "open-source"
         },
         {
+          "name": "Gitleaks",
+          "licence": "open-source"
+        },
+        {
+          "name": "TruffleHog",
+          "licence": "open-source"
+        },
+        {
           "name": "Burp Suite Enterprise",
           "licence": "commercial"
         },
@@ -797,6 +805,10 @@
         },
         {
           "name": "Veracode",
+          "licence": "commercial"
+        },
+        {
+          "name": "GitGuardian",
           "licence": "commercial"
         }
       ],

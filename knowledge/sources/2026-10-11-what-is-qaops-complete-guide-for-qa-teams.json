@@ -1,0 +1,209 @@
+{
+  "source": "https://www.qable.io/blog/what-is-qaops",
+  "kind": "web",
+  "title": "What is QAOps? Complete Guide for QA Teams",
+  "capturedAt": "2026-10-11T13:31:17.527Z",
+  "sha256": "8180091efba22f77f25e52f3953c5d57ed7c1f9b354c9c5a4ceb1634506ca190",
+  "words": 2625,
+  "tools": [
+    {
+      "name": "Selenium",
+      "branch": "Web UI",
+      "count": 4
+    },
+    {
+      "name": "Playwright",
+      "branch": "Web UI",
+      "count": 3
+    },
+    {
+      "name": "JMeter",
+      "branch": "Performance and load",
+      "count": 2
+    },
+    {
+      "name": "Appium",
+      "branch": "Mobile native and hybrid",
+      "count": 1
+    },
+    {
+      "name": "Cypress",
+      "branch": "Web UI",
+      "count": 1
+    },
+    {
+      "name": "Grafana",
+      "branch": "Observability and monitoring",
+      "count": 1
+    },
+    {
+      "name": "Snyk",
+      "branch": "Security",
+      "count": 1
+    },
+    {
+      "name": "ZAP",
+      "branch": "Security",
+      "count": 1
+    }
+  ],
+  "kpis": [
+    {
+      "name": "Defect density",
+      "count": 1
+    },
+    {
+      "name": "Accessibility violations",
+      "count": 1
+    },
+    {
+      "name": "Deployment frequency",
+      "count": 1
+    },
+    {
+      "name": "Change failure rate",
+      "count": 1
+    }
+  ],
+  "terms": [
+    {
+      "term": "QAOps",
+      "category": "practices",
+      "count": 37,
+      "inBook": true
+    },
+    {
+      "term": "continuous testing",
+      "category": "practices",
+      "count": 4,
+      "inBook": true
+    },
+    {
+      "term": "accessibility testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "exploratory testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "localization testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "parallel testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "penetration testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "predictive analytics",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "scalability testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "test coverage",
+      "category": "metrics",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "automation coverage",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "change failure rate",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "defect density",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "defect leakage",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "deployment frequency",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "DevSecOps",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "end-to-end testing",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "regression testing",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "root cause analysis",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "self-healing",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "shift-left",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "test execution time",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "test-driven development",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    }
+  ],
+  "excerpts": []
+}

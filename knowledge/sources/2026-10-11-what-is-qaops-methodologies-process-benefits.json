@@ -1,0 +1,96 @@
+{
+  "source": "https://testsigma.com/blog/what-is-qaops/",
+  "kind": "web",
+  "title": "What is QAOps? Methodologies, Process & Benefits",
+  "capturedAt": "2026-10-11T13:31:23.486Z",
+  "sha256": "ea0fab3beb2bbdd65db2bba981cb2bef0cbb912c0bddd5cc6050f93f98b1b527",
+  "words": 1865,
+  "tools": [
+    {
+      "name": "JMeter",
+      "branch": "Performance and load",
+      "count": 1
+    }
+  ],
+  "kpis": [
+    {
+      "name": "Defect density",
+      "count": 1
+    }
+  ],
+  "terms": [
+    {
+      "term": "QAOps",
+      "category": "practices",
+      "count": 53,
+      "inBook": true
+    },
+    {
+      "term": "continuous testing",
+      "category": "practices",
+      "count": 4,
+      "inBook": true
+    },
+    {
+      "term": "smoke testing",
+      "category": "practices",
+      "count": 4,
+      "inBook": true
+    },
+    {
+      "term": "parallel testing",
+      "category": "practices",
+      "count": 3,
+      "inBook": true
+    },
+    {
+      "term": "regression testing",
+      "category": "practices",
+      "count": 3,
+      "inBook": true
+    },
+    {
+      "term": "scalability testing",
+      "category": "practices",
+      "count": 3,
+      "inBook": true
+    },
+    {
+      "term": "exploratory testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "geolocation testing",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "defect density",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "predictive analytics",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "test coverage",
+      "category": "metrics",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "test data management",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    }
+  ],
+  "excerpts": []
+}

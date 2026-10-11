@@ -1,6 +1,6 @@
 # Keystone product book
 
-**Version 1.2.0 · 2026-10-11**
+**Version 1.2.1 · 2026-10-11**
 
 The owner's vision, offering, requirements and plan, each stated once. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set).
 
@@ -24,6 +24,7 @@ The owner's vision, offering, requirements and plan, each stated once. **Every s
 
 | Version | Date       | Change                                                                                                                                                                                                                                                                               |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.2.1   | 2026-10-11 | First knowledge intake applied (#531): seven QAOps sources recorded in knowledge/; secret detection (Gitleaks, TruffleHog, GitGuardian), dependency scanning, penetration testing, ephemeral environments and smoke build verification added                                         |
 | 1.2.0   | 2026-10-11 | New chapter QAOps (seven sources mapped to Keystone); evidence center and the no-client-data position; knowledge intake; tracker adapters built (#488); book version control: archive of every version, validation, what-changed page; generator markers no longer leak into the PDF |
 | 1.1.2   | 2026-10-11 | Landscape generated from `catalogue/landscape.json`; parity levels measured by the conformance suite (#495, #497); SonarQube clean (#484)                                                                                                                                            |
 | 1.1.1   | 2026-10-11 | Expansion direction approved (OD-5): proposals accepted into 0.10.0–0.12.0 and 1.0.0; milestone M10 and release #523                                                                                                                                                                 |

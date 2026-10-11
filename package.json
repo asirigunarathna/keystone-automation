@@ -30,6 +30,7 @@
     "board": "node scripts/board.mjs",
     "roadmap": "node scripts/board.mjs roadmap",
     "product:book": "node scripts/product-book.mjs",
+    "knowledge": "node scripts/knowledge.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",

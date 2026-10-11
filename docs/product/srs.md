@@ -112,7 +112,7 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | EVC-3 | Deterministic forecasts of each KPI with intervals; release risk and time to target                                                                  | Missing | #530       |
 | EVC-4 | Market reference bands from public sources; an optional anonymised aggregate export the client reviews before sending                                | Missing | #530       |
 | EVC-5 | Outputs: static report, dataset for the client's BI, auditor evidence pack; no client data leaves the client                                         | Missing | #530       |
-| EVC-6 | Knowledge intake: web pages, files, videos and conversations recorded with citations and turned into proposals against the catalogue, rules and book | Missing | #531       |
+| EVC-6 | Knowledge intake: web pages, files, videos and conversations recorded with citations and turned into proposals against the catalogue, rules and book | Partial | #531       |
 | EVC-7 | The QAOps loop (trigger, execute, report, learn) with roles and pipeline health ships in every generated framework                                   | Partial | #532       |
 
 ### Adapters (ADP)
