@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Requirement verification ledger (#535, TRC-7, TRC-8): `npx keystone requirements` reads the client's stories from their tracker (or a file), takes the acceptance criteria written in each as `AC-<n>:` lines, and gives every criterion and requirement a verdict — Verified, Partially verified, Failing, Stale, Unverified or Missing — from executed cases tagged `@ac:<requirement>/AC-<n>` in the required environment, naming the run, case, steps, commit and any filed defect. Code links (commits naming a criterion) and tags alone read Unverified; a story changed after its last run reads Stale. Core 1.23.0 (additive: the `@ac` tag). Proven on Acme's Forge stories: 8 criteria, 4 verified, 3 failing with their defects, 1 missing.
+
 ### Fixed
 
 - Load tests run even when a functional case fails (#585): perf is the teardown of a functional-phase marker instead of a dependent of every functional project, so it still runs last and alone but is no longer skipped; the passive security baseline runs with the functional projects. Reporters leave the internal marker out of results and counts. On Acme an unexpected failure had skipped perf and security ('4 did not run').

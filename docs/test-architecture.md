@@ -99,16 +99,16 @@ A choice outside the default needs a short decision record in the client's asses
 
 A test case is written once and tagged into every suite it belongs to ([#55](https://github.com/asirigunarathna/keystone-automation/issues/55)). Suites are selections, never copies.
 
-| Suite        | Tag                     | Typical trigger (run policy, #80)                     |
-| ------------ | ----------------------- | ----------------------------------------------------- |
-| Smoke        | `@smoke`                | Every PR (affected only), every deploy                |
-| Sanity       | `@sanity`               | After a fix or a small deploy, on the touched feature |
-| Feature      | `@feature:<name>`       | Feature branch work and its PR                        |
-| Regression   | `@regression`           | `stage` (QA gate), nightly                            |
-| End to end   | `@e2e`                  | `stage` and release                                   |
-| API layers   | `@layer:L0`…`@layer:L4` | L0–L2 on spec change, L3–L4 with regression           |
-| Domain       | `@domain:<name>`        | Runs one business area                                |
-| Traceability | `@req:<id>`, `@tc:<id>` | Reports and test management sync                      |
+| Suite        | Tag                                         | Typical trigger (run policy, #80)                     |
+| ------------ | ------------------------------------------- | ----------------------------------------------------- |
+| Smoke        | `@smoke`                                    | Every PR (affected only), every deploy                |
+| Sanity       | `@sanity`                                   | After a fix or a small deploy, on the touched feature |
+| Feature      | `@feature:<name>`                           | Feature branch work and its PR                        |
+| Regression   | `@regression`                               | `stage` (QA gate), nightly                            |
+| End to end   | `@e2e`                                      | `stage` and release                                   |
+| API layers   | `@layer:L0`…`@layer:L4`                     | L0–L2 on spec change, L3–L4 with regression           |
+| Domain       | `@domain:<name>`                            | Runs one business area                                |
+| Traceability | `@req:<id>`, `@ac:<req>/<AC-n>`, `@tc:<id>` | Reports, test management sync, requirement ledger     |
 
 ## Test case model and traceability
 

@@ -209,6 +209,14 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       testMatch: TASK('defects'),
       metadata: { module: 'core' },
     });
+  // Requirement ledger (#535): reads tracker stories for npx keystone requirements, never part of a suite.
+  if (process.env.KEYSTONE_REQUIREMENTS_TASK)
+    projects.push({
+      name: 'keystone-requirements',
+      testDir: __dirname,
+      testMatch: TASK('requirements'),
+      metadata: { module: 'core' },
+    });
   // Assessment (#489): reads the tracker for npx keystone assess, never part of a suite.
   if (process.env.KEYSTONE_ASSESS_TASK)
     projects.push({
