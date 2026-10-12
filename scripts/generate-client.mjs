@@ -24,28 +24,9 @@ import path from 'node:path';
 import { z } from 'zod';
 import { nodeBin, npmCli } from './lib/bin.mjs';
 import { planGaps, planSchema } from './lib/plan.mjs';
+import { profileSchema, SECRET_KEYS } from './lib/profile.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
-const FACTS = [
-  'ui',
-  'api',
-  'openapi',
-  'mobile',
-  'performance-critical',
-  'accessibility-required',
-  'regulated',
-  'personal-data',
-  'multi-environment',
-  'legacy-suite',
-  'microservices',
-  'events',
-  'ai-enabled',
-  'frequent-releases',
-  'safety-critical',
-  'medical-device',
-  'payments',
-  'health-data',
-];
 /**
  * Secrets providers (#32) → the adapter's example reference and the GitHub Actions lines that
  * authenticate the way each vendor recommends (OIDC or a scoped machine identity, never a person's
@@ -134,81 +115,14 @@ const SECRET_PROVIDERS = {
   },
 };
 const SECRETS = SECRET_PROVIDERS;
+if (Object.keys(SECRETS).join() !== SECRET_KEYS.join())
+  throw new Error('secrets providers and the profile schema disagree: update scripts/lib/profile.mjs');
 
 /** The provider's commented lines for one block of the GitHub Actions template, or nothing. */
 const ciLines = (lines, indent, intro) =>
   lines?.length
     ? `${intro ? `${indent}# ${intro}\n` : ''}${lines.map((l) => `${indent}# ${l}`).join('\n')}\n`
     : '';
-
-const kebab = z.string().regex(/^[a-z][a-z0-9-]*$/);
-
-export const profileSchema = z.strictObject({
-  client: kebab,
-  summary: z.string().min(10),
-  facts: z.array(z.enum(FACTS)).default([]),
-  environments: z.array(kebab).min(1),
-  systems: z
-    .array(
-      z.strictObject({
-        name: kebab,
-        kind: z.enum(['web', 'api', 'mobile', 'events']),
-        /** Base URL per environment. */
-        urls: z.record(kebab, z.url()).default({}),
-        openapi: z.string().optional(),
-      }),
-    )
-    .min(1),
-  domains: z
-    .array(
-      z.strictObject({
-        name: kebab,
-        risk: z.enum(['high', 'medium', 'low']),
-        systems: z.array(kebab).min(1),
-        journeys: z.array(z.string().min(3)).default([]),
-      }),
-    )
-    .min(1),
-  wants: z.array(z.string()).min(1),
-  constraints: z
-    .strictObject({
-      existingTools: z.array(z.string()).default([]),
-      ci: z
-        .enum([
-          'github-actions',
-          'gitea',
-          'forgejo',
-          'azure-devops',
-          'gitlab',
-          'jenkins',
-          'bitbucket',
-          'none',
-        ])
-        .default('github-actions'),
-      aiEnabled: z.boolean().default(false),
-      // Real browsers and devices (#116, #27); none = emulation and local Appium only.
-      deviceCloud: z.enum(['none', 'browserstack', 'saucelabs', 'lambdatest']).default('none'),
-      // Where people hear about failed runs (ADR 0017: open source first).
-      notifications: z.enum(['none', 'mattermost', 'ntfy', 'webhook', 'slack', 'teams']).default('none'),
-      // Where the team keeps its test cases and wants results mirrored (#117).
-      testManagement: z
-        .enum(['none', 'kiwi-tcms', 'testlink', 'qase', 'xray', 'testrail', 'azure-test-plans'])
-        .default('none'),
-      // Where the team keeps test secrets (#32); env = CI secrets and a local .env only.
-      secrets: z.enum(Object.keys(SECRETS)).default('env'),
-    })
-    .default({
-      existingTools: [],
-      ci: 'github-actions',
-      aiEnabled: false,
-      deviceCloud: 'none',
-      notifications: 'none',
-      testManagement: 'none',
-      secrets: 'env',
-    }),
-  cadence: z.enum(['continuous', 'daily', 'weekly', 'monthly']).default('weekly'),
-  plan: planSchema.optional(),
-});
 
 const fail = (msg) => {
   console.error(msg);
