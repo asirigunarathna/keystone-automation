@@ -1,0 +1,115 @@
+{
+  "source": "https://www.testmuai.com/blog/guide-to-implement-qaops-framework/",
+  "kind": "web",
+  "title": "What Is QAOps? Framework, Life Cycle, and Best Practices",
+  "capturedAt": "2026-10-11T13:31:22.276Z",
+  "sha256": "d60cc25bc7eae661de4ef87c6a7c6b0ab19554a1d1c4e954cbe5b98fc0bcf447",
+  "words": 6128,
+  "tools": [
+    {
+      "name": "Selenium",
+      "branch": "Web UI",
+      "count": 17
+    },
+    {
+      "name": "Selenium Grid",
+      "branch": "Browsers and devices",
+      "count": 8
+    },
+    {
+      "name": "Datadog",
+      "branch": "Observability and monitoring",
+      "count": 3
+    },
+    {
+      "name": "Playwright",
+      "branch": "Web UI",
+      "count": 3
+    },
+    {
+      "name": "JUnit",
+      "branch": "Developer tests",
+      "count": 2
+    },
+    {
+      "name": "LambdaTest",
+      "branch": "Browsers and devices",
+      "count": 1
+    },
+    {
+      "name": "Playwright MCP",
+      "branch": "Agentic authoring and healing",
+      "count": 1
+    }
+  ],
+  "kpis": [],
+  "terms": [
+    {
+      "term": "QAOps",
+      "category": "practices",
+      "count": 118,
+      "inBook": true
+    },
+    {
+      "term": "continuous testing",
+      "category": "practices",
+      "count": 18,
+      "inBook": true
+    },
+    {
+      "term": "parallel testing",
+      "category": "practices",
+      "count": 13,
+      "inBook": true
+    },
+    {
+      "term": "exploratory testing",
+      "category": "practices",
+      "count": 9,
+      "inBook": true
+    },
+    {
+      "term": "regression testing",
+      "category": "practices",
+      "count": 9,
+      "inBook": true
+    },
+    {
+      "term": "geolocation testing",
+      "category": "practices",
+      "count": 7,
+      "inBook": true
+    },
+    {
+      "term": "scalability testing",
+      "category": "practices",
+      "count": 3,
+      "inBook": true
+    },
+    {
+      "term": "test impact analysis",
+      "category": "practices",
+      "count": 2,
+      "inBook": true
+    },
+    {
+      "term": "ephemeral environment",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "quality gate",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "shift-left",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    }
+  ],
+  "excerpts": []
+}

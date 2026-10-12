@@ -1,6 +1,7 @@
 # 0014 — Runner-neutral engine with runner bridges
 
 - Status: accepted
+- Amended by: [ADR 0019](0019-tool-parity-carved-engine.md) — tools are peers; this choice is a recommendation for new work
 - Date: 2026-10-09
 
 ## Context

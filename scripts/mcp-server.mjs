@@ -8,12 +8,13 @@
  * Every response is bounded (MAX_CHARS) so agent use stays cheap (SUS-001).
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { projectRoot as root } from './lib/project.mjs';
+import { nodeBin, packageArgs } from './lib/bin.mjs';
 
 const MAX_CHARS = 8_000;
 const allowRun = process.env.KEYSTONE_MCP_ALLOW_RUN === 'true';
@@ -73,7 +74,11 @@ server.registerTool(
       ...(client ? { CLIENT: client } : {}),
       ...(trigger ? { RUN_TRIGGER: trigger } : {}),
     };
-    const out = spawnSync('npx', ['playwright', 'test', '--list'], { cwd: root, env, encoding: 'utf8' });
+    const out = spawnSync(nodeBin, packageArgs('@playwright/test', 'playwright', ['test', '--list']), {
+      cwd: root,
+      env,
+      encoding: 'utf8',
+    });
     return reply(out.status === 0 ? out.stdout : `Listing failed: ${out.stderr}`);
   },
 );
@@ -85,9 +90,12 @@ server.registerTool(
       ? 'Runs a run-policy trigger for a client on the local or container target, then returns the summary.'
       : 'Disabled: the owner has not allowed agent-started runs (KEYSTONE_MCP_ALLOW_RUN).',
     inputSchema: {
-      client: z.string(),
+      client: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'a client name: lower-case letters, digits, dashes'),
       trigger: z.enum(['pre-push', 'pr', 'pre-stage', 'stage', 'main', 'nightly']),
-      env: z.string().optional(),
+      env: z
+        .string()
+        .regex(/^[a-z0-9][a-z0-9-]*$/)
+        .optional(),
       target: z.enum(['local', 'container']).default('local'),
     },
   },
@@ -98,14 +106,24 @@ server.registerTool(
       );
     // In the Keystone repo, ks picks the target (local or container); a client framework runs Playwright here.
     const ks = path.join(import.meta.dirname, 'ks.mjs');
+    // Only a client folder that exists here is passed on: the value comes from the folder list,
+    // never from the agent's text.
+    const clients = path.join(root, 'clients');
+    const known = existsSync(clients)
+      ? readdirSync(clients, { withFileTypes: true })
+          .filter((d) => d.isDirectory())
+          .map((d) => d.name)
+          .find((name) => name === client)
+      : undefined;
+    if (existsSync(ks) && !known) return reply(`Refused: no client "${client}" in this repository.`);
     const run = existsSync(ks)
       ? spawnSync(
-          'node',
+          nodeBin,
           [
             ks,
             'run',
             '--client',
-            client,
+            known,
             '--trigger',
             trigger,
             '--target',
@@ -114,7 +132,7 @@ server.registerTool(
           ],
           { cwd: root, encoding: 'utf8' },
         )
-      : spawnSync('npx', ['playwright', 'test'], {
+      : spawnSync(nodeBin, packageArgs('@playwright/test', 'playwright', ['test']), {
           cwd: root,
           encoding: 'utf8',
           env: { ...process.env, RUN_TRIGGER: trigger, ...(env ? { TEST_ENV: env } : {}) },

@@ -1,0 +1,344 @@
+{
+  "$comment": "Inside the box (#557): every test level, type and technique Keystone works on, with its originating standard, the rules that govern it, Keystone support, and how a client result shows evidence of it (tags, test types, title words). Read by the insights loader per client.",
+  "dimensions": [
+    {
+      "dimension": "level",
+      "id": "component",
+      "name": "Component (unit)",
+      "standard": "ISTQB CTFL 4.0 §2.2; ISO/IEC/IEEE 29119-1",
+      "rules": ["LAY-001", "LAY-006", "LAY-010"],
+      "keystone": "planned",
+      "card": "#505",
+      "evidence": {
+        "scope": "client developer tests"
+      }
+    },
+    {
+      "dimension": "level",
+      "id": "integration",
+      "name": "Component integration and contract",
+      "standard": "ISTQB CTFL 4.0 §2.2; ISO/IEC/IEEE 29119-4",
+      "rules": ["LAY-003", "LAY-004", "LAY-007"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:contract", "@layer:L2"]
+      }
+    },
+    {
+      "dimension": "level",
+      "id": "system-functional",
+      "name": "System (functional, UI and API)",
+      "standard": "ISTQB CTFL 4.0 §2.2",
+      "rules": ["LAY-001", "FUN-003"],
+      "keystone": "built",
+      "evidence": {
+        "testTypes": ["UI web", "UI mobile web", "UI native mobile", "API"]
+      }
+    },
+    {
+      "dimension": "level",
+      "id": "system-nonfunctional",
+      "name": "System (non-functional)",
+      "standard": "ISTQB CTFL 4.0 §2.2; ISO/IEC 25010",
+      "rules": ["NFR-004", "NFR-007"],
+      "keystone": "built",
+      "evidence": {
+        "testTypes": ["Performance", "Security"]
+      }
+    },
+    {
+      "dimension": "level",
+      "id": "acceptance",
+      "name": "Acceptance (business journeys end to end)",
+      "standard": "ISTQB CTFL 4.0 §2.2",
+      "rules": ["DES-004", "LAY-008"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@e2e"]
+      }
+    },
+    {
+      "dimension": "type",
+      "id": "functional",
+      "name": "Functional suitability",
+      "standard": "ISO/IEC 25010",
+      "rules": ["FUN-003", "FUN-004"],
+      "keystone": "built",
+      "evidence": {
+        "testTypes": ["UI web", "UI mobile web", "UI native mobile", "API"]
+      }
+    },
+    {
+      "dimension": "type",
+      "id": "smoke",
+      "name": "Smoke (deployability)",
+      "standard": "ISTQB glossary",
+      "rules": ["FUN-001"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@smoke"]
+      }
+    },
+    {
+      "dimension": "type",
+      "id": "regression",
+      "name": "Regression",
+      "standard": "ISTQB CTFL 4.0 §2.2.3",
+      "rules": ["FUN-002", "FUN-007", "FUN-008"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@regression"]
+      }
+    },
+    {
+      "dimension": "type",
+      "id": "confirmation",
+      "name": "Confirmation and re-testing of defects",
+      "standard": "ISTQB CTFL 4.0 §2.2.3",
+      "rules": ["FUN-006"],
+      "keystone": "built",
+      "evidence": {
+        "tagPrefix": "@bug:"
+      }
+    },
+    {
+      "dimension": "type",
+      "id": "performance",
+      "name": "Performance efficiency",
+      "standard": "ISO/IEC 25010",
+      "rules": ["NFR-001", "NFR-008"],
+      "keystone": "built",
+      "evidence": {
+        "testTypes": ["Performance"]
+      }
+    },
+    {
+      "dimension": "type",
+      "id": "security",
+      "name": "Security",
+      "standard": "ISO/IEC 25010; OWASP Top 10",
+      "rules": ["NFR-003"],
+      "keystone": "built",
+      "evidence": {
+        "testTypes": ["Security"]
+      }
+    },
+    {
+      "dimension": "type",
+      "id": "accessibility",
+      "name": "Accessibility",
+      "standard": "WCAG 2.2; ISO/IEC 25010",
+      "rules": ["NFR-002"],
+      "keystone": "built",
+      "evidence": {
+        "title": "accessib|wcag|axe|aria|contrast"
+      }
+    },
+    {
+      "dimension": "type",
+      "id": "compatibility",
+      "name": "Compatibility (platforms and devices)",
+      "standard": "ISO/IEC 25010",
+      "rules": ["NFR-010"],
+      "keystone": "built",
+      "evidence": {
+        "testTypes": ["UI mobile web", "UI native mobile"]
+      }
+    },
+    {
+      "dimension": "type",
+      "id": "usability",
+      "name": "Usability",
+      "standard": "ISO/IEC 25010; ISO 9241-11",
+      "rules": ["NFR-011"],
+      "keystone": "planned",
+      "card": "#553",
+      "evidence": {}
+    },
+    {
+      "dimension": "type",
+      "id": "reliability",
+      "name": "Reliability and recovery",
+      "standard": "ISO/IEC 25010",
+      "rules": ["NFR-005", "NFR-009"],
+      "keystone": "built",
+      "evidence": {
+        "title": "resilien|recover|retry|outage"
+      }
+    },
+    {
+      "dimension": "type",
+      "id": "compliance",
+      "name": "Compliance (privacy, consent, audit)",
+      "standard": "GDPR; HIPAA; PCI DSS",
+      "rules": ["NFR-006"],
+      "keystone": "planned",
+      "card": "#287",
+      "evidence": {}
+    },
+    {
+      "dimension": "type",
+      "id": "localization",
+      "name": "Localization",
+      "standard": "ISO/IEC 25010",
+      "rules": [],
+      "keystone": "planned",
+      "card": "#114",
+      "evidence": {}
+    },
+    {
+      "dimension": "technique",
+      "id": "equivalence-partitioning",
+      "name": "Equivalence partitioning (black-box)",
+      "standard": "ISO/IEC/IEEE 29119-4 §5.2.1",
+      "rules": ["DES-001", "DES-007"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:equivalence-partitioning"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "boundary-value",
+      "name": "Boundary value analysis (black-box)",
+      "standard": "ISO/IEC/IEEE 29119-4 §5.2.3",
+      "rules": ["DES-002", "DES-007"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:boundary-value"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "decision-table",
+      "name": "Decision table testing (black-box)",
+      "standard": "ISO/IEC/IEEE 29119-4 §5.2.6",
+      "rules": ["DES-001"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:decision-table"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "state-transition",
+      "name": "State transition testing (black-box)",
+      "standard": "ISO/IEC/IEEE 29119-4 §5.2.8",
+      "rules": ["DES-001"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:state-transition"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "use-case",
+      "name": "Use case and scenario testing (black-box)",
+      "standard": "ISO/IEC/IEEE 29119-4 §5.2.9",
+      "rules": ["DES-004"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:use-case"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "combinatorial",
+      "name": "Combinatorial (pairwise) testing (black-box)",
+      "standard": "ISO/IEC/IEEE 29119-4 §5.2.5",
+      "rules": ["DES-008"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:pairwise", "@technique:combinatorial"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "contract",
+      "name": "Contract testing (specification-based)",
+      "standard": "ISTQB CTFL 4.0; Pact",
+      "rules": ["LAY-003", "LAY-004"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:contract"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "error-guessing",
+      "name": "Error guessing (experience-based)",
+      "standard": "ISO/IEC/IEEE 29119-4 §5.4.1",
+      "rules": ["DES-009"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:error-guessing"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "checklist",
+      "name": "Checklist-based testing (experience-based)",
+      "standard": "ISTQB CTFL 4.0 §4.4.3",
+      "rules": ["DES-009"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:checklist"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "exploratory",
+      "name": "Exploratory testing (experience-based)",
+      "standard": "ISTQB CTFL 4.0 §4.4.2",
+      "rules": ["DES-005"],
+      "keystone": "planned",
+      "card": "#553",
+      "evidence": {
+        "tags": ["@technique:exploratory"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "operational-profile",
+      "name": "Operational profile (load models)",
+      "standard": "ISTQB Performance Testing",
+      "rules": ["NFR-008"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:operational-profile"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "attack",
+      "name": "Attack-based testing (security)",
+      "standard": "ISTQB Security Tester",
+      "rules": ["NFR-003"],
+      "keystone": "built",
+      "evidence": {
+        "tags": ["@technique:attack"]
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "structural",
+      "name": "Statement and branch coverage (white-box)",
+      "standard": "ISO/IEC/IEEE 29119-4 §5.3",
+      "rules": ["LAY-006", "LAY-010"],
+      "keystone": "built",
+      "evidence": {
+        "scope": "needs the client source code"
+      }
+    },
+    {
+      "dimension": "technique",
+      "id": "mutation",
+      "name": "Mutation testing (test effectiveness)",
+      "standard": "ISTQB Advanced Technical Test Analyst",
+      "rules": [],
+      "keystone": "planned",
+      "card": "#505",
+      "evidence": {}
+    }
+  ]
+}

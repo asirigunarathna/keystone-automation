@@ -1,6 +1,7 @@
 # 0003 — Playwright + TypeScript as the execution engine
 
 - Status: accepted
+- Amended by: [ADR 0019](0019-tool-parity-carved-engine.md) — tools are peers; this choice is a recommendation for new work
 - Date: 2026-10-07
 
 ## Decision

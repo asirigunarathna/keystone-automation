@@ -54,6 +54,24 @@
       "decisions": "5259623784cd",
       "profile": "b3b012f705db",
       "notes": "Library 0.6.2; assessment corrected: the shop has no guest checkout (journey removed); systems run from compose/sut.yaml as environment local (Juice Shop, Swagger Petstore); testers finished every pack."
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-10-11",
+      "keystone": "0.8.1",
+      "runtime": "npm:@asirigunarathna/keystone-runtime@^0.8.1",
+      "packs": [
+        "accessibility-lens",
+        "api-contract",
+        "api-functional",
+        "api-workflows",
+        "render-lens",
+        "security-baseline",
+        "web-journeys"
+      ],
+      "decisions": "527fef0b11b2",
+      "profile": "101ceefaaf68",
+      "notes": "acme-forge portfolio on Keystone 0.8.1: forge-shop-web, forge-orders-api and Forge (Gitea) forge-web, forge-api, forge-mobile (held) from one framework (#472); repo renamed keystone-acme; Swagger 2.0 layers, mail, database checks; per-run credentials, no npx in CI, SonarQube gate green; 97 cases pass; defects ACME-6..8 (Forge)."
     }
   ]
 }

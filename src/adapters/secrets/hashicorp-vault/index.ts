@@ -1,6 +1,15 @@
 import { defineAdapter, FrameworkError } from '@core';
 import { mappedSecrets, optString, splitRef } from '../shared';
 
+/** Leading and trailing slashes removed, in linear time. */
+function trimSlashes(s: string): string {
+  let start = 0;
+  let end = s.length;
+  while (start < end && s[start] === '/') start++;
+  while (end > start && s[end - 1] === '/') end--;
+  return s.slice(start, end);
+}
+
 const NAME = 'hashicorp-vault';
 const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
 
@@ -41,7 +50,7 @@ export const hashicorpVault = defineAdapter({
   description: 'HashiCorp Vault KV v1/v2 (path#field) over HTTPS; short-lived tokens from OIDC/JWT in CI.',
   create: ({ options, secrets }) => {
     const address = vaultAddress(optString(options, 'address') ?? process.env.VAULT_ADDR);
-    const mount = (optString(options, 'mount') ?? 'secret').replace(/^\/+|\/+$/g, '');
+    const mount = trimSlashes(optString(options, 'mount') ?? 'secret');
     const kv = options.kvVersion === 1 ? 1 : 2;
     const namespace = optString(options, 'namespace') ?? process.env.VAULT_NAMESPACE;
     const tokenKey = optString(options, 'tokenSecret') ?? 'VAULT_TOKEN';

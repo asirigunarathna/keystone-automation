@@ -3,7 +3,7 @@
  * index.ts is this output for every module; client exports get only the modules they selected.
  */
 export function composeIndex(modules) {
-  const sorted = [...modules].sort();
+  const sorted = [...modules].sort((a, b) => a.localeCompare(b, 'en'));
   const alias = (m) => `${m.replace(/-(\w)/g, (_, c) => c.toUpperCase())}Test`;
   const lines = [
     '/**',

@@ -11,7 +11,7 @@ export const TEST_VALUES = Object.freeze({
 
 const RESERVED_EMAIL =
   /@([a-z0-9-]+\.)*(example\.(com|org|net)|[a-z0-9-]+\.(test|invalid|example)|localhost)$/i;
-const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+const EMAIL = /[A-Z0-9._%+-]{1,64}@[A-Z0-9-]{1,63}(?:\.[A-Z0-9-]{1,63}){0,8}\.[A-Z]{2,24}/gi;
 
 /** Run-unique building blocks for one factory call. */
 export interface Unique {

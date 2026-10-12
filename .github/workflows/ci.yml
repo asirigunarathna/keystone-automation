@@ -44,8 +44,10 @@ jobs:
           fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
       - name: Resolve client
+        env:
+          INPUT_CLIENT: ${{ inputs.client }}
         run: |
-          client="${{ inputs.client }}"
+          client="$INPUT_CLIENT"
           case "$BRANCH" in
             main|stage|dev) ;;
             *-main|*-stage|*-dev) [ -z "$client" ] && [ -d "clients/${BRANCH%-*}" ] && client="${BRANCH%-*}" ;;
@@ -60,7 +62,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
@@ -70,7 +72,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - run: npx playwright install --with-deps chromium
+      - run: npm run -s browsers
 
       # Run history travels between CI runs in the cache (one small file), so trends span runs (#61).
       - name: Run history
@@ -84,28 +86,33 @@ jobs:
 
       # The run policy (#80) selects cases per trigger; PRs also run only what the diff affects.
       - name: Test
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          INPUT_TRIGGER: ${{ inputs.trigger }}
         run: |
           case "${{ github.event_name }}:$BRANCH" in
             pull_request:*) trigger=pr ;;
             schedule:*) trigger=nightly ;;
-            workflow_dispatch:*) trigger="${{ inputs.trigger || 'stage' }}" ;;
+            workflow_dispatch:*) trigger="${INPUT_TRIGGER:-stage}" ;;
             *:main|*:*-main) trigger=main ;;
             *) trigger=stage ;;
           esac
           echo "run trigger: $trigger"
           if [ "$trigger" = pr ]; then
-            RUN_TRIGGER=pr npx playwright test --only-changed="origin/${{ github.base_ref }}"
+            RUN_TRIGGER=pr npm test -- --only-changed="origin/$BASE_REF"
           else
-            RUN_TRIGGER=$trigger npx playwright test
+            RUN_TRIGGER=$trigger npm test
           fi
 
       # A minimal web-only export must build and pass its self-tests on its own (IP repo only).
       # ADR 0015: clients get a generated framework on the Keystone library, never Keystone source.
       - name: Client framework check
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           # On PRs, only when the change can affect the library, the generator or the tools.
           if [ "${{ github.event_name }}" = "pull_request" ] \
-            && ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(src|scripts|templates|packs|catalogue)/|^package'; then
+            && ! git diff --name-only "origin/$BASE_REF...HEAD" | grep -qE '^(src|scripts|templates|packs|catalogue)/|^package'; then
             echo "client framework check skipped: no library, generator or tool changes"; exit 0
           fi
           # The locked build (ADR 0016) with a throwaway test key; published builds never carry it.
@@ -114,14 +121,14 @@ jobs:
           npm run -s build:runtime -- --pack --lock --test-public-key "$keys/public.pem"
           repo="$RUNNER_TEMP/acme-test-automation"
           node scripts/generate-client.mjs --profile catalogue/profile.example.json --repo "$repo" \
-            --runtime "file:$PWD/dist/keystone-runtime-$version.tgz"
+            --runtime "file:$PWD/dist/keystone-runtime-$version.tgz" --lock
           node scripts/licence.mjs test-licence --dir "$keys" --client acme --range "^$version" > "$repo/keystone.licence"
-          cd "$repo" && npm install --no-audit --no-fund && npx tsc --noEmit && npm run lint && npx keystone matrix --client acme
-          npx playwright test --list --pass-with-no-tests > /dev/null
+          cd "$repo" && npm ci --ignore-scripts --no-audit --no-fund && npm run -s typecheck && npm run lint && npm run -s ks -- matrix --client acme
+          npm test -- --list --pass-with-no-tests > /dev/null
           # Without a licence the locked library refuses to run, from the CLI and the runner.
           mv keystone.licence "$RUNNER_TEMP/keystone.licence"
-          if npx keystone matrix --client acme; then echo 'ran without a licence'; exit 1; fi
-          if npx playwright test --list --pass-with-no-tests > /dev/null 2>&1; then echo 'runner ran without a licence'; exit 1; fi
+          if npm run -s ks -- matrix --client acme; then echo 'ran without a licence'; exit 1; fi
+          if npm test -- --list --pass-with-no-tests > /dev/null 2>&1; then echo 'runner ran without a licence'; exit 1; fi
           echo 'locked build refuses to run without a licence'
 
       - name: Summary
@@ -151,13 +158,13 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Cache Playwright browsers
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - run: npx playwright install --with-deps chromium
+      - run: npm run -s browsers
       - name: Start systems under test
         run: node scripts/sut.mjs up
       - name: Proving ground
@@ -170,7 +177,7 @@ jobs:
             push:main) trigger=main ;;
             *) trigger=stage ;;
           esac
-          CLIENT=proving-ground TEST_ENV=local RUN_TRIGGER=$trigger npx playwright test --project=api --project=web-chromium
+          CLIENT=proving-ground TEST_ENV=local RUN_TRIGGER=$trigger npm test -- --project=api --project=web-chromium
       # Go / conditional / no-go with reasons (#276); a no-go blocks the promotion.
       - name: Release gate
         if: ${{ !cancelled() }}

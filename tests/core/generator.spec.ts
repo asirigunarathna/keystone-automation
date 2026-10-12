@@ -187,24 +187,26 @@ test.describe('framework generator (#295)', () => {
     expect(workflow).toContain("vars.TEST_ENV || 'dev'");
     expect(workflow).toMatch(/permissions:\n {2}contents: read\n {2}packages: read/);
     expect(workflow).toContain('secrets.KEYSTONE_PACKAGES_TOKEN || github.token');
-    expect(workflow).toContain('if [ -f package-lock.json ]; then npm ci; else npm install'); // #416
+    expect(workflow).toContain('npm ci --ignore-scripts'); // #484: the delivered lock, no lifecycle scripts
     expect(workflow).toContain("vars.KEYSTONE_DESIGN_STRICT == 'true' && '--strict'"); // #419
-    expect(workflow).toContain(
-      'npx playwright test --pass-with-no-tests --project=web-chromium --project=api',
+    expect(workflow).toContain('npm run -s test:ci'); // #484: npm scripts, never npx
+    expect(JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8')).scripts['test:ci']).toBe(
+      'playwright test --pass-with-no-tests --project=web-chromium --project=api --project=web-chromium-isolated --project=api-isolated',
     ); // #429
     expect(workflow).toContain("if: hashFiles('compose/sut.yaml') != ''");
     // #445: the design check lists tests, which loads API specs from the running systems.
-    expect(workflow.indexOf('npx keystone design')).toBeGreaterThan(workflow.indexOf('npx keystone sut up'));
+    expect(workflow.indexOf('npm run -s design')).toBeGreaterThan(workflow.indexOf('npm run -s sut:up'));
+    expect(workflow).not.toContain('npx ');
     expect(workflow).not.toMatch(/\{\{[A-Z_]+\}\}/);
     // #261: application deploys start the deploy trigger here; app repos copy the dispatch job.
     const deploy = fs.readFileSync(path.join(repo, '.github/workflows/keystone-deploy.yml'), 'utf8');
     expect(deploy).toContain('RUN_TRIGGER: deploy');
-    expect(deploy).toContain('npx playwright test --pass-with-no-tests --project=web-chromium --project=api');
+    expect(deploy).toContain('npm run -s test:ci');
     expect(deploy).toMatch(/permissions:\n {2}contents: read\n {2}packages: read\n/);
     const after = fs.readFileSync(path.join(repo, 'ci/after-deploy.yml'), 'utf8');
     expect(after).toContain('gh workflow run keystone-deploy.yml --repo <owner>/acme-test-automation');
     expect(fs.readFileSync(path.join(repo, '.github/workflows/keystone-cleanup.yml'), 'utf8')).toContain(
-      'npx keystone cleanup --repo "$GITHUB_REPOSITORY" --keep keystone-history-',
+      'npm run -s ks -- cleanup --repo "$GITHUB_REPOSITORY" --keep keystone-history-',
     ); // #262
     expect(`${deploy}${after}`).not.toMatch(/\{\{[A-Z_]+\}\}/);
     // #32: without a chosen provider, secrets come from CI and a local .env; no provider lines.
@@ -340,8 +342,8 @@ test.describe('framework generator (#295)', () => {
     expect(config).toContain(
       "systems: { 'code-web': { baseUrl: 'https://code.dev.example.com/' }, 'code-api': { baseUrl: 'https://code.dev.example.com/api/v1/' } }",
     );
-    expect(fs.readFileSync(path.join(repo, '.github/workflows/keystone.yml'), 'utf8')).toContain(
-      'npx playwright test --pass-with-no-tests --project=web-chromium --project=api --project=web-chromium-code-web --project=api-code-api',
+    expect(JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8')).scripts['test:ci']).toBe(
+      'playwright test --pass-with-no-tests --project=web-chromium --project=api --project=web-chromium-code-web --project=api-code-api --project=web-chromium-isolated --project=api-isolated --project=web-chromium-code-web-isolated --project=api-code-api-isolated',
     );
     // One domain on two web systems cannot know its address.
     profile.domains.push({ name: 'mixed', risk: 'low', systems: ['shop', 'code-web'] });

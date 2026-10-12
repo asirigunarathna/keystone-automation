@@ -312,7 +312,7 @@ function toMarkdown(s: {
       `Requirements: ${s.requirements.length} covered — failing: ${failing.length ? failing.join(', ') : 'none'} (reports/traceability.md)`,
     );
   }
-  const layerNames = Object.keys(s.layers).sort();
+  const layerNames = Object.keys(s.layers).sort((a, b) => a.localeCompare(b, 'en'));
   if (layerNames.length) {
     lines.push(
       '',
@@ -327,7 +327,7 @@ function toMarkdown(s: {
       `Healed locators: ${s.healed} — review and apply: npm run ui -- heal --apply (reports/heal-proposals.json)`,
     );
   if (s.perf.length) lines.push('', 'Performance and security:', ...s.perf.map((p) => `- ${p}`));
-  const lensNames = Object.keys(s.lenses).sort();
+  const lensNames = Object.keys(s.lenses).sort((a, b) => a.localeCompare(b, 'en'));
   if (lensNames.length) {
     lines.push(
       '',

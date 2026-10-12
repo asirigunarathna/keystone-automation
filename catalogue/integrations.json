@@ -354,6 +354,243 @@
           "template": "scripts/agents-init.mjs"
         }
       ]
+    },
+    {
+      "key": "trackers",
+      "name": "Trackers (read tickets, file defects)",
+      "options": [
+        {
+          "adapter": "github-issues",
+          "tool": "GitHub Issues",
+          "licence": "free-tier",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "gitlab-issues",
+          "tool": "GitLab (gitlab.com or self-managed)",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "gitea-issues",
+          "tool": "Gitea and Forgejo",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "redmine",
+          "tool": "Redmine",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "jira",
+          "tool": "Jira Cloud",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "azure-boards",
+          "tool": "Azure Boards",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#488"
+        },
+        {
+          "adapter": "linear",
+          "tool": "Linear",
+          "licence": "commercial",
+          "status": "built",
+          "card": "#488"
+        }
+      ]
+    },
+    {
+      "key": "code-quality",
+      "name": "Code quality platforms",
+      "pending": {
+        "card": "#490",
+        "reason": "adapter planned"
+      },
+      "options": [
+        {
+          "tool": "SonarQube Community Build",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#490"
+        },
+        {
+          "tool": "SonarQube Cloud",
+          "licence": "free-tier",
+          "status": "planned",
+          "card": "#490"
+        },
+        {
+          "tool": "Codacy",
+          "licence": "commercial",
+          "status": "planned",
+          "card": "#490"
+        }
+      ]
+    },
+    {
+      "key": "cloud-discovery",
+      "name": "Cloud and infrastructure discovery",
+      "pending": {
+        "card": "#490",
+        "reason": "adapter planned"
+      },
+      "options": [
+        {
+          "tool": "Terraform / OpenTofu state",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#490"
+        },
+        {
+          "tool": "Kubernetes manifests",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#490"
+        },
+        {
+          "tool": "AWS, Azure, GCP APIs",
+          "licence": "commercial",
+          "status": "planned",
+          "card": "#490"
+        }
+      ]
+    },
+    {
+      "key": "observability",
+      "name": "Observability",
+      "pending": {
+        "card": "#203",
+        "reason": "adapter planned"
+      },
+      "options": [
+        {
+          "tool": "OpenTelemetry to Grafana and Tempo",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#203"
+        },
+        {
+          "tool": "New Relic",
+          "licence": "commercial",
+          "status": "planned",
+          "card": "#203"
+        },
+        {
+          "tool": "Datadog",
+          "licence": "commercial",
+          "status": "planned",
+          "card": "#203"
+        },
+        {
+          "tool": "Dynatrace",
+          "licence": "commercial",
+          "status": "planned",
+          "card": "#203"
+        }
+      ]
+    },
+    {
+      "key": "synthetic-monitoring",
+      "name": "Synthetic monitoring",
+      "pending": {
+        "card": "#520",
+        "reason": "exporters planned"
+      },
+      "options": [
+        {
+          "tool": "Keystone scheduled journeys",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#520"
+        },
+        {
+          "tool": "Checkly",
+          "licence": "commercial",
+          "status": "planned",
+          "card": "#520"
+        },
+        {
+          "tool": "New Relic Synthetics",
+          "licence": "commercial",
+          "status": "planned",
+          "card": "#520"
+        },
+        {
+          "tool": "Grafana Cloud Synthetic Monitoring",
+          "licence": "commercial",
+          "status": "planned",
+          "card": "#520"
+        }
+      ]
+    },
+    {
+      "key": "feature-flags",
+      "name": "Feature flags",
+      "pending": {
+        "card": "#549",
+        "reason": "adapter planned"
+      },
+      "options": [
+        {
+          "tool": "Unleash",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#549"
+        },
+        {
+          "tool": "Flagsmith",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#549"
+        },
+        {
+          "tool": "OpenFeature",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#549"
+        },
+        {
+          "tool": "LaunchDarkly",
+          "licence": "commercial",
+          "status": "planned",
+          "card": "#549"
+        }
+      ]
+    },
+    {
+      "key": "dashboards",
+      "name": "Quality dashboards",
+      "options": [
+        {
+          "tool": "Metabase (Keystone insights)",
+          "licence": "open-source",
+          "status": "built",
+          "card": "#530"
+        },
+        {
+          "tool": "Grafana",
+          "licence": "open-source",
+          "status": "planned",
+          "card": "#203"
+        },
+        {
+          "tool": "Power BI",
+          "licence": "commercial",
+          "status": "planned",
+          "card": "#517"
+        }
+      ]
     }
   ]
 }

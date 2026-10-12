@@ -63,7 +63,8 @@ export function toolCases(
       byKey.set(key, entry);
     }
   const cases = [...byKey.entries()].map(([key, { results, projects }]) => {
-    const worst = results.reduce((a, b) => (SEVERITY[b.status] > SEVERITY[a.status] ? b : a));
+    const [first, ...rest] = results as [CaseResult, ...CaseResult[]];
+    const worst = rest.reduce((a, b) => (SEVERITY[b.status] > SEVERITY[a.status] ? b : a), first);
     const lines = [
       `Keystone ${run.client}/${run.env}: ${worst.status} on ${projects.join(', ')}`,
       ...(worst.error ? [`Error: ${firstLine(worst.error.message)}`] : []),
@@ -79,7 +80,7 @@ export function toolCases(
       steps: worst.steps ?? [],
     };
   });
-  return { cases, unmapped: [...unmapped].sort() };
+  return { cases, unmapped: [...unmapped].sort((a, b) => a.localeCompare(b, 'en')) };
 }
 
 /**

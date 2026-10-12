@@ -31,6 +31,51 @@ export interface NativeDriver {
   takeScreenshot(): Promise<string>;
   getPageSource(): Promise<string>;
   deleteSession(): Promise<void>;
+  /** Native and webview contexts of a hybrid app (#567): NATIVE_APP, WEBVIEW_<package>, CHROMIUM. */
+  getContexts?(): Promise<unknown[]>;
+  switchContext?(name: string): Promise<void>;
+}
+
+const contextName = (c: unknown) => (typeof c === 'string' ? c : String((c as { id?: string }).id ?? ''));
+
+/**
+ * Runs `steps` inside the app's webview (#567): waits for a webview context to appear, switches to
+ * it so web locators (CSS, XPath) work on the page inside the app, and always returns to the
+ * native context, even when a step fails. `match` picks the webview when an app has several.
+ */
+export async function inWebview<T>(
+  driver: NativeDriver,
+  steps: () => Promise<T>,
+  {
+    match = /^WEBVIEW|^CHROMIUM/,
+    timeout = 20_000,
+    interval = 500,
+  }: { match?: RegExp; timeout?: number; interval?: number } = {},
+): Promise<T> {
+  if (!driver.getContexts || !driver.switchContext)
+    throw new FrameworkError(
+      'This driver cannot switch contexts; hybrid steps need Appium',
+      'MOBILE_NO_CONTEXTS',
+    );
+  const deadline = Date.now() + timeout;
+  let webview: string | undefined;
+  let seen: string[] = [];
+  while (!webview && Date.now() <= deadline) {
+    seen = (await driver.getContexts()).map(contextName);
+    webview = seen.find((c) => match.test(c));
+    if (!webview) await new Promise((r) => setTimeout(r, interval));
+  }
+  if (!webview)
+    throw new FrameworkError(
+      `No webview context within ${timeout} ms (contexts: ${seen.join(', ') || 'none'}); is the webview debuggable?`,
+      'MOBILE_NO_WEBVIEW',
+    );
+  await driver.switchContext(webview);
+  try {
+    return await steps();
+  } finally {
+    await driver.switchContext('NATIVE_APP');
+  }
 }
 
 /** WebdriverIO `remote` options: where the Appium server is and what session to start. */

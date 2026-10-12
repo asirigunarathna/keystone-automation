@@ -78,7 +78,7 @@ export function environmentDrift(
         findings.push({
           level: 'error',
           rule: 'shared-url',
-          envs: envs.sort(),
+          envs: envs.sort((a, b) => a.localeCompare(b, 'en')),
           path,
           message: `${envs.join(' and ')} resolve ${path} to the same ${value}`,
         });
@@ -113,5 +113,5 @@ export function secretKeysFor(
         .filter(([name, a]) => a.enabled !== false && secretsAdapters.includes(name))
         .flatMap(([, a]) => Object.keys((a.options?.map as Record<string, unknown> | undefined) ?? {})),
     ),
-  ].sort();
+  ].sort((a, b) => a.localeCompare(b, 'en'));
 }

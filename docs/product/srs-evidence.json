@@ -1,0 +1,91 @@
+{
+  "$comment": "Evidence for every SRS requirement claimed Built or Partial (#536): the test files that prove it. node scripts/srs-status.mjs --check (in npm run verify) fails when a claimed requirement has no evidence here or any of its files did not pass in the latest run (reports/junit.xml). policy: proven by a decision record, not a test. external: proven outside this repository.",
+  "evidence": {
+    "GEN-1": ["tests/core/generator.spec.ts", "tests/core/delivery.spec.ts"],
+    "GEN-3": ["tests/core/portfolio.spec.ts"],
+    "GEN-4": ["tests/core/generator.spec.ts", "tests/core/bin.spec.ts"],
+    "GEN-5": ["tests/core/packs.spec.ts", "tests/core/api-client.spec.ts"],
+    "ENG-1": ["tests/core/rules.spec.ts", "tests/core/rules-audit.spec.ts"],
+    "ENG-2": ["tests/core/kpis.spec.ts", "tests/core/kpi-calculator.spec.ts"],
+    "ENG-3": ["tests/core/design-check.spec.ts"],
+    "ENG-4": ["tests/core/gate.spec.ts"],
+    "ENG-5": ["tests/core/env-drift.spec.ts"],
+    "CAP-1": [
+      "tests/modules/web/web-module.spec.ts",
+      "tests/modules/api/api-module.spec.ts",
+      "tests/modules/api-layers/api-layers.spec.ts",
+      "tests/core/swagger2.spec.ts"
+    ],
+    "CAP-2": [
+      "tests/modules/perf/perf-module.spec.ts",
+      "tests/modules/security/security-module.spec.ts",
+      "tests/modules/lenses/lenses.spec.ts",
+      "tests/modules/visual/compare.spec.ts",
+      "tests/modules/a11y/check.spec.ts"
+    ],
+    "CAP-3": [
+      "tests/modules/web/network.spec.ts",
+      "tests/modules/mail/mail.spec.ts",
+      "tests/modules/data/data-module.spec.ts",
+      "tests/adapters/data-sources.spec.ts"
+    ],
+    "CAP-4": [
+      "tests/modules/mobile/mobile-module.spec.ts",
+      "tests/modules/mobile/native.spec.ts",
+      "tests/adapters/device-clouds.spec.ts"
+    ],
+    "TPE-1": ["tests/core/landscape.spec.ts"],
+    "TPE-2": ["tests/core/conformance.spec.ts"],
+    "TPE-3": ["tests/core/conformance.spec.ts", "tests/core/import-results.spec.ts"],
+    "TPE-4": ["tests/core/import-results.spec.ts", "tests/modules/perf/perf-module.spec.ts"],
+    "TPE-7": ["tests/core/conformance.spec.ts"],
+    "DQA-1": ["tests/modules/data/data-module.spec.ts", "tests/adapters/data-sources.spec.ts"],
+    "RSK-4": ["tests/modules/api-layers/api-layers.spec.ts", "tests/core/api-impact.spec.ts"],
+    "RSK-5": ["tests/core/kpis.spec.ts", "tests/core/trends.spec.ts"],
+    "AGT-1": ["tests/core/agents-init.spec.ts", "tests/core/mcp.spec.ts"],
+    "EVC-1": ["tests/core/trends.spec.ts", "tests/core/kpi-calculator.spec.ts"],
+    "EVC-6": ["tests/core/knowledge.spec.ts"],
+    "EVC-7": ["tests/core/run-policy.spec.ts", "tests/core/gate.spec.ts"],
+    "ADP-1": ["tests/core/integrations.spec.ts", "tests/adapters/open-source.spec.ts"],
+    "ADP-2": [
+      "tests/adapters/ci-notifiers.spec.ts",
+      "tests/adapters/secrets.spec.ts",
+      "tests/adapters/test-management.spec.ts",
+      "tests/adapters/test-management-oss.spec.ts",
+      "tests/adapters/device-clouds.spec.ts",
+      "tests/adapters/data-sources.spec.ts",
+      "tests/modules/mail/mail.spec.ts"
+    ],
+    "ADP-3": ["tests/adapters/trackers.spec.ts"],
+    "TRC-1": ["tests/core/traceability.spec.ts"],
+    "TRC-2": ["tests/adapters/issue-bundle.spec.ts", "tests/core/failures.spec.ts"],
+    "TRC-3": ["tests/core/defects.spec.ts", "tests/core/defect-tickets.spec.ts"],
+    "TRC-4": ["tests/adapters/test-management.spec.ts", "tests/adapters/test-management-oss.spec.ts"],
+    "DEL-1": ["tests/core/delivery.spec.ts"],
+    "DEL-2": [
+      "tests/core/licence.spec.ts",
+      "tests/core/licence-check.spec.ts",
+      "tests/core/licence-tool.spec.ts"
+    ],
+    "DEL-3": ["tests/core/licence-check.spec.ts"],
+    "OPS-1": ["tests/core/local-runner.spec.ts", "tests/core/isolation.spec.ts"],
+    "OPS-2": ["tests/core/run-policy.spec.ts"],
+    "OPS-3": ["tests/core/agents-init.spec.ts", "tests/core/mcp.spec.ts"],
+    "NFR-1": ["tests/core/governance.spec.ts"],
+    "NFR-2": ["tests/core/bin.spec.ts", "tests/adapters/secrets.spec.ts"],
+    "NFR-5": ["tests/core/registry.spec.ts"],
+    "NFR-6": ["tests/core/platform.spec.ts"],
+    "NFR-7": ["tests/core/generator.spec.ts"],
+    "NFR-12": ["tests/core/failures.spec.ts"],
+    "TRC-9": ["tests/core/srs-status.spec.ts"],
+    "EVC-10": ["tests/core/dashboard.spec.ts", "tests/core/insights.spec.ts"],
+    "OPS-6": ["tests/modules/api/monitor.spec.ts"],
+    "EVC-11": ["tests/core/insights.spec.ts"]
+  },
+  "policy": {
+    "NFR-4": "No paid plans or owner cards (vision principle 'No surprise cost', ADR 0010)"
+  },
+  "external": {
+    "BTG-1": "keystone-acme runs every released capability on acme-forge (its CI and SonarQube)"
+  }
+}

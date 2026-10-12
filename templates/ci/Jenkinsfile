@@ -14,10 +14,10 @@ pipeline {
       when { expression { params.DEPLOY_ENV } }
       environment { TEST_ENV = "${params.DEPLOY_ENV}"; RUN_TRIGGER = 'deploy' }
       steps {
-        sh 'npm ci'
+        sh 'npm ci --ignore-scripts'
         sh '''
           npm test && status=success || status=failed
-          npx keystone deploy --client "$CLIENT" --env "$TEST_ENV" --status "$status" ${DEPLOY_COMMIT:+--commit $DEPLOY_COMMIT}
+          npm run -s ks -- deploy --client "$CLIENT" --env "$TEST_ENV" --status "$status" ${DEPLOY_COMMIT:+--commit $DEPLOY_COMMIT}
           test "$status" = success
         '''
       }
@@ -25,7 +25,7 @@ pipeline {
     stage('Keystone gate') {
       when { expression { !params.DEPLOY_ENV } }
       steps {
-        sh 'npm ci'
+        sh 'npm ci --ignore-scripts'
         sh 'RUN_TRIGGER=${CHANGE_ID ? "pr" : "stage"} npm test'
       }
     }

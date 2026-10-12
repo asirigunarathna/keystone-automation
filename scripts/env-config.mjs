@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { projectRoot as root } from './lib/project.mjs';
+import { nodeBin, packageArgs } from './lib/bin.mjs';
 
 const [command, ...argv] = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
@@ -38,10 +39,14 @@ if (command === 'sync') {
 }
 const reports = ['env-check.md', 'env-sync.md'].map((f) => path.join(root, 'reports', f));
 for (const f of reports) rmSync(f, { force: true });
-const res = spawnSync('npx', ['playwright', 'test', '--project=keystone-env', '--reporter=dot'], {
-  cwd: root,
-  env,
-  stdio: ['ignore', 'ignore', 'inherit'],
-});
+const res = spawnSync(
+  nodeBin,
+  packageArgs('@playwright/test', 'playwright', ['test', '--project=keystone-env', '--reporter=dot']),
+  {
+    cwd: root,
+    env,
+    stdio: ['ignore', 'ignore', 'inherit'],
+  },
+);
 for (const f of reports) if (existsSync(f)) console.log(readFileSync(f, 'utf8'));
 process.exit(res.status ?? 1);

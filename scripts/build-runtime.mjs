@@ -21,14 +21,15 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import { nodeBin, npmCli, packageArgs } from './lib/bin.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const out = path.join(root, 'dist/runtime');
 const run = (cmd, args, cwd = root) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
 
 rmSync(out, { recursive: true, force: true });
-run('npx', ['tsc', '-p', 'tsconfig.build.json']);
-run('npx', ['tsc-alias', '-p', 'tsconfig.build.json']);
+run(nodeBin, packageArgs('typescript', 'tsc', ['-p', 'tsconfig.build.json']));
+run(nodeBin, packageArgs('tsc-alias', 'tsc-alias', ['-p', 'tsconfig.build.json']));
 
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
 const deps = (names) =>
@@ -87,7 +88,8 @@ const CLI_TOOLS = [
 mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
   copyFileSync(path.join(root, 'scripts', `${t}.mjs`), path.join(out, 'cli', `${t}.mjs`));
-copyFileSync(path.join(root, 'scripts/lib/project.mjs'), path.join(out, 'cli/lib/project.mjs'));
+for (const lib of ['project', 'bin'])
+  copyFileSync(path.join(root, `scripts/lib/${lib}.mjs`), path.join(out, `cli/lib/${lib}.mjs`));
 // Swagger 2.0 conversion (#465), shared by the API layers and the typed-client generator.
 copyFileSync(path.join(root, 'scripts/lib/openapi3.mjs'), path.join(out, 'cli/lib/openapi3.mjs'));
 mkdirSync(path.join(out, 'lint'), { recursive: true });
@@ -129,7 +131,10 @@ console.log(
 );
 if (process.argv.includes('--pack')) {
   // A stable file name whatever the registry scope: dist/keystone-runtime-<version>.tgz.
-  const packed = execFileSync('npm', ['pack', '--pack-destination', '..'], { cwd: out, encoding: 'utf8' })
+  const packed = execFileSync(nodeBin, [npmCli(), 'pack', '--pack-destination', '..'], {
+    cwd: out,
+    encoding: 'utf8',
+  })
     .trim()
     .split('\n')
     .at(-1);

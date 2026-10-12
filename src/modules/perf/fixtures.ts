@@ -6,6 +6,12 @@ import { runK6, type K6Summary } from './k6';
 import { perfModule } from './module';
 import { resolvePerfOptions, type PerfBudgets } from './settings';
 
+const withoutTrailingSlashes = (url: string): string => {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end--;
+  return url.slice(0, end);
+};
+
 export interface PerfRunOptions {
   /** Profile from modules.perf.profiles; defaults to PERF_PROFILE or "smoke". */
   profile?: string;
@@ -41,7 +47,7 @@ export const test = base.extend<PerfFixtures>({
           file: summaryFile,
         } = await runK6({
           script: file,
-          baseUrl: baseUrl.replace(/\/+$/, ''), // scripts join paths as `${BASE_URL}/path`
+          baseUrl: withoutTrailingSlashes(baseUrl), // scripts join paths as `${BASE_URL}/path`
           ...shape,
           outDir: testInfo.outputPath('k6'),
           image: options.image,

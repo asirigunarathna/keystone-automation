@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { nodeBin, packageArgs } from './lib/bin.mjs';
 
 const SERVER = { command: 'npx', args: ['keystone', 'mcp'] };
 
@@ -115,10 +116,14 @@ function main() {
   if (done.instructions) console.log(`MCP: register Keystone in ${name}:\n${done.instructions}`);
   const loop = AGENTS[name].loop;
   if (loop && !argv.includes('--no-playwright')) {
-    const r = spawnSync('npx', ['playwright', 'init-agents', `--loop=${loop}`], {
-      cwd: root,
-      stdio: 'inherit',
-    });
+    const r = spawnSync(
+      nodeBin,
+      packageArgs('@playwright/test', 'playwright', ['init-agents', `--loop=${loop}`]),
+      {
+        cwd: root,
+        stdio: 'inherit',
+      },
+    );
     if (r.status !== 0) process.exit(r.status ?? 1);
   }
   console.log(

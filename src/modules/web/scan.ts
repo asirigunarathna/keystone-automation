@@ -35,7 +35,7 @@ export async function scanScreen(
         { status: c.status, count: c.count, locator: describeLocator(primaryOf(screen.elements[c.key]!)) },
       ]),
     ),
-    testIds: [...new Set(testIds)].sort(),
+    testIds: [...new Set(testIds)].sort((a, b) => a.localeCompare(b, 'en')),
     aria,
   };
 }

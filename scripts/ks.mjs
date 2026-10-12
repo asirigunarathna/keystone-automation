@@ -1,6 +1,7 @@
 /**
  * One command for any run (#220, ADR 0010): which client, which environment, which cases, where.
  *
+ *   npm run ks -- client new [--from <profile.json>]    guided setup: asks, validates, writes the profile (#487)
  *   npm run ks -- init --profile <profile.json>        generate a client framework (#295)
  *   npm run ks -- rules explain --client <c>            setup decisions with their reasons (#361)
  *   npm run ks -- rules audit --client <c> --release <v> [--strict]   evidence per must rule (#392)
@@ -18,6 +19,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { nodeBin, packageArgs, tool } from './lib/bin.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const fail = (msg) => {
@@ -28,8 +30,16 @@ const fail = (msg) => {
 const [command, ...argv] = process.argv.slice(2);
 
 // ks init --profile <file>: the profile-driven framework generator (#295).
+// Guided client setup (#487): ks client new [--from <profile.json>] [--answers <file>] [--out <file>] [--generate].
+if (command === 'client' && argv[0] === 'new') {
+  const r = spawnSync(nodeBin, [path.join(root, 'scripts/client-new.mjs'), ...argv.slice(1)], {
+    stdio: 'inherit',
+    cwd: process.cwd(),
+  });
+  process.exit(r.status ?? 1);
+}
 if (command === 'init') {
-  const r = spawnSync('node', [path.join(root, 'scripts/generate-client.mjs'), ...argv], {
+  const r = spawnSync(nodeBin, [path.join(root, 'scripts/generate-client.mjs'), ...argv], {
     stdio: 'inherit',
     cwd: root,
   });
@@ -37,19 +47,19 @@ if (command === 'init') {
 }
 // Versioned client deliveries (#364): ks delivery init | release | build | list.
 if (command === 'delivery') {
-  const r = spawnSync('node', [path.join(root, 'scripts/delivery.mjs'), ...argv], { stdio: 'inherit' });
+  const r = spawnSync(nodeBin, [path.join(root, 'scripts/delivery.mjs'), ...argv], { stdio: 'inherit' });
   process.exit(r.status ?? 1);
 }
 // Tester platform (#362): ks pack add | ks case new | ks matrix.
 if (['pack', 'case', 'matrix'].includes(command)) {
-  const r = spawnSync('node', [path.join(root, 'scripts/platform.mjs'), command, ...argv], {
+  const r = spawnSync(nodeBin, [path.join(root, 'scripts/platform.mjs'), command, ...argv], {
     stdio: 'inherit',
   });
   process.exit(r.status ?? 1);
 }
 // ks rules audit --client <c> --release <v>: evidence per applicable must rule (#392).
 if (command === 'rules' && argv[0] === 'audit') {
-  const r = spawnSync('node', [path.join(root, 'scripts/rules-audit.mjs'), ...argv.slice(1)], {
+  const r = spawnSync(nodeBin, [path.join(root, 'scripts/rules-audit.mjs'), ...argv.slice(1)], {
     stdio: 'inherit',
   });
   process.exit(r.status ?? 1);
@@ -102,10 +112,14 @@ if (trigger && ['pre-push', 'pr'].includes(trigger) && !args.some((a) => a.start
 }
 
 function runCloud() {
-  const repo = execFileSync('gh', ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], {
-    encoding: 'utf8',
-  }).trim();
-  const ref = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+  const repo = execFileSync(
+    tool('gh'),
+    ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'],
+    {
+      encoding: 'utf8',
+    },
+  ).trim();
+  const ref = execFileSync(tool('git'), ['rev-parse', '--abbrev-ref', 'HEAD'], {
     cwd: root,
     encoding: 'utf8',
   }).trim();
@@ -114,7 +128,7 @@ function runCloud() {
     console.warn('cloud runs select by trigger; --suite is ignored (use a client runPolicy trigger)');
   const fields = Object.entries(inputs).flatMap(([k, v]) => ['-f', `inputs[${k}]=${v}`]);
   const started = new Date().toISOString();
-  execFileSync('gh', [
+  execFileSync(tool('gh'), [
     'api',
     '-X',
     'POST',
@@ -126,9 +140,11 @@ function runCloud() {
   console.log(`cloud run requested on ${ref}: ${JSON.stringify(inputs)}`);
   // Poll over REST at 30 s: the GraphQL budget is shared with the owner's tools (AGENTS.md).
   const query = `repos/${repo}/actions/workflows/ci.yml/runs?event=workflow_dispatch&branch=${ref}&per_page=5`;
-  for (;;) {
-    execFileSync('sleep', ['30']);
-    const runs = JSON.parse(execFileSync('gh', ['api', query], { encoding: 'utf8' })).workflow_runs;
+  // CI runs finish within the workflow's own timeouts; stop waiting after three hours.
+  const deadline = Date.now() + 3 * 60 * 60 * 1000;
+  while (Date.now() < deadline) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30_000);
+    const runs = JSON.parse(execFileSync(tool('gh'), ['api', query], { encoding: 'utf8' })).workflow_runs;
     const mine = runs.find((r) => r.created_at >= started.slice(0, 19));
     if (!mine) continue;
     if (mine.status === 'completed') {
@@ -136,6 +152,8 @@ function runCloud() {
       process.exit(mine.conclusion === 'success' ? 0 : 1);
     }
   }
+  console.error(`cloud run still not finished after three hours: see ${query.split('?')[0]}`);
+  process.exit(1);
 }
 
 if (target === 'cloud') runCloud();
@@ -143,9 +161,9 @@ if (target === 'cloud') runCloud();
 const container = target === 'container';
 const cmd = container
   ? [
-      'node',
+      nodeBin,
       [path.join(root, 'scripts/container.mjs'), ...(own.includes('--fresh') ? ['--fresh'] : []), ...args],
     ]
-  : ['npx', ['playwright', 'test', ...args]];
+  : [nodeBin, packageArgs('@playwright/test', 'playwright', ['test', ...args])];
 const result = spawnSync(cmd[0], cmd[1], { stdio: 'inherit', cwd: root, env });
 process.exit(result.status ?? 1);

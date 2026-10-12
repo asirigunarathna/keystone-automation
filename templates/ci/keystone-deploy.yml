@@ -32,8 +32,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
-      - run: npx playwright install --with-deps chromium
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run -s browsers
       # Deployment events travel between runs in the cache, like run history (#396).
       - uses: actions/cache@v4
         with:
@@ -41,11 +41,11 @@ jobs:
           key: keystone-deployments-${{ inputs.env }}-${{ github.run_id }}
           restore-keys: keystone-deployments-${{ inputs.env }}-
       - id: verify
-        run: npx playwright test --pass-with-no-tests {{CI_PROJECTS}}
+        run: npm run -s test:ci
       # A failed verification marks the deployment as needing remediation (change failure rate).
       - if: ${{ !cancelled() }}
         run: >-
-          npx keystone deploy --client "$CLIENT" --env "$TEST_ENV"
+          npm run -s ks -- deploy --client "$CLIENT" --env "$TEST_ENV"
           --status ${{ steps.verify.outcome == 'success' && 'success' || 'failed' }}
           ${{ inputs.commit && format('--commit {0}', inputs.commit) || '' }}
       - if: ${{ !cancelled() }}
