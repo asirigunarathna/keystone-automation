@@ -60,7 +60,7 @@ const days = [
     ...defects.map((d) => d.closed).filter(Boolean),
     new Date().toISOString().slice(0, 10),
   ]),
-].sort();
+].sort((a, b) => a.localeCompare(b));
 const openByDay = days.map((day) => ({
   day,
   open: defects.filter((d) => d.opened <= day && (!d.closed || d.closed > day)).length,
