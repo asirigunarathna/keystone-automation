@@ -109,6 +109,27 @@
       "card": "#24"
     },
     {
+      "key": "mobile-performance",
+      "name": "Mobile app performance on handsets",
+      "testTypes": ["network-efficiency", "startup", "frames", "memory", "energy"],
+      "level": "System",
+      "defaultTool": "AT&T Video Optimizer + Perfetto (Android), Xcode Instruments (iOS)",
+      "alternatives": [
+        {
+          "tool": "android-studio-profilers",
+          "when": "interactive investigation of a finding"
+        },
+        {
+          "tool": "luciq",
+          "when": "the client already runs Luciq (formerly Instabug) in production"
+        }
+      ],
+      "module": "mobile-perf",
+      "status": "planned",
+      "card": "#561",
+      "needsFacts": ["mobile"]
+    },
+    {
       "key": "render",
       "name": "Page rendering (Web Vitals)",
       "testTypes": ["render"],

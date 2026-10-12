@@ -1,6 +1,12 @@
 {
   "versions": [
     {
+      "version": "1.1.0",
+      "date": "2026-10-12",
+      "change": "Positioning: rigour inside the box (every level, type and technique by the book, held to its standard by the rule engine), reach outside it (QA/QE beyond testing); proof updated to the latest Acme run (109 cases, 12 defects)",
+      "sha256": "311fff45be46f71da9ad5edf40c357806d388a97a9a09dfd469f8ac437f625c7"
+    },
+    {
       "version": "1.0.1",
       "date": "2026-10-11",
       "change": "Contact details: name, WhatsApp, email and LinkedIn",

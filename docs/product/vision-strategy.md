@@ -45,6 +45,12 @@ Bridge the gap between the tools on the market and the expertise needed to use t
 
 ## Strategy
 
+**Positioning: rigour inside the box, reach outside it.**
+
+- **Inside the box: by the book, every time.** Every test level (component, integration, system, acceptance), type (functional and each ISO/IEC 25010 characteristic, smoke, regression, confirmation) and technique (ISO/IEC/IEEE 29119-4 black-box, white-box and experience-based) is done to the standard it comes from. The rule engine holds each one to its source, so coverage is provable, not claimed ([catalogue/test-dimensions.json](../../catalogue/test-dimensions.json); each client sees its own matrix with evidence).
+- **Outside the box: QA/QE beyond testing.** Every failure explained, defects in the client's tracker with a reproducing test, requirements and risks traced from plan to production, KPIs measured against targets, decisions prepared with evidence, trends and forecasts watched, market and tool intelligence kept current.
+- **Why both:** rigour without reach is a test factory; reach without rigour is opinion. Keystone sells the pair, and each client dashboard shows both halves with live evidence.
+
 1. **Foundations, then differentiators, then breadth.** Security and code quality, traceability, the engine contract with conformance suites and guided onboarding first; then risk intelligence, data and BI assurance, supervised agents and quality intelligence; then tool depth in demand order ([expansion](expansion.md)).
 2. **Engine first, then reach.** The QA engine (rules, KPIs, design checks, gates, traceability, carved services) is the differentiator; adapters and tool bridges multiply its reach.
 3. **Meet the client where they are.** Assess first, keep their tools, raise every tool to the same depth, recommend — never force — a change.

@@ -172,6 +172,22 @@ test.describe('KPI calculator (#391)', () => {
     expect(mutationScore({ files: { 'a.ts': { mutants } } })).toEqual({ detected: 2, valid: 4 });
   });
 
+  test('a platform counts as tested when a passing project runs its engine or device (#559)', async () => {
+    const { computeKpis } = await load();
+    const passing = (project: string) => ({
+      id: `${project}:a.spec.ts`,
+      cases: [{ status: 'passed', tags: [] }],
+    });
+    const k = computeKpis({
+      today: '2026-10-12',
+      plan: {
+        platforms: [{ name: 'Chrome' }, { name: 'Safari iOS' }, { name: 'Edge' }, { name: 'Android' }],
+      },
+      results: { suites: ['web-chromium', 'mobile-iphone-15', 'mobile-pixel-7'].map(passing) },
+    });
+    expect(k['platform-coverage']).toEqual({ value: 75, unit: '%', detail: 'untested: Edge' });
+  });
+
   test('platform, progress, security, quarantine, maintenance, reporters and effort (#396)', async () => {
     const { computeKpis } = await load();
     const k = computeKpis({
