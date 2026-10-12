@@ -3,12 +3,17 @@ name: publish-runtime
 on:
   push:
     tags: ['v*']
+  # Re-run for a tag on a chosen runner (#136): `gh workflow run publish-runtime.yml --ref vX.Y.Z -f runner=local`
+  # publishes from the owner's local runner when hosted runners are unavailable.
+  workflow_dispatch:
+    inputs:
+      runner: { description: 'hosted or local', default: hosted }
 permissions:
   contents: read
   packages: write
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v7

@@ -88,7 +88,8 @@ gh workflow run ci.yml -f runner=local -f trigger=stage
 npm run runner -- down            # stop containers, remove registrations
 ```
 
-- Only the `test` job of `ci.yml`, and only on a dispatch with `runner: local`; pushes, pull requests and schedules stay on hosted runners.
+- Only the `test` job of `ci.yml` and the `publish` job of `publish-runtime.yml`, and only on a dispatch with `runner: local`; pushes, pull requests and schedules stay on hosted runners.
+- When hosted runners are unavailable (the account's included minutes are used and paid plans are off), pull requests are verified with `npm run verify`, the `test` job dispatched with `runner=local -f trigger=stage`, `npm run review -- <pr> --post` and SonarQube Cloud; releases publish with `gh workflow run publish-runtime.yml --ref vX.Y.Z -f runner=local`.
 - Ephemeral runners (one job, then removed), no container socket mounted, private repositories only (the script refuses public ones). Registration tokens come from your `gh` session and reach the container through its environment, never argv or files.
 - The proving-ground job starts systems under test with containers, so it stays hosted, or runs locally with `npm run ks -- run`.
 
