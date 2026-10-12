@@ -39,3 +39,9 @@ Then subscribe each application: annotation `notifications.argoproj.io/subscribe
 - One verification per environment at a time; a newer deployment supersedes the older check.
 - The token can only start this verification: no read or write access to code, packages or secrets.
 - A failed verification records the deployment as failed (change failure rate); fix forward or roll back, then record the recovery with `npx keystone deploy --status restored`.
+
+## What the verification runs
+
+Only the deployed system is verified: the `service` you pass selects that system's projects (its own web or API projects, or the default ones for the main system), with the deploy run policy's `@smoke` and `@sanity` cases. An unknown service fails the run rather than verifying nothing.
+
+Environments that only run on your team's machines are verified by a local runner: start it with `npm run runner -- up --repo <owner>/<repo> --host-network` (ephemeral, no container socket) and dispatch with `-f runner=local`.

@@ -9,6 +9,9 @@ on:
       service: { description: Application or service that was deployed, required: true }
       commit: { description: Application commit that was deployed, required: false }
       version: { description: Application version or build, required: false }
+      # local: the client's own runner (npm run runner -- up --repo <this repo> --host-network) reaches
+      # environments that only run on the team's machines; hosted reaches public ones.
+      runner: { description: hosted or local, default: hosted }
 # Least privilege (SEC-005): read the code and the Keystone package, nothing else.
 permissions:
   contents: read
@@ -20,12 +23,14 @@ concurrency:
 run-name: 'verify ${{ inputs.service }} ${{ inputs.version }} on ${{ inputs.env }}'
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     timeout-minutes: 20
     env:
       CLIENT: '{{CLIENT}}'
       TEST_ENV: ${{ inputs.env }}
       RUN_TRIGGER: deploy
+      # Only the projects that exercise the deployed system run (#261).
+      KEYSTONE_SERVICE: ${{ inputs.service }}
       KEYSTONE_BUILD: '${{ inputs.service }} ${{ inputs.version }} ${{ inputs.env }}'
       KEYSTONE_PACKAGES_TOKEN: ${{ secrets.KEYSTONE_PACKAGES_TOKEN || github.token }}
     steps:

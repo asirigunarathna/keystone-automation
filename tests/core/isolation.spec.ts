@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { isolate } from '../../src/runner/config';
+import { expect, test, type Project } from '@playwright/test';
+import { isolate, scopeToService } from '../../src/runner/config';
 
 // @isolated cases change state other cases read: they leave the parallel projects and run alone after them (#486).
 const projects = [
@@ -53,4 +53,31 @@ test('the run policy still selects among isolated cases, and quarantine can be l
   expect((iso!.grep as RegExp).test('inventory survives @isolated @regression')).toBe(false);
   expect((iso!.grep as RegExp).test('inventory survives @smoke @isolated')).toBe(true);
   expect(iso!.grepInvert).toBeUndefined();
+});
+
+test.describe('deployment verifies the deployed service (#261)', () => {
+  const portfolio: Project[] = [
+    { name: 'web-chromium', metadata: { module: 'web' } },
+    { name: 'web-chromium-forge-web', metadata: { module: 'web', system: 'forge-web' } },
+    { name: 'api', metadata: { module: 'api' } },
+    { name: 'api-forge-api', metadata: { module: 'api', system: 'forge-api' } },
+    { name: 'perf', metadata: { module: 'perf' } },
+  ];
+  const names = (list: Project[]) => list.map((p) => p.name);
+
+  test('a further product keeps only its own projects', () => {
+    expect(names(scopeToService(portfolio, 'forge-api', 'api'))).toEqual(['api-forge-api']);
+  });
+
+  test('the default system keeps the default projects of its kind', () => {
+    expect(names(scopeToService(portfolio, 'forge-shop-web', 'web'))).toEqual(['web-chromium']);
+    expect(names(scopeToService(portfolio, 'forge-orders-api', 'api'))).toEqual(['api']);
+  });
+
+  test('without a service everything runs; an unknown service is refused', () => {
+    expect(scopeToService(portfolio, undefined, undefined)).toHaveLength(5);
+    expect(() => scopeToService(portfolio, 'billing', undefined)).toThrow(
+      /No projects exercise the deployed service "billing"/,
+    );
+  });
 });
