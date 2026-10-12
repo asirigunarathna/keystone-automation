@@ -181,10 +181,10 @@ export function detectRepo(dir) {
       (/\.ya?ml$/.test(f) &&
         !f.startsWith('.github/') &&
         /^services:\s*$/m.test(read(at(f))) &&
-        /^\s+(image|build):/m.test(read(at(f)))),
+        /^[ \t]+(?:image|build):/m.test(read(at(f)))),
   );
   const iac = [
-    ...(files.some((f) => /(^|\/)Dockerfile|Containerfile$/.test(f)) ? ['Container images'] : []),
+    ...(files.some((f) => /(^|\/)(Dockerfile|Containerfile)$/.test(f)) ? ['Container images'] : []),
     ...(composeFiles.length ? ['Compose'] : []),
     ...(files.some((f) => f.endsWith('.tf')) ? ['Terraform'] : []),
     ...(files.some((f) => /(^|\/)Chart\.yaml$/.test(f)) ? ['Helm'] : []),
