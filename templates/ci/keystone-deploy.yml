@@ -58,6 +58,7 @@ jobs:
         run: |
           status=failed
           [ "$OUTCOME" = success ] && status=success
-          npm run -s ks -- deploy --client "$CLIENT" --env "$TEST_ENV" --status "$status" ${COMMIT:+--commit "$COMMIT"}
+          # The client framework's own Keystone CLI (installed with the runtime), not a Keystone-repo script.
+          ./node_modules/.bin/keystone deploy --client "$CLIENT" --env "$TEST_ENV" --status "$status" ${COMMIT:+--commit "$COMMIT"}
       - if: ${{ !cancelled() }}
         run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

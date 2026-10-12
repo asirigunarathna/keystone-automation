@@ -46,6 +46,9 @@ test('host networking only when asked, and still no socket or privileges (#261)'
 test('the deploy template verifies only the deployed service, on the runner the team chooses (#261)', () => {
   const deploy = fs.readFileSync(path.join(PROJECT_ROOT, 'templates/ci/keystone-deploy.yml'), 'utf8');
   expect(deploy).toContain('KEYSTONE_SERVICE: ${{ inputs.service }}');
+  // Client frameworks have the runtime's keystone CLI, not the Keystone repo's npm scripts.
+  expect(deploy).toContain('./node_modules/.bin/keystone deploy');
+  expect(deploy).not.toContain('npm run -s ks');
   expect(deploy).toContain("inputs.runner == 'local'");
 });
 
