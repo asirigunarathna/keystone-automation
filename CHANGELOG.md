@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Deployments verify the deployed service (#261): `KEYSTONE_SERVICE` keeps only the projects that exercise that system (a further product's own projects, or the default projects of its kind); the deploy template takes the service and a `runner` input (hosted or local), and `npm run runner -- up --host-network` lets a local runner reach environments on the team's machine. Proven on Acme: deploying forge-shop-web verifies only its two smoke cases.
+
 ## [0.9.0] - 2026-10-12
 
 ### Added

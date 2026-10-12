@@ -29,3 +29,22 @@ test('Keystone CI sends work to a local runner only on an explicit dispatch', ()
   );
   expect(ci.match(/self-hosted/g)).toHaveLength(1);
 });
+
+test('host networking only when asked, and still no socket or privileges (#261)', async () => {
+  const { runnerContainerArgs } = (await import(
+    pathToFileURL(path.join(PROJECT_ROOT, 'scripts/local-runner.mjs')).href
+  )) as {
+    runnerContainerArgs: (o: Record<string, string | boolean>) => string[];
+  };
+  const plain = runnerContainerArgs({ repo: 'acme/tests', name: 'r', labels: 'keystone' });
+  const host = runnerContainerArgs({ repo: 'acme/tests', name: 'r', labels: 'keystone', hostNetwork: true });
+  expect(plain).not.toContain('--network');
+  expect(host.slice(2, 4)).toEqual(['--network', 'host']);
+  expect(host.join(' ')).not.toMatch(/docker\.sock|--privileged|-v |--volume/);
+});
+
+test('the deploy template verifies only the deployed service, on the runner the team chooses (#261)', () => {
+  const deploy = fs.readFileSync(path.join(PROJECT_ROOT, 'templates/ci/keystone-deploy.yml'), 'utf8');
+  expect(deploy).toContain('KEYSTONE_SERVICE: ${{ inputs.service }}');
+  expect(deploy).toContain("inputs.runner == 'local'");
+});

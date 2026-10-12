@@ -4,6 +4,7 @@ import { defineConfig, type PlaywrightTestConfig, type Project } from '@playwrig
 import {
   clientRoot,
   domainSpecs,
+  FrameworkError,
   loadConfig,
   PROJECT_ROOT,
   resolveRunPolicy,
@@ -73,6 +74,45 @@ export function isolate(
     return next;
   });
   return [...ordered, ...isolated];
+}
+
+const MODULE_OF_KIND: Record<string, string> = { web: 'web', api: 'api', mobile: 'mobile' };
+
+/**
+ * A deployment verifies the system that was deployed (#261): with a service, only the projects that
+ * exercise it remain — a further product's own projects, or for the client's default system the
+ * default projects of its kind (web, api, mobile). Without a service every project stays.
+ */
+export function scopeToService(
+  projects: Project[],
+  service: string | undefined,
+  kind: string | undefined,
+): Project[] {
+  if (!service) return projects;
+  const systemOf = (p: Project) => (p.metadata as { system?: string } | undefined)?.system;
+  const moduleOf = (p: Project) => (p.metadata as { module?: string } | undefined)?.module;
+  const further = projects.some((p) => systemOf(p) === service);
+  const kept = projects.filter((p) =>
+    further
+      ? systemOf(p) === service
+      : !systemOf(p) && kind !== undefined && moduleOf(p) === MODULE_OF_KIND[kind],
+  );
+  if (!kept.length)
+    throw new FrameworkError(
+      `No projects exercise the deployed service "${service}"${kind ? ` (${kind})` : ''}: check its name against profile.json systems`,
+      'DEPLOY_SERVICE_UNKNOWN',
+    );
+  return kept;
+}
+
+/** The kind of a system named in the client's profile.json, when there is one. */
+function kindOfSystem(clientDir: string, name: string | undefined): string | undefined {
+  const file = path.join(clientDir, 'profile.json');
+  if (!name || !fs.existsSync(file)) return undefined;
+  const { systems = [] } = JSON.parse(fs.readFileSync(file, 'utf8')) as {
+    systems?: { name: string; kind: string }[];
+  };
+  return systems.find((sys) => sys.name === name)?.kind;
 }
 
 export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): PlaywrightTestConfig {
@@ -237,7 +277,15 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       video: lean.video ? 'retain-on-failure' : 'off',
     },
     metadata: { client: config.client, env: config.env, trigger: run?.trigger, target: run?.target },
-    projects: isolate(projects, run?.grep, skipQuarantine),
+    projects: isolate(
+      scopeToService(
+        projects,
+        process.env.KEYSTONE_SERVICE,
+        kindOfSystem(clientDir, process.env.KEYSTONE_SERVICE),
+      ),
+      run?.grep,
+      skipQuarantine,
+    ),
     ...overrides,
   });
 }
