@@ -1,6 +1,6 @@
 # Keystone product book
 
-**Version 1.6.2 · 2026-10-12**
+**Version 1.6.3 · 2026-10-12**
 
 The owner's vision, offering, requirements and plan, each stated once. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set).
 
@@ -28,6 +28,7 @@ The client-facing brochure lives in [docs/marketing](../marketing/README.md) wit
 
 | Version | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.6.3   | 2026-10-12 | Requirement verification ledger (TRC-7, TRC-8 Built): npx keystone requirements gives every acceptance criterion a verdict from executed evidence in the required environment                                                                                                                                                                                                                           |
 | 1.6.2   | 2026-10-12 | Evidence center (EVC-2, EVC-3 Built, EVC-5 Partial): npx keystone evidence gives baseline vs now, verdicts against targets, least-squares forecasts with 95% intervals and a BI dataset, loaded into the client dashboard                                                                                                                                                                               |
 | 1.6.1   | 2026-10-12 | Assessment built (ASM-1 Partial, ASM-2..6 Built, ADR 0018): npx keystone assess reads repositories and the tracker, scores eleven dimensions with evidence, sizes the route and seeds the profile                                                                                                                                                                                                       |
 | 1.6.0   | 2026-10-12 | Strategy positioning: rigour inside the box, reach outside it; the level, type and technique catalogue with standards and governing rules; client dashboards show both halves with evidence; decide in Keystone 360; landscape adds mobile app performance on handsets, traffic proxies, Katalon for mobile and API, mobile observability; backlog groomed and the release plan with effort per release |

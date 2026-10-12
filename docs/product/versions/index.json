@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.6.3",
+      "date": "2026-10-12",
+      "change": "Requirement verification ledger (TRC-7, TRC-8 Built): npx keystone requirements gives every acceptance criterion a verdict from executed evidence in the required environment",
+      "sha256": "a780daf0f233f675125d375798be06e402f98f2f4854eb3257d29e0aae17d9fd"
+    },
+    {
       "version": "1.6.2",
       "date": "2026-10-12",
       "change": "Evidence center (EVC-2, EVC-3 Built, EVC-5 Partial): npx keystone evidence gives baseline vs now, verdicts against targets, least-squares forecasts with 95% intervals and a BI dataset, loaded into the client dashboard",

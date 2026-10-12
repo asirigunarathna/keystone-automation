@@ -5,7 +5,7 @@
 3. **Find elements by what users see:** role, label or test id; no XPath or positional CSS.
 4. **Tag every case:**
    - a suite: `@smoke`, `@sanity`, `@regression`, `@e2e` or `@feature:<name>`
-   - where they apply: `@domain:<name>`, `@layer:L0`–`L4`, `@req:<id>`, `@tc:<id>`, `@op:<operationId>`
+   - where they apply: `@domain:<name>`, `@layer:L0`–`L4`, `@req:<id>`, `@ac:<req>/AC-<n>` (the acceptance criterion it verifies), `@tc:<id>`, `@op:<operationId>`
    - in high-risk domains: `@technique:<name>` (for example `boundary-value`, `decision-table`, `state-transition`, `error-guessing`) and `@risk:<id>` from the strategy's risk register
 5. **Assert outcomes from an independent oracle** (the specification, a contract, a reference value), never the system's own output or a literal; no fixed waits; no focused or skipped tests.
 6. **Use generated test data** from the data factories; never real personal or card data.
