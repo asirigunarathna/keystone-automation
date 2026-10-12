@@ -91,7 +91,9 @@
     "EVC-3": ["tests/core/forecast.spec.ts"],
     "EVC-5": ["tests/core/forecast.spec.ts", "tests/core/insights.spec.ts"],
     "TRC-7": ["tests/core/requirements.spec.ts"],
-    "TRC-8": ["tests/core/requirements.spec.ts"]
+    "TRC-8": ["tests/core/requirements.spec.ts"],
+    "EVC-8": ["tests/core/market.spec.ts"],
+    "EVC-9": ["tests/core/market.spec.ts"]
   },
   "policy": {
     "NFR-4": "No paid plans or owner cards (vision principle 'No surprise cost', ADR 0010)"

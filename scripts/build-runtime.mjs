@@ -91,12 +91,16 @@ const CLI_TOOLS = [
 mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
   copyFileSync(path.join(root, 'scripts', `${t}.mjs`), path.join(out, 'cli', `${t}.mjs`));
-for (const lib of ['project', 'bin', 'detect', 'assess-score', 'forecast', 'requirement-verdicts'])
+for (const lib of ['project', 'bin', 'detect', 'assess-score', 'forecast', 'requirement-verdicts', 'market'])
   copyFileSync(path.join(root, `scripts/lib/${lib}.mjs`), path.join(out, `cli/lib/${lib}.mjs`));
 // The landscape for the assessment's tool placement (#489).
 mkdirSync(path.join(out, 'cli/data'), { recursive: true });
 copyFileSync(path.join(root, 'catalogue/landscape.json'), path.join(out, 'cli/data/landscape.json'));
 copyFileSync(path.join(root, 'catalogue/capabilities.json'), path.join(out, 'cli/data/capabilities.json'));
+copyFileSync(
+  path.join(root, 'catalogue/market/tool-health.json'),
+  path.join(out, 'cli/data/tool-health.json'),
+);
 // Swagger 2.0 conversion (#465), shared by the API layers and the typed-client generator.
 copyFileSync(path.join(root, 'scripts/lib/openapi3.mjs'), path.join(out, 'cli/lib/openapi3.mjs'));
 mkdirSync(path.join(out, 'lint'), { recursive: true });

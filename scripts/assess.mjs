@@ -17,6 +17,7 @@ import { integrationGaps, route, scoreDimensions } from './lib/assess-score.mjs'
 import { nodeBin, packageArgs } from './lib/bin.mjs';
 import { detectRepo, placeTools } from './lib/detect.mjs';
 import { clientDir, projectRoot as root, singleClient } from './lib/project.mjs';
+import { domainHealth } from './lib/market.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
@@ -38,6 +39,13 @@ const placed = placeTools(
   repos.flatMap((r) => r.tools).filter((t) => t.tool !== 'Keystone'),
   landscape,
 );
+// Domain intelligence (#537, EVC-9): the health of the client's own tools from Keystone's market watch.
+const healthFile = [
+  path.join(import.meta.dirname, 'data/tool-health.json'),
+  path.join(import.meta.dirname, '../catalogue/market/tool-health.json'),
+].find(existsSync);
+const toolHealth = healthFile ? json(healthFile, { tools: {} }) : { checkedAt: null, tools: {} };
+const domain = domainHealth(placed, toolHealth.tools);
 const capabilitiesFile = [
   path.join(import.meta.dirname, 'data/capabilities.json'),
   path.join(import.meta.dirname, '../catalogue/capabilities.json'),
@@ -185,6 +193,18 @@ const md = [
   '',
   ...(modules.length ? [`- Keystone modules (${modules.join(', ')}): ${moduleBranches.join(', ')}`] : []),
   '',
+  '## Domain signals',
+  '',
+  ...(domain.length
+    ? [
+        `Health of the tools in place, from Keystone's market watch (repositories read ${toolHealth.checkedAt?.slice(0, 10) ?? '—'}):`,
+        '',
+        ...domain.map((t) =>
+          `- ${t.tool}: ${t.health}${t.release ? `, latest release ${t.release}${t.releasedAt ? ` (${t.releasedAt.slice(0, 10)})` : ''}` : ''}, last change ${t.pushedAt?.slice(0, 10) ?? '—'}${t.health === 'archived' || t.health === 'stale' ? ' — plan a replacement' : ''} ${t.url ?? ''}`.trimEnd(),
+        ),
+      ]
+    : ['- No open-source tool in place that the market watch follows.']),
+  '',
   '## Risks and open defects',
   '',
   ...(risks.length
@@ -236,7 +256,7 @@ writeFileSync(path.join(out, 'assessment.md'), md);
 writeFileSync(path.join(out, 'assessment.html'), html);
 writeFileSync(
   path.join(out, 'assessment.json'),
-  `${JSON.stringify({ at, client: name, overall, dimensions, gaps, route: plan, repos, tickets, risks, openDefects: defects.length }, null, 2)}\n`,
+  `${JSON.stringify({ at, client: name, overall, dimensions, gaps, route: plan, repos, tickets, risks, openDefects: defects.length, domain }, null, 2)}\n`,
 );
 // A profile seed: what the assessment saw, ready for the guided setup to confirm (#487).
 const seed = {

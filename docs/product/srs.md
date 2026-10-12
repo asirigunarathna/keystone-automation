@@ -123,8 +123,8 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | EVC-5  | Outputs: static report, dataset for the client's BI, auditor evidence pack; no client data leaves the client                                               | Partial | #530       |
 | EVC-6  | Knowledge intake: web pages, files, videos and conversations recorded with citations and turned into proposals against the catalogue, rules and book       | Partial | #531       |
 | EVC-7  | The QAOps loop (trigger, execute, report, learn) with roles and pipeline health ships in every generated framework                                         | Partial | #532       |
-| EVC-8  | Market and domain intelligence: cited signals (tool health, competitors, reviews, radars) become scored gap proposals against the SRS, rerun on a schedule | Missing | #537       |
-| EVC-9  | Clients get domain intelligence in their assessment and evidence center; research providers only as opt-in adapters on the user's licence                  | Missing | #537       |
+| EVC-8  | Market and domain intelligence: cited signals (tool health, competitors, reviews, radars) become scored gap proposals against the SRS, rerun on a schedule | Built   | #537       |
+| EVC-9  | Clients get domain intelligence in their assessment and evidence center; research providers only as opt-in adapters on the user's licence                  | Partial | #537       |
 | EVC-10 | Keystone 360 dashboard: the IP's QA/QE health and its whole operation, past, present and forecast, with drill-down                                         | Partial | #542       |
 | EVC-11 | Each client framework's dashboard shows QA/QE health per product and portfolio from the same engine                                                        | Partial | #530       |
 
