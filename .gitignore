@@ -11,3 +11,6 @@ playwright-report/
 docs/roadmap.md
 .cache/
 dist/
+
+# Mobile apps the proving ground drives (#567), downloaded and checksum-pinned by compose/apps.sh
+compose/apps/
