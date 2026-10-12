@@ -417,7 +417,7 @@ function pullDetailsSql() {
         const reviews = gh(`repos/${repoSlug}/pulls/${n}/reviews?per_page=100`).filter(
           (r) => r.user?.type !== 'Bot' || r.user?.login?.includes('copilot'),
         );
-        const first = reviews.map((r) => r.submitted_at).sort()[0] ?? null;
+        const first = reviews.map((r) => r.submitted_at).sort((a, b) => a.localeCompare(b))[0] ?? null;
         return `UPDATE keystone.pull_requests SET additions = ${p.additions}, deletions = ${p.deletions}, changed_files = ${p.changed_files}, reviews = ${reviews.length}, first_review_at = ${lit(first)} WHERE number = ${Number(n)};\n`;
       }, ''),
     )
@@ -639,7 +639,8 @@ function keystoneSql() {
     .filter((i) => i.state_reason === 'completed' && i.closed_at)
     .filter((i) => new Date(i.closed_at) - new Date(i.created_at) >= 10 * 6e4)
     .map((i) => i.closed_at.slice(0, 10));
-  const firstDay = issues.map((i) => i.created_at.slice(0, 10)).sort()[0] ?? today;
+  const firstDay =
+    issues.map((i) => i.created_at.slice(0, 10)).sort((a, b) => a.localeCompare(b))[0] ?? today;
   const dailyCompleted = [];
   for (
     let d = new Date(`${firstDay}T00:00:00Z`);
