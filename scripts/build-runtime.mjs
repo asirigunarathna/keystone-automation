@@ -85,11 +85,12 @@ const CLI_TOOLS = [
   'sut',
   'mcp-server',
   'assess',
+  'evidence',
 ];
 mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
   copyFileSync(path.join(root, 'scripts', `${t}.mjs`), path.join(out, 'cli', `${t}.mjs`));
-for (const lib of ['project', 'bin', 'detect', 'assess-score'])
+for (const lib of ['project', 'bin', 'detect', 'assess-score', 'forecast'])
   copyFileSync(path.join(root, `scripts/lib/${lib}.mjs`), path.join(out, `cli/lib/${lib}.mjs`));
 // The landscape for the assessment's tool placement (#489).
 mkdirSync(path.join(out, 'cli/data'), { recursive: true });

@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Evidence center (#530): `npx keystone evidence` turns the client's own runs, defects and deployments into baseline vs now, verdicts against targets (direction alone is not judged: more defects found early is detection), least-squares forecasts with 95% prediction intervals and their confidence, time to target, and a BI dataset (`reports/evidence/*.csv`); nothing leaves the repository. The client dashboard gains an Evidence center tab. Insights keeps only each client's latest run's cases.
 - Client ecosystem assessment (#489, ADR 0018): `npx keystone assess [--repo <dir>]...` reads repositories (languages, test tools, test files and UI objects, API specs, CI with its gates, compose and infrastructure) and, through the client's tracker adapter, their tickets; scores eleven dimensions 1–5 with their evidence (not assessed when nothing can show it), lists integrations to connect with the steps, sizes the route, and writes Markdown, HTML, PDF and JSON reports plus a profile seed; re-runs show progress. Acme: 4.4 of 5, route 3 days, three integrations to connect.
 
 ### Security

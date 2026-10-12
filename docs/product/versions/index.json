@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.6.2",
+      "date": "2026-10-12",
+      "change": "Evidence center (EVC-2, EVC-3 Built, EVC-5 Partial): npx keystone evidence gives baseline vs now, verdicts against targets, least-squares forecasts with 95% intervals and a BI dataset, loaded into the client dashboard",
+      "sha256": "8c56d4ea704af4438d27d6824092e945ab811506dcf852df300e59b5621ab3b2"
+    },
+    {
       "version": "1.6.1",
       "date": "2026-10-12",
       "change": "Assessment built (ASM-1 Partial, ASM-2..6 Built, ADR 0018): npx keystone assess reads repositories and the tracker, scores eleven dimensions with evidence, sizes the route and seeds the profile",
