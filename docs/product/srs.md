@@ -148,8 +148,8 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | TRC-4 | Results mirror to the client's test management tool                                                                                                     | Built   | #117             |
 | TRC-5 | Evidence fits the branch: queries and masked sample rows for data, figures and source values for BI, prompts and outputs for AI, traces for shift-right | Missing | #512, #513, #519 |
 | TRC-6 | Agent proposals, approvals and gate decisions form an audit trail linked to the evidence                                                                | Missing | #518, #521       |
-| TRC-7 | Every requirement and acceptance criterion has an evidence-backed verdict: Verified, Partially verified, Failing, Unverified, Missing or Stale          | Missing | #535             |
-| TRC-8 | A verdict counts only executed evidence in the right environment; code links and static traces alone read Unverified                                    | Missing | #535             |
+| TRC-7 | Every requirement and acceptance criterion has an evidence-backed verdict: Verified, Partially verified, Failing, Unverified, Missing or Stale          | Built   | #535             |
+| TRC-8 | A verdict counts only executed evidence in the right environment; code links and static traces alone read Unverified                                    | Built   | #535             |
 | TRC-9 | Keystone's own SRS statuses are computed from its tests and checked in verify                                                                           | Built   | #536             |
 
 ### Delivery and protection (DEL)

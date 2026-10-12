@@ -34,6 +34,7 @@
     "dashboard": "node scripts/dashboard.mjs",
     "assess": "node scripts/assess.mjs",
     "evidence": "node scripts/evidence.mjs",
+    "requirements": "node scripts/requirements.mjs",
     "brochure": "node scripts/brochure.mjs",
     "insights": "node scripts/insights.mjs",
     "groom": "node scripts/groom.mjs",
