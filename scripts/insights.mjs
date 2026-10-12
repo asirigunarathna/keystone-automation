@@ -449,7 +449,8 @@ function keystoneSql() {
     .filter((i) => i.state_reason === 'completed' && i.closed_at)
     .filter((i) => new Date(i.closed_at) - new Date(i.created_at) >= 10 * 6e4)
     .map((i) => i.closed_at.slice(0, 10));
-  const firstDay = issues.map((i) => i.created_at.slice(0, 10)).sort()[0] ?? today;
+  const firstDay =
+    issues.map((i) => i.created_at.slice(0, 10)).sort((a, b) => a.localeCompare(b))[0] ?? today;
   const dailyCompleted = [];
   for (
     let d = new Date(`${firstDay}T00:00:00Z`);
