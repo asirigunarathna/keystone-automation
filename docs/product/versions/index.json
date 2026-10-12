@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.6.3",
+      "date": "2026-10-12",
+      "change": "Market and domain intelligence (EVC-8 Built, EVC-9 Partial): weekly tool health for every open-source tool in the landscape, cited signals and gap proposals ranked against the SRS; the client assessment shows the health of the tools in place",
+      "sha256": "2532e51bfcc992d3583d4ac44bd76b7c80a8c2821b0cebbb48586ec66966819c"
+    },
+    {
       "version": "1.6.2",
       "date": "2026-10-12",
       "change": "Evidence center (EVC-2, EVC-3 Built, EVC-5 Partial): npx keystone evidence gives baseline vs now, verdicts against targets, least-squares forecasts with 95% intervals and a BI dataset, loaded into the client dashboard",

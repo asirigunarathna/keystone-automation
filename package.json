@@ -37,6 +37,7 @@
     "brochure": "node scripts/brochure.mjs",
     "insights": "node scripts/insights.mjs",
     "groom": "node scripts/groom.mjs",
+    "market": "node scripts/market.mjs",
     "matrices": "node scripts/matrices.mjs",
     "review": "node scripts/review.mjs",
     "lint": "eslint .",

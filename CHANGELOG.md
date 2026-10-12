@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Market and domain intelligence (#537, EVC-8, EVC-9 partly): `npm run market -- --refresh` reads the health of every open-source tool in the landscape over GitHub REST (archived, stale after a year without a push, slowing after six months, latest release), checks each tool-to-repository mapping, turns health, captured knowledge (#531) and recorded cited signals (`npm run market -- signal`) into gap proposals ranked against the SRS (evidence, distinct sources, whether the plan schedules it) plus domain terms no requirement covers. Weekly workflow (market.yml) with the proposal as artifact and job summary. The client assessment gains a Domain signals section: the health of the client's own tools. First run: 119 tools, 13 flagged (Spring Cloud Contract and Lost Pixel archived; WinAppDriver, WebPageTest and others stale); Dependency-Check moved to dependency-check/DependencyCheck.
+
 ### Fixed
 
 - Load tests run even when a functional case fails (#585): perf is the teardown of a functional-phase marker instead of a dependent of every functional project, so it still runs last and alone but is no longer skipped; the passive security baseline runs with the functional projects. Reporters leave the internal marker out of results and counts. On Acme an unexpected failure had skipped perf and security ('4 did not run').
