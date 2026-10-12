@@ -146,6 +146,8 @@ export default class KeystoneReporter implements PlaywrightReporter {
   onTestEnd(test: TestCase, result: TestResult): void {
     const run = this.run;
     if (!run || !isFinalAttempt(test, result)) return;
+    // Internal projects (the phase marker, #585) order the run; they are not the client's cases.
+    if ((test.parent.project()?.metadata as { internal?: boolean } | undefined)?.internal) return;
     this.queue = this.queue.then(() => run.recordCase(suiteOf(test), toCase(test, result)));
   }
 

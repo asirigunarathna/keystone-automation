@@ -53,6 +53,8 @@ export default class AgentSummaryReporter implements Reporter {
   }
 
   onTestEnd(test: TestCase, result: TestResult): void {
+    // Internal projects (the phase marker, #585) order the run; they are not the client's cases.
+    if ((test.parent.project()?.metadata as { internal?: boolean } | undefined)?.internal) return;
     const isFinalAttempt = result.retry === test.retries || result.status === 'passed';
     if (!isFinalAttempt && result.status !== 'skipped') return;
 

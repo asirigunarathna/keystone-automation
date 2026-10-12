@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Fixed
+
+- Load tests run even when a functional case fails (#585): perf is the teardown of a functional-phase marker instead of a dependent of every functional project, so it still runs last and alone but is no longer skipped; the passive security baseline runs with the functional projects. Reporters leave the internal marker out of results and counts. On Acme an unexpected failure had skipped perf and security ('4 did not run').
+
 ### Added
 
 - Evidence center (#530): `npx keystone evidence` turns the client's own runs, defects and deployments into baseline vs now, verdicts against targets (direction alone is not judged: more defects found early is detection), least-squares forecasts with 95% prediction intervals and their confidence, time to target, and a BI dataset (`reports/evidence/*.csv`); nothing leaves the repository. The client dashboard gains an Evidence center tab. Insights keeps only each client's latest run's cases.
