@@ -306,6 +306,34 @@ export function dashboards({ table, field }) {
   // Keystone 360, decision first (#551): the first screen says what to decide now and whether
   // Keystone is on target; each further tab answers one question, down to the rows.
   const kpi = q('keystone', 'kpi_now');
+  const capScore = q('keystone', 'capability_scorecard');
+  const ruleSources = q('keystone', 'rule_sources');
+  const inbox = q('keystone', 'decision_inbox');
+  const kindParam = {
+    id: 'kind',
+    name: 'Decision kind',
+    slug: 'kind',
+    type: 'string/=',
+    sectionId: 'string',
+  };
+  const itemParam = { id: 'item', name: 'Item', slug: 'item', type: 'string/=', sectionId: 'string' };
+  /** Clicking a cell in `column` sets dashboard filter `parameter` to the row's `source` value. */
+  const clickTo = (column, source, parameter) => ({
+    column_settings: {
+      [`["name","${column}"]`]: {
+        click_behavior: {
+          type: 'crossfilter',
+          parameterMapping: {
+            [parameter]: {
+              id: parameter,
+              source: { type: 'column', id: source, name: source },
+              target: { type: 'parameter', id: parameter },
+            },
+          },
+        },
+      },
+    },
+  });
   const decisions = q('keystone', 'decisions');
   const burn = q('keystone', 'burnup');
   const ciDaily = q('keystone', 'ci_daily');
@@ -338,7 +366,7 @@ export function dashboards({ table, field }) {
     name: 'Keystone 360',
     description:
       'Decision cockpit for the Keystone IP: what to decide now, whether quality and delivery are on target, the release outlook with its confidence, then one tab per question down to the rows.',
-    parameters: [milestone, group],
+    parameters: [milestone, group, kindParam, itemParam],
     tabs: [
       {
         name: 'Decide',
@@ -358,16 +386,62 @@ export function dashboards({ table, field }) {
             display: 'table',
             query: {
               'source-table': decisions.id,
-              fields: ['priority', 'decision', 'evidence', 'owner', 'area'].map((c) => decisions.f(c)),
+              fields: ['priority', 'decision', 'evidence', 'owner', 'kind'].map((c) => decisions.f(c)),
               'order-by': [['asc', decisions.f('priority')]],
             },
             settings: {
               'table.column_formatting': priorityColours,
-              'table.column_widths': [60, 420, 560, 110, 100],
+              'table.column_widths': [60, 420, 560, 110, 140],
             },
+            // Clicking a decision opens its items in the inbox below (filters the inbox by kind).
+            dashSettings: clickTo('decision', 'kind', 'kind'),
+            w: 24,
+            h: 7,
+          },
+          header(
+            '### Decision inbox\n1. Click a row in **Decisions now** (or pick a kind above) to list its items. 2. Click an item to select it; **Link** opens its detail. 3. Press **Record a decision**: choose accept, drop, defer, merge, set date or decide, with a note. Keystone applies recorded decisions to the board (`npm run insights -- apply`) and logs the result in the last columns.',
+            3,
+          ),
+          {
+            name: 'Items to decide (and the log of decisions)',
+            display: 'table',
+            query: {
+              'source-table': inbox.id,
+              fields: [
+                'priority',
+                'kind',
+                'item',
+                'recommendation',
+                'rationale',
+                'link',
+                'choice',
+                'note',
+                'decided_at',
+                'applied_result',
+                'id',
+              ].map((c) => inbox.f(c)),
+              'order-by': [
+                ['asc', inbox.f('priority')],
+                ['asc', inbox.f('kind')],
+              ],
+            },
+            settings: {
+              'table.column_formatting': priorityColours,
+              column_settings: { '["name","link"]': { view_as: 'link', link_text: 'open' } },
+            },
+            dashSettings: clickTo('item', 'id', 'item'),
+            filters: [
+              ['kind', inbox.f('kind')],
+              ['item', inbox.f('id')],
+            ],
             w: 24,
             h: 9,
           },
+          { action: 'record-decision', name: 'Record a decision', w: 6, h: 2, filters: [['item', 'id']] },
+          header(
+            '_Select one item first: the button records the decision for the item chosen in the Item filter._',
+            2,
+          ),
           {
             name: 'Release outlook (Monte Carlo on delivered cards)',
             display: 'table',
@@ -592,11 +666,69 @@ export function dashboards({ table, field }) {
         ],
       },
       {
-        name: 'Coverage',
+        name: 'Capabilities',
         cards: [
           header(
-            '## How much of QA/QE does Keystone cover, with which tools and stacks?\nCapability branches, the tools in each (every tool a peer, ADR 0019) and the stacks an adopter brings across the delivery life cycle. Filter by capability group.',
+            '## How is Keystone doing on every capability?\nPer QA/QE capability: how many of its tools Keystone has adapted (built or partly reached, every tool a peer — ADR 0019) and what comes next; the rule engine by the sources its rules originate from; the QA metrics and KPIs Keystone offers. Filter by capability group.',
           ),
+          {
+            name: 'Capability scorecard: tools in the engine (built), reached (built or results imported), and what is next',
+            display: 'table',
+            query: {
+              'source-table': capScore.id,
+              fields: [
+                'branch_group',
+                'capability',
+                'status',
+                'built_percent',
+                'reached_percent',
+                'built',
+                'partly_reached',
+                'tools',
+                'open_source_options',
+                'commercial_options',
+                'next_release',
+                'adapted_tools',
+              ].map((c) => capScore.f(c)),
+              'order-by': [
+                ['asc', capScore.f('branch_group')],
+                ['desc', capScore.f('built_percent')],
+              ],
+            },
+            settings: {
+              'table.column_formatting': [
+                {
+                  columns: ['built_percent'],
+                  type: 'range',
+                  colors: ['#ED6E6E', '#F9CF48', '#84BB4C'],
+                  min_type: 'custom',
+                  min_value: 0,
+                  max_type: 'custom',
+                  max_value: 60,
+                },
+              ],
+            },
+            filters: [['group', capScore.f('branch_group')]],
+            w: 24,
+            h: 10,
+          },
+          {
+            name: 'Rule engine: sources cited, by origin → rule pack',
+            display: 'sankey',
+            query: count(ruleSources, [ruleSources.f('origin'), ruleSources.f('pack')]),
+            settings: { 'sankey.source': 'origin', 'sankey.target': 'pack', 'sankey.value': 'count' },
+            w: 14,
+            h: 9,
+          },
+          {
+            ...bar(
+              'QA metrics and KPIs Keystone offers, by family and status',
+              kpis,
+              ['family', 'status'],
+              10,
+              9,
+            ),
+          },
           {
             ...bar('Capability branches by group and status', branches, ['branch_group', 'status']),
             filters: [['group', branches.f('branch_group')]],
@@ -745,6 +877,9 @@ export function dashboards({ table, field }) {
 
   // Acme in tabs: health at a glance, defects, then cases and budgets; positions flow per tab.
   const trend = q('quality', 'run_trend');
+  const clientDecisions = q('quality', 'client_decisions');
+  const clientKpi = q('quality', 'client_kpis');
+  const clientMods = q('quality', 'client_modules');
   const age = q('quality', 'defect_age');
   const SEVERITY = { critical: '#A50000', high: '#ED6E6E', medium: '#F2A86F', low: '#F9D45C' };
   const severitySeries = Object.fromEntries(Object.entries(SEVERITY).map(([k, color]) => [k, { color }]));
@@ -774,6 +909,18 @@ export function dashboards({ table, field }) {
           '# Acme · forge portfolio\n**How to read:** one row per product with its verdict — green healthy, amber known defects open (failures that reproduce a filed defect), red new failures to triage. Below: the latest run by product and domain, and the pass rate of every run since the first, with its trend. Filter by product or domain; click any bar for the cases behind it.',
           4,
         ),
+        {
+          name: 'Decisions for Acme',
+          display: 'table',
+          query: {
+            'source-table': clientDecisions.id,
+            fields: ['priority', 'decision', 'evidence', 'owner'].map((c) => clientDecisions.f(c)),
+            'order-by': [['asc', clientDecisions.f('priority')]],
+          },
+          settings: { 'table.column_formatting': priorityColours },
+          w: 24,
+          h: 5,
+        },
         ...[
           'Cases in the latest run',
           'Failing unexpectedly',
@@ -876,6 +1023,73 @@ export function dashboards({ table, field }) {
           w: 24,
           h: 9,
           filters: [['product', age.f('product')]],
+        },
+      ],
+    },
+    {
+      name: 'Keystone for Acme',
+      cards: [
+        header(
+          '## What Keystone gives Acme\nThe QA metrics and KPIs measured for the forge portfolio against their targets, the capabilities and adapters Acme selected, and the rule engine its framework is checked against, by where each rule comes from.',
+        ),
+        {
+          name: 'QA metrics and KPIs for Acme, against target',
+          display: 'table',
+          query: {
+            'source-table': clientKpi.id,
+            fields: ['measured', 'name', 'family', 'value', 'unit', 'target', 'detail'].map((c) =>
+              clientKpi.f(c),
+            ),
+            'order-by': [
+              ['asc', clientKpi.f('measured')],
+              ['asc', clientKpi.f('family')],
+            ],
+          },
+          settings: {
+            'table.column_formatting': [
+              ['measured', '#84BB4C'],
+              ['targeted, no data yet', '#F9CF48'],
+              ['not measured for this client', '#DCDFE0'],
+            ].map(([value, color]) => ({
+              columns: ['measured'],
+              type: 'single',
+              operator: '=',
+              value,
+              color,
+              highlight_row: false,
+            })),
+          },
+          w: 24,
+          h: 10,
+        },
+        {
+          name: 'KPIs by family: measured or not yet',
+          display: 'bar',
+          query: count(clientKpi, [clientKpi.f('family'), clientKpi.f('measured')]),
+          settings: stacked(['family', 'measured']),
+          w: 12,
+          h: 7,
+        },
+        {
+          name: 'Rules Acme is checked against, by origin',
+          display: 'bar',
+          query: {
+            'source-table': ruleSources.id,
+            aggregation: [['distinct', ruleSources.f('rule_id')]],
+            breakout: [ruleSources.f('origin')],
+          },
+          w: 12,
+          h: 7,
+        },
+        {
+          name: 'Capabilities and adapters selected',
+          display: 'table',
+          query: {
+            'source-table': clientMods.id,
+            fields: ['module', 'kind', 'version', 'status', 'description'].map((c) => clientMods.f(c)),
+          },
+          w: 24,
+          h: 7,
         },
       ],
     },

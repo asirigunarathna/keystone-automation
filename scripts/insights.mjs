@@ -6,6 +6,7 @@
  *   npm run insights -- up                                  start Postgres and Metabase (compose/insights.yaml)
  *   npm run insights -- load [--client acme --repo <path>]  load Keystone data, and a client framework's runs
  *   npm run insights -- provision                           create the dashboards (idempotent)
+ *   npm run insights -- apply [--yes]                       carry out the decisions recorded in Keystone 360 (#556)
  *   npm run insights -- down                                stop; data stays in the volume
  *
  * Passwords live in the macOS Keychain (keystone-insights-db, keystone-insights-admin), made on
@@ -19,9 +20,12 @@ import path from 'node:path';
 import { tool } from './lib/bin.mjs';
 import { insert, lit, productOf } from './lib/insights-data.mjs';
 import {
+  decisionItems,
+  planDecision,
   PRODUCT_SET_SCHEMA,
   PRODUCT_SET_TABLES,
   productSet,
+  readProposals,
   releaseOutlook,
 } from './lib/insights-keystone.mjs';
 import { readPlan } from './lib/matrices-data.mjs';
@@ -148,44 +152,70 @@ SELECT day,
   (SELECT count(*) FROM keystone.issues i WHERE i.created_at::date <= day AND coalesce(i.state_reason, '') <> 'not_planned') AS scope,
   (SELECT count(*) FROM keystone.issues i WHERE i.closed_at::date <= day AND i.state_reason = 'completed') AS completed
 FROM keystone.card_flow;
--- Decisions to make now: rules over the live data (ADR 0011), most urgent first.
-CREATE OR REPLACE VIEW keystone.decisions AS
+-- Decisions to make now: rules over the live data (ADR 0011), most urgent first. Rows with a
+-- kind open the matching items in the decision inbox. Client product defects belong to the
+-- client's dashboard; here only what Keystone itself must act on.
+DROP VIEW IF EXISTS keystone.decisions;
+CREATE VIEW keystone.decisions AS
 SELECT * FROM (
   SELECT 'P1' AS priority, 'Quality' AS area, 'Restore proof for ' || count(*) || ' claimed requirement(s)' AS decision,
-         'Built or partial requirements whose tests are missing or failing: ' || string_agg(id, ', ') AS evidence, 'Engineering' AS owner
+         'Built or partial requirements whose tests are missing or failing: ' || string_agg(id, ', ') AS evidence, 'Engineering' AS owner, NULL::text AS kind
   FROM keystone.requirements WHERE proof = 'Claimed, not proven' HAVING count(*) > 0
   UNION ALL
-  SELECT 'P1', 'Quality', 'Fix ' || sonar_issues || ' SonarQube issue(s) before the next merge', 'SonarQube Cloud, latest analysis', 'Engineering'
+  SELECT 'P1', 'Quality', 'Fix ' || sonar_issues || ' SonarQube issue(s) before the next merge', 'SonarQube Cloud, latest analysis', 'Engineering', NULL
   FROM (SELECT sonar_issues FROM keystone.snapshots ORDER BY taken_at DESC LIMIT 1) s WHERE sonar_issues > 0
   UNION ALL
-  SELECT 'P1', 'Delivery', 'Stabilise CI: ' || ci_success_percent || '% success in 7 days', 'target 90% or more', 'Engineering' FROM keystone.kpi_now WHERE ci_success_percent < 90
+  SELECT 'P1', 'Delivery', 'Stabilise CI: ' || ci_success_percent || '% success in 7 days', 'target 90% or more', 'Engineering', NULL FROM keystone.kpi_now WHERE ci_success_percent < 90
   UNION ALL
-  SELECT 'P1', 'Clients', 'Agree fix priority with ' || client || ': ' || count(*) || ' open critical or high defect(s)',
-         string_agg(id || ' ' || coalesce(product, ''), ', ' ORDER BY id), 'Owner with the client'
+  SELECT 'P1', 'Clients', initcap(client) || ' framework: explain ' || count(*) || ' failing case(s)',
+         'Keystone explains every failure: no filed defect reproduces these; triage, then file the defect or fix the test', 'Engineering', NULL
+  FROM quality.case_results WHERE outcome = 'failed' GROUP BY client
+  UNION ALL
+  SELECT CASE WHEN kind IN ('Pull request', 'Proposed card') THEN 'P2' WHEN kind = 'Release date' THEN 'P2' ELSE 'P3' END, 'Inbox',
+         'Decide ' || count(*) || ' ' || lower(kind) || '(s)',
+         'recommended: ' || string_agg(DISTINCT recommendation, ', ') || ' — click to open them in the inbox below', 'Owner', kind
+  FROM keystone.decision_inbox WHERE choice IS NULL GROUP BY kind
+  UNION ALL
+  SELECT 'P2', 'Inbox', count(*) || ' decision(s) recorded, waiting to be applied', string_agg(item || ': ' || choice, '; '), 'Keystone', 'Recorded'
+  FROM keystone.decision_inbox WHERE choice IS NOT NULL AND applied_at IS NULL HAVING count(*) > 0
+  UNION ALL
+  SELECT 'P2', 'Plan', 'Plan the gap: ' || gap, 'From the matrices', 'Owner', NULL FROM keystone.plan_gaps
+  UNION ALL
+  SELECT 'P3', 'Governance', 'Schedule ' || count(*) || ' standard(s) planned but not yet enforced', string_agg(name, ', '), 'Engineering', NULL
+  FROM keystone.standards WHERE status = 'planned' HAVING count(*) > 0
+) d;
+-- Capability scorecard: per QA/QE capability, how far its tools are adapted and what is next.
+DROP VIEW IF EXISTS keystone.capability_scorecard;
+CREATE VIEW keystone.capability_scorecard AS
+SELECT b.branch_group, b.name AS capability, b.status, b.next_release,
+  count(t.*) AS tools,
+  count(t.*) FILTER (WHERE t.status = 'built') AS built,
+  count(t.*) FILTER (WHERE t.status = 'partly reached') AS partly_reached,
+  count(t.*) FILTER (WHERE t.licence_kind = 'open-source') AS open_source_options,
+  count(t.*) FILTER (WHERE t.licence_kind = 'commercial') AS commercial_options,
+  round(100.0 * count(t.*) FILTER (WHERE t.status = 'built') / nullif(count(t.*), 0)) AS built_percent,
+  round(100.0 * count(t.*) FILTER (WHERE t.status IN ('built', 'partly reached')) / nullif(count(t.*), 0)) AS reached_percent,
+  string_agg(t.tool, ', ' ORDER BY t.status = 'built' DESC, t.tool) FILTER (WHERE t.status IN ('built', 'partly reached')) AS adapted_tools
+FROM keystone.branches b LEFT JOIN keystone.tools t ON t.branch = b.name
+GROUP BY b.branch_group, b.name, b.status, b.next_release;
+-- What a client must decide about its products (the client dashboard; not Keystone 360).
+CREATE OR REPLACE VIEW quality.client_decisions AS
+SELECT * FROM (
+  SELECT client, 'P1' AS priority, 'Agree fix priority with the product teams: ' || count(*) || ' open critical or high defect(s)' AS decision,
+         string_agg(id || ' (' || coalesce(product, '?') || ')', ', ' ORDER BY id) AS evidence, 'QA lead with product owners' AS owner
   FROM quality.defects WHERE state NOT IN ('closed', 'rejected', 'confirmed') AND severity IN ('critical', 'high') GROUP BY client
   UNION ALL
-  SELECT 'P2', 'Plan', 'Release ' || release || ': confirm scope and date — ' || open || ' card(s) open' || CASE WHEN on_hold > 0 THEN ', ' || on_hold || ' on hold' ELSE '' END,
-         CASE WHEN confidence LIKE 'low%'
-              THEN 'No reliable date yet (' || confidence || '; a forecast needs 14 days). Pace now ' || recent_cards_per_day || ' cards a day over the last 3 days'
-              ELSE '85% likely by ' || p85 || ' (average pace ' || cards_per_day || ' a day), by ' || coalesce(p85_recent_pace::text, 'no date') || ' at the recent pace; confidence ' || confidence END
-         || CASE WHEN on_hold > 0 THEN '; ' || on_hold || ' card(s) on hold finish only when unblocked' ELSE '' END, 'Owner'
-  FROM keystone.release_outlook WHERE open > 0 AND release = (SELECT release FROM keystone.release_outlook WHERE open > 0 ORDER BY string_to_array(release, '.')::int[] LIMIT 1)
+  SELECT client, 'P1', 'Triage ' || count(*) || ' failing case(s) no defect explains', string_agg(title, '; '), 'QA engineers'
+  FROM quality.case_results WHERE outcome = 'failed' GROUP BY client
   UNION ALL
-  SELECT 'P2', 'Plan', 'Set target dates for ' || count(*) || ' open release(s)', 'Without due dates, lateness cannot be judged; the outlook shows likely dates', 'Owner'
-  FROM keystone.release_outlook WHERE open > 0 HAVING count(*) > 0
+  SELECT client, 'P2', product || ': ' || count(*) || ' measurement(s) over budget', string_agg(name || ' ' || value || ' ' || coalesce(unit, '') || ' (max ' || budget_max || ')', '; '), 'Performance engineer'
+  FROM quality.metrics WHERE over_budget GROUP BY client, product
   UNION ALL
-  SELECT 'P2', 'Delivery', 'Review and merge ' || count(*) || ' open pull request(s)', string_agg('#' || number || ' ' || title, '; ' ORDER BY number), 'Owner'
-  FROM keystone.open_pull_requests WHERE NOT draft HAVING count(*) > 0
+  SELECT client, 'P2', 'Close coverage gap: ' || name, detail, coalesce(owner, 'QA lead')
+  FROM quality.client_kpis WHERE id IN ('platform-coverage', 'risk-coverage') AND value < 100
   UNION ALL
-  SELECT 'P2', 'Plan', 'Accept or drop ' || count(*) || ' proposed card(s)', 'OD-3; proposed cards wait for the owner', 'Owner'
-  FROM keystone.issues WHERE proposed AND state = 'open' HAVING count(*) > 0
-  UNION ALL
-  SELECT 'P2', 'Plan', 'Plan the gap: ' || gap, 'From the matrices', 'Owner' FROM keystone.plan_gaps
-  UNION ALL
-  SELECT 'P3', 'Strategy', id || ': ' || decision, 'needed by ' || needed_by, 'Owner' FROM keystone.owner_decisions WHERE id <> 'OD-3'
-  UNION ALL
-  SELECT 'P3', 'Governance', 'Schedule ' || count(*) || ' standard(s) planned but not yet enforced', string_agg(name, ', '), 'Engineering'
-  FROM keystone.standards WHERE status = 'planned' HAVING count(*) > 0
+  SELECT client, 'P3', 'Start measuring: ' || string_agg(name, ', '), 'targeted KPIs without data yet', 'QA lead'
+  FROM quality.client_kpis WHERE measured = 'targeted, no data yet' GROUP BY client
 ) d;
 -- The scorecard: each measure against its target, with a verdict a reader can act on.
 CREATE OR REPLACE VIEW keystone.scorecard AS
@@ -250,6 +280,7 @@ ALTER TABLE keystone.release_outlook ADD COLUMN IF NOT EXISTS p85_recent_pace da
 ALTER TABLE keystone.release_outlook ADD COLUMN IF NOT EXISTS cards_per_day numeric;
 ALTER TABLE keystone.release_outlook ADD COLUMN IF NOT EXISTS recent_cards_per_day numeric;
 ALTER TABLE keystone.release_outlook ADD COLUMN IF NOT EXISTS confidence text;
+CREATE TABLE IF NOT EXISTS keystone.decision_inbox (id text PRIMARY KEY, kind text, item text, recommendation text, rationale text, source text, link text, priority text, seen_at timestamptz, choice text, note text, decided_at timestamptz, applied_at timestamptz, applied_result text);
 CREATE TABLE IF NOT EXISTS keystone.owner_decisions (id text PRIMARY KEY, decision text, needed_by text);
 CREATE TABLE IF NOT EXISTS keystone.open_pull_requests (number int PRIMARY KEY, title text, created_at timestamptz, draft boolean);
 ALTER TABLE keystone.requirements ADD COLUMN IF NOT EXISTS tests int;
@@ -257,6 +288,8 @@ ALTER TABLE keystone.snapshots ADD COLUMN IF NOT EXISTS proof_as_of timestamptz;
 CREATE TABLE IF NOT EXISTS keystone.issues (number int PRIMARY KEY, title text, state text, state_reason text, created_at timestamptz, closed_at timestamptz, milestone text, release text, type text, area text, proposed boolean);
 ${PRODUCT_SET_SCHEMA}
 CREATE TABLE IF NOT EXISTS quality.metrics (run_id text, client text, product text, case_title text, name text, value numeric, unit text, budget_max numeric, over_budget boolean);
+CREATE TABLE IF NOT EXISTS quality.client_kpis (client text, id text, name text, family text, value numeric, unit text, detail text, target text, owner text, measured text, PRIMARY KEY (client, id));
+CREATE TABLE IF NOT EXISTS quality.client_modules (client text, module text, kind text, version text, status text, description text, PRIMARY KEY (client, module));
 CREATE TABLE IF NOT EXISTS quality.defects (client text, id text, title text, product text, state text, severity text, found_in text, opened date, closed date, verdict text, ticket text, ticket_url text, PRIMARY KEY (client, id));
 `;
 
@@ -303,6 +336,7 @@ function sonarIssues() {
 }
 
 function keystoneSql() {
+  const loadedAt = new Date().toISOString();
   const plan = readPlan(root);
   const { rows, tools: toolExtra } = productSet(root, plan);
   const label = (issue, prefix) =>
@@ -310,21 +344,20 @@ function keystoneSql() {
       .map((l) => l.name)
       .find((n) => n.startsWith(prefix))
       ?.slice(prefix.length) ?? null;
-  const issues = pages(`repos/${repoSlug}/issues?state=all`, 10)
-    .filter((i) => !i.pull_request)
-    .map((i) => ({
-      number: i.number,
-      title: i.title,
-      state: i.state,
-      state_reason: i.state_reason ?? null,
-      created_at: i.created_at,
-      closed_at: i.closed_at,
-      milestone: i.milestone?.title ?? null,
-      release: /\((\d+\.\d+\.\d+)\)/.exec(i.milestone?.title ?? '')?.[1] ?? null,
-      type: label(i, 'type:'),
-      area: label(i, 'area:'),
-      proposed: i.labels.some((l) => l.name === 'proposed'),
-    }));
+  const rawIssues = pages(`repos/${repoSlug}/issues?state=all`, 10).filter((i) => !i.pull_request);
+  const issues = rawIssues.map((i) => ({
+    number: i.number,
+    title: i.title,
+    state: i.state,
+    state_reason: i.state_reason ?? null,
+    created_at: i.created_at,
+    closed_at: i.closed_at,
+    milestone: i.milestone?.title ?? null,
+    release: /\((\d+\.\d+\.\d+)\)/.exec(i.milestone?.title ?? '')?.[1] ?? null,
+    type: label(i, 'type:'),
+    area: label(i, 'area:'),
+    proposed: i.labels.some((l) => l.name === 'proposed'),
+  }));
   const releases = safe(
     () => run('git', ['tag', '-l', 'v*', '--format=%(refname:short) %(creatordate:iso-strict)']),
     '',
@@ -507,6 +540,33 @@ function keystoneSql() {
     created_at: p.created_at,
     draft: p.draft,
   }));
+  // The decision inbox: rule-based recommendations; the owner's choices survive every load.
+  const green = (pull) =>
+    safe(() => {
+      const sha = gh(`repos/${repoSlug}/pulls/${pull.number}`).head.sha;
+      const runs = gh(`repos/${repoSlug}/commits/${sha}/check-runs?per_page=50`).check_runs;
+      return (
+        runs.length > 0 &&
+        runs.every(
+          (r) => r.status === 'completed' && ['success', 'skipped', 'neutral'].includes(r.conclusion),
+        )
+      );
+    }, false);
+  const inbox = decisionItems({
+    issues: rawIssues.map((i) => ({
+      number: i.number,
+      title: i.title,
+      state: i.state,
+      proposed: i.labels.some((l) => l.name === 'proposed'),
+      release: /\((\d+\.\d+\.\d+)\)/.exec(i.milestone?.title ?? '')?.[1] ?? null,
+      ready: ['**Summary:**', '**Context:**', '**Done when:**'].every((k) => (i.body ?? '').includes(k)),
+    })),
+    ownerDecisions,
+    outlook: outlook.map((o) => ({ ...o, reliable: !String(o.confidence).startsWith('low') })),
+    openPulls: openPulls.map((p) => ({ ...p, green: !p.draft && green(p) })),
+    proposals: readProposals(root),
+    repoUrl: `https://github.com/${repoSlug}`,
+  });
   return [
     `TRUNCATE keystone.cards, keystone.requirements, keystone.tools, keystone.issues, ${PRODUCT_SET_TABLES.join(', ')};\n`,
     ...Object.entries(rows).map(([table, list]) => insert(table, list)),
@@ -515,6 +575,13 @@ function keystoneSql() {
     insert('keystone.release_outlook', outlook),
     insert('keystone.owner_decisions', ownerDecisions),
     insert('keystone.open_pull_requests', openPulls),
+    insert(
+      'keystone.decision_inbox',
+      inbox.map((i) => ({ ...i, seen_at: loadedAt })),
+      ' ON CONFLICT (id) DO UPDATE SET kind = EXCLUDED.kind, item = EXCLUDED.item, recommendation = EXCLUDED.recommendation, rationale = EXCLUDED.rationale, source = EXCLUDED.source, link = EXCLUDED.link, priority = EXCLUDED.priority, seen_at = EXCLUDED.seen_at',
+    ),
+    // A pending item that is no longer pending (decided elsewhere) leaves; decided ones stay as the log.
+    `DELETE FROM keystone.decision_inbox WHERE seen_at < ${lit(loadedAt)} AND choice IS NULL;\n`,
     insert('keystone.releases', releases, ' ON CONFLICT (tag) DO NOTHING'),
     insert(
       'keystone.pull_requests',
@@ -552,6 +619,54 @@ function keystoneSql() {
 }
 
 // ---- a client framework (its runs, cases, metrics, defects) ---------------------------------
+
+/** The client's KPIs (npm run kpis) with the catalogue's names; a KPI without data says so. */
+function clientKpis(client, reports) {
+  const catalogue = JSON.parse(read(path.join(root, 'catalogue/kpis.json'))).kpis;
+  const computed = JSON.parse(read(path.join(reports, 'kpis.json')) || '{"kpis":[]}').kpis;
+  return catalogue.map((k) => {
+    const c = computed.find((x) => x.id === k.id);
+    const measured = c && typeof c.value === 'number';
+    return {
+      client,
+      id: k.id,
+      name: k.name,
+      family: k.family,
+      value: measured ? c.value : null,
+      unit: measured ? c.unit : null,
+      detail: c?.detail ?? null,
+      target: c?.target ?? k.target,
+      owner: c?.owner ?? null,
+      measured: measured ? 'measured' : c ? 'targeted, no data yet' : 'not measured for this client',
+    };
+  });
+}
+
+/** The capabilities (modules) and adapters a client selected, with their version and lifecycle. */
+function clientModules(client, repo) {
+  const selected = JSON.parse(read(path.join(repo, 'keystone.json')) || '{"modules":[],"adapters":[]}');
+  const manifest = (m) => {
+    const t = read(path.join(root, 'src/modules', m, 'module.ts'));
+    const field = (n) => new RegExp(`${n}: '([^']{1,300})'`).exec(t)?.[1] ?? null;
+    return { version: field('version'), status: field('status'), description: field('description') };
+  };
+  return [
+    ...(selected.modules ?? []).map((m) => ({
+      client,
+      module: m,
+      kind: 'capability module',
+      ...manifest(m),
+    })),
+    ...(selected.adapters ?? []).map((a) => ({
+      client,
+      module: a,
+      kind: 'adapter',
+      version: null,
+      status: 'built',
+      description: null,
+    })),
+  ];
+}
 
 function clientSql(client, repo) {
   const reports = path.join(repo, 'reports');
@@ -671,6 +786,9 @@ function clientSql(client, repo) {
     insert('quality.case_results', cases),
     insert('quality.metrics', metrics),
     `DELETE FROM quality.defects WHERE client = ${lit(client)};\n`,
+    `DELETE FROM quality.client_kpis WHERE client = ${lit(client)};\nDELETE FROM quality.client_modules WHERE client = ${lit(client)};\n`,
+    insert('quality.client_kpis', clientKpis(client, reports)),
+    insert('quality.client_modules', clientModules(client, repo)),
     insert('quality.defects', defects),
   ].join('');
 }
@@ -757,23 +875,30 @@ async function provision() {
   const s = await session();
   const db = await database(s);
   await mb('POST', `/database/${db}/sync_schema`, {}, s);
-  // Wait until the tables Metabase needs are known.
+  // Wait until Metabase knows every table and view the dashboards use (sync is asynchronous).
   const tablesOf = async () => (await mb('GET', `/database/${db}/metadata`, undefined, s)).tables;
   let tables = await tablesOf();
-  for (
-    let i = 0;
-    i < 30 &&
-    ![
-      'release_forecast',
-      'scorecard',
-      'plan_gaps',
-      'defects',
-      'product_health',
-      'run_trend',
-      'defect_age',
-    ].every((n) => tables.some((t) => t.name === n));
-    i++
-  ) {
+  const table = (schema, name) => {
+    const t = tables.find((x) => x.schema === schema && x.name === name);
+    if (!t) throw new Error(`Metabase does not see ${schema}.${name} yet; run load first`);
+    return t;
+  };
+  const field = (schema, name, column) => {
+    const f = table(schema, name).fields.find((x) => x.name === column);
+    if (!f) throw new Error(`no column ${schema}.${name}.${column}`);
+    return f.id;
+  };
+  const needs = () => {
+    try {
+      dashboards({ table, field, db });
+      return null;
+    } catch (e) {
+      // A new table, or a new column on a view, appears only after Metabase's next sync.
+      if (!/does not see|no column/.test(String(e.message))) throw e;
+      return e.message;
+    }
+  };
+  for (let i = 0; i < 90 && needs(); i++) {
     await new Promise((r) => setTimeout(r, 2000));
     tables = await tablesOf();
   }
@@ -789,16 +914,82 @@ async function provision() {
         mb('PUT', `/card/${item.id}`, { archived: true }, s),
       );
   }
-  const table = (schema, name) => {
-    const t = tables.find((x) => x.schema === schema && x.name === name);
-    if (!t) throw new Error(`Metabase does not see ${schema}.${name} yet; run load first`);
-    return t;
-  };
-  const field = (schema, name, column) => {
-    const f = table(schema, name).fields.find((x) => x.name === column);
-    if (!f) throw new Error(`no column ${schema}.${name}.${column}`);
-    return f.id;
-  };
+  // Write-back (#556): the owner records a decision on an inbox row with a Metabase action; the
+  // choice lands in keystone.decision_inbox and `npm run insights -- apply` carries it out.
+  await mb('PUT', `/database/${db}`, { settings: { 'database-enable-actions': true } }, s);
+  const inboxModel = await mb(
+    'POST',
+    '/card',
+    {
+      name: 'Decision inbox',
+      type: 'model',
+      collection_id: collection.id,
+      display: 'table',
+      dataset_query: {
+        database: db,
+        type: 'query',
+        query: { 'source-table': table('keystone', 'decision_inbox').id },
+      },
+      visualization_settings: {},
+    },
+    s,
+  );
+  const tag = (name, display, required) => ({
+    id: name,
+    name,
+    'display-name': display,
+    type: 'text',
+    required,
+  });
+  const recordDecision = await mb(
+    'POST',
+    '/action',
+    {
+      name: 'Record a decision',
+      type: 'query',
+      model_id: inboxModel.id,
+      database_id: db,
+      dataset_query: {
+        database: db,
+        type: 'native',
+        native: {
+          query:
+            'UPDATE keystone.decision_inbox SET choice = {{choice}}, decided_at = now(), applied_at = NULL, applied_result = NULL [[, note = {{note}}]] WHERE id = {{id}}',
+          'template-tags': {
+            id: tag('id', 'Item (click a row in the inbox)', true),
+            choice: tag('choice', 'Decision', true),
+            note: tag('note', 'Note (optional; for a release date, the date YYYY-MM-DD)', false),
+          },
+        },
+      },
+      parameters: ['id', 'choice', 'note'].map((n) => ({
+        id: n,
+        slug: n,
+        name: n,
+        type: 'string/=',
+        target: ['variable', ['template-tag', n]],
+      })),
+      visualization_settings: {
+        name: 'Record a decision',
+        description:
+          'Accept, drop, defer, merge, set a date or decide; Keystone applies it and logs the result.',
+        fields: {
+          choice: {
+            id: 'choice',
+            fieldType: 'string',
+            inputType: 'select',
+            valueOptions: ['accept', 'drop', 'defer', 'merge', 'set date', 'decide', 'recapture', 'review'],
+            hidden: false,
+            required: true,
+          },
+          note: { id: 'note', fieldType: 'string', inputType: 'text', hidden: false, required: false },
+          id: { id: 'id', fieldType: 'string', inputType: 'string', hidden: false, required: true },
+        },
+      },
+    },
+    s,
+  );
+  const actions = { 'record-decision': recordDecision.id };
   const urls = [];
   const made = new Map();
   for (const dash of dashboards({ table, field, db })) {
@@ -829,6 +1020,35 @@ async function provision() {
     );
     const dashcards = [];
     for (const [i, card] of placed.entries()) {
+      if (card.action) {
+        dashcards.push({
+          id: -(i + 1),
+          ...(card.tab ? { dashboard_tab_id: card.tab } : {}),
+          action_id: actions[card.action],
+          card_id: null,
+          row: card.row,
+          col: card.col,
+          size_x: card.w,
+          size_y: card.h,
+          parameter_mappings: (card.filters ?? []).map(([parameter_id, variable]) => ({
+            parameter_id,
+            target: ['variable', ['template-tag', variable]],
+          })),
+          visualization_settings: {
+            actionDisplayType: 'button',
+            'button.label': card.name,
+            'button.variant': 'primary',
+            virtual_card: {
+              name: null,
+              display: 'action',
+              visualization_settings: {},
+              dataset_query: {},
+              archived: false,
+            },
+          },
+        });
+        continue;
+      }
       const saved = card.text
         ? undefined
         : await mb(
@@ -876,7 +1096,7 @@ async function provision() {
                 visualization_settings: {},
               },
             }
-          : {},
+          : (card.dashSettings ?? {}),
       });
     }
     await mb(
@@ -893,6 +1113,65 @@ async function provision() {
     urls.push(`${dash.name}: ${METABASE}/dashboard/${created.id}`);
   }
   console.log(urls.join('\n'));
+}
+
+// ---- applying the owner's decisions (#556) ---------------------------------------------------
+
+async function apply(confirmed) {
+  const pending = JSON.parse(
+    psql(
+      "\\pset format unaligned\n\\pset tuples_only on\nSELECT coalesce(json_agg(d), '[]') FROM (SELECT id, kind, item, choice, note, rationale FROM keystone.decision_inbox WHERE choice IS NOT NULL AND applied_at IS NULL ORDER BY decided_at) d;\n",
+    ).trim() || '[]',
+  );
+  if (!pending.length) return console.log('insights: no recorded decisions to apply');
+  for (const d of pending) {
+    const step = planDecision(d, repoSlug);
+    if (!confirmed) {
+      console.log(`would ${step.say}`);
+      continue;
+    }
+    let result;
+    try {
+      if (step.needsGreen) {
+        const sha = gh(`repos/${repoSlug}/pulls/${step.needsGreen}`).head.sha;
+        const runs = gh(`repos/${repoSlug}/commits/${sha}/check-runs?per_page=50`).check_runs;
+        if (
+          !runs.length ||
+          !runs.every(
+            (r) => r.status === 'completed' && ['success', 'skipped', 'neutral'].includes(r.conclusion),
+          )
+        )
+          throw new Error('checks are not green; not merged');
+      }
+      if (step.milestone) {
+        const m = gh(`repos/${repoSlug}/milestones?state=open&per_page=100`).find((x) =>
+          x.title.includes(`(${step.milestone.release})`),
+        );
+        if (!m) throw new Error(`no open milestone for ${step.milestone.release}`);
+        run(
+          'gh',
+          [
+            'api',
+            '-X',
+            'PATCH',
+            `repos/${repoSlug}/milestones/${m.number}`,
+            '-f',
+            `due_on=${step.milestone.due}`,
+          ],
+          { stdio: ['ignore', 'ignore', 'pipe'] },
+        );
+      }
+      for (const [cmd, args] of step.run) run(cmd, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+      result = `done: ${step.say}`;
+    } catch (e) {
+      result = `not applied: ${String(e.message).split('\n')[0].slice(0, 200)}`;
+    }
+    psql(
+      `UPDATE keystone.decision_inbox SET applied_at = now(), applied_result = ${lit(result)} WHERE id = ${lit(d.id)};\n`,
+    );
+    console.log(result);
+  }
+  if (!confirmed) console.log('insights: run again with --yes to apply');
 }
 
 // ---- commands -------------------------------------------------------------------------------
@@ -914,11 +1193,15 @@ if (command === 'up') {
     "\\pset format unaligned\n\\pset tuples_only on\nSELECT (SELECT count(*) FROM quality.runs) || ' runs, ' || (SELECT count(*) FROM quality.case_results) || ' case results, ' || (SELECT count(*) FROM quality.defects) || ' defects';\n",
   );
   console.log(`insights: Keystone loaded${client ? `; ${client}: ${count.trim()}` : ''}`);
+} else if (command === 'apply') {
+  await apply(argv.includes('--yes'));
 } else if (command === 'provision') {
   await provision();
 } else if (command === 'down') {
   run('docker', [...COMPOSE, 'down'], { env: dbEnv(), stdio: 'inherit' });
 } else {
-  console.error('Usage: npm run insights -- up | load [--client <name> --repo <path>] | provision | down');
+  console.error(
+    'Usage: npm run insights -- up | load [--client <name> --repo <path>] | provision | apply [--yes] | down',
+  );
   process.exit(1);
 }

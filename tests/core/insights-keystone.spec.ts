@@ -58,3 +58,35 @@ test('the release outlook is repeatable, ordered, and silent without throughput'
   expect(String(ten?.p50) > String(nine?.p50)).toBe(true);
   expect(releaseOutlook({ ...input, dailyCompleted: [0, 0, 0] }).every((r) => r.p50 === null)).toBe(true);
 });
+
+test('a recorded decision becomes exactly the board change it names', async () => {
+  const lib = pathToFileURL(path.join(PROJECT_ROOT, 'scripts/lib/insights-keystone.mjs')).href;
+  type Step = { say: string; run: [string, string[]][]; milestone?: { release: string; due: string } };
+  const { planDecision } = (await import(lib)) as {
+    planDecision: (d: Record<string, string | null>, repo: string) => Step;
+  };
+  const repo = 'owner/repo';
+  const accept = planDecision(
+    { id: 'proposed-290', kind: 'Proposed card', choice: 'accept', note: null },
+    repo,
+  );
+  expect(accept.run).toEqual([
+    ['gh', ['issue', 'edit', '290', '--repo', repo, '--remove-label', 'proposed']],
+  ]);
+  const merge = planDecision(
+    { id: 'proposed-288', kind: 'Proposed card', choice: 'merge', note: 'into #553', rationale: null },
+    repo,
+  );
+  expect(merge.say).toBe('merge #288 into #553');
+  expect(merge.run[0]?.[1]).toContain('not planned');
+  const date = planDecision(
+    { id: 'release-0.9.0', kind: 'Release date', choice: 'set date', note: 'by 2026-10-31' },
+    repo,
+  );
+  expect(date.milestone).toEqual({ release: '0.9.0', due: '2026-10-31T00:00:00Z' });
+  const owner = planDecision(
+    { id: 'owner-OD-1', kind: 'Owner decision', choice: 'decide', note: 'see notes' },
+    repo,
+  );
+  expect(owner.run).toEqual([]);
+});
