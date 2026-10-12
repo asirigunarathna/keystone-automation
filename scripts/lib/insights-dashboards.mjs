@@ -306,6 +306,13 @@ export function dashboards({ table, field }) {
   // Keystone 360, decision first (#551): the first screen says what to decide now and whether
   // Keystone is on target; each further tab answers one question, down to the rows.
   const kpi = q('keystone', 'kpi_now');
+  const weekly = q('keystone', 'weekly_flow');
+  const oldest = q('keystone', 'oldest_open_cards');
+  const prWeek = q('keystone', 'pr_daily');
+  const prSize = q('keystone', 'pr_size');
+  const openAge = q('keystone', 'open_pr_age');
+  const codeQ = q('keystone', 'code_quality');
+  const hotspots = q('keystone', 'code_hotspots');
   const capScore = q('keystone', 'capability_scorecard');
   const ruleSources = q('keystone', 'rule_sources');
   const inbox = q('keystone', 'decision_inbox');
@@ -517,7 +524,85 @@ export function dashboards({ table, field }) {
         name: 'Delivery and plan',
         cards: [
           header(
-            '## Are we delivering, and when will each release land?\nScope and completion per day, the plan per release, and how pull requests and CI flow. Filter by release.',
+            '## Are we delivering, and when will each release land?\nScope and completion per day and per week, cycle time, work in progress, the oldest open cards, the plan per release, and how pull requests and CI flow. Filter by release.',
+          ),
+          {
+            name: 'Open cards',
+            display: 'scalar',
+            query: count(issues, [], ['=', issues.f('state'), 'open']),
+            w: 6,
+            h: 3,
+          },
+          {
+            name: 'Completed, last 7 days',
+            display: 'scalar',
+            query: count(
+              issues,
+              [],
+              [
+                'and',
+                ['=', issues.f('state_reason'), 'completed'],
+                ['time-interval', issues.f('closed_at'), -7, 'day'],
+              ],
+            ),
+            w: 6,
+            h: 3,
+          },
+          {
+            name: 'Created, last 7 days',
+            display: 'scalar',
+            query: count(issues, [], ['time-interval', issues.f('created_at'), -7, 'day']),
+            w: 6,
+            h: 3,
+          },
+          {
+            name: 'Median cycle time, days (open to done)',
+            display: 'scalar',
+            sql: "SELECT round((percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM closed_at - created_at) / 86400))::numeric, 1) FROM keystone.issues WHERE state_reason = 'completed' AND closed_at - created_at >= interval '10 minutes'",
+            w: 6,
+            h: 3,
+          },
+          {
+            name: 'Created vs completed by week',
+            display: 'bar',
+            query: {
+              'source-table': weekly.id,
+              aggregation: [
+                ['sum', weekly.f('created')],
+                ['sum', weekly.f('completed')],
+              ],
+              breakout: [weekly.f('week', 'week')],
+            },
+            w: 12,
+            h: 6,
+          },
+          {
+            name: 'Median cycle time by week, days',
+            display: 'line',
+            query: {
+              'source-table': weekly.id,
+              aggregation: [['max', weekly.f('median_cycle_days')]],
+              breakout: [weekly.f('week', 'week')],
+            },
+            w: 12,
+            h: 6,
+          },
+          {
+            ...bar('Work in progress by status', cards, ['status'], 8, 6),
+            query: count(cards, [cards.f('status')], ['!=', cards.f('status'), 'Done']),
+            filters: rel(cards),
+          },
+          {
+            ...pie('Completed cards by area', issues, 'area', 8, 6),
+            query: count(issues, [issues.f('area')], ['=', issues.f('state_reason'), 'completed']),
+          },
+          grid(
+            'Oldest open cards',
+            oldest,
+            ['number', 'title', 'age_days', 'milestone', 'type', 'area'],
+            { 'order-by': [['desc', oldest.f('age_days')]], limit: 15 },
+            8,
+            6,
           ),
           {
             name: 'Cards opened and completed per day',
@@ -580,6 +665,133 @@ export function dashboards({ table, field }) {
             ['number', 'title', 'kind', 'merged_at', 'open_minutes'],
             { 'order-by': [['desc', prs.f('merged_at')]] },
             16,
+          ),
+        ],
+      },
+      {
+        name: 'Code review and simplicity',
+        cards: [
+          header(
+            '## Is code reviewed, and is it staying simple?\nPull request cycle (median and p90, open to merge), how many were reviewed and how fast, open pull requests by age with the stale ones, merges per week, pull request size, and code simplicity from SonarQube Cloud: complexity, cognitive complexity, duplication, smells and the most complex files.',
+          ),
+          {
+            name: 'Pull requests reviewed, %',
+            display: 'scalar',
+            sql: 'SELECT round(100.0 * count(*) FILTER (WHERE reviews > 0) / nullif(count(*) FILTER (WHERE reviews IS NOT NULL), 0)) FROM keystone.pull_requests',
+            w: 6,
+            h: 3,
+          },
+          {
+            name: 'Median open to merge, minutes',
+            display: 'scalar',
+            sql: 'SELECT round((percentile_cont(0.5) WITHIN GROUP (ORDER BY open_minutes))::numeric) FROM keystone.pull_requests',
+            w: 6,
+            h: 3,
+          },
+          {
+            name: 'Cognitive complexity per 1,000 lines',
+            display: 'scalar',
+            sql: 'SELECT round(1000.0 * cognitive_complexity / nullif(ncloc, 0), 1) FROM keystone.code_quality ORDER BY taken_at DESC LIMIT 1',
+            w: 6,
+            h: 3,
+          },
+          {
+            name: 'Duplicated lines, %',
+            display: 'scalar',
+            sql: 'SELECT duplicated_lines_density FROM keystone.code_quality ORDER BY taken_at DESC LIMIT 1',
+            w: 6,
+            h: 3,
+          },
+          {
+            name: 'Pull request cycle by day: median and p90 minutes, open to merge',
+            display: 'line',
+            query: {
+              'source-table': prWeek.id,
+              aggregation: [
+                ['max', prWeek.f('median_open_minutes')],
+                ['max', prWeek.f('p90_open_minutes')],
+              ],
+              breakout: [prWeek.f('day', 'day')],
+            },
+            w: 12,
+            h: 6,
+          },
+          {
+            name: 'Reviewed share, % (and hours to first review), by day',
+            display: 'bar',
+            query: {
+              'source-table': prWeek.id,
+              aggregation: [
+                ['max', prWeek.f('reviewed_percent')],
+                ['max', prWeek.f('median_hours_to_first_review')],
+              ],
+              breakout: [prWeek.f('day', 'day')],
+            },
+            w: 12,
+            h: 6,
+          },
+          {
+            ...bar('Merges per week by kind', prs, ['merged_at', 'kind'], 12, 6),
+            query: count(prs, [prs.f('merged_at', 'week'), prs.f('kind')]),
+          },
+          { ...bar('Pull request size (lines changed)', prSize, ['size'], 12, 6) },
+          { ...bar('Open pull requests by age', openAge, ['age_band'], 8, 6) },
+          grid(
+            'Stale and open pull requests',
+            openAge,
+            ['number', 'title', 'age_days', 'age_band', 'draft'],
+            { 'order-by': [['desc', openAge.f('age_days')]] },
+            16,
+            6,
+          ),
+          {
+            name: 'Code size and complexity per snapshot',
+            display: 'line',
+            query: {
+              'source-table': codeQ.id,
+              aggregation: [
+                ['max', codeQ.f('ncloc')],
+                ['max', codeQ.f('complexity')],
+                ['max', codeQ.f('cognitive_complexity')],
+              ],
+              breakout: [codeQ.f('taken_at', 'day')],
+            },
+            w: 12,
+            h: 6,
+          },
+          grid(
+            'Code health now (SonarQube Cloud)',
+            codeQ,
+            [
+              'taken_at',
+              'ncloc',
+              'complexity',
+              'cognitive_complexity',
+              'duplicated_lines_density',
+              'code_smells',
+              'bugs',
+              'vulnerabilities',
+              'debt_minutes',
+            ],
+            { 'order-by': [['desc', codeQ.f('taken_at')]], limit: 1 },
+            12,
+            6,
+          ),
+          grid(
+            'Most complex files: simplify first',
+            hotspots,
+            ['path', 'cognitive_complexity', 'complexity', 'ncloc'],
+            { 'order-by': [['desc', hotspots.f('cognitive_complexity')]] },
+            24,
+            8,
+          ),
+          grid(
+            'Largest pull requests',
+            prSize,
+            ['number', 'title', 'size', 'additions', 'deletions', 'changed_files', 'reviews', 'merged_at'],
+            { 'order-by': [['desc', prSize.f('additions')]], limit: 20 },
+            24,
+            7,
           ),
         ],
       },
@@ -877,8 +1089,19 @@ export function dashboards({ table, field }) {
 
   // Acme in tabs: health at a glance, defects, then cases and budgets; positions flow per tab.
   const trend = q('quality', 'run_trend');
+  const suite = q('quality', 'suite_health');
+  const green = q('quality', 'time_to_green');
+  const speed = q('quality', 'case_speed');
   const clientDecisions = q('quality', 'client_decisions');
   const clientKpi = q('quality', 'client_kpis');
+  const dims = q('quality', 'client_dimensions');
+  const STATUS = {
+    evidenced: '#84BB4C',
+    'available, not used yet': '#F9CF48',
+    planned: '#98D9D9',
+    'outside what Keystone sees': '#DCDFE0',
+  };
+  const beyond = q('quality', 'beyond_testing');
   const clientMods = q('quality', 'client_modules');
   const age = q('quality', 'defect_age');
   const SEVERITY = { critical: '#A50000', high: '#ED6E6E', medium: '#F2A86F', low: '#F9D45C' };
@@ -927,6 +1150,18 @@ export function dashboards({ table, field }) {
           'Known defects reproduced',
           'Open defects',
         ].map((n) => ({ ...byName(n), w: 6 })),
+        ...[
+          ['Pass rate, all runs, %', 'pass_percent'],
+          ['Flaky executions, %', 'flaky_percent'],
+          ['Run time p95, minutes', 'p95_run_minutes'],
+          ['Mean time to green, hours', 'mean_hours_to_green'],
+        ].map(([name, column]) => ({
+          name,
+          display: 'scalar',
+          query: { 'source-table': suite.id, aggregation: [['max', suite.f(column)]] },
+          w: 6,
+          h: 3,
+        })),
         {
           name: 'Health per product (latest run)',
           display: 'table',
@@ -984,6 +1219,93 @@ export function dashboards({ table, field }) {
       ],
     },
     {
+      name: 'Automation',
+      cards: [
+        header(
+          '## Is the automation healthy?\nRuns by result per day, the pass percentage per run, how long runs take (p95) and how long a red run stays red, flaky executions, pass rate by layer, the slowest and flaky cases, escaped defects by the phase they were found in, and coverage of requirements, risks and platforms.',
+        ),
+        {
+          ...bar('Runs by result per day', trend, ['started_at', 'status'], 12, 6),
+          query: count(trend, [trend.f('started_at', 'day'), trend.f('status')]),
+        },
+        {
+          name: 'Automated test pass percentage per day (with trend)',
+          display: 'line',
+          query: {
+            'source-table': trend.id,
+            aggregation: [['avg', trend.f('pass_percent')]],
+            breakout: [trend.f('started_at', 'day')],
+          },
+          settings: { 'graph.show_trendline': true, 'graph.y_axis.min': 0, 'graph.y_axis.max': 100 },
+          w: 12,
+          h: 6,
+        },
+        {
+          name: 'Run time p95 per day, minutes',
+          display: 'line',
+          sql: 'SELECT started_at::date AS day, round((percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_minutes))::numeric, 2) AS p95_minutes FROM quality.runs GROUP BY 1 ORDER BY 1',
+          settings: { 'graph.dimensions': ['day'], 'graph.metrics': ['p95_minutes'] },
+          w: 12,
+          h: 6,
+        },
+        {
+          name: 'Time to green after a red run, hours',
+          display: 'bar',
+          query: {
+            'source-table': green.id,
+            aggregation: [['avg', green.f('hours_to_green')]],
+            breakout: [green.f('red_at', 'day')],
+          },
+          w: 12,
+          h: 6,
+        },
+        {
+          name: 'Flaky executions per day',
+          display: 'line',
+          query: {
+            'source-table': trend.id,
+            aggregation: [['sum', trend.f('flaky')]],
+            breakout: [trend.f('started_at', 'day')],
+          },
+          w: 12,
+          h: 6,
+        },
+        { ...bar('Results by test type (latest run)', cases, ['test_type', 'outcome'], 12, 6) },
+        {
+          ...bar('Defects by phase found (escaped = production)', defects, ['found_in', 'severity'], 12, 6),
+          settings: { ...stacked(['found_in', 'severity']), series_settings: severitySeries },
+        },
+        {
+          name: 'Coverage: requirements, risks, platforms, execution',
+          display: 'row',
+          query: {
+            'source-table': clientKpi.id,
+            aggregation: [['max', clientKpi.f('value')]],
+            breakout: [clientKpi.f('name')],
+            filter: ['and', ['=', clientKpi.f('family'), 'coverage'], ['not-null', clientKpi.f('value')]],
+          },
+          w: 12,
+          h: 6,
+        },
+        grid(
+          'Top flaky offenders (passed only on retry)',
+          speed,
+          ['title', 'product', 'project', 'duration_seconds'],
+          { filter: ['=', speed.f('stability'), 'flaky (passed on retry)'] },
+          12,
+          6,
+        ),
+        grid(
+          'Slowest cases (latest run)',
+          speed,
+          ['title', 'product', 'test_type', 'duration_seconds', 'outcome'],
+          { 'order-by': [['desc', speed.f('duration_seconds')]], limit: 15 },
+          12,
+          6,
+        ),
+      ],
+    },
+    {
       name: 'Defects',
       cards: [
         {
@@ -1027,11 +1349,92 @@ export function dashboards({ table, field }) {
       ],
     },
     {
-      name: 'Keystone for Acme',
+      name: 'What Keystone gives Acme',
       cards: [
         header(
-          '## What Keystone gives Acme\nThe QA metrics and KPIs measured for the forge portfolio against their targets, the capabilities and adapters Acme selected, and the rule engine its framework is checked against, by where each rule comes from.',
+          '# Rigour inside the box. Reach outside it.\n**Inside the box:** every test level, type and technique is done by the book — each held by the rule engine to the standard it comes from (ISTQB, ISO/IEC/IEEE 29119 and 25010, OWASP, WCAG). **Outside the box:** QA/QE goes beyond running tests — every failure explained, defects in your tracker with proof, requirements and risks traced, KPIs measured, decisions prepared, trends watched.',
+          4,
         ),
+        {
+          name: 'Inside the box: levels, types and techniques evidenced in your latest run',
+          display: 'scalar',
+          sql: "SELECT count(*) FILTER (WHERE status = 'evidenced') || ' of ' || count(*) FROM quality.client_dimensions",
+          w: 8,
+          h: 3,
+        },
+        {
+          name: 'Outside the box: unexplained failures',
+          display: 'scalar',
+          query: count(cases, [], ['=', cases.f('outcome'), 'failed']),
+          w: 8,
+          h: 3,
+        },
+        {
+          name: 'Rules your framework is held to',
+          display: 'scalar',
+          query: count(rules),
+          w: 8,
+          h: 3,
+        },
+        header('## Inside the box — every level, type and technique, by the book', 2),
+        {
+          name: 'Levels, types and techniques: status for Acme',
+          display: 'bar',
+          query: count(dims, [dims.f('dimension'), dims.f('status')]),
+          settings: {
+            ...stacked(['dimension', 'status']),
+            series_settings: Object.fromEntries(Object.entries(STATUS).map(([k, color]) => [k, { color }])),
+          },
+          w: 8,
+          h: 9,
+        },
+        {
+          name: 'Level, type and technique matrix: evidence, standard and governing rules',
+          display: 'table',
+          query: {
+            'source-table': dims.id,
+            fields: [
+              'dimension',
+              'name',
+              'status',
+              'cases',
+              'passed',
+              'known_defects',
+              'note',
+              'standard',
+              'rules',
+            ].map((c) => dims.f(c)),
+            'order-by': [
+              ['asc', dims.f('dimension')],
+              ['desc', dims.f('cases')],
+            ],
+          },
+          settings: {
+            'table.column_formatting': Object.entries(STATUS).map(([value, color]) => ({
+              columns: ['status'],
+              type: 'single',
+              operator: '=',
+              value,
+              color,
+              highlight_row: false,
+            })),
+          },
+          w: 16,
+          h: 9,
+        },
+        header('## Outside the box — QA/QE beyond running tests', 2),
+        {
+          name: 'What Keystone gives beyond testing, with the evidence',
+          display: 'table',
+          query: {
+            'source-table': beyond.id,
+            fields: ['practice', 'evidence', 'what_it_gives'].map((c) => beyond.f(c)),
+            'order-by': [['asc', beyond.f('position')]],
+          },
+          w: 24,
+          h: 9,
+        },
+        header('## The detail: KPIs, capabilities and the rule engine', 2),
         {
           name: 'QA metrics and KPIs for Acme, against target',
           display: 'table',
