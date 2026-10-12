@@ -190,6 +190,14 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       testMatch: TASK('defects'),
       metadata: { module: 'core' },
     });
+  // Assessment (#489): reads the tracker for npx keystone assess, never part of a suite.
+  if (process.env.KEYSTONE_ASSESS_TASK)
+    projects.push({
+      name: 'keystone-assess',
+      testDir: __dirname,
+      testMatch: TASK('assess'),
+      metadata: { module: 'core' },
+    });
   if (hasModule('mobile') && config.modules.mobile && config.modules.mobile.enabled !== false) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { mobileProjects } = require(modulePath('mobile')) as MobileModule;

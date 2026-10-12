@@ -80,7 +80,13 @@
     "TRC-9": ["tests/core/srs-status.spec.ts"],
     "EVC-10": ["tests/core/dashboard.spec.ts", "tests/core/insights.spec.ts"],
     "OPS-6": ["tests/modules/api/monitor.spec.ts"],
-    "EVC-11": ["tests/core/insights.spec.ts"]
+    "EVC-11": ["tests/core/insights.spec.ts"],
+    "ASM-2": ["tests/core/assess.spec.ts"],
+    "ASM-3": ["tests/core/assess.spec.ts"],
+    "ASM-4": ["tests/core/assess.spec.ts"],
+    "ASM-5": ["tests/core/assess.spec.ts"],
+    "ASM-6": ["tests/core/assess.spec.ts"],
+    "ASM-1": ["tests/adapters/trackers.spec.ts"]
   },
   "policy": {
     "NFR-4": "No paid plans or owner cards (vision principle 'No surprise cost', ADR 0010)"

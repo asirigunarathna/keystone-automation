@@ -32,12 +32,12 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 
 | Id    | Requirement                                                                                                                                          | Status  | Cards      |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
-| ASM-1 | Read the client's tickets (epics, stories, tasks, bugs) from their tracker: Jira, Azure Boards, GitHub, GitLab, Linear, Gitea                        | Missing | #489, #488 |
-| ASM-2 | Read the client's code bases: products (languages, frameworks, APIs and specs), existing tests and tools, CI, infrastructure as code and cloud       | Missing | #489       |
-| ASM-3 | Detect missing integrations and give guided CLI steps to connect each                                                                                | Missing | #489       |
-| ASM-4 | Report as-is, to-be and the route for total QA/QE: scored dimensions (docs/engagement/assessment.md), risks, standards, cost; Markdown, HTML and PDF | Missing | #489       |
-| ASM-5 | The report seeds the profile (GEN-2) and the plan; re-runs show progress over time                                                                   | Missing | #489       |
-| ASM-6 | Deterministic: rules and parsers, no model; an AI summary only through a client-enabled adapter                                                      | Missing | #489       |
+| ASM-1 | Read the client's tickets (epics, stories, tasks, bugs) from their tracker: Jira, Azure Boards, GitHub, GitLab, Linear, Gitea                        | Partial | #489, #488 |
+| ASM-2 | Read the client's code bases: products (languages, frameworks, APIs and specs), existing tests and tools, CI, infrastructure as code and cloud       | Built   | #489       |
+| ASM-3 | Detect missing integrations and give guided CLI steps to connect each                                                                                | Built   | #489       |
+| ASM-4 | Report as-is, to-be and the route for total QA/QE: scored dimensions (docs/engagement/assessment.md), risks, standards, cost; Markdown, HTML and PDF | Built   | #489       |
+| ASM-5 | The report seeds the profile (GEN-2) and the plan; re-runs show progress over time                                                                   | Built   | #489       |
+| ASM-6 | Deterministic: rules and parsers, no model; an AI summary only through a client-enabled adapter                                                      | Built   | #489       |
 
 ### QA engine (ENG)
 
