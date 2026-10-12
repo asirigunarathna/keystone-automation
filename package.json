@@ -36,6 +36,7 @@
     "insights": "node scripts/insights.mjs",
     "groom": "node scripts/groom.mjs",
     "matrices": "node scripts/matrices.mjs",
+    "review": "node scripts/review.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
