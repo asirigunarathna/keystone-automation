@@ -90,3 +90,39 @@ test('a recorded decision becomes exactly the board change it names', async () =
   );
   expect(owner.run).toEqual([]);
 });
+
+test('grooming reaches the inbox: a new card gets a release, a gap gets a fix, a release shows its effort', async () => {
+  const lib = pathToFileURL(path.join(PROJECT_ROOT, 'scripts/lib/insights-keystone.mjs')).href;
+  type Item = { id: string; kind: string; recommendation: string; rationale: string };
+  const { decisionItems } = (await import(lib)) as { decisionItems: (input: object) => Item[] };
+  const card = (number: number, release: string, size: string | null, gaps: string[] = []) => ({
+    number,
+    title: `card ${number}`,
+    release,
+    size,
+    gaps,
+    proposed: false,
+    type: 'type:adapter',
+    area: 'area:adapter',
+  });
+  const items = decisionItems({
+    issues: [],
+    ownerDecisions: [],
+    outlook: [{ release: '0.12.0', open: 2, reliable: false, confidence: 'low' }],
+    openPulls: [],
+    proposals: [],
+    repoUrl: 'https://example.org/repo',
+    grooming: [
+      card(1, '0.12.0', 'L'),
+      card(2, '0.12.0', 'M'),
+      card(3, 'none', null),
+      card(4, 'backlog', 'XL', ['XL: split before work starts']),
+    ],
+  });
+  const by = (id: string) => items.find((i) => i.id === id);
+  expect(by('new-3')?.recommendation).toBe('plan into 0.12.0');
+  expect(by('groom-4')?.recommendation).toBe('split');
+  expect(by('release-0.12.0')?.rationale).toContain(
+    '2 groomed cards (proposals excluded), about 6 days of effort',
+  );
+});

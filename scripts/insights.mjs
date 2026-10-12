@@ -722,6 +722,8 @@ function keystoneSql() {
     outlook: outlook.map((o) => ({ ...o, reliable: !String(o.confidence).startsWith('low') })),
     openPulls: openPulls.map((p) => ({ ...p, green: !p.draft && green(p) })),
     proposals: readProposals(root),
+    // npm run groom writes reports/grooming.json; without it, grooming items are simply absent.
+    grooming: JSON.parse(read(path.join(root, 'reports/grooming.json')) || '{"cards":[]}').cards,
     repoUrl: `https://github.com/${repoSlug}`,
   });
   return [

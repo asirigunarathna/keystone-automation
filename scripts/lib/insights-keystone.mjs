@@ -311,9 +311,24 @@ const overlap = (a, b) => {
  * review when not ready. Owner decisions, release dates, pull requests and research proposals
  * follow.
  */
-export function decisionItems({ issues, ownerDecisions, outlook, openPulls, proposals, repoUrl }) {
+export function decisionItems({
+  issues,
+  ownerDecisions,
+  outlook,
+  openPulls,
+  proposals,
+  repoUrl,
+  grooming = [],
+}) {
   const items = [];
   const accepted = issues.filter((i) => !i.proposed);
+  const EFFORT = { XS: 0.1, S: 0.5, M: 1.5, L: 4, XL: 7 };
+  const effortOf = (release) => {
+    const cards = grooming.filter((g) => g.release === release && !g.proposed);
+    return cards.length
+      ? `${cards.length} groomed cards (proposals excluded), about ${Math.round(cards.reduce((n, g) => n + (EFFORT[g.size] ?? 0), 0))} days of effort; `
+      : '';
+  };
   for (const card of issues.filter((i) => i.proposed && i.state === 'open')) {
     const twin = accepted
       .map((a) => ({ a, score: overlap(card.title, a.title) }))
@@ -357,13 +372,43 @@ export function decisionItems({ issues, ownerDecisions, outlook, openPulls, prop
       recommendation: r.reliable
         ? `set ${r.p85}`
         : 'set a date; re-check the forecast after 14 days of history',
-      rationale: r.reliable
-        ? `85% likely by ${r.p85} at the observed pace`
-        : `forecast not reliable yet (${r.confidence})`,
+      rationale: `${effortOf(r.release)}${r.reliable ? `85% likely by ${r.p85} at the observed pace` : `forecast not reliable yet (${r.confidence})`}`,
       source: 'release outlook',
       link: `${repoUrl}/milestones`,
       priority: 'P2',
     });
+  // Grooming (#558): new cards get a recommended release; Definition of Ready gaps are decisions too.
+  for (const g of grooming.filter((x) => !x.proposed)) {
+    if (g.release === 'none') {
+      const peers = grooming.filter(
+        (x) => !['none', 'backlog'].includes(x.release) && x.type === g.type && x.area === g.area,
+      );
+      const counts = peers.reduce((m, x) => m.set(x.release, (m.get(x.release) ?? 0) + 1), new Map());
+      const release = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'backlog';
+      items.push({
+        id: `new-${g.number}`,
+        kind: 'New card',
+        item: `#${g.number} ${g.title}`,
+        recommendation: `plan into ${release}`,
+        rationale: counts.size
+          ? `most cards of the same type and area are planned for ${release}`
+          : 'no similar card is planned yet',
+        source: 'grooming',
+        link: `${repoUrl}/issues/${g.number}`,
+        priority: 'P2',
+      });
+    } else if (g.gaps.length)
+      items.push({
+        id: `groom-${g.number}`,
+        kind: 'Grooming',
+        item: `#${g.number} ${g.title}`,
+        recommendation: g.gaps.some((x) => x.startsWith('XL')) ? 'split' : 'complete the card',
+        rationale: `Definition of Ready gaps: ${g.gaps.join(', ')}`,
+        source: 'grooming',
+        link: `${repoUrl}/issues/${g.number}`,
+        priority: g.release === 'backlog' ? 'P3' : 'P2',
+      });
+  }
   for (const p of openPulls.filter((x) => !x.draft))
     items.push({
       id: `pull-${p.number}`,
