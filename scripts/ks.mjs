@@ -1,6 +1,7 @@
 /**
  * One command for any run (#220, ADR 0010): which client, which environment, which cases, where.
  *
+ *   npm run ks -- client new [--from <profile.json>]    guided setup: asks, validates, writes the profile (#487)
  *   npm run ks -- init --profile <profile.json>        generate a client framework (#295)
  *   npm run ks -- rules explain --client <c>            setup decisions with their reasons (#361)
  *   npm run ks -- rules audit --client <c> --release <v> [--strict]   evidence per must rule (#392)
@@ -29,6 +30,14 @@ const fail = (msg) => {
 const [command, ...argv] = process.argv.slice(2);
 
 // ks init --profile <file>: the profile-driven framework generator (#295).
+// Guided client setup (#487): ks client new [--from <profile.json>] [--answers <file>] [--out <file>] [--generate].
+if (command === 'client' && argv[0] === 'new') {
+  const r = spawnSync(nodeBin, [path.join(root, 'scripts/client-new.mjs'), ...argv.slice(1)], {
+    stdio: 'inherit',
+    cwd: process.cwd(),
+  });
+  process.exit(r.status ?? 1);
+}
 if (command === 'init') {
   const r = spawnSync(nodeBin, [path.join(root, 'scripts/generate-client.mjs'), ...argv], {
     stdio: 'inherit',
