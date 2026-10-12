@@ -2,10 +2,16 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
-      "version": "1.6.4",
+      "version": "1.6.5",
       "date": "2026-10-12",
       "change": "Adoption (GEN-2 Built): npx keystone adopt detects the tools in place per capability, ports existing suites into the framework as peers with their results in the run, and installs only what is missing",
-      "sha256": "540b461b0bccfa58d486bb902294fbe533c3f5ca28fdb8163e0ef188c45c2d09"
+      "sha256": "f1ae8cfc971159c9aefd96723ef553a434105d0161ff1062edc819bb1a312bf2"
+    },
+    {
+      "version": "1.6.4",
+      "date": "2026-10-12",
+      "change": "Market and domain intelligence (EVC-8 Built, EVC-9 Partial): weekly tool health for every open-source tool in the landscape, cited signals and gap proposals ranked against the SRS; the client assessment shows the health of the tools in place",
+      "sha256": "34b2d41d2f2b7cdd76c443ad30007dae5b3d09ded0e3797a33aa2f05a2c96485"
     },
     {
       "version": "1.6.3",

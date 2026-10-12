@@ -79,7 +79,8 @@ test('existing suites are found by their tool and ported with a run script and a
     'perf/plan.jmx',
     'notes.js',
   ];
-  const read = (f: string) => (f === 'load/checkout.js' ? "import http from 'k6/http';" : '');
+  const contents: Record<string, string> = { 'load/checkout.js': "import http from 'k6/http';" };
+  const read = (f: string) => contents[f] ?? '';
   const suites = findSuites('legacy', files, read);
   expect(suites.map((s) => [s.runner, s.entry, s.files.length])).toEqual([
     ['newman', 'postman/orders.postman_collection.json', 1],
