@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Fixed
+
+- Generated frameworks pass SonarQube Cloud's duplication condition (#577): `.sonarcloud.properties` leaves generated API clients (`*.generated.ts`) out of duplication detection; Acme's gate failed at 7.9% on two generated clients.
+
 ## [0.9.0] - 2026-10-12
 
 ### Added
