@@ -214,6 +214,10 @@ test.describe('framework generator (#295)', () => {
     expect(fs.readFileSync(path.join(repo, 'SECRETS.md'), 'utf8')).toContain('CI secrets and a local .env');
     // The registry token comes from the environment, never the repository (#58).
     expect(fs.readFileSync(path.join(repo, '.npmrc'), 'utf8')).toContain('${KEYSTONE_PACKAGES_TOKEN}');
+    // Generated API clients stay out of duplication analysis, so the first push passes the gate (#577).
+    expect(fs.readFileSync(path.join(repo, '.sonarcloud.properties'), 'utf8')).toContain(
+      'sonar.cpd.exclusions=**/*.generated.ts',
+    );
   });
 
   test('the chosen password manager wires its adapter, CI authentication and guide (#32)', () => {

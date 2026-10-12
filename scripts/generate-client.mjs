@@ -940,7 +940,8 @@ if (repoDir) {
       (_, k) => vars[k] ?? `{{${k}}}`,
     );
     writeOnce(
-      path.join(repoDir, f === 'gitignore' ? '.gitignore' : f === 'npmrc' ? '.npmrc' : f),
+      // Dotfiles are kept without the dot in templates/client so they are visible there.
+      path.join(repoDir, ['gitignore', 'npmrc', 'sonarcloud.properties'].includes(f) ? `.${f}` : f),
       text,
       created,
     );
