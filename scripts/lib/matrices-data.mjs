@@ -37,7 +37,7 @@ export function readPlan(root, { fromSnapshot = false, writeSnapshot = false } =
   if (writeSnapshot)
     writeFileSync(
       snapshot,
-      `${JSON.stringify(Object.fromEntries([...plan].sort(([a], [b]) => Number(a.slice(1)) - Number(b.slice(1)))), null, 0).replaceAll('},', '},\n')}\n`,
+      `${JSON.stringify(Object.fromEntries([...plan].sort(([a], [b]) => Number(a.slice(1)) - Number(b.slice(1)))), null, 2)}\n`,
     );
   return plan;
 }

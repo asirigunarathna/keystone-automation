@@ -38,6 +38,18 @@ const tokens = (s) =>
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter((t) => t && !['viewport', 'browser', 'device'].includes(t));
+// A project runs a platform through its engine or device: Chrome by Chromium, Safari by WebKit or
+// an iPhone, Android by a Pixel or Galaxy (#559).
+const ALIASES = {
+  chromium: ['chrome'],
+  webkit: ['safari'],
+  msedge: ['edge'],
+  iphone: ['ios', 'safari'],
+  ipad: ['ios', 'safari'],
+  pixel: ['android', 'chrome'],
+  galaxy: ['android', 'chrome'],
+};
+const platformTokens = (s) => tokens(s).flatMap((t) => [t, ...(ALIASES[t] ?? [])]);
 
 /** Branch coverage of changed lines: lcov BRDA records joined with `git diff -U0` hunks. */
 export function changedBranchCoverage(lcov, diff) {
@@ -148,7 +160,7 @@ export function computeKpis({
       ),
     ];
     const tested = plan.platforms.filter((p) =>
-      projects.some((pr) => tokens(p.name).every((t) => tokens(pr).includes(t))),
+      projects.some((pr) => tokens(p.name).every((t) => platformTokens(pr).includes(t))),
     );
     set(
       'platform-coverage',

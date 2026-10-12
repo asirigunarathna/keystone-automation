@@ -8,6 +8,20 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { AUTOMATED, licenceOf, matrices } from './matrices-data.mjs';
 
+/** Where a rule's source comes from, so the rule engine can be read by its origins. */
+export function originOf(source) {
+  const s = String(source);
+  if (/Software Testing Foundations|Advanced Software Testing|ISTQB/.test(s))
+    return 'ISTQB body of knowledge';
+  if (/GDPR|HIPAA|PCI DSS|FDA|DO-178|DO-330|26262|62304/.test(s)) return 'Regulation and safety standards';
+  if (/OWASP|NIST|CERT|MISRA/.test(s)) return 'Security standards';
+  if (/ISO|IEC|IEEE|W3C|WCAG/.test(s)) return 'ISO, IEC, IEEE and W3C standards';
+  if (/DORA|Continuous Delivery|Scrum|Agile|SAFe|CMMI|TMMi|SRE|ITIL/.test(s))
+    return 'Delivery and process practice';
+  if (/Keystone|ADR/.test(s)) return 'Keystone decisions (ADRs)';
+  return 'Industry practice and literature';
+}
+
 const words = (text) => (text.match(/\S+/g) ?? []).length;
 
 export const PRODUCT_SET_SCHEMA = `
@@ -23,6 +37,7 @@ CREATE TABLE IF NOT EXISTS keystone.knowledge (title text, kind text, captured_a
 CREATE TABLE IF NOT EXISTS keystone.knowledge_mentions (title text, mention text, name text);
 CREATE TABLE IF NOT EXISTS keystone.book_chapters (file text PRIMARY KEY, title text, words int, sections int);
 CREATE TABLE IF NOT EXISTS keystone.plan_gaps (gap text);
+CREATE TABLE IF NOT EXISTS keystone.rule_sources (rule_id text, pack text, source text, origin text);
 ALTER TABLE keystone.tools ADD COLUMN IF NOT EXISTS licence_kind text;
 ALTER TABLE keystone.rules ADD COLUMN IF NOT EXISTS checked_by text;
 ALTER TABLE keystone.branches ADD COLUMN IF NOT EXISTS free_or_open_source text;
@@ -42,6 +57,7 @@ export const PRODUCT_SET_TABLES = [
   'keystone.knowledge_mentions',
   'keystone.book_chapters',
   'keystone.plan_gaps',
+  'keystone.rule_sources',
 ];
 
 /** Rows per table (keys are table names). */
@@ -173,6 +189,14 @@ export function productSet(root, plan) {
       };
     });
   rows['keystone.plan_gaps'] = toPlan.map((gap) => ({ gap }));
+  rows['keystone.rule_sources'] = rules.flatMap((r) =>
+    (r.sources ?? []).map((source) => ({
+      rule_id: r.id,
+      pack: r.id.split('-')[0],
+      source,
+      origin: originOf(source),
+    })),
+  );
   return {
     rows,
     tools: (tool, branch) => ({
@@ -240,4 +264,266 @@ export function releaseOutlook({
     p95: r.open ? at(days[i], 0.95) : null,
     history_days: dailyCompleted.length,
   }));
+}
+
+const STOP = new Set([
+  'a',
+  'an',
+  'and',
+  'the',
+  'of',
+  'to',
+  'for',
+  'in',
+  'on',
+  'with',
+  'by',
+  'from',
+  'is',
+  'are',
+  'every',
+  'each',
+  'its',
+  'their',
+  'keystone',
+  'client',
+  'clients',
+]);
+const terms = (text) =>
+  new Set(
+    String(text)
+      .toLowerCase()
+      .match(/[a-z0-9]{3,}/g)
+      ?.filter((w) => !STOP.has(w)) ?? [],
+  );
+const overlap = (a, b) => {
+  const x = terms(a);
+  const y = terms(b);
+  const shared = [...x].filter((w) => y.has(w)).length;
+  // One shared word ("api", "test") is coincidence, not the same scope.
+  return shared < 2 ? 0 : shared / (Math.min(x.size, y.size) || 1);
+};
+
+/**
+ * The decision inbox (#556): one row per decision the owner has to make, with a recommendation
+ * reached by rules (ADR 0011) and a link to the detail. Proposed cards: merge when an accepted
+ * card already covers most of the title, accept when ready and planned, defer when in the backlog,
+ * review when not ready. Owner decisions, release dates, pull requests and research proposals
+ * follow.
+ */
+export function decisionItems({
+  issues,
+  ownerDecisions,
+  outlook,
+  openPulls,
+  proposals,
+  repoUrl,
+  grooming = [],
+}) {
+  const items = [];
+  const accepted = issues.filter((i) => !i.proposed);
+  const EFFORT = { XS: 0.1, S: 0.5, M: 1.5, L: 4, XL: 7 };
+  const effortOf = (release) => {
+    const cards = grooming.filter((g) => g.release === release && !g.proposed);
+    return cards.length
+      ? `${cards.length} groomed cards (proposals excluded), about ${Math.round(cards.reduce((n, g) => n + (EFFORT[g.size] ?? 0), 0))} days of effort; `
+      : '';
+  };
+  for (const card of issues.filter((i) => i.proposed && i.state === 'open')) {
+    const twin = accepted
+      .map((a) => ({ a, score: overlap(card.title, a.title) }))
+      .filter((x) => x.score >= 0.5)
+      .sort((p, q) => q.score - p.score)[0];
+    const ready = card.ready;
+    const [recommendation, rationale] = twin
+      ? ['merge', `#${twin.a.number} "${twin.a.title}" already covers most of it (${twin.a.state})`]
+      : !ready
+        ? ['review', 'not ready: summary, context or done-when missing']
+        : card.release
+          ? ['accept', `ready and planned for ${card.release}`]
+          : ['defer', 'ready, in the backlog: decide when its release is scoped'];
+    items.push({
+      id: `proposed-${card.number}`,
+      kind: 'Proposed card',
+      item: `#${card.number} ${card.title}`,
+      recommendation,
+      rationale,
+      source: card.source ?? 'agent proposal',
+      link: `${repoUrl}/issues/${card.number}`,
+      priority: 'P2',
+    });
+  }
+  for (const d of ownerDecisions)
+    items.push({
+      id: `owner-${d.id}`,
+      kind: 'Owner decision',
+      item: `${d.id}: ${d.decision}`,
+      recommendation: 'decide',
+      rationale: `needed by ${d.needed_by}`,
+      source: 'docs/product/plan.md',
+      link: `${repoUrl}/blob/dev/docs/product/plan.md#owner-decisions-open`,
+      priority: d.needed_by === 'any time' ? 'P2' : 'P3',
+    });
+  for (const r of outlook.filter((o) => o.open > 0))
+    items.push({
+      id: `release-${r.release}`,
+      kind: 'Release date',
+      item: `Target date for ${r.release} (${r.open} open card${r.open === 1 ? '' : 's'})`,
+      recommendation: r.reliable
+        ? `set ${r.p85}`
+        : 'set a date; re-check the forecast after 14 days of history',
+      rationale: `${effortOf(r.release)}${r.reliable ? `85% likely by ${r.p85} at the observed pace` : `forecast not reliable yet (${r.confidence})`}`,
+      source: 'release outlook',
+      link: `${repoUrl}/milestones`,
+      priority: 'P2',
+    });
+  // Grooming (#558): new cards get a recommended release; Definition of Ready gaps are decisions too.
+  for (const g of grooming.filter((x) => !x.proposed)) {
+    if (g.release === 'none') {
+      const peers = grooming.filter(
+        (x) => !['none', 'backlog'].includes(x.release) && x.type === g.type && x.area === g.area,
+      );
+      const counts = peers.reduce((m, x) => m.set(x.release, (m.get(x.release) ?? 0) + 1), new Map());
+      const release = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'backlog';
+      items.push({
+        id: `new-${g.number}`,
+        kind: 'New card',
+        item: `#${g.number} ${g.title}`,
+        recommendation: `plan into ${release}`,
+        rationale: counts.size
+          ? `most cards of the same type and area are planned for ${release}`
+          : 'no similar card is planned yet',
+        source: 'grooming',
+        link: `${repoUrl}/issues/${g.number}`,
+        priority: 'P2',
+      });
+    } else if (g.gaps.length)
+      items.push({
+        id: `groom-${g.number}`,
+        kind: 'Grooming',
+        item: `#${g.number} ${g.title}`,
+        recommendation: g.gaps.some((x) => x.startsWith('XL')) ? 'split' : 'complete the card',
+        rationale: `Definition of Ready gaps: ${g.gaps.join(', ')}`,
+        source: 'grooming',
+        link: `${repoUrl}/issues/${g.number}`,
+        priority: g.release === 'backlog' ? 'P3' : 'P2',
+      });
+  }
+  for (const p of openPulls.filter((x) => !x.draft))
+    items.push({
+      id: `pull-${p.number}`,
+      kind: 'Pull request',
+      item: `#${p.number} ${p.title}`,
+      recommendation: p.green ? 'merge' : 'review',
+      rationale: p.green ? 'checks green' : 'checks pending or failing',
+      source: 'GitHub',
+      link: `${repoUrl}/pull/${p.number}`,
+      priority: 'P2',
+    });
+  for (const r of proposals)
+    items.push({
+      id: `research-${r.file}`,
+      kind: 'Research proposal',
+      item: r.title,
+      recommendation: r.failed ? 'recapture' : r.nothingNew ? 'drop' : 'review',
+      rationale: r.failed
+        ? `the source could not be read (${r.failed}); nothing was captured`
+        : r.nothingNew
+          ? 'nothing new: every term in it is already covered'
+          : r.summary,
+      source: 'knowledge intake',
+      link: `${repoUrl}/blob/dev/knowledge/proposals/${r.file}`,
+      priority: 'P3',
+    });
+  return items;
+}
+
+/** Research proposals (knowledge/proposals/*.md) as inbox input. */
+export function readProposals(root) {
+  const dir = path.join(root, 'knowledge/proposals');
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.md'))
+    .map((file) => {
+      const text = readFileSync(path.join(dir, file), 'utf8');
+      const fresh = text.slice(text.indexOf('## New to the product book')).split('\n## ')[0];
+      return {
+        file,
+        title: /^# Knowledge proposal: (.{1,300})$/m.exec(text)?.[1] ?? file,
+        failed: /not captured: [^\n]{0,200}answered (\d{3})/.exec(text)?.[1]
+          ? `answered ${/answered (\d{3})/.exec(text)[1]}`
+          : null,
+        nothingNew: /Nothing new/.test(fresh),
+        summary: fresh
+          .split('\n')
+          .filter((l) => l.startsWith('- '))
+          .map((l) => l.slice(2))
+          .slice(0, 3)
+          .join('; '),
+      };
+    });
+}
+
+/** What a recorded decision does on the board; anything else waits for the next session. */
+export function planDecision(d, repoSlug) {
+  const number = /^(?:proposed|pull)-(\d{1,6})$/.exec(d.id)?.[1];
+  const note = d.note ? ` ${d.note}` : '';
+  const target = /#(\d{1,6})/.exec(`${d.note ?? ''} ${d.rationale ?? ''}`)?.[1];
+  if (d.kind === 'Proposed card' && d.choice === 'accept')
+    return {
+      say: `accept #${number}`,
+      run: [['gh', ['issue', 'edit', number, '--repo', repoSlug, '--remove-label', 'proposed']]],
+    };
+  if (d.kind === 'Proposed card' && (d.choice === 'drop' || (d.choice === 'merge' && target)))
+    return {
+      say: d.choice === 'drop' ? `drop #${number}` : `merge #${number} into #${target}`,
+      run: [
+        [
+          'gh',
+          [
+            'issue',
+            'close',
+            number,
+            '--repo',
+            repoSlug,
+            '--reason',
+            'not planned',
+            '--comment',
+            d.choice === 'drop'
+              ? `Owner decision (Keystone 360): dropped.${note}`
+              : `Owner decision (Keystone 360): merged into #${target}.${note}`,
+          ],
+        ],
+      ],
+    };
+  if (d.kind === 'Proposed card' && d.choice === 'defer')
+    return {
+      say: `defer #${number}`,
+      run: [
+        [
+          'gh',
+          [
+            'issue',
+            'comment',
+            number,
+            '--repo',
+            repoSlug,
+            '--body',
+            `Owner decision (Keystone 360): deferred.${note}`,
+          ],
+        ],
+      ],
+    };
+  if (d.kind === 'Pull request' && d.choice === 'merge')
+    return {
+      say: `merge pull request #${number} if its checks are green`,
+      run: [['gh', ['pr', 'merge', number, '--repo', repoSlug, '--squash', '--delete-branch']]],
+      needsGreen: number,
+    };
+  if (d.kind === 'Release date' && d.choice === 'set date') {
+    const date = /\d{4}-\d{2}-\d{2}/.exec(d.note ?? '')?.[0];
+    const release = d.id.replace(/^release-/, '');
+    if (!date) return { say: `release ${release}: no date in the note`, run: [] };
+    return { say: `set ${release} due ${date}`, milestone: { release, due: `${date}T00:00:00Z` }, run: [] };
+  }
+  return { say: `${d.kind}: ${d.choice} — recorded for the next session`, run: [] };
 }

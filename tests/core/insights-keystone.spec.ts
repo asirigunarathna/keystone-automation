@@ -58,3 +58,71 @@ test('the release outlook is repeatable, ordered, and silent without throughput'
   expect(String(ten?.p50) > String(nine?.p50)).toBe(true);
   expect(releaseOutlook({ ...input, dailyCompleted: [0, 0, 0] }).every((r) => r.p50 === null)).toBe(true);
 });
+
+test('a recorded decision becomes exactly the board change it names', async () => {
+  const lib = pathToFileURL(path.join(PROJECT_ROOT, 'scripts/lib/insights-keystone.mjs')).href;
+  type Step = { say: string; run: [string, string[]][]; milestone?: { release: string; due: string } };
+  const { planDecision } = (await import(lib)) as {
+    planDecision: (d: Record<string, string | null>, repo: string) => Step;
+  };
+  const repo = 'owner/repo';
+  const accept = planDecision(
+    { id: 'proposed-290', kind: 'Proposed card', choice: 'accept', note: null },
+    repo,
+  );
+  expect(accept.run).toEqual([
+    ['gh', ['issue', 'edit', '290', '--repo', repo, '--remove-label', 'proposed']],
+  ]);
+  const merge = planDecision(
+    { id: 'proposed-288', kind: 'Proposed card', choice: 'merge', note: 'into #553', rationale: null },
+    repo,
+  );
+  expect(merge.say).toBe('merge #288 into #553');
+  expect(merge.run[0]?.[1]).toContain('not planned');
+  const date = planDecision(
+    { id: 'release-0.9.0', kind: 'Release date', choice: 'set date', note: 'by 2026-10-31' },
+    repo,
+  );
+  expect(date.milestone).toEqual({ release: '0.9.0', due: '2026-10-31T00:00:00Z' });
+  const owner = planDecision(
+    { id: 'owner-OD-1', kind: 'Owner decision', choice: 'decide', note: 'see notes' },
+    repo,
+  );
+  expect(owner.run).toEqual([]);
+});
+
+test('grooming reaches the inbox: a new card gets a release, a gap gets a fix, a release shows its effort', async () => {
+  const lib = pathToFileURL(path.join(PROJECT_ROOT, 'scripts/lib/insights-keystone.mjs')).href;
+  type Item = { id: string; kind: string; recommendation: string; rationale: string };
+  const { decisionItems } = (await import(lib)) as { decisionItems: (input: object) => Item[] };
+  const card = (number: number, release: string, size: string | null, gaps: string[] = []) => ({
+    number,
+    title: `card ${number}`,
+    release,
+    size,
+    gaps,
+    proposed: false,
+    type: 'type:adapter',
+    area: 'area:adapter',
+  });
+  const items = decisionItems({
+    issues: [],
+    ownerDecisions: [],
+    outlook: [{ release: '0.12.0', open: 2, reliable: false, confidence: 'low' }],
+    openPulls: [],
+    proposals: [],
+    repoUrl: 'https://example.org/repo',
+    grooming: [
+      card(1, '0.12.0', 'L'),
+      card(2, '0.12.0', 'M'),
+      card(3, 'none', null),
+      card(4, 'backlog', 'XL', ['XL: split before work starts']),
+    ],
+  });
+  const by = (id: string) => items.find((i) => i.id === id);
+  expect(by('new-3')?.recommendation).toBe('plan into 0.12.0');
+  expect(by('groom-4')?.recommendation).toBe('split');
+  expect(by('release-0.12.0')?.rationale).toContain(
+    '2 groomed cards (proposals excluded), about 6 days of effort',
+  );
+});

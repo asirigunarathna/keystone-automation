@@ -153,9 +153,13 @@
         {
           "name": "Postman Enterprise",
           "licence": "commercial"
+        },
+        {
+          "name": "Katalon Studio",
+          "licence": "commercial"
         }
       ],
-      "cards": ["#501", "#200"]
+      "cards": ["#501", "#200", "#563"]
     },
     {
       "key": "contracts",
@@ -216,9 +220,13 @@
         {
           "name": "Kobiton",
           "licence": "commercial"
+        },
+        {
+          "name": "Katalon Studio",
+          "licence": "commercial"
         }
       ],
-      "cards": ["#27", "#53", "#502"]
+      "cards": ["#27", "#53", "#502", "#563"]
     },
     {
       "key": "browsers-and-devices",
@@ -808,6 +816,43 @@
       "cards": []
     },
     {
+      "key": "mobile-app-performance",
+      "name": "Mobile app performance on handsets",
+      "group": "non-functional",
+      "capability": "mobile-performance",
+      "tools": [
+        {
+          "name": "AT&T Video Optimizer",
+          "licence": "open-source"
+        },
+        {
+          "name": "Perfetto",
+          "licence": "open-source"
+        },
+        {
+          "name": "Jetpack Macrobenchmark",
+          "licence": "open-source"
+        },
+        {
+          "name": "Android Studio profilers",
+          "licence": "free-tier"
+        },
+        {
+          "name": "Xcode Instruments (xctrace)",
+          "licence": "free-tier"
+        },
+        {
+          "name": "Firebase Performance Monitoring",
+          "licence": "free-tier"
+        },
+        {
+          "name": "Luciq (formerly Instabug)",
+          "licence": "commercial"
+        }
+      ],
+      "cards": ["#561"]
+    },
+    {
       "key": "security",
       "name": "Security",
       "group": "non-functional",
@@ -1070,9 +1115,17 @@
         {
           "name": "Checkly",
           "licence": "commercial"
+        },
+        {
+          "name": "Luciq (formerly Instabug)",
+          "licence": "commercial"
+        },
+        {
+          "name": "Firebase Performance Monitoring",
+          "licence": "free-tier"
         }
       ],
-      "cards": ["#203", "#286"]
+      "cards": ["#203", "#286", "#564"]
     },
     {
       "key": "virtual-services-and-test-data",
@@ -1122,9 +1175,21 @@
         {
           "name": "K2view",
           "licence": "commercial"
+        },
+        {
+          "name": "mitmproxy",
+          "licence": "open-source"
+        },
+        {
+          "name": "Proxyman",
+          "licence": "free-tier"
+        },
+        {
+          "name": "Charles Proxy",
+          "licence": "commercial"
         }
       ],
-      "cards": ["#506", "#204"]
+      "cards": ["#506", "#204", "#562"]
     },
     {
       "key": "code-quality-and-mutation",
