@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Fixed
+
+- Load tests run even when a functional case fails (#585): perf is the teardown of a functional-phase marker instead of a dependent of every functional project, so it still runs last and alone but is no longer skipped; the passive security baseline runs with the functional projects. Reporters leave the internal marker out of results and counts. On Acme an unexpected failure had skipped perf and security ('4 did not run').
+
 ### Added
 
 - Client ecosystem assessment (#489, ADR 0018): `npx keystone assess [--repo <dir>]...` reads repositories (languages, test tools, test files and UI objects, API specs, CI with its gates, compose and infrastructure) and, through the client's tracker adapter, their tickets; scores eleven dimensions 1–5 with their evidence (not assessed when nothing can show it), lists integrations to connect with the steps, sizes the route, and writes Markdown, HTML, PDF and JSON reports plus a profile seed; re-runs show progress. Acme: 4.4 of 5, route 3 days, three integrations to connect.

@@ -14,6 +14,7 @@ import {
 } from '../core';
 import { webSettingsSchema } from '../core/config/schema';
 import { enforceLicence } from './licence-check';
+import { PHASE_PROJECT } from './phase';
 // Device-cloud and other adapters must be registered before projects are built from client config.
 import '../adapters';
 
@@ -38,9 +39,11 @@ type MobileModule = {
 const runsClientCases = (p: Project) =>
   p.name !== 'framework' && !p.name?.startsWith('keystone-') && p.name !== 'ui-scan';
 
-/** Load and security scans own the system while they run: measurements stay clean, state stays shared. */
-const exclusive = (p: Project) =>
-  ['perf', 'security'].includes(String((p.metadata as { module?: string } | undefined)?.module));
+/**
+ * Load owns the system while it runs: measurements stay clean and its writes cannot disturb other
+ * cases. The security baseline is a passive scan and runs with the functional projects (#585).
+ */
+const exclusive = (p: Project) => String((p.metadata as { module?: string } | undefined)?.module) === 'perf';
 
 /**
  * Cases tagged @isolated change state other cases read (#486): every client project leaves them
@@ -64,16 +67,32 @@ export function isolate(
     fullyParallel: false,
     dependencies: [...names, ...(i ? [`${names[i - 1]}-isolated`] : [])],
   }));
-  // Exclusive projects (load, security) after every functional and isolated one, one at a time.
-  const after = [...names, ...isolated.map((p) => p.name!)];
-  let previous: string | undefined;
-  const ordered = base.map((p) => {
-    if (!runsClientCases(p) || !exclusive(p)) return p;
-    const next = { ...p, dependencies: [...after, ...(previous ? [previous] : [])] };
-    previous = p.name;
-    return next;
+  // Load runs alone after the functional phase, even when a functional case failed: it is the
+  // teardown of a marker every functional and isolated project depends on (#585). Playwright skips
+  // the dependents of a failed project but always runs a teardown. Further load projects follow it.
+  const loads = base.filter((p) => runsClientCases(p) && exclusive(p));
+  if (!loads.length || !functional.length) return [...base, ...isolated];
+  const [first, ...rest] = loads as [Project, ...Project[]];
+  const phase: Project = {
+    name: PHASE_PROJECT,
+    testDir: __dirname,
+    testMatch: TASK('phase'),
+    teardown: first.name,
+    // internal: reporters leave it out of the client's results and counts.
+    metadata: { module: 'core', internal: true },
+  };
+  const inPhase = (p: Project): Project => ({
+    ...p,
+    dependencies: [...(p.dependencies ?? []), PHASE_PROJECT],
   });
-  return [...ordered, ...isolated];
+  const ordered = base.map((p) =>
+    functional.some((f) => f.name === p.name)
+      ? inPhase(p)
+      : rest.includes(p)
+        ? { ...p, dependencies: [first.name!] }
+        : p,
+  );
+  return [phase, ...ordered, ...isolated.map(inPhase)];
 }
 
 const MODULE_OF_KIND: Record<string, string> = { web: 'web', api: 'api', mobile: 'mobile' };
