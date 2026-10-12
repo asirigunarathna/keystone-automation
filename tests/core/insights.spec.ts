@@ -62,3 +62,38 @@ test('values become safe SQL literals and rows one insert', async () => {
   );
   expect(insert('quality.defects', [])).toBe('');
 });
+
+// A fake metadata catalogue for #557: quality tables have a client column, others do not.
+const ids = new Map<string, number>();
+const idOf = (key: string) => ids.get(key) ?? ids.set(key, ids.size + 1).size;
+const table = (schema: string, name: string) => ({
+  id: idOf(`${schema}.${name}`),
+  fields: [{ name: schema === 'quality' ? 'client' : 'none' }],
+});
+const field = (schema: string, name: string, column: string) => idOf(`${schema}.${name}.${column}`);
+
+test('every client gets its own dashboard, every client query filtered to it (#557)', async () => {
+  const { dashboards } = (await import(
+    pathToFileURL(path.join(PROJECT_ROOT, 'scripts/lib/insights-dashboards.mjs')).href
+  )) as {
+    dashboards: (input: object) => {
+      name: string;
+      tabs?: { cards: { query?: { 'source-table'?: number; filter?: unknown } }[] }[];
+    }[];
+  };
+  const clients = [
+    { client: 'acme', display: 'Acme', short: 'forge' },
+    { client: 'globex', display: 'Globex', short: 'retail' },
+  ];
+  const [acme, globex, keystone] = dashboards({ table, field, clients });
+  expect([acme?.name, globex?.name, keystone?.name]).toEqual([
+    'Acme · forge portfolio QA health',
+    'Globex · retail portfolio QA health',
+    'Keystone 360',
+  ]);
+  const filters = (d: typeof acme) =>
+    (d?.tabs ?? []).flatMap((t) => t.cards).map((c) => JSON.stringify(c.query?.filter ?? null));
+  expect(filters(globex).filter((f) => f.includes('"globex"')).length).toBeGreaterThan(10);
+  expect(filters(globex).some((f) => f.includes('"acme"'))).toBe(false);
+  expect(JSON.stringify(globex)).not.toContain('Acme');
+});
