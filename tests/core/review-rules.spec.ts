@@ -52,6 +52,30 @@ test('policy breaches are errors: title, card, attribution, secrets, client name
   expect(findings.find((f) => f.message.includes('waitForTimeout'))?.severity).toBe('warning');
 });
 
+test('attribution means a trailer line, not the words inside code or a test', async () => {
+  const { review } = await load();
+  const files = [
+    { filename: 'scripts/lib/x.mjs', patch: plus('const ATTRIBUTION = /Co-Authored-By:|Generated with /i;') },
+    { filename: 'tests/core/x.spec.ts', patch: plus("expect(lines).not.toContain('Co-Authored-By: x');") },
+    { filename: 'CHANGELOG.md', patch: plus('- x') },
+  ];
+  expect(rules(review({ title: 'feat: x', body: 'Closes #1', files }))).not.toContain('KR-06');
+});
+
+test('sample violations inside strings are fixtures, not findings', async () => {
+  const { review } = await load();
+  const files = [
+    {
+      filename: 'tests/core/y.spec.ts',
+      patch: plus(
+        "const fixture = \"test.only('x', () => {}); await page.waitForTimeout(5); password = 'hunter2hunter2'\";",
+      ),
+    },
+    { filename: 'CHANGELOG.md', patch: plus('- y') },
+  ];
+  expect(rules(review({ title: 'test: y', body: 'Closes #1', files }))).toEqual([]);
+});
+
 test('code without tests, product chapters without a version and new modules without a lifecycle are flagged', async () => {
   const { review } = await load();
   const findings = review({

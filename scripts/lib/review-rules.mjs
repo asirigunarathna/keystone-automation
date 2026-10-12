@@ -11,10 +11,18 @@ const added = (file) =>
     .filter((l) => l.startsWith('+') && !l.startsWith('+++'))
     .map((l) => l.slice(1));
 const changed = (files, re) => files.filter((f) => re.test(f.filename));
+/** True when the pattern occurs in code, not inside a quoted string (a test fixture, a message). */
+const inCode = (line, re) => {
+  const m = re.exec(line);
+  if (!m) return false;
+  const before = line.slice(0, m.index).replaceAll(/\\./g, '');
+  return ['"', "'", '`'].every((q) => before.split(q).length % 2 === 1);
+};
 
 const SECRET =
   /AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:password|secret|token)\s*[:=]\s*['"][^'"\s]{8,}['"]/i;
-const ATTRIBUTION = /Co-Authored-By:|Generated (?:with|by) |🤖/i;
+// An attribution is a trailer or a footer line, not the words inside code or a test.
+const ATTRIBUTION = /^\s*(?:Co-Authored-By:|🤖 ?Generated (?:with|by)|Generated (?:with|by) \[)/i;
 
 /** Each rule: id, what it protects, and a check returning findings. */
 export const REVIEW_RULES = [
@@ -97,7 +105,7 @@ export const REVIEW_RULES = [
     source: 'rule SEC baseline; secrets live in a vault or the Keychain',
     check: ({ files }) =>
       files.flatMap((f) =>
-        added(f).some((l) => SECRET.test(l))
+        added(f).some((l) => inCode(l, SECRET))
           ? [
               {
                 severity: 'error',
@@ -128,13 +136,13 @@ export const REVIEW_RULES = [
       changed(files, /^tests\/|\.spec\.ts$/).flatMap((f) => {
         const lines = added(f);
         const out = [];
-        if (lines.some((l) => /\b(test|describe)\.only\(/.test(l)))
+        if (lines.some((l) => inCode(l, /\b(test|describe)\.only\(/)))
           out.push({
             severity: 'error',
             file: f.filename,
             message: 'focused test (.only) would skip the rest of the suite',
           });
-        if (lines.some((l) => /waitForTimeout\(/.test(l)))
+        if (lines.some((l) => inCode(l, /waitForTimeout\(/)))
           out.push({
             severity: 'warning',
             file: f.filename,
@@ -214,7 +222,7 @@ export function capabilitiesOf(files) {
     if (/^src\/runner\//.test(filename)) labels.add('capability:runner');
     if (/^scripts\/defects|^src\/adapters\/trackers\//.test(filename)) labels.add('capability:defects');
   }
-  return [...labels].sort();
+  return [...labels].sort((a, b) => a.localeCompare(b));
 }
 
 /** Findings for a pull request, most severe first. */
