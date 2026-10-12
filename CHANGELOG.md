@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Client ecosystem assessment (#489, ADR 0018): `npx keystone assess [--repo <dir>]...` reads repositories (languages, test tools, test files and UI objects, API specs, CI with its gates, compose and infrastructure) and, through the client's tracker adapter, their tickets; scores eleven dimensions 1–5 with their evidence (not assessed when nothing can show it), lists integrations to connect with the steps, sizes the route, and writes Markdown, HTML, PDF and JSON reports plus a profile seed; re-runs show progress. Acme: 4.4 of 5, route 3 days, three integrations to connect.
+
 ### Security
 
 - Workflows and CI templates no longer paste dispatch inputs or event data into run scripts (script injection, SonarQube S7630): the deploy and after-deploy templates and the review workflow pass them through the environment, the deploy verification runs the installed Playwright instead of `npx` and records the deployment with the client's own `keystone deploy` (the template called a Keystone-repo script that client frameworks do not have), and a test checks every workflow and template (#261). Found by SonarQube Cloud on Acme's deploy workflow.

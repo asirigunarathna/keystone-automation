@@ -32,6 +32,7 @@
     "product:book": "node scripts/product-book.mjs",
     "knowledge": "node scripts/knowledge.mjs",
     "dashboard": "node scripts/dashboard.mjs",
+    "assess": "node scripts/assess.mjs",
     "brochure": "node scripts/brochure.mjs",
     "insights": "node scripts/insights.mjs",
     "groom": "node scripts/groom.mjs",

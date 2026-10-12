@@ -4,7 +4,7 @@ From first conversation to handover, the same steps for every client.
 
 | #   | Step                                      | Command or artefact                                                                               | Rule             |
 | --- | ----------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------- |
-| 1   | Assess and score                          | [assessment.md](assessment.md)                                                                    | DEL-001          |
+| 1   | Assess and score                          | `npx keystone assess --repo <dir>...` ([assessment.md](assessment.md))                            | DEL-001          |
 | 2   | Write and review the profile              | `npm run ks -- client new` (guided; `--from profile.json` to edit) → `profile.json`               | STR-001          |
 | 3   | Cut client branches from an IP release    | `<client>-main`, `-stage`, `-dev` ([branching.md](../branching.md))                               | —                |
 | 4   | Generate the framework                    | `npm run ks -- init --profile <file>` → `clients/<client>/`, `TEST-STRATEGY.md`                   | STR-002          |

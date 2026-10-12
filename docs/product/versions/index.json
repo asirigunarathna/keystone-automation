@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.6.1",
+      "date": "2026-10-12",
+      "change": "Assessment built (ASM-1 Partial, ASM-2..6 Built, ADR 0018): npx keystone assess reads repositories and the tracker, scores eleven dimensions with evidence, sizes the route and seeds the profile",
+      "sha256": "71889ccf769587c2284dc4c3f244a7ee3bb10229543765395bbb2649e3d4d20f"
+    },
+    {
       "version": "1.6.0",
       "date": "2026-10-12",
       "change": "Strategy positioning: rigour inside the box, reach outside it; the level, type and technique catalogue with standards and governing rules; client dashboards show both halves with evidence; decide in Keystone 360; landscape adds mobile app performance on handsets, traffic proxies, Katalon for mobile and API, mobile observability; backlog groomed and the release plan with effort per release",
