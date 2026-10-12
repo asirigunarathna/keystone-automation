@@ -117,10 +117,10 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 | Id     | Requirement                                                                                                                                                | Status  | Cards      |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
 | EVC-1  | Each client framework keeps an evidence center: results and evidence of every tool, run history, deployments, defects and tickets, KPIs                    | Partial | #530       |
-| EVC-2  | Before-and-after Keystone: the assessment baseline per KPI and the change since                                                                            | Missing | #530, #489 |
-| EVC-3  | Deterministic forecasts of each KPI with intervals; release risk and time to target                                                                        | Missing | #530       |
+| EVC-2  | Before-and-after Keystone: the assessment baseline per KPI and the change since                                                                            | Built   | #530, #489 |
+| EVC-3  | Deterministic forecasts of each KPI with intervals; release risk and time to target                                                                        | Built   | #530       |
 | EVC-4  | Market reference bands from public sources; an optional anonymised aggregate export the client reviews before sending                                      | Missing | #530       |
-| EVC-5  | Outputs: static report, dataset for the client's BI, auditor evidence pack; no client data leaves the client                                               | Missing | #530       |
+| EVC-5  | Outputs: static report, dataset for the client's BI, auditor evidence pack; no client data leaves the client                                               | Partial | #530       |
 | EVC-6  | Knowledge intake: web pages, files, videos and conversations recorded with citations and turned into proposals against the catalogue, rules and book       | Partial | #531       |
 | EVC-7  | The QAOps loop (trigger, execute, report, learn) with roles and pipeline health ships in every generated framework                                         | Partial | #532       |
 | EVC-8  | Market and domain intelligence: cited signals (tool health, competitors, reviews, radars) become scored gap proposals against the SRS, rerun on a schedule | Missing | #537       |

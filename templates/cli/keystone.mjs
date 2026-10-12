@@ -30,6 +30,7 @@ function licenceVerdict() {
 
 const TOOLS = {
   assess: ['assess.mjs', 'ecosystem assessment: as-is, to-be, the route and a profile seed'],
+  evidence: ['evidence.mjs', 'evidence center: baseline vs now, trends, forecasts, BI dataset'],
   gate: ['gate.mjs', 'release verdict: GO, CONDITIONAL or NO-GO'],
   trends: ['trends.mjs', 'pass and flaky rates, duration across runs'],
   flaky: ['flaky.mjs', 'cases flaky across recent runs'],

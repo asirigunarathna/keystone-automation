@@ -1106,6 +1106,8 @@ export function dashboards({
   const speed = q('quality', 'case_speed');
   const clientDecisions = q('quality', 'client_decisions');
   const clientKpi = q('quality', 'client_kpis');
+  const evid = q('quality', 'client_evidence');
+  const fore = q('quality', 'client_forecasts');
   const dims = q('quality', 'client_dimensions');
   const STATUS = {
     evidenced: '#84BB4C',
@@ -1315,6 +1317,81 @@ export function dashboards({
           12,
           6,
         ),
+      ],
+    },
+    {
+      name: 'Evidence center',
+      cards: [
+        header(
+          "## Before and after, and where it is heading\nBaseline (the first runs) against now, each KPI judged against its target, and least-squares forecasts with 95% prediction intervals — computed in the client's own repository by `npx keystone evidence`; nothing leaves it.",
+        ),
+        {
+          name: 'KPIs: baseline, now, verdict and forecast',
+          display: 'table',
+          query: {
+            'source-table': evid.id,
+            fields: [
+              'name',
+              'baseline',
+              'now',
+              'change',
+              'target',
+              'verdict',
+              'next_value',
+              'next_low',
+              'next_high',
+              'confidence',
+              'to_target',
+            ].map((c) => evid.f(c)),
+          },
+          settings: {
+            'table.column_formatting': [
+              ['on target', '#84BB4C'],
+              ['off target', '#F9CF48'],
+            ].map(([value, color]) => ({
+              columns: ['verdict'],
+              type: 'single',
+              operator: '=',
+              value,
+              color,
+              highlight_row: false,
+            })),
+          },
+          w: 24,
+          h: 6,
+        },
+        {
+          name: 'Pass rate forecast with its 95% interval (next runs)',
+          display: 'line',
+          query: {
+            'source-table': fore.id,
+            aggregation: [
+              ['max', fore.f('value')],
+              ['max', fore.f('low')],
+              ['max', fore.f('high')],
+            ],
+            breakout: [fore.f('step')],
+            filter: ['=', fore.f('kpi'), 'pass_percent'],
+          },
+          w: 12,
+          h: 7,
+        },
+        {
+          name: 'Run duration forecast with its 95% interval (next runs)',
+          display: 'line',
+          query: {
+            'source-table': fore.id,
+            aggregation: [
+              ['max', fore.f('value')],
+              ['max', fore.f('low')],
+              ['max', fore.f('high')],
+            ],
+            breakout: [fore.f('step')],
+            filter: ['=', fore.f('kpi'), 'duration_minutes'],
+          },
+          w: 12,
+          h: 7,
+        },
       ],
     },
     {
