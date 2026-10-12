@@ -2,7 +2,7 @@
  * Local GitHub Actions runner (#223): GitHub orchestrates, the compute happens on this machine in
  * a container, at no hosted-minute cost. Off by default; a workflow opts in per run.
  *
- *   npm run runner -- up [--repo <owner/name>] [--jobs <n>] [--labels keystone] [--image <ref>]
+ *   npm run runner -- up [--repo <owner/name>] [--jobs <n>] [--labels keystone] [--image <ref>] [--host-network]
  *   npm run runner -- down [--repo <owner/name>]
  *
  * up: registers one ephemeral runner in a fresh container, which takes exactly one job and is
@@ -37,10 +37,13 @@ const gh = (...args) => {
 };
 
 /** Runner settings a container needs; pure, so the safety properties are tested without Docker. */
-export function runnerContainerArgs({ repo, name, labels, image = IMAGE }) {
+export function runnerContainerArgs({ repo, name, labels, image = IMAGE, hostNetwork = false }) {
   return [
     'run',
     '--rm',
+    // --host-network: jobs reach systems the team runs on this machine (localhost), e.g. a deploy
+    // verification of a local environment (#261). Off by default.
+    ...(hostNetwork ? ['--network', 'host'] : []),
     '--name',
     name,
     '--label',
@@ -77,10 +80,20 @@ function up() {
     const token = gh('api', '-X', 'POST', `repos/${repo}/actions/runners/registration-token`, '-q', '.token');
     const name = `${PREFIX}${os.hostname().split('.')[0]}-${Date.now()}`;
     console.log(`runner ${name}: waiting for one job (${i}/${jobs}) on labels self-hosted,${labels}`);
-    const r = spawnSync(cli, runnerContainerArgs({ repo, name, labels, image: opt('image') }), {
-      stdio: 'inherit',
-      env: { ...process.env, RUNNER_TOKEN: token },
-    });
+    const r = spawnSync(
+      cli,
+      runnerContainerArgs({
+        repo,
+        name,
+        labels,
+        image: opt('image'),
+        hostNetwork: argv.includes('--host-network'),
+      }),
+      {
+        stdio: 'inherit',
+        env: { ...process.env, RUNNER_TOKEN: token },
+      },
+    );
     if (r.status !== 0) fail(`runner ${name} exited with ${r.status}`);
   }
 }
@@ -102,5 +115,8 @@ function down() {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (command === 'up') up();
   else if (command === 'down') down();
-  else fail('Usage: npm run runner -- up [--repo <owner/name>] [--jobs <n>] [--labels keystone] | down');
+  else
+    fail(
+      'Usage: npm run runner -- up [--repo <owner/name>] [--jobs <n>] [--labels keystone] [--host-network] | down',
+    );
 }
