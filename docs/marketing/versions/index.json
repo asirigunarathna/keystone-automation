@@ -1,0 +1,22 @@
+{
+  "versions": [
+    {
+      "version": "1.1.0",
+      "date": "2026-10-12",
+      "change": "Positioning: rigour inside the box (every level, type and technique by the book, held to its standard by the rule engine), reach outside it (QA/QE beyond testing); proof updated to the latest Acme run (109 cases, 12 defects)",
+      "sha256": "311fff45be46f71da9ad5edf40c357806d388a97a9a09dfd469f8ac437f625c7"
+    },
+    {
+      "version": "1.0.1",
+      "date": "2026-10-11",
+      "change": "Contact details: name, WhatsApp, email and LinkedIn",
+      "sha256": "c1550436760c2e9271fabc0e80635345850f24b220070c85c81b153ec54a6421"
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-10-11",
+      "change": "First brochure: problems solved, offerings, how it works, why Keystone, proof on the proving ground, editions, how to start",
+      "sha256": "249e84135b9b3695296288e9d1bfabf216cbe6628e26b6b5838a5ec642e33c2f"
+    }
+  ]
+}

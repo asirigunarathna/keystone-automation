@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { defineClientConfig } from '@framework';
 
 // Generated once by the framework generator from profile.json; edit freely afterwards.
@@ -15,6 +16,18 @@ export default defineClientConfig({
       web: { baseUrl: 'http://localhost:3000/' },
       api: { baseUrl: 'http://localhost:9966/petclinic/api/' },
       modules: {
+        // Hybrid apps (#567): ApiDemos' WebView screen on the local emulator (sh compose/apps.sh).
+        mobile: {
+          native: [
+            {
+              platform: 'android',
+              device: 'keystone-pixel',
+              app: path.resolve('compose/apps/ApiDemos-debug-6.0.18.apk'),
+              capabilities: { 'appium:appActivity': '.view.WebView1', 'appium:autoGrantPermissions': true },
+              tags: ['@smoke'],
+            },
+          ],
+        },
         'api-layers': {
           specs: {
             petstore: { url: 'http://localhost:8080/api/v3/openapi.json' },

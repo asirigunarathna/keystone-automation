@@ -1,11 +1,11 @@
 {
   "client": "acme",
-  "summary": "Online retailer: customer web shop and an order API with an OpenAPI spec; payments are business critical and personal data is processed.",
+  "summary": "Acme's product portfolio, acme-forge: forge-shop-web (customer web shop) and forge-orders-api (order API with an OpenAPI spec), where payments are business critical and personal data is processed; and Forge, Acme's code-hosting service on Gitea: forge-web, forge-api (Swagger 2.0) and forge-mobile, with accounts confirmed by email and repositories in PostgreSQL.",
   "facts": ["performance-critical", "personal-data", "accessibility-required"],
   "environments": ["local", "dev", "qa", "stage"],
   "systems": [
     {
-      "name": "shop",
+      "name": "forge-shop-web",
       "kind": "web",
       "urls": {
         "local": "http://localhost:3000/",
@@ -15,7 +15,7 @@
       }
     },
     {
-      "name": "orders-api",
+      "name": "forge-orders-api",
       "kind": "api",
       "urls": {
         "local": "http://localhost:8080/api/v3/",
@@ -24,26 +24,64 @@
         "stage": "https://stage.api.example.com/"
       },
       "openapi": "http://localhost:8080/api/v3/openapi.json"
+    },
+    {
+      "name": "forge-web",
+      "kind": "web",
+      "urls": {
+        "local": "http://localhost:3300/"
+      }
+    },
+    {
+      "name": "forge-api",
+      "kind": "api",
+      "urls": {
+        "local": "http://localhost:3300/api/v1/"
+      },
+      "openapi": "http://localhost:3300/swagger.v1.json"
+    },
+    {
+      "name": "forge-mobile",
+      "kind": "mobile",
+      "urls": {}
     }
   ],
   "domains": [
     {
       "name": "checkout",
       "risk": "high",
-      "systems": ["shop", "orders-api"],
+      "systems": ["forge-shop-web", "forge-orders-api"],
       "journeys": ["Pay with a saved card"]
     },
     {
       "name": "catalogue",
       "risk": "medium",
-      "systems": ["shop", "orders-api"],
+      "systems": ["forge-shop-web", "forge-orders-api"],
       "journeys": ["Search and filter products"]
     },
     {
       "name": "accounts",
       "risk": "low",
-      "systems": ["shop"],
+      "systems": ["forge-shop-web"],
       "journeys": ["Update profile"]
+    },
+    {
+      "name": "forge-accounts",
+      "risk": "high",
+      "systems": ["forge-web"],
+      "journeys": ["Register and confirm by email"]
+    },
+    {
+      "name": "forge-repositories",
+      "risk": "high",
+      "systems": ["forge-web", "forge-api"],
+      "journeys": ["Create a repository"]
+    },
+    {
+      "name": "forge-platform",
+      "risk": "low",
+      "systems": ["forge-api"],
+      "journeys": ["Read server settings"]
     }
   ],
   "wants": [
@@ -54,7 +92,9 @@
     "render",
     "accessibility",
     "security",
-    "compatibility"
+    "compatibility",
+    "email",
+    "data"
   ],
   "constraints": {
     "existingTools": ["jmeter"],
@@ -106,6 +146,24 @@
         "impact": 4,
         "owner": "Catalogue product owner",
         "mitigation": "Contract tests on the pricing API and boundary cases on discounts."
+      },
+      {
+        "id": "forge-locked-out",
+        "domain": "forge-accounts",
+        "risk": "Engineers cannot activate or sign in to their accounts after a change.",
+        "likelihood": 3,
+        "impact": 5,
+        "owner": "Head of engineering platform",
+        "mitigation": "State-transition journey through registration and email activation on every change; error-guessing on reused addresses."
+      },
+      {
+        "id": "forge-repo-loss",
+        "domain": "forge-repositories",
+        "risk": "A repository is created with the wrong visibility or owner, or disappears.",
+        "likelihood": 2,
+        "impact": 5,
+        "owner": "Head of engineering platform",
+        "mitigation": "API journey checks the stored row in PostgreSQL; contract layers on repository search."
       }
     ],
     "entryCriteria": [

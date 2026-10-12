@@ -49,7 +49,7 @@ Clients never get Keystone source or branches of this repository. Each client ge
 ```sh
 npm run ks -- delivery init --client acme --profile acme-profile.json          # once per client
 npm run ks -- delivery release --client acme --version 1.0.0 --notes "…"       # per delivery: record + local tag delivery/acme/v1.0.0
-npm run ks -- delivery build --client acme --version 1.0.0 --repo ../acme-test-automation
+npm run ks -- delivery build --client acme --version 1.0.0 --repo ../keystone-acme
 ```
 
 | Where                                | What lives there                                                                                                              |

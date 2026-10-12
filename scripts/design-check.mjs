@@ -15,6 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
+import { nodeBin, packageArgs } from './lib/bin.mjs';
 
 /** Mirrors TECHNIQUE_FAMILIES in src/core/tags.ts (CLI tools do not load the TypeScript core). */
 export const TECHNIQUE_FAMILIES = {
@@ -130,12 +131,16 @@ function main() {
   let list;
   if (opt('list')) list = JSON.parse(readFileSync(path.resolve(opt('list')), 'utf8'));
   else {
-    const r = spawnSync('npx', ['playwright', 'test', '--list', '--reporter=json'], {
-      cwd: root,
-      encoding: 'utf8',
-      env: listEnv(process.env, client, opt('env') ?? profile.environments[0]),
-      maxBuffer: 64 * 1024 * 1024,
-    });
+    const r = spawnSync(
+      nodeBin,
+      packageArgs('@playwright/test', 'playwright', ['test', '--list', '--reporter=json']),
+      {
+        cwd: root,
+        encoding: 'utf8',
+        env: listEnv(process.env, client, opt('env') ?? profile.environments[0]),
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    );
     try {
       list = parseList(r.stdout);
     } catch (e) {

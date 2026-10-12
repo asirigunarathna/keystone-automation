@@ -43,7 +43,17 @@ export const infisicalSecrets = defineAdapter({
           ),
         );
       },
-      (ref) => /^(\/[\w-]+)*\/?[A-Za-z_][\w-]*$/.test(ref),
+      // path segments then the secret name: [/folder…/]NAME, validated without backtracking
+      (ref) => {
+        const parts = ref.split('/');
+        const name = parts.pop() ?? '';
+        const folders = parts[0] === '' ? parts.slice(1) : parts;
+        return (
+          /^[A-Za-z_][\w-]*$/.test(name) &&
+          (parts.length === 0 || parts[0] === '') &&
+          folders.every((f) => /^[\w-]+$/.test(f))
+        );
+      },
     );
   },
 });

@@ -9,6 +9,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { nodeBin, packageArgs } from './lib/bin.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dir = path.join(root, 'skills');
@@ -38,11 +39,9 @@ const [command] = process.argv.slice(2);
 let failed = 0;
 for (const name of skills) {
   const md = readFileSync(path.join(dir, name, 'SKILL.md'), 'utf8');
+  const frontMatter = md.startsWith('---\n') ? md.slice(4).split('\n---')[0] : '';
   const meta = Object.fromEntries(
-    [...(md.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '').matchAll(/^(\w+):\s*(.+)$/gm)].map((m) => [
-      m[1],
-      m[2].trim(),
-    ]),
+    [...frontMatter.matchAll(/^(\w+):[ \t]*(\S.*)$/gm)].map((m) => [m[1], m[2].trim()]),
   );
   if (command === 'list') {
     console.log(`${meta.name} ${meta.version} [${meta.trust}] — ${meta.description}`);
@@ -62,11 +61,15 @@ for (const name of skills) {
   for (const e of evals.exports ?? [])
     if (!new RegExp(`\\b${e}\\b`).test(publicApi)) problems.push(`export ${e} is not in the public API`);
   if (evals.example) {
-    const lint = spawnSync('npx', ['eslint', '--stdin', '--stdin-filename', evals.example.lintAs], {
-      cwd: root,
-      input: readFileSync(path.join(dir, name, evals.example.file), 'utf8'),
-      encoding: 'utf8',
-    });
+    const lint = spawnSync(
+      nodeBin,
+      packageArgs('eslint', 'eslint', ['--stdin', '--stdin-filename', evals.example.lintAs]),
+      {
+        cwd: root,
+        input: readFileSync(path.join(dir, name, evals.example.file), 'utf8'),
+        encoding: 'utf8',
+      },
+    );
     if (lint.status !== 0) problems.push(`worked example fails the gates:\n${lint.stdout.trim()}`);
   }
   if (problems.length) failed++;

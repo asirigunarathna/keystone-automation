@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { projectRoot as root } from './lib/project.mjs';
+import { nodeBin } from './lib/bin.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : d);
@@ -58,7 +59,7 @@ if (argv.includes('--cards')) {
   for (const [key, c] of flaky) {
     const title = `Quarantine flaky case: ${key.split(' ').slice(1).join(' ').slice(0, 80)}`;
     execFileSync(
-      'node',
+      nodeBin,
       [
         path.join(import.meta.dirname, 'board.mjs'),
         'card',

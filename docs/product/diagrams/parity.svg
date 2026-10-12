@@ -1,0 +1,28 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 330' width='960' height='330' font-family='Helvetica Neue, Helvetica, Arial, sans-serif'>
+<rect width='960' height='330' fill='#ffffff'/>
+<rect x='40.0' y='224.0' width='168.0' height='92.0' rx='6' fill='#cbd5e1' stroke='none' stroke-width='1.5'/>
+<text x='124.0' y='246.0' font-size='14' fill='#0f172a' font-weight='bold' text-anchor='middle'>P0 · Catalogued</text>
+<text x='124.0' y='266.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>named in the landscape</text>
+<text x='124.0' y='281.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>found by assess</text>
+<text x='124.0' y='296.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>offered by the CLI</text>
+<rect x='220.0' y='172.0' width='168.0' height='144.0' rx='6' fill='#94a3b8' stroke='none' stroke-width='1.5'/>
+<text x='304.0' y='194.0' font-size='14' fill='#0f172a' font-weight='bold' text-anchor='middle'>P1 · Imported</text>
+<text x='304.0' y='214.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>results, failures,</text>
+<text x='304.0' y='229.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>durations in the model</text>
+<text x='304.0' y='244.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>summaries and gate</text>
+<rect x='400.0' y='120.0' width='168.0' height='196.0' rx='6' fill='#5eead4' stroke='none' stroke-width='1.5'/>
+<text x='484.0' y='142.0' font-size='14' fill='#0f172a' font-weight='bold' text-anchor='middle'>P2 · Native</text>
+<text x='484.0' y='162.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>plugin inside the tool</text>
+<text x='484.0' y='177.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>steps expected/actual</text>
+<text x='484.0' y='192.0' font-size='11' fill='#0f172a' font-weight='normal' text-anchor='middle'>tags · run policy</text>
+<rect x='580.0' y='68.0' width='168.0' height='248.0' rx='6' fill='#0f766e' stroke='none' stroke-width='1.5'/>
+<text x='664.0' y='90.0' font-size='14' fill='#ffffff' font-weight='bold' text-anchor='middle'>P3 · Engine</text>
+<text x='664.0' y='110.0' font-size='11' fill='#ffffff' font-weight='normal' text-anchor='middle'>carved services: waits,</text>
+<text x='664.0' y='125.0' font-size='11' fill='#ffffff' font-weight='normal' text-anchor='middle'>healing, network, data,</text>
+<text x='664.0' y='140.0' font-size='11' fill='#ffffff' font-weight='normal' text-anchor='middle'>evidence, SLA profiles</text>
+<rect x='760.0' y='16.0' width='168.0' height='300.0' rx='6' fill='#1e3a5f' stroke='none' stroke-width='1.5'/>
+<text x='844.0' y='38.0' font-size='14' fill='#ffffff' font-weight='bold' text-anchor='middle'>P4 · Generated</text>
+<text x='844.0' y='58.0' font-size='11' fill='#ffffff' font-weight='normal' text-anchor='middle'>cases generated and</text>
+<text x='844.0' y='73.0' font-size='11' fill='#ffffff' font-weight='normal' text-anchor='middle'>kept in the tool's</text>
+<text x='844.0' y='88.0' font-size='11' fill='#ffffff' font-weight='normal' text-anchor='middle'>idiom from one model</text>
+</svg>

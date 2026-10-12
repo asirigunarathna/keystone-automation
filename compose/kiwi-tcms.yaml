@@ -1,16 +1,17 @@
 # Kiwi TCMS for the live test-management check (#117), on Linux x86-64 hosts (the image needs
 # x86-64-v3 and does not start under Apple Silicon emulation). Started only by the tm-live
-# workflow; Kiwi publishes only latest, so the image is pinned by digest.
+# workflow; Kiwi publishes only latest, so the image is pinned by digest. Passwords are made per run
+# by the workflow (KIWI_DB_PASSWORD, KIWI_DB_ROOT_PASSWORD); nothing is committed.
 name: keystone-kiwi
 
 services:
   kiwi-db:
     image: mariadb:11.4
     environment:
-      MARIADB_ROOT_PASSWORD: kiwi-root-local
+      MARIADB_ROOT_PASSWORD: ${KIWI_DB_ROOT_PASSWORD:?generated per run by the tm-live workflow}
       MARIADB_DATABASE: kiwi
       MARIADB_USER: kiwi
-      MARIADB_PASSWORD: kiwi-local
+      MARIADB_PASSWORD: ${KIWI_DB_PASSWORD:?generated per run by the tm-live workflow}
     healthcheck:
       test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
       interval: 5s
@@ -26,5 +27,5 @@ services:
       KIWI_DB_PORT: '3306'
       KIWI_DB_NAME: kiwi
       KIWI_DB_USER: kiwi
-      KIWI_DB_PASSWORD: kiwi-local
+      KIWI_DB_PASSWORD: ${KIWI_DB_PASSWORD:?generated per run by the tm-live workflow}
     ports: ['8443:8443']

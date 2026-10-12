@@ -3,6 +3,7 @@ export { test } from './native';
 export { mobileModule } from './module';
 export {
   a11y,
+  inWebview,
   nativeSession,
   withNativeSession,
   type Connect,

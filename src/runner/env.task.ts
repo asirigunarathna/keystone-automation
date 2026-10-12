@@ -12,6 +12,18 @@ import {
 } from '../core';
 import '../adapters';
 
+// gh from its fixed install directories, never looked up through PATH.
+const GH_DIRS =
+  process.platform === 'win32'
+    ? ['C:\\Program Files\\GitHub CLI']
+    : ['/usr/bin', '/usr/local/bin', '/opt/homebrew/bin'];
+function gh(): string {
+  const exe = process.platform === 'win32' ? 'gh.exe' : 'gh';
+  const found = GH_DIRS.map((dir) => path.join(dir, exe)).find((file) => fs.existsSync(file));
+  if (!found) throw new Error(`gh is not installed in ${GH_DIRS.join(', ')}`);
+  return found;
+}
+
 /**
  * Environment settings (#263), run by `npx keystone env check | sync`: client.config.ts is the one
  * source; this reports drift between its environments and, for sync, copies the secrets an
@@ -64,7 +76,7 @@ test('vault secrets reach the CI environment', async () => {
       continue;
     }
     if (!dryRun) {
-      const r = spawnSync('gh', ['secret', 'set', key, '--env', env, '--repo', repo], {
+      const r = spawnSync(gh(), ['secret', 'set', key, '--env', env, '--repo', repo], {
         input: value,
         encoding: 'utf8',
       });

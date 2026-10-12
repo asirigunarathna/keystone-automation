@@ -2,6 +2,7 @@ import { expect, test, type TestInfo } from '@playwright/test';
 import type { FrameworkConfig } from '../../../src/core';
 import '../../../src/adapters';
 import {
+  inWebview,
   mobileProjects,
   nativeSchema,
   nativeSession,
@@ -265,4 +266,48 @@ test('nativeApp outside a native project fails with a pointer to the config', as
       async () => undefined,
     ),
   ).rejects.toMatchObject({ code: 'MOBILE_NATIVE_PROJECT' });
+});
+
+test.describe('hybrid apps (#567)', () => {
+  const fakeDriver = (appearsAfter = 0) => {
+    let calls = 0;
+    const switched: string[] = [];
+    const driver = {
+      sessionId: 'hybrid',
+      $: async () => ({}) as never,
+      executeScript: async () => null,
+      takeScreenshot: async () => '',
+      getPageSource: async () => '',
+      deleteSession: async () => undefined,
+      getContexts: async () =>
+        calls++ >= appearsAfter ? ['NATIVE_APP', 'WEBVIEW_io.appium.android.apis'] : ['NATIVE_APP'],
+      switchContext: async (name: string) => void switched.push(name),
+    };
+    return { driver, switched };
+  };
+
+  test('steps run inside the webview and the session returns to native', async () => {
+    const { driver, switched } = fakeDriver();
+    const title = await inWebview(driver, async () => 'page title');
+    expect(title).toBe('page title');
+    expect(switched).toEqual(['WEBVIEW_io.appium.android.apis', 'NATIVE_APP']);
+  });
+
+  test('a webview that loads late is waited for', async () => {
+    const { driver, switched } = fakeDriver(3);
+    await inWebview(driver, async () => undefined, { interval: 1 });
+    expect(switched[0]).toBe('WEBVIEW_io.appium.android.apis');
+  });
+
+  test('a failing step still returns to native; no webview is a clear error', async () => {
+    const { driver, switched } = fakeDriver();
+    await expect(inWebview(driver, () => Promise.reject(new Error('step failed')))).rejects.toThrow(
+      'step failed',
+    );
+    expect(switched.at(-1)).toBe('NATIVE_APP');
+    const { driver: never } = fakeDriver(1_000_000);
+    await expect(inWebview(never, async () => undefined, { timeout: 20, interval: 5 })).rejects.toThrow(
+      /No webview context within 20 ms \(contexts: NATIVE_APP\)/,
+    );
+  });
 });

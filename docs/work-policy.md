@@ -130,6 +130,10 @@ Before a working session ends (owner, agent or both), reconcile every card it to
 - work replaced by a new card is closed as not planned only when its scope is truly abandoned, with a link to the successor and any useful findings moved there;
 - small cards (XS, S) need no separate tech tasks: the card is the task.
 
+## Review
+
+Every pull request gets a **Keystone review** (`.github/workflows/review.yml`, locally `npm run review -- <pr>`): the review rules KR-01 to KR-12 in `scripts/lib/review-rules.mjs` (conventional title, card reference, tests with code, core contract, changelog, no tool attribution, no secrets, no client names in core, anti-flakiness, size, module lifecycle, book versioning), one comment updated on every push, and `capability:*` labels for the Keystone capabilities touched. Errors fail the check; warnings and notes go to the human reviewer. The rules are deterministic (ADR 0011); an AI reviewer (GitHub Copilot code review when enabled on the account, or the supervised adapter #279) may be added as a second reviewer whose comments are proposals.
+
 ## Definition of Done
 
 PR merged with `Closes #n`, `npm run verify` green, tech tasks closed, `CHANGELOG.md` updated for IP changes, docs updated where behaviour changed.

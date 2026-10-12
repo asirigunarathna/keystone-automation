@@ -1,0 +1,58 @@
+{
+  "source": "knowledge/inbox/2026-10-11-review-requirements-verification.md",
+  "kind": "file",
+  "title": "External review: requirements-to-implementation verification",
+  "capturedAt": "2026-10-11T13:37:27.887Z",
+  "sha256": "aa925e113d29dbf8dce9c28cfd655e0a817f4ca7118a4e88089b28922496aedc",
+  "words": 168,
+  "tools": [
+    {
+      "name": "Trace.Space",
+      "branch": "Requirements traceability and verification",
+      "count": 2
+    }
+  ],
+  "kpis": [],
+  "terms": [
+    {
+      "term": "acceptance criteria",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "bidirectional traceability",
+      "category": "practices",
+      "count": 1,
+      "inBook": false
+    },
+    {
+      "term": "executable verification",
+      "category": "practices",
+      "count": 1,
+      "inBook": false
+    },
+    {
+      "term": "requirements traceability",
+      "category": "practices",
+      "count": 1,
+      "inBook": true
+    },
+    {
+      "term": "specification conformance",
+      "category": "practices",
+      "count": 1,
+      "inBook": false
+    }
+  ],
+  "excerpts": [
+    {
+      "term": "bidirectional traceability",
+      "text": "The stronger capability combines requirements traceability with executable verification and evidence-backed status reporting, with bidirectional traceability and acceptance criteria coverage."
+    },
+    {
+      "term": "specification conformance",
+      "text": "Tools that validate whether the implementation actually satisfies the requirements, not just tools that scan code for bugs, security issues or code smells: requirements-to-implementation traceability, specification conformance and automated"
+    }
+  ]
+}

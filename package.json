@@ -1,6 +1,6 @@
 {
   "name": "keystone",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "private": true,
   "description": "Keystone: one stable test automation core with pluggable modules and adapters, customized per client engagement.",
   "engines": {
@@ -22,12 +22,21 @@
     "test:changed": "playwright test --only-changed=origin/dev",
     "test:container": "node scripts/container.mjs",
     "report": "playwright show-report reports/html",
+    "browsers": "playwright install --with-deps chromium",
     "new:client": "node scripts/new-client.mjs",
     "sut:up": "node scripts/sut.mjs up",
     "sut:status": "node scripts/sut.mjs status",
     "sut:down": "node scripts/sut.mjs down",
     "board": "node scripts/board.mjs",
     "roadmap": "node scripts/board.mjs roadmap",
+    "product:book": "node scripts/product-book.mjs",
+    "knowledge": "node scripts/knowledge.mjs",
+    "dashboard": "node scripts/dashboard.mjs",
+    "brochure": "node scripts/brochure.mjs",
+    "insights": "node scripts/insights.mjs",
+    "groom": "node scripts/groom.mjs",
+    "matrices": "node scripts/matrices.mjs",
+    "review": "node scripts/review.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
@@ -52,7 +61,7 @@
     "failures": "node scripts/failures.mjs",
     "trends": "node scripts/trends.mjs",
     "gate": "node scripts/gate.mjs",
-    "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/kpis-doc.mjs --check && node scripts/catalogue-doc.mjs --check && node scripts/skills.mjs eval && node scripts/pii-check.mjs && node scripts/governance-check.mjs && npm run lint && npm run typecheck && npm test",
+    "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/kpis-doc.mjs --check && node scripts/catalogue-doc.mjs --check && node scripts/product-book.mjs --check && node scripts/brochure.mjs --check && node scripts/matrices.mjs --check && node scripts/skills.mjs eval && node scripts/pii-check.mjs && node scripts/governance-check.mjs && npm run lint && npm run typecheck && npm test && node scripts/srs-status.mjs --check",
     "runner": "node scripts/local-runner.mjs"
   },
   "devDependencies": {

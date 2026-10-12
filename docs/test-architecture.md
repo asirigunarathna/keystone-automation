@@ -285,7 +285,7 @@ test(
 - Runs in the pinned `zaproxy/zap-stable` image (about 3.6 GB on disk; remove with `docker image rm zaproxy/zap-stable:<tag>` when not needed). Never in PR checks: at `pre-stage`, `stage` and nightly.
 - A baseline is the floor, not a security test strategy: authorization and injection cases are written per domain from the spec, and active scans or penetration tests are separate, approved activities.
 
-## Mobile web on device profiles
+## Mobile: one contract for web, native and hybrid
 
 The `mobile` module (ADR 0013) runs the client's existing web journeys on phone and tablet emulation; no new tests:
 
@@ -295,7 +295,10 @@ modules: { mobile: { devices: ['Pixel 7', 'iPhone 15'], tags: ['@smoke'], engine
 
 - One project per device (`mobile-pixel-7`, …), running `tests/web` cases with the chosen tags; lenses (render, a11y, responsive, visual) run on each profile too.
 - Emulation covers viewport, touch, user agent and pixel ratio. It is not real-device coverage: project names say `mobile-`, and Safari rendering needs `engine: 'webkit'` or a device cloud.
-- Native and hybrid apps (Appium 2 + WebdriverIO) follow once a device runtime is chosen (#27, ADR 0013).
+- **Native apps** (#27): Appium 2 with WebdriverIO, one `mobile-native-<platform>-<device>` project per entry in `modules.mobile.native` (platform, device, app, capabilities, tags), running `tests/mobile` cases through the `nativeApp` fixture; locators live in screen objects (`ui/*.screen.ts`, accessibility ids first) and tests use flows. Local emulators and simulators by default; a device cloud is an adapter. Proven on Acme's forge-mobile (GitNex on an Android emulator).
+- **Hybrid apps** (#567): `inWebview(app, steps)` waits for the app's webview context, runs the steps with web locators on the page inside the app, and always returns to the native context. Proven on the proving ground with ApiDemos' WebView screen (`sh compose/apps.sh`; Appium started with `--allow-insecure chromedriver_autodownload` so the matching Chromedriver is fetched).
+- **iOS** uses the same contract through the XCUITest driver on the simulator (#566).
+- Every native and hybrid case reports into the same results, tags, gates and dashboards as web and API cases.
 
 ## Results from other tools
 

@@ -19,8 +19,8 @@
 import { readFileSync } from 'node:fs';
 import { board, cardItem, gh, publishRoadmap, setField, setStatus, STATUSES, TRACKS } from './lib/board.mjs';
 
-const CLOSING = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)/gi;
-const PARTIAL = /\b(?:part of|refs?|relates to|towards)\s*:?\s+#(\d+)/gi;
+const CLOSING = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):? {1,3}#(\d+)/gi;
+const PARTIAL = /\b(?:part of|refs?|relates to|towards):? {1,3}#(\d+)/gi;
 const MENTION = /#(\d+)/g;
 const PROMOTION_HEADS = new Set(['dev', 'stage']);
 /** The daily schedule that also repairs drift; the others only republish the roadmap. */

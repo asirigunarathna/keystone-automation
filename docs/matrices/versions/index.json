@@ -1,0 +1,16 @@
+{
+  "versions": [
+    {
+      "version": "1.1.0",
+      "date": "2026-10-12",
+      "change": "Mobile app performance on handsets (Video Optimizer, Perfetto, Macrobenchmark, Xcode Instruments; #561); traffic proxies mitmproxy, Proxyman, Charles (#562); Katalon Studio for mobile and API (#563); Luciq and Firebase Performance (#564); plan snapshot refreshed",
+      "sha256": "3e0f0c8c602e0ad63c3a8c5ea6ab504ab9de89e5ddbe8f4f0f934f2ee56f8d91"
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-10-11",
+      "change": "First edition: rule engine vs standards, adopter stacks across the SDLC, capabilities vs tools, with the gaps to add to the plan",
+      "sha256": "c64f45f8f82fe2444cca67c4eb6fbd5a4534177a1839d953b22c5c3e53102c9b"
+    }
+  ]
+}

@@ -50,7 +50,7 @@ const candidates = [...failing]
   .map(([title, c]) => ({
     case: title,
     contains: false,
-    envs: [...c.envs].sort(),
+    envs: [...c.envs].sort((a, b) => a.localeCompare(b, 'en')),
     bug: 'TBD',
     reason: `Candidate: failed in ${c.count} of the last ${history.length} runs; confirm it is a known defect.`,
     reviewedBy: 'TBD',

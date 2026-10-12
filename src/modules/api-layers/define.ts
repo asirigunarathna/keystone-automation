@@ -121,6 +121,25 @@ export function defineApiLayers(
           invalidJson = true; // the response declares JSON but is not: a contract finding for L2
         }
       }
+      // A create leaves nothing behind (#486): delete what it made through the spec's own delete
+      // operation for that resource, so shared systems stay as the next case expects them.
+      if (op.method === 'post' && res.ok() && body && typeof body === 'object') {
+        const remove = spec.operations.find(
+          (o) =>
+            o.method === 'delete' &&
+            o.path.startsWith(`${op.path}/{`) &&
+            /^\{[^{}/]{1,100}\}$/.test(o.path.slice(op.path.length + 1)),
+        );
+        const param = remove?.path.slice(op.path.length + 2, -1);
+        const record = body as Record<string, unknown>;
+        const id = param === undefined ? undefined : (record[param] ?? record.id);
+        if (remove && (typeof id === 'string' || typeof id === 'number'))
+          await ctx
+            .fetch(remove.path.slice(1).replace(`{${param}}`, encodeURIComponent(String(id))), {
+              method: 'DELETE',
+            })
+            .catch(() => undefined);
+      }
       return { status: res.status() as number, body, contentType, invalidJson };
     } finally {
       await ctx.dispose();

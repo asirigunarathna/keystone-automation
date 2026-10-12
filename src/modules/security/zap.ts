@@ -81,7 +81,7 @@ export async function zapBaseline(o: {
       name: a.alert,
       risk: RISKS[Number(a.riskcode)] ?? 'info',
       count: Number(a.count),
-      solution: a.solution.replace(/<[^>]+>/g, '').trim(),
+      solution: a.solution.replace(/<[^<>]{1,500}>/g, '').trim(),
     })),
   );
   return { alerts, report, html: `${o.outDir}/zap.html` };

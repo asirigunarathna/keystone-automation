@@ -27,7 +27,7 @@ const CHECKS = [
   {
     name: 'email outside reserved test domains',
     find: (line) =>
-      (line.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? []).filter(
+      (line.match(/[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,8}/g) ?? []).filter(
         (e) => !RESERVED.test(e) && !/^[\w.+-]+@[\d.]+$/.test(e),
       ),
   },
