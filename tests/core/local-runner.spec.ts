@@ -48,3 +48,32 @@ test('the deploy template verifies only the deployed service, on the runner the 
   expect(deploy).toContain('KEYSTONE_SERVICE: ${{ inputs.service }}');
   expect(deploy).toContain("inputs.runner == 'local'");
 });
+
+test('workflows and CI templates never paste inputs or event data into a run script (script injection, S7630)', () => {
+  const files = ['templates/ci', '.github/workflows'].flatMap((dir) =>
+    fs
+      .readdirSync(path.join(PROJECT_ROOT, dir))
+      .filter((f) => f.endsWith('.yml'))
+      .map((f) => path.join(dir, f)),
+  );
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(PROJECT_ROOT, file), 'utf8');
+    // A one-line run is that line; a block run (| or >) is every following line indented deeper than its key.
+    const lines = text.split('\n');
+    const scripts: string[] = [];
+    lines.forEach((line, i) => {
+      const run = /^(\s*)(- )?run:\s*(.*)$/.exec(line);
+      if (!run) return;
+      const keyIndent = (run[1] ?? '').length + (run[2] ? 2 : 0);
+      if (!/^[|>]/.test(run[3] ?? '')) return void scripts.push(run[3] ?? '');
+      const body: string[] = [];
+      for (const next of lines.slice(i + 1)) {
+        if (next.trim() && next.length - next.trimStart().length <= keyIndent) break;
+        body.push(next);
+      }
+      scripts.push(body.join('\n'));
+    });
+    for (const script of scripts)
+      expect(script, `${file}: ${script.slice(0, 80)}`).not.toMatch(/\$\{\{\s*(inputs|github\.event)\./);
+  }
+});

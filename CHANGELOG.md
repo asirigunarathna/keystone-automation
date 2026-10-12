@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Security
+
+- Workflows and CI templates no longer paste dispatch inputs or event data into run scripts (script injection, SonarQube S7630): the deploy and after-deploy templates and the review workflow pass them through the environment, the deploy verification runs the installed Playwright instead of `npx`, and a test checks every workflow and template (#261). Found by SonarQube Cloud on Acme's deploy workflow.
+
 ## [0.9.1] - 2026-10-12
 
 ### Added

@@ -23,4 +23,5 @@ jobs:
       - name: Review against Keystone's rules
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/review.mjs ${{ github.event.pull_request.number }} --post
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/review.mjs "$PR_NUMBER" --post
