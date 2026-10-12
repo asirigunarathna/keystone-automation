@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Hybrid apps (#567, mobile module 0.3.0): `inWebview(app, steps)` switches to the app's webview, runs web steps and always returns to native; proven on the proving ground with ApiDemos' WebView screen on the local emulator (`compose/apps.sh` pins the app and installs the driver without saving). Mobile documented as one contract for web, native and hybrid.
 - Guided client setup (#487): `npm run ks -- client new` asks for client, systems, domains, facts, capabilities (suggested from systems and facts), tools, CI and cadence, with defaults and validation against the generator's schema (now shared in `scripts/lib/profile.mjs`), writes `profile.json` and offers to generate; `--from` edits an existing profile, `--answers` scripts it. Acme's profile reproduces exactly.
 - Client dashboards per client (#557): one dashboard per loaded client from the same template, named from the client's profile, every client query filtered to that client; the loader reads only the client's own latest results and finds in-repo clients under clients/<name>. Proven with Acme and the proving ground side by side.
 - Keystone review (#555): every pull request is reviewed against twelve rules from AGENTS.md, the test architecture and the rule base (`scripts/lib/review-rules.mjs`), in CI (`review` workflow, one comment updated on each push) and locally (`npm run review -- <pr> [--post]`), and labelled with the Keystone capabilities it touches.

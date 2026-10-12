@@ -2,7 +2,7 @@ import { defineModule } from '@core';
 
 export const mobileModule = defineModule({
   name: 'mobile',
-  version: '0.2.0',
+  version: '0.3.0',
   coreApi: '^1.15.0',
   status: 'experimental',
   description:
