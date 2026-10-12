@@ -63,6 +63,15 @@ test('values become safe SQL literals and rows one insert', async () => {
   expect(insert('quality.defects', [])).toBe('');
 });
 
+// A fake metadata catalogue for #557: quality tables have a client column, others do not.
+const ids = new Map<string, number>();
+const idOf = (key: string) => ids.get(key) ?? ids.set(key, ids.size + 1).size;
+const table = (schema: string, name: string) => ({
+  id: idOf(`${schema}.${name}`),
+  fields: [{ name: schema === 'quality' ? 'client' : 'none' }],
+});
+const field = (schema: string, name: string, column: string) => idOf(`${schema}.${name}.${column}`);
+
 test('every client gets its own dashboard, every client query filtered to it (#557)', async () => {
   const { dashboards } = (await import(
     pathToFileURL(path.join(PROJECT_ROOT, 'scripts/lib/insights-dashboards.mjs')).href
@@ -72,15 +81,6 @@ test('every client gets its own dashboard, every client query filtered to it (#5
       tabs?: { cards: { query?: { 'source-table'?: number; filter?: unknown } }[] }[];
     }[];
   };
-  // A fake metadata catalogue: every table has a client column in the quality schema.
-  let next = 1;
-  const ids = new Map<string, number>();
-  const idOf = (key: string) => ids.get(key) ?? (ids.set(key, next++), next - 1);
-  const table = (schema: string, name: string) => ({
-    id: idOf(`${schema}.${name}`),
-    fields: schema === 'quality' ? [{ name: 'client' }] : [],
-  });
-  const field = (schema: string, name: string, column: string) => idOf(`${schema}.${name}.${column}`);
   const clients = [
     { client: 'acme', display: 'Acme', short: 'forge' },
     { client: 'globex', display: 'Globex', short: 'retail' },
