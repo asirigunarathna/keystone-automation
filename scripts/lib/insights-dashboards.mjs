@@ -3,7 +3,13 @@
  * every chart drills through to the rows behind it. Layout: 24 columns; past (trends), present
  * (latest state) and future (plan, trend lines) on one page each.
  */
-export function dashboards({ table, field }) {
+export function dashboards({
+  table,
+  field,
+  clients = [{ client: 'acme', display: 'Acme', short: 'forge' }],
+}) {
+  // Client tables carry a client column: each client dashboard filters every query to its client.
+  const clientField = new Map();
   const q = (schema, name) => {
     const t = table(schema, name);
     const f = (column, unit) => [
@@ -11,8 +17,14 @@ export function dashboards({ table, field }) {
       field(schema, name, column),
       unit ? { 'temporal-unit': unit } : null,
     ];
+    if (schema === 'quality' && t.fields?.some((x) => x.name === 'client'))
+      clientField.set(t.id, field(schema, name, 'client'));
     return { id: t.id, f };
   };
+  const clientName = (c) => `${c.display} · ${c.short} portfolio QA health`;
+  const clientLinks = clients
+    .map((c) => `[${c.display} · ${c.short} portfolio]({{dashboard:${clientName(c)}}})`)
+    .join(', ');
   const cases = q('quality', 'case_results');
   const runs = q('quality', 'runs');
   const defects = q('quality', 'defects');
@@ -379,7 +391,7 @@ export function dashboards({ table, field }) {
         name: 'Decide',
         cards: [
           header(
-            '# Keystone 360 · decide\n**Decisions now** are ranked P1 (act today) to P3 (plan), each with its evidence and owner. Green bars are gates against their goal; blue bars are growth towards the full scope. The release outlook shows its confidence: a date is only given when there is enough history to trust it. Client view: [Acme · forge portfolio]({{dashboard:Acme · forge portfolio QA health}}).',
+            `# Keystone 360 · decide\n**Decisions now** are ranked P1 (act today) to P3 (plan), each with its evidence and owner. Green bars are gates against their goal; blue bars are growth towards the full scope. The release outlook shows its confidence: a date is only given when there is enough history to trust it. Client view: ${clientLinks}.`,
             3,
           ),
           tile('Claims proven, % (goal 100)', 'proof_percent', 'progress', goal(100)),
@@ -1005,7 +1017,7 @@ export function dashboards({ table, field }) {
         name: 'Clients',
         cards: [
           header(
-            '## How are the client portfolios doing?\nOne row per client product with its verdict; open the client dashboard for runs, defects and cases: [Acme · forge portfolio]({{dashboard:Acme · forge portfolio QA health}}).',
+            `## How are the client portfolios doing?\nOne row per client product with its verdict; open the client dashboard for runs, defects and cases: ${clientLinks}.`,
           ),
           tile('Client open defects', 'client_open_defects', 'scalar'),
           {
@@ -1243,7 +1255,7 @@ export function dashboards({ table, field }) {
         {
           name: 'Run time p95 per day, minutes',
           display: 'line',
-          sql: 'SELECT started_at::date AS day, round((percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_minutes))::numeric, 2) AS p95_minutes FROM quality.runs GROUP BY 1 ORDER BY 1',
+          sql: 'SELECT started_at::date AS day, round((percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_minutes))::numeric, 2) AS p95_minutes FROM quality.runs WHERE client = {{client}} GROUP BY 1 ORDER BY 1',
           settings: { 'graph.dimensions': ['day'], 'graph.metrics': ['p95_minutes'] },
           w: 12,
           h: 6,
@@ -1358,7 +1370,7 @@ export function dashboards({ table, field }) {
         {
           name: 'Inside the box: levels, types and techniques evidenced in your latest run',
           display: 'scalar',
-          sql: "SELECT count(*) FILTER (WHERE status = 'evidenced') || ' of ' || count(*) FROM quality.client_dimensions",
+          sql: "SELECT count(*) FILTER (WHERE status = 'evidenced') || ' of ' || count(*) FROM quality.client_dimensions WHERE client = {{client}}",
           w: 8,
           h: 3,
         },
@@ -1505,5 +1517,23 @@ export function dashboards({ table, field }) {
     },
   ];
   delete acme.cards;
-  return [acme, keystone];
+  /** One dashboard per client from the template: its names, and every client query filtered to it. */
+  const forClient = (c) => {
+    const copy = JSON.parse(
+      JSON.stringify(acme)
+        .replaceAll('Acme · forge portfolio', `${c.display} · ${c.short} portfolio`)
+        .replaceAll('acme-forge', `${c.client}-${c.short}`)
+        .replaceAll('Acme', c.display)
+        .replaceAll('{{client}}', `'${c.client.replaceAll("'", "''")}'`),
+    );
+    copy.name = clientName(c);
+    for (const card of copy.tabs.flatMap((t) => t.cards)) {
+      const id = card.query?.['source-table'];
+      if (!clientField.has(id)) continue;
+      const only = ['=', ['field', clientField.get(id), null], c.client];
+      card.query.filter = card.query.filter ? ['and', card.query.filter, only] : only;
+    }
+    return copy;
+  };
+  return [...clients.map(forClient), keystone];
 }
