@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-10-12
+
 ### Added
 
 - Hybrid apps (#567, mobile module 0.3.0): `inWebview(app, steps)` switches to the app's webview, runs web steps and always returns to native; proven on the proving ground with ApiDemos' WebView screen on the local emulator (`compose/apps.sh` pins the app and installs the driver without saving). Mobile documented as one contract for web, native and hybrid.
