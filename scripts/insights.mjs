@@ -376,6 +376,7 @@ CREATE TABLE IF NOT EXISTS quality.client_kpis (client text, id text, name text,
 CREATE TABLE IF NOT EXISTS quality.client_modules (client text, module text, kind text, version text, status text, description text, PRIMARY KEY (client, module));
 CREATE TABLE IF NOT EXISTS quality.client_dimensions (client text, dimension text, id text, name text, standard text, rules text, keystone text, card text, cases int, passed int, known_defects int, status text, PRIMARY KEY (client, id));
 ALTER TABLE quality.client_dimensions ADD COLUMN IF NOT EXISTS note text;
+CREATE TABLE IF NOT EXISTS quality.clients (client text PRIMARY KEY, display text, short text);
 CREATE TABLE IF NOT EXISTS quality.defects (client text, id text, title text, product text, state text, severity text, found_in text, opened date, closed date, verdict text, ticket text, ticket_url text, PRIMARY KEY (client, id));
 `;
 
@@ -780,6 +781,23 @@ function keystoneSql() {
 
 // ---- a client framework (its runs, cases, metrics, defects) ---------------------------------
 
+/** A client file: a generated framework keeps it at its root; the IP's own clients under clients/<name>. */
+const clientFile = (repo, client, file) =>
+  existsSync(path.join(repo, 'clients', client, file))
+    ? path.join(repo, 'clients', client, file)
+    : path.join(repo, file);
+
+/** How a client and its portfolio are named on its dashboard, from its profile. */
+function clientNames(client, repo) {
+  const profile = JSON.parse(read(clientFile(repo, client, 'profile.json')) || '{}');
+  const portfolio = /portfolio, ([a-z0-9-]{2,60})/i.exec(profile.summary ?? '')?.[1] ?? `${client}-products`;
+  return {
+    client,
+    display: profile.name ?? client.charAt(0).toUpperCase() + client.slice(1).replaceAll('-', ' '),
+    short: portfolio.replace(new RegExp(`^${client}-`), ''),
+  };
+}
+
 /** The client's KPIs (npm run kpis) with the catalogue's names; a KPI without data says so. */
 function clientKpis(client, reports) {
   const catalogue = JSON.parse(read(path.join(root, 'catalogue/kpis.json'))).kpis;
@@ -804,7 +822,9 @@ function clientKpis(client, reports) {
 
 /** The capabilities (modules) and adapters a client selected, with their version and lifecycle. */
 function clientModules(client, repo) {
-  const selected = JSON.parse(read(path.join(repo, 'keystone.json')) || '{"modules":[],"adapters":[]}');
+  const selected = JSON.parse(
+    read(clientFile(repo, client, 'keystone.json')) || '{"modules":[],"adapters":[]}',
+  );
   const manifest = (m) => {
     const t = read(path.join(root, 'src/modules', m, 'module.ts'));
     const field = (n) => new RegExp(`${n}: '([^']{1,300})'`).exec(t)?.[1] ?? null;
@@ -889,7 +909,8 @@ function clientDimensions(client, latest, defectOf) {
 
 function clientSql(client, repo) {
   const reports = path.join(repo, 'reports');
-  const systems = JSON.parse(read(path.join(repo, 'profile.json')) || '{"systems":[]}').systems;
+  const systems =
+    JSON.parse(read(clientFile(repo, client, 'profile.json')) || '{"systems":[]}').systems ?? [];
   const history = read(path.join(reports, 'history.jsonl'))
     .split('\n')
     .filter(Boolean)
@@ -909,7 +930,9 @@ function clientSql(client, repo) {
       skipped: h.counts.skipped,
       source: 'history',
     }));
-  const latest = JSON.parse(read(path.join(reports, 'keystone-results.json')) || 'null');
+  // The latest results count only when they are this client's run.
+  const results = JSON.parse(read(path.join(reports, 'keystone-results.json')) || 'null');
+  const latest = results?.client === client ? results : null;
   // The defect trace (#485) links cases to defects by @bug tag or known failure.
   const trace = JSON.parse(read(path.join(reports, 'defect-trace.json')) || '{"defects":[]}');
   const defectOf = (title) => trace.defects.find((d) => d.links.some((l) => l.case === title))?.id;
@@ -961,7 +984,7 @@ function clientSql(client, repo) {
       }
     }
   }
-  const ledger = JSON.parse(read(path.join(repo, 'defects.json')) || '{"defects":[]}').defects;
+  const ledger = JSON.parse(read(clientFile(repo, client, 'defects.json')) || '{"defects":[]}').defects;
   const defects = ledger.map((d) => {
     const t = trace.defects.find((x) => x.id === d.id);
     const linked = cases.find((c) => t?.links.some((l) => l.case === c.title));
@@ -1006,6 +1029,11 @@ function clientSql(client, repo) {
     insert('quality.case_results', cases),
     insert('quality.metrics', metrics),
     `DELETE FROM quality.defects WHERE client = ${lit(client)};\n`,
+    insert(
+      'quality.clients',
+      [clientNames(client, repo)],
+      ' ON CONFLICT (client) DO UPDATE SET display = EXCLUDED.display, short = EXCLUDED.short',
+    ),
     `DELETE FROM quality.client_kpis WHERE client = ${lit(client)};\nDELETE FROM quality.client_modules WHERE client = ${lit(client)};\n`,
     insert('quality.client_kpis', clientKpis(client, reports)),
     `DELETE FROM quality.client_dimensions WHERE client = ${lit(client)};\n`,
@@ -1214,7 +1242,12 @@ async function provision() {
   const actions = { 'record-decision': recordDecision.id };
   const urls = [];
   const made = new Map();
-  for (const dash of dashboards({ table, field, db })) {
+  const clients = JSON.parse(
+    psql(
+      "\\pset format unaligned\n\\pset tuples_only on\nSELECT coalesce(json_agg(c ORDER BY client), '[]') FROM quality.clients c;\n",
+    ).trim() || '[]',
+  );
+  for (const dash of dashboards({ table, field, db, ...(clients.length ? { clients } : {}) })) {
     // A dashboard keeps its id (and its links) across rebuilds; only its cards are replaced.
     const existing = items.find((item) => item.model === 'dashboard' && item.name === dash.name);
     const created = existing
@@ -1414,7 +1447,7 @@ if (command === 'up') {
   const client = opt('client');
   if (client) psql(clientSql(client, path.resolve(opt('repo') ?? path.join(root, 'clients', client))));
   const count = psql(
-    "\\pset format unaligned\n\\pset tuples_only on\nSELECT (SELECT count(*) FROM quality.runs) || ' runs, ' || (SELECT count(*) FROM quality.case_results) || ' case results, ' || (SELECT count(*) FROM quality.defects) || ' defects';\n",
+    `\\pset format unaligned\n\\pset tuples_only on\nSELECT (SELECT count(*) FROM quality.runs WHERE client = ${lit(client)}) || ' runs, ' || (SELECT count(*) FROM quality.case_results WHERE client = ${lit(client)}) || ' case results, ' || (SELECT count(*) FROM quality.defects WHERE client = ${lit(client)}) || ' defects';\n`,
   );
   console.log(`insights: Keystone loaded${client ? `; ${client}: ${count.trim()}` : ''}`);
 } else if (command === 'apply') {
