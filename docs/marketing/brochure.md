@@ -25,6 +25,16 @@ Your testers trained on their framework, with the first packs completed together
 
 We run it for you: runs, triage, defects, release gates and a monthly quality report.
 
+## Rigour inside the box. Reach outside it.
+
+### Inside the box: by the book, every time
+
+Every test level, type and technique — from boundary values and state transitions to contract, performance, security and accessibility — is done to the standard it comes from. Keystone's rule engine holds each one to its source (ISTQB, ISO/IEC/IEEE 29119, ISO/IEC 25010, OWASP, WCAG), so your coverage is proven, not claimed.
+
+### Outside the box: QA/QE beyond testing
+
+Every failure explained. Defects in your tracker with a test that reproduces them. Requirements and risks traced from plan to production. KPIs measured against your targets, decisions prepared with their evidence, and trends that warn you before your users do.
+
 ## Why Keystone
 
 ### Keep your tools
@@ -55,8 +65,8 @@ Shift-left to shift-right in one loop: trigger, execute, report, learn, with sha
 
 Every capability runs first on Keystone's proving ground: real open-source systems (OWASP Juice Shop, Swagger Petstore, Gitea) treated as a client portfolio. In the latest run (October 2026):
 
-- **103 automated cases** across four products: web, API, contract, accessibility, load and data checks.
-- **10 real defects** reproduced, filed with evidence in the portfolio's own tracker and traced back to the tests that find them, including order data corrupted under concurrent writes.
+- **109 automated cases** across five products: web, API, contract, mobile, accessibility, load, security and data checks.
+- **12 real defects** reproduced, filed with evidence in the portfolio's own tracker and traced back to the tests that find them, including order data corrupted under concurrent writes.
 - **Keystone's own requirements** proven by its tests before every release; its code passes SonarQube quality gates.
 
 ## Start here

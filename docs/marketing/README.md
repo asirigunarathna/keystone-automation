@@ -1,6 +1,6 @@
 # Keystone sales brochure
 
-**Version 1.0.1 · 2026-10-11**
+**Version 1.1.0 · 2026-10-12**
 
 Contact: Asirri Gunarathna
 WhatsApp: +94 77 656 8526
@@ -11,7 +11,8 @@ The client-facing brochure: what Keystone does for a client, why it is different
 
 ## Version history
 
-| Version | Date       | Change                                                                                                                      |
-| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
-| 1.0.1   | 2026-10-11 | Contact details: name, WhatsApp, email and LinkedIn                                                                         |
-| 1.0.0   | 2026-10-11 | First brochure: problems solved, offerings, how it works, why Keystone, proof on the proving ground, editions, how to start |
+| Version | Date       | Change                                                                                                                                                                                                                           |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.0   | 2026-10-12 | Positioning: rigour inside the box (every level, type and technique by the book, held to its standard by the rule engine), reach outside it (QA/QE beyond testing); proof updated to the latest Acme run (109 cases, 12 defects) |
+| 1.0.1   | 2026-10-11 | Contact details: name, WhatsApp, email and LinkedIn                                                                                                                                                                              |
+| 1.0.0   | 2026-10-11 | First brochure: problems solved, offerings, how it works, why Keystone, proof on the proving ground, editions, how to start                                                                                                      |

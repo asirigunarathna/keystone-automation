@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.6.0",
+      "date": "2026-10-12",
+      "change": "Strategy positioning: rigour inside the box, reach outside it; the level, type and technique catalogue with standards and governing rules; client dashboards show both halves with evidence; decide in Keystone 360",
+      "sha256": "4b2e9b3db89b0429438cf4346e4ede32fdd99aeca84b2a28d35ecc1ddaa09bfe"
+    },
+    {
       "version": "1.5.2",
       "date": "2026-10-12",
       "change": "Keystone 360 holds the whole product set (scorecard against targets, plan and forecast, requirements and proof, rules and standards, capabilities and tools, SDLC stacks, KPIs, market, documents, delivery); the client dashboard opens on health per product",

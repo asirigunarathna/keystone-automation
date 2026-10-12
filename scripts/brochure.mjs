@@ -142,6 +142,7 @@ td:not(:first-child), th:not(:first-child) { text-align: center; }
 
 const problem = need('The problem');
 const offer = need('What you get');
+const box = need('Rigour inside the box. Reach outside it.');
 const why = need('Why Keystone');
 const proof = need('Proven before you see it');
 const start = need('Start here');
@@ -169,11 +170,14 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><title>Keystone</
   ${figure('docs/product/diagrams/journey.svg', 'How a client moves from assessment to assured quality')}
 </section>
 <section class="page">
-  <h2>${esc(why.title)}</h2>${cards(why, 'grid3')}
+  <h2>${esc(box.title)}</h2>${cards(box, 'grid2')}
   ${figure('docs/product/diagrams/octopus.svg', 'One QA brain, every QA/QE branch and tool')}
 </section>
 <section class="page">
+  <h2>${esc(why.title)}</h2>${cards(why, 'grid3')}
   <div class="proof"><h2>${esc(proof.title)}</h2>${blocks(proof.blocks)}</div>
+</section>
+<section class="page">
   <h2>Editions</h2>
   <table><thead><tr>${editions[0]
     .slice(0, -1)
@@ -188,6 +192,8 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><title>Keystone</
     )
     .join('')}</tbody></table>
   <h3>Coming next</h3><ul>${coming.map((r) => `<li>${inline(r[0])} — release ${esc(r.at(-1))}</li>`).join('')}</ul>
+</section>
+<section class="page">
   <h2>${esc(start.title)}</h2><div class="steps">${blocks(start.blocks)}</div>
   ${contact ? `<div class="contact"><strong>${esc(contact)}</strong> · Keystone${reach.map(([label, value, href]) => `<div>${esc(label)}: <a href="${esc(href(value))}">${esc(value)}</a></div>`).join('')}</div>` : ''}
 </section>
