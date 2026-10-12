@@ -1,0 +1,252 @@
+/**
+ * Adoption (#569): what a client already has, mapped to the capabilities they picked; their existing
+ * suites ported into the Keystone framework as peers (ADR 0019: a suite keeps its tool, its results
+ * join the Keystone run); and only what is missing installed. Pure: plans only, the CLI executes
+ * each step after confirmation (scripts/adopt.mjs).
+ */
+
+const norm = (s) => s.toLowerCase().replaceAll(/[^a-z0-9]/g, '');
+
+/** Each picked capability with the tool that serves it: one the client has, else Keystone's default. */
+export function mapCapabilities(wants, detected, capabilities) {
+  const have = new Map(detected.map((t) => [norm(t.tool), t]));
+  const match = (name) =>
+    [...have.entries()].find(
+      ([k]) => k === norm(name) || k.startsWith(norm(name)) || norm(name).startsWith(k),
+    )?.[1];
+  return wants.map((key) => {
+    const c = capabilities.find((x) => x.key === key);
+    if (!c) return { capability: key, use: null, source: 'unknown capability', peers: [] };
+    const own = match(c.defaultTool.split(/[ +(;,]/)[0]);
+    // Every alternative the client already runs stays a peer (ADR 0019), even beside the default.
+    const peers = (c.alternatives ?? [])
+      .map((a) => ({ tool: match(a.tool)?.tool, evidence: match(a.tool)?.evidence, when: a.when }))
+      .filter((p) => p.tool && p.tool !== own?.tool);
+    if (own) return { capability: key, use: own.tool, source: 'in place', evidence: own.evidence, peers };
+    if (peers.length)
+      return {
+        capability: key,
+        use: peers[0].tool,
+        source: 'in place, kept as a peer',
+        evidence: peers[0].evidence,
+        peers: peers.slice(1),
+      };
+    return {
+      capability: key,
+      use: c.defaultTool,
+      source: c.status === 'built' ? 'Keystone default' : `planned in Keystone (${c.status})`,
+      peers: [],
+    };
+  });
+}
+
+/**
+ * How each kind of existing suite runs inside the framework and how its results join the run:
+ * the command (paths relative to the framework) and the import format of `keystone import`.
+ */
+const RUNNERS = {
+  newman: {
+    tool: 'Postman/Newman',
+    find: (files) => files.filter((f) => f.endsWith('.postman_collection.json')),
+    run: (dir, f, out) => `newman run ${dir}/${f} --reporters cli,junit --reporter-junit-export ${out}.xml`,
+    results: 'junit',
+    install: { what: 'newman', kind: 'npm', package: 'newman' },
+  },
+  cypress: {
+    tool: 'Cypress',
+    find: (files) => {
+      const config = files.find((f) => /(^|\/)cypress\.config\.[cm]?[jt]s$/.test(f));
+      if (!config) return [];
+      const base = config.includes('/') ? config.slice(0, config.lastIndexOf('/') + 1) : '';
+      return files.filter(
+        (f) =>
+          f === config ||
+          (f.startsWith(`${base}cypress/`) && !f.includes('/videos/') && !f.includes('/screenshots/')),
+      );
+    },
+    entry: (files) => files.find((f) => /cypress\.config\./.test(f)),
+    run: (dir, f, out) =>
+      `cypress run --project ${dir}/${f.includes('/') ? f.slice(0, f.lastIndexOf('/')) : '.'} --reporter junit --reporter-options mochaFile=${out}-[hash].xml`,
+    results: 'junit',
+    install: { what: 'cypress', kind: 'npm', package: 'cypress' },
+  },
+  k6: {
+    tool: 'k6',
+    find: (files, read) => files.filter((f) => /\.(js|ts)$/.test(f) && /from ['"]k6/.test(read(f))),
+    run: (dir, f, out) => `k6 run --summary-export ${out}.json ${dir}/${f}`,
+    results: 'k6',
+    install: {
+      what: 'k6',
+      kind: 'system',
+      command: {
+        darwin: 'brew install k6',
+        linux: 'see https://grafana.com/docs/k6/latest/set-up/install-k6/',
+      },
+    },
+  },
+  robot: {
+    tool: 'Robot Framework',
+    find: (files) => files.filter((f) => f.endsWith('.robot')),
+    run: (dir, f, out) => `robot --xunit ${out}.xml --output NONE --report NONE --log NONE ${dir}/${f}`,
+    results: 'junit',
+    install: {
+      what: 'robotframework',
+      kind: 'system',
+      command: { darwin: 'pipx install robotframework', linux: 'pipx install robotframework' },
+    },
+  },
+  pytest: {
+    tool: 'pytest',
+    find: (files) => files.filter((f) => /(^|\/)(test_[^/]+|[^/]+_test)\.py$/.test(f)),
+    run: (dir, f, out) => `pytest ${dir}/${f} --junitxml=${out}.xml`,
+    results: 'junit',
+    install: {
+      what: 'pytest',
+      kind: 'system',
+      command: { darwin: 'pipx install pytest', linux: 'pipx install pytest' },
+    },
+  },
+  jmeter: {
+    tool: 'JMeter',
+    find: (files) => files.filter((f) => f.endsWith('.jmx')),
+    run: (dir, f, out) => `jmeter -n -t ${dir}/${f} -l ${out}.jtl`,
+    results: null,
+    install: {
+      what: 'jmeter',
+      kind: 'system',
+      command: { darwin: 'brew install jmeter', linux: 'see https://jmeter.apache.org/download_jmeter.cgi' },
+    },
+  },
+};
+
+/** The existing suites in a repository, by runner, with the files that make each up. */
+export function findSuites(repo, files, read) {
+  return Object.entries(RUNNERS).flatMap(([runner, r]) => {
+    const found = r.find(files, read);
+    if (!found.length) return [];
+    // A Cypress project is one suite; collections, scripts and plans are one suite each.
+    const entries = runner === 'cypress' ? [r.entry(found)] : found;
+    return entries.map((entry) => ({
+      runner,
+      tool: r.tool,
+      repo,
+      entry,
+      files: runner === 'cypress' ? found : [entry],
+    }));
+  });
+}
+
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replaceAll(/^-|-$/g, '');
+
+/**
+ * Port plan: each suite copied to suites/<runner>/<repo>/ in the framework, a package script
+ * `suite:<name>` that runs it in its tool, and `keystone import` that brings its results into the
+ * run summary. A suite whose results Keystone cannot import yet says so.
+ */
+export function portPlan(suites) {
+  const names = new Set();
+  return suites.map((s) => {
+    // A Cypress project is named after its repository; a collection, script or plan after its file.
+    const leaf = s.entry
+      .split('/')
+      .pop()
+      .replace(/\.(postman_collection\.json|[^.]+)$/, '');
+    let name = slug(s.runner === 'cypress' ? `${s.runner}-${s.repo}` : `${s.runner}-${s.repo}-${leaf}`);
+    for (let i = 2; names.has(name); i++) name = `${name}-${i}`;
+    names.add(name);
+    const dir = `suites/${s.runner}/${slug(s.repo)}`;
+    const out = `reports/ported/${name}`;
+    const r = RUNNERS[s.runner];
+    const run = r.run(dir, s.entry, out);
+    const importStep = r.results
+      ? `keystone import ${r.results} ${s.runner === 'cypress' ? `${out}-*.xml` : `${out}.${r.results === 'k6' ? 'json' : 'xml'}`} --name ${name}`
+      : null;
+    return {
+      name,
+      tool: s.tool,
+      runner: s.runner,
+      from: s.repo,
+      to: dir,
+      files: s.files,
+      // Results are imported whether the suite passed or failed; the suite's own exit code is kept.
+      script: importStep ? `${run}; s=$?; ${importStep}; exit $s` : run,
+      results: r.results
+        ? `imported as ${r.results}`
+        : 'not imported yet: Keystone reads JUnit, k6 and ZAP results',
+    };
+  });
+}
+
+/** Toolchains a capability or a ported suite needs on the machine. */
+const NEEDS = {
+  performance: ['docker'],
+  security: ['docker'],
+  render: ['docker'],
+  mobile: ['java', 'android-sdk'],
+  'mobile-performance': ['android-sdk'],
+  email: ['docker'],
+};
+const SYSTEM = {
+  docker: {
+    what: 'Docker-compatible engine',
+    command: { darwin: 'brew install --cask orbstack', linux: 'see https://docs.docker.com/engine/install/' },
+  },
+  java: {
+    what: 'Java 17+',
+    command: { darwin: 'brew install openjdk@21', linux: 'sudo apt-get install -y openjdk-21-jdk' },
+  },
+  'android-sdk': {
+    what: 'Android SDK command-line tools',
+    command: {
+      darwin: 'brew install --cask android-commandlinetools',
+      linux: 'see https://developer.android.com/studio#command-line-tools-only',
+    },
+  },
+  xcode: {
+    what: 'Xcode',
+    command: { darwin: 'install Xcode from the App Store, then sudo xcodebuild -runFirstLaunch' },
+  },
+};
+
+/**
+ * Install plan: only what is missing. npm packages go into the framework's dev dependencies;
+ * system toolchains are shown with the command for the platform, run only on confirmation.
+ */
+export function installPlan({ mapping, ports, toolchains, devDependencies, platform, iosWanted = false }) {
+  const steps = [];
+  const add = (step) => steps.some((s) => s.what === step.what) || steps.push(step);
+  for (const p of ports) {
+    const i = RUNNERS[p.runner].install;
+    const present = i.kind === 'npm' ? i.package in devDependencies : Boolean(toolchains[i.what]);
+    add({
+      what: i.what,
+      why: `runs the ported ${p.tool} suite ${p.name}`,
+      kind: i.kind,
+      present,
+      command:
+        i.kind === 'npm' ? `npm install --save-dev ${i.package}` : (i.command[platform] ?? i.command.linux),
+    });
+  }
+  for (const m of mapping)
+    for (const need of NEEDS[m.capability] ?? [])
+      add({
+        what: need,
+        why: `${m.capability} (${m.use})`,
+        kind: 'system',
+        present: Boolean(toolchains[need]),
+        command: SYSTEM[need].command[platform] ?? SYSTEM[need].command.linux,
+      });
+  if (iosWanted)
+    add({
+      what: 'xcode',
+      why: 'mobile on iOS',
+      kind: 'system',
+      present: Boolean(toolchains.xcode),
+      command: SYSTEM.xcode.command.darwin,
+    });
+  return steps;
+}

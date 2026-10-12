@@ -29,6 +29,7 @@ function licenceVerdict() {
 }
 
 const TOOLS = {
+  adopt: ['adopt.mjs', 'detect tools in place, port existing suites, install only what is missing'],
   assess: ['assess.mjs', 'ecosystem assessment: as-is, to-be, the route and a profile seed'],
   evidence: ['evidence.mjs', 'evidence center: baseline vs now, trends, forecasts, BI dataset'],
   requirements: ['requirements.mjs', 'requirement ledger: a verdict per acceptance criterion from evidence'],

@@ -1,0 +1,136 @@
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { expect, test } from '@playwright/test';
+import { PROJECT_ROOT } from '../../src/core';
+
+// Adoption (#569): tools in place mapped to the client's capabilities, existing suites ported as
+// peers whose results join the run, and only the missing tools installed.
+type Mapping = { capability: string; use: string; source: string; peers: { tool: string }[] };
+type Port = { name: string; runner: string; to: string; files: string[]; script: string; results: string };
+type Install = { what: string; kind: string; present: boolean; command: string };
+type Lib = {
+  mapCapabilities: (wants: string[], detected: object[], capabilities: object[]) => Mapping[];
+  findSuites: (
+    repo: string,
+    files: string[],
+    read: (f: string) => string,
+  ) => { runner: string; entry: string; files: string[] }[];
+  portPlan: (suites: object[]) => Port[];
+  installPlan: (input: object) => Install[];
+};
+const lib = (): Promise<Lib> =>
+  import(pathToFileURL(path.join(PROJECT_ROOT, 'scripts/lib/adopt.mjs')).href) as Promise<Lib>;
+
+const capabilities = [
+  {
+    key: 'web-functional',
+    status: 'built',
+    defaultTool: 'Playwright + TypeScript',
+    alternatives: [{ tool: 'cypress', when: 'at scale' }],
+  },
+  {
+    key: 'api-functional',
+    status: 'built',
+    defaultTool: 'Playwright request + zod',
+    alternatives: [{ tool: 'postman', when: 'collections' }],
+  },
+  {
+    key: 'performance',
+    status: 'built',
+    defaultTool: 'k6 (ADR 0012)',
+    alternatives: [{ tool: 'jmeter', when: 'plans' }],
+  },
+  { key: 'mobile', status: 'built', defaultTool: 'Appium 2 (WebdriverIO)', alternatives: [] },
+  { key: 'contract', status: 'planned', defaultTool: 'Pact', alternatives: [] },
+];
+
+test('each capability uses the tool in place, keeps other tools as peers, else the default', async () => {
+  const { mapCapabilities } = await lib();
+  const detected = [
+    { tool: 'Cypress', evidence: 'legacy/package.json: cypress' },
+    { tool: 'Postman/Newman', evidence: 'legacy/api.postman_collection.json' },
+    { tool: 'Playwright', evidence: 'fw/package.json: @playwright/test' },
+  ];
+  const m = mapCapabilities(
+    ['web-functional', 'api-functional', 'performance', 'contract'],
+    detected,
+    capabilities,
+  );
+  expect(m.map((x) => [x.capability, x.use, x.source, x.peers.map((p) => p.tool)])).toEqual([
+    ['web-functional', 'Playwright', 'in place', ['Cypress']],
+    ['api-functional', 'Playwright', 'in place', ['Postman/Newman']],
+    ['performance', 'k6 (ADR 0012)', 'Keystone default', []],
+    ['contract', 'Pact', 'planned in Keystone (planned)', []],
+  ]);
+  // Without the default in place, the client's tool serves the capability.
+  const [web] = mapCapabilities(['web-functional'], detected.slice(0, 1), capabilities);
+  expect(web).toMatchObject({ use: 'Cypress', source: 'in place, kept as a peer' });
+});
+
+test('existing suites are found by their tool and ported with a run script and a results import', async () => {
+  const { findSuites, portPlan } = await lib();
+  const files = [
+    'package.json',
+    'cypress.config.js',
+    'cypress/e2e/home.cy.js',
+    'cypress/videos/home.mp4',
+    'postman/orders.postman_collection.json',
+    'load/checkout.js',
+    'perf/plan.jmx',
+    'notes.js',
+  ];
+  const read = (f: string) => (f === 'load/checkout.js' ? "import http from 'k6/http';" : '');
+  const suites = findSuites('legacy', files, read);
+  expect(suites.map((s) => [s.runner, s.entry, s.files.length])).toEqual([
+    ['newman', 'postman/orders.postman_collection.json', 1],
+    ['cypress', 'cypress.config.js', 2],
+    ['k6', 'load/checkout.js', 1],
+    ['jmeter', 'perf/plan.jmx', 1],
+  ]);
+  const ports = portPlan(suites.map((s) => ({ ...s, repo: 'legacy' })));
+  expect(ports.map((p) => [p.name, p.to])).toEqual([
+    ['newman-legacy-orders', 'suites/newman/legacy'],
+    ['cypress-legacy', 'suites/cypress/legacy'],
+    ['k6-legacy-checkout', 'suites/k6/legacy'],
+    ['jmeter-legacy-plan', 'suites/jmeter/legacy'],
+  ]);
+  expect(ports[0]!.script).toBe(
+    'newman run suites/newman/legacy/postman/orders.postman_collection.json --reporters cli,junit --reporter-junit-export reports/ported/newman-legacy-orders.xml; s=$?; keystone import junit reports/ported/newman-legacy-orders.xml --name newman-legacy-orders; exit $s',
+  );
+  expect(ports[2]!.script).toContain('keystone import k6 reports/ported/k6-legacy-checkout.json');
+  expect(ports[3]).toMatchObject({ results: 'not imported yet: Keystone reads JUnit, k6 and ZAP results' });
+  expect(ports[3]!.script).not.toContain('keystone import');
+});
+
+test('only what is missing is installed; system toolchains are commands for the platform', async () => {
+  const { installPlan, portPlan } = await lib();
+  const ports = portPlan([
+    {
+      runner: 'newman',
+      tool: 'Postman/Newman',
+      repo: 'legacy',
+      entry: 'a.postman_collection.json',
+      files: [],
+    },
+    { runner: 'jmeter', tool: 'JMeter', repo: 'legacy', entry: 'p.jmx', files: [] },
+  ]);
+  const plan = installPlan({
+    mapping: [
+      { capability: 'performance', use: 'k6' },
+      { capability: 'mobile', use: 'Appium' },
+    ],
+    ports,
+    toolchains: { docker: '29.4.0', java: null, 'android-sdk': '/sdk', jmeter: null },
+    devDependencies: { newman: '^6.2.1' },
+    platform: 'darwin',
+    iosWanted: true,
+  });
+  expect(plan.map((s) => [s.what, s.present, s.command])).toEqual([
+    ['newman', true, 'npm install --save-dev newman'],
+    ['jmeter', false, 'brew install jmeter'],
+    ['docker', true, 'brew install --cask orbstack'],
+    ['java', false, 'brew install openjdk@21'],
+    ['android-sdk', true, 'brew install --cask android-commandlinetools'],
+    ['xcode', false, 'install Xcode from the App Store, then sudo xcodebuild -runFirstLaunch'],
+  ]);
+});

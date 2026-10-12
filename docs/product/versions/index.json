@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.6.4",
+      "date": "2026-10-12",
+      "change": "Adoption (GEN-2 Built): npx keystone adopt detects the tools in place per capability, ports existing suites into the framework as peers with their results in the run, and installs only what is missing",
+      "sha256": "540b461b0bccfa58d486bb902294fbe533c3f5ca28fdb8163e0ef188c45c2d09"
+    },
+    {
       "version": "1.6.3",
       "date": "2026-10-12",
       "change": "Requirement verification ledger (TRC-7, TRC-8 Built): npx keystone requirements gives every acceptance criterion a verdict from executed evidence in the required environment",

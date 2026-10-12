@@ -123,6 +123,9 @@ const read = (file) => {
   }
 };
 
+/** The repository's files (relative, forward slashes), skipping dependencies and build output. */
+export const listFiles = (dir) => walk(dir);
+
 /** Everything a repository says about its testing ecosystem, with the evidence for each finding. */
 export function detectRepo(dir) {
   if (!existsSync(dir)) throw new Error(`no repository at ${dir}`);
