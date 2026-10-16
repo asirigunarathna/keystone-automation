@@ -50,4 +50,6 @@ npx keystone agents init --agent opencode    # or continue, goose, cline, claude
 
 ## Skills
 
-`skills/<name>/SKILL.md` packages Keystone practice for any coding agent (authoring a case, triaging a failure). Each skill has a trust level (`draft` → `reviewed` → `trusted`) and `evals.json`; `npm run verify` fails when a skill cites a command, rule, file or export that no longer exists, or when its worked example breaks the gates. Point the client's agent at the skill files; `node scripts/skills.mjs list` shows what is available.
+`skills/<name>/SKILL.md` packages Keystone practice in the [Agent Skills](https://agentskills.io/specification) format. `name` matches the directory; Keystone-specific version and trust (`draft` → `reviewed` → `trusted`) are string values under frontmatter `metadata`. The skill tells an agent when to use the guidance; `references/` carries longer supporting material without duplicating the canonical docs.
+
+The [skills index](../skills/README.md) maps skills to their sources of truth and generated PDF references. Markdown, code and JSON remain authoritative; PDFs are generated for people. Each skill has an adjacent `evals.json`; `npm run verify` checks that referenced commands, rules, files and exports still exist and that worked examples pass the gates. Use `node scripts/skills.mjs list` to see available skills and `node scripts/skills.mjs eval` to validate them.

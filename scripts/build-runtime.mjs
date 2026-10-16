@@ -61,7 +61,14 @@ const manifest = {
   bin: { keystone: 'cli/keystone.mjs' },
 };
 writeFileSync(path.join(out, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-// The client-side tools (npx keystone <tool>); generator, rules, packs and deliveries stay in the IP repo.
+const runtimeRules = path.join(out, 'rules');
+mkdirSync(runtimeRules, { recursive: true });
+for (const file of readdirSync(path.join(root, 'rules'))
+  .filter((f) => f.endsWith('.json'))
+  .sort())
+  copyFileSync(path.join(root, 'rules', file), path.join(runtimeRules, file));
+// The client-side tools (npx keystone <tool>); generator, packs and deliveries stay in the IP repo.
+// The licensed runtime carries the versioned rule data used by its rule engine.
 const CLI_TOOLS = [
   'gate',
   'trends',
@@ -87,11 +94,23 @@ const CLI_TOOLS = [
   'assess',
   'evidence',
   'requirements',
+  'manual',
+  'trace',
 ];
 mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
   copyFileSync(path.join(root, 'scripts', `${t}.mjs`), path.join(out, 'cli', `${t}.mjs`));
-for (const lib of ['project', 'bin', 'detect', 'assess-score', 'forecast', 'requirement-verdicts', 'market'])
+for (const lib of [
+  'project',
+  'bin',
+  'detect',
+  'assess-score',
+  'forecast',
+  'requirement-verdicts',
+  'manual',
+  'trace-chain',
+  'market',
+])
   copyFileSync(path.join(root, `scripts/lib/${lib}.mjs`), path.join(out, `cli/lib/${lib}.mjs`));
 // The landscape for the assessment's tool placement (#489).
 mkdirSync(path.join(out, 'cli/data'), { recursive: true });

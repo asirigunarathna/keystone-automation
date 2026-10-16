@@ -71,7 +71,7 @@ const lines = [
   '',
   `Generated from \`rules/*.json\` by \`npm run rules:doc\`; edit the JSON, not this file. ${all.length} rules in ${Object.keys(files).length} areas — must ${all.filter((r) => r.level === 'must').length}, should ${all.filter((r) => r.level === 'should').length}, may ${all.filter((r) => r.level === 'may').length}.`,
   '',
-  "Each rule states when it applies (profile facts) and how Keystone enforces it. The framework generator selects the applicable rules for a client and writes them into that client's test strategy.",
+  'Each rule states when it applies (profile facts) and how Keystone enforces it. The licensed runtime carries the rule data; each client strategy exposes only selected rule IDs, applicability and rationale.',
   '',
   `**Automated:** ${all.length - manual.length} of ${all.length} rules are enforced by lint, gate, check or scaffold; ${manual.length} still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).`,
 ];

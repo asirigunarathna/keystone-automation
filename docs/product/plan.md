@@ -20,26 +20,27 @@ New cards land in the inbox with a recommended release; grooming runs before eac
 
 ## 0.9.0 — Mobile, client onboarding, evidence (M4)
 
-| #   | Card             | Outcome                                                                                | SRS                 |
-| --- | ---------------- | -------------------------------------------------------------------------------------- | ------------------- |
-| 1   | #483, #496, #511 | The product set and its versioned book govern every session                            | —                   |
-| 2   | #484             | Keystone and generated frameworks pass SonarQube Cloud                                 | NFR-2, NFR-3, GEN-4 |
-| 3   | #495             | Tool-parity engine contract with conformance suites (E1)                               | TPE-2, TPE-7        |
-| 4   | #497             | Tool landscape catalogue: every recognised tool per branch, as peers                   | TPE-1               |
-| 4a  | #531             | Knowledge intake: sources become reviewed proposals                                    | EVC-6               |
-| 4b  | #542             | Keystone 360 dashboard                                                                 | EVC-10              |
-| 4c  | #551, #556, #557 | Keystone 360 decision cockpit; client 360 with inside and outside the box              | EVC-10, EVC-11      |
-| 4d  | #555, #558, #559 | Keystone review on every PR; backlog groomed; platform coverage KPI fixed              | —                   |
-| 5   | #488             | Tracker adapters: GitHub, GitLab, Gitea, Redmine, Jira, Azure Boards, Linear           | ADP-3               |
-| 6   | #485             | Defects traced both ways to cases, evidence and tickets                                | TRC-3               |
-| 6a  | #536             | Keystone's own SRS statuses computed from its tests                                    | TRC-9               |
-| 7   | #486             | Acme's real defects filed with evidence                                                | BTG-2               |
-| 8   | #53, #27, #116   | Mobile proven on a free local Android emulator (forge-mobile, forge-shop-mobile)       | CAP-4, BTG-3        |
-| 8a  | #566, #567       | iOS native on the simulator; hybrid webview contexts                                   | CAP-4               |
-| 9   | #487             | Guided CLI builds a client profile, tools per branch from the catalogue                | GEN-2, NFR-6        |
-| 10  | #261, #223       | Deploy-triggered demo from keystone-acme; local runner proof (owner runs two commands) | OPS-1, OPS-2        |
-| 11  | #379             | Owner reviews the client guide and strategy documents                                  | —                   |
-| 12  | #136             | Release 0.9.0                                                                          | —                   |
+| #   | Card             | Outcome                                                                                  | SRS                 |
+| --- | ---------------- | ---------------------------------------------------------------------------------------- | ------------------- |
+| 0   | #591             | Knowledge homes and four-repository cleanup are reconciled before the next product phase | EVC-6, ENG-1        |
+| 1   | #483, #496, #511 | The product set and its versioned book govern every session                              | —                   |
+| 2   | #484             | Keystone and generated frameworks pass SonarQube Cloud                                   | NFR-2, NFR-3, GEN-4 |
+| 3   | #495             | Tool-parity engine contract with conformance suites (E1)                                 | TPE-2, TPE-7        |
+| 4   | #497             | Tool landscape catalogue: every recognised tool per branch, as peers                     | TPE-1               |
+| 4a  | #531             | Knowledge intake: sources become reviewed proposals                                      | EVC-6               |
+| 4b  | #542             | Keystone 360 dashboard                                                                   | EVC-10              |
+| 4c  | #551, #556, #557 | Keystone 360 decision cockpit; client 360 with inside and outside the box                | EVC-10, EVC-11      |
+| 4d  | #555, #558, #559 | Keystone review on every PR; backlog groomed; platform coverage KPI fixed                | —                   |
+| 5   | #488             | Tracker adapters: GitHub, GitLab, Gitea, Redmine, Jira, Azure Boards, Linear             | ADP-3               |
+| 6   | #485             | Defects traced both ways to cases, evidence and tickets                                  | TRC-3               |
+| 6a  | #536             | Keystone's own SRS statuses computed from its tests                                      | TRC-9               |
+| 7   | #486             | Acme's real defects filed with evidence                                                  | BTG-2               |
+| 8   | #53, #27, #116   | Mobile proven on a free local Android emulator (forge-mobile, forge-shop-mobile)         | CAP-4, BTG-3        |
+| 8a  | #566, #567       | iOS native on the simulator; hybrid webview contexts                                     | CAP-4               |
+| 9   | #487             | Guided CLI builds a client profile, tools per branch from the catalogue                  | GEN-2, NFR-6        |
+| 10  | #261, #223       | Deploy-triggered demo from keystone-acme; local runner proof (owner runs two commands)   | OPS-1, OPS-2        |
+| 11  | #379             | Owner reviews the client guide and strategy documents                                    | —                   |
+| 12  | #136             | Release 0.9.0                                                                            | —                   |
 
 ## 0.10.0 — Assessment, risk intelligence, data and BI assurance, web and performance parity (M8)
 

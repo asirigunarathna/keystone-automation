@@ -29,7 +29,8 @@
     "sut:down": "node scripts/sut.mjs down",
     "board": "node scripts/board.mjs",
     "roadmap": "node scripts/board.mjs roadmap",
-    "product:book": "node scripts/product-book.mjs",
+    "product:docs": "node scripts/product-docs.mjs && node scripts/catalogue-doc.mjs",
+    "product:book": "npm run product:docs && node scripts/product-book.mjs",
     "knowledge": "node scripts/knowledge.mjs",
     "dashboard": "node scripts/dashboard.mjs",
     "assess": "node scripts/assess.mjs",
@@ -65,7 +66,7 @@
     "failures": "node scripts/failures.mjs",
     "trends": "node scripts/trends.mjs",
     "gate": "node scripts/gate.mjs",
-    "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/kpis-doc.mjs --check && node scripts/catalogue-doc.mjs --check && node scripts/product-book.mjs --check && node scripts/brochure.mjs --check && node scripts/matrices.mjs --check && node scripts/skills.mjs eval && node scripts/pii-check.mjs && node scripts/governance-check.mjs && npm run lint && npm run typecheck && npm test && node scripts/srs-status.mjs --check",
+    "verify": "npm run format:check && node scripts/rules-doc.mjs --check && node scripts/kpis-doc.mjs --check && node scripts/product-docs.mjs --check && node scripts/catalogue-doc.mjs --check && node scripts/product-book.mjs --check && node scripts/brochure.mjs --check && node scripts/matrices.mjs --check && node scripts/skills.mjs eval && node scripts/pii-check.mjs && node scripts/governance-check.mjs && npm run lint && npm run typecheck && npm test && node scripts/srs-status.mjs --check",
     "runner": "node scripts/local-runner.mjs"
   },
   "devDependencies": {

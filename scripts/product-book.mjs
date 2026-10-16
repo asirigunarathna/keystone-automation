@@ -5,7 +5,7 @@
  *                                   archive it in docs/product/versions/
  *   node scripts/product-book.mjs --check   validate only (npm run verify)
  *
- * The Markdown chapters stay the single source: this script redraws the requirement-status chart
+ * The Markdown chapters are generated from the internal product skill: this script redraws the requirement-status chart
  * from the SRS, converts the chapters (the Markdown subset they use: headings, paragraphs, lists,
  * tables, images, links, emphasis, code; HTML comments are dropped) and prints them with the local
  * Playwright Chromium. The version, date and change come from docs/product/README.md.

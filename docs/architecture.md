@@ -176,7 +176,7 @@ Lean execution is the default and ships with every export: compact agent summari
 2. `npm run new:client -- <name>`; select modules and adapters in `clients/<name>/keystone.json`.
 3. Configure environments and sustainability in `client.config.ts`; write pages, schemas and tests against `@framework`.
 4. Promote `<client>-dev → <client>-stage → <client>-main`.
-5. `npm run ks -- delivery release` records a versioned client delivery and `delivery build --repo <dir>` generates the client framework repository on `@keystone/runtime` (ADR 0015); upgrades raise the library version.
+5. `npm run ks -- delivery release` records a versioned client delivery and `delivery build --repo <dir>` generates the client framework repository on `@keystone/runtime`, which carries the versioned rule data (ADR 0015, 0021); client strategies expose only selected rule IDs, applicability and rationale. Upgrades raise the library version.
 6. The published library is locked (ADR 0016): minified without source maps, and it runs only with a valid client licence (`keystone.licence`, Ed25519-signed, verified offline at run start). Owner runbook: [licence.md](licence.md).
 
 The client repository never receives IP history, unselected modules or other clients' work. A versioned package (`@asirigunarathna/keystone-core`) is the next step once more than a few clients run in parallel.

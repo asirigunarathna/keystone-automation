@@ -6,8 +6,9 @@ import { PROJECT_ROOT } from './config/loader';
 
 /**
  * The QA/QE rule base (#294): Keystone's practice as versioned, validated rules. Rules live as data
- * in rules/<area>.json; the framework generator selects them by a client's profile facts, gates and
- * lint enforce them, and docs/rules.md is rendered from the same files.
+ * in rules/<area>.json; the licensed runtime packages a versioned copy, and the framework generator
+ * selects them by a client's profile facts. Gates and lint enforce them; docs/rules.md is rendered
+ * from the source files.
  */
 
 /** Areas, top (strategy) to bottom (governance of tooling). The code prefixes every rule id. */
@@ -79,7 +80,10 @@ const fileSchema = z.strictObject({
   rules: z.array(ruleSchema),
 });
 
-export const RULES_DIR = path.join(PROJECT_ROOT, 'rules');
+const BUNDLED_RULES_DIR = path.join(__dirname, '../rules');
+export const RULES_DIR = fs.existsSync(BUNDLED_RULES_DIR)
+  ? BUNDLED_RULES_DIR
+  : path.join(PROJECT_ROOT, 'rules');
 
 /** Loads and validates every rules/<area>.json; ids are unique and prefixed by their area. */
 export function loadRules(dir: string = RULES_DIR): Rule[] {

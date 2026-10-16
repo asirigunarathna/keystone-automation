@@ -1,8 +1,8 @@
 # Keystone product book
 
-**Version 1.6.4 · 2026-10-12**
+**Version 1.7.3 · 2026-10-16**
 
-The owner's vision, offering, requirements and plan, each stated once. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set).
+The owner's vision, offering, requirements and plan, each stated once in this internal knowledge library. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set). `docs/product/` is generated from these canonical references.
 
 | Chapter                                       | Answers                                                                                                |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -18,7 +18,7 @@ The owner's vision, offering, requirements and plan, each stated once. **Every s
 
 ## The book (PDF)
 
-`npm run product:book` renders these chapters, with the diagrams in `diagrams/` (drawn by `diagrams/diagrams.py`), into `keystone-product-book-v<version>.pdf` (the current version, its number in the file name), validates the result (no leaked markup or placeholders, every chapter and diagram present) and archives it as `versions/keystone-product-book-v<version>.pdf`. A published version is never rewritten: `versions/index.json` fingerprints each one, and `npm run verify` fails when the content changes under the same number. Every change to these chapters therefore comes with a new version and a history row (major: direction, minor: new content, patch: corrections), and the book opens with what changed.
+`npm run product:docs` renders the canonical references in this skill package into `docs/product/`; the capability landscape is rendered from its catalogue. `npm run product:book` builds these generated chapters, with diagrams in `docs/product/diagrams/` (drawn by `diagrams/diagrams.py`), into `keystone-product-book-v<version>.pdf`, validates the result and archives it in `docs/product/versions/`. A published version is never rewritten: `versions/index.json` fingerprints each one, and `npm run verify` checks generated sources and the book. Every product change therefore comes with a version and a history row.
 
 ## The sales brochure
 
@@ -26,8 +26,15 @@ The client-facing brochure lives in [docs/marketing](../marketing/README.md) wit
 
 ## Version history
 
+| Version | Date       | Change                                                                                                                                                                                                      |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.7.3   | 2026-10-16 | Rule data is packaged in the licensed runtime and client projection is limited; ENG-1 remains Partial until the new runtime is released; four-repository cleanup is sequenced before the next product phase |
+| 1.7.2   | 2026-10-16 | Licensed runtime carries versioned rule data; generated client strategies expose only selected rule IDs, applicability and rationale                                                                        |
+| 1.7.1   | 2026-10-16 | Rechecked external requirements-verification tool claims: distinguished the WinniX ReqTracer VS Code extension from the historic Java tool; qualified marketplace search results and capability claims      |
+
 | Version | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.7.0   | 2026-10-16 | Canonical product knowledge moves into the internal Agent Skills library; generated product Markdown and versioned PDF remain the human views; learning proposals stay aligned to owner-approved direction                                                                                                                                                                                              |
 | 1.6.4   | 2026-10-12 | Market and domain intelligence (EVC-8 Built, EVC-9 Partial): weekly tool health for every open-source tool in the landscape, cited signals and gap proposals ranked against the SRS; the client assessment shows the health of the tools in place                                                                                                                                                       |
 | 1.6.3   | 2026-10-12 | Requirement verification ledger (TRC-7, TRC-8 Built): npx keystone requirements gives every acceptance criterion a verdict from executed evidence in the required environment                                                                                                                                                                                                                           |
 | 1.6.2   | 2026-10-12 | Evidence center (EVC-2, EVC-3 Built, EVC-5 Partial): npx keystone evidence gives baseline vs now, verdicts against targets, least-squares forecasts with 95% intervals and a BI dataset, loaded into the client dashboard                                                                                                                                                                               |

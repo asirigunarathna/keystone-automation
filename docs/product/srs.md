@@ -41,13 +41,13 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 
 ### QA engine (ENG)
 
-| Id    | Requirement                                                                                  | Status | Cards            |
-| ----- | -------------------------------------------------------------------------------------------- | ------ | ---------------- |
-| ENG-1 | Rule base from the four books and the standards, with automation coverage and audits         | Built  | #380, #386, #392 |
-| ENG-2 | KPI catalogue (book metrics + DORA, SLO, coverage, mutation…) computed from runs and records | Built  | #391, #396       |
-| ENG-3 | Test design check (techniques, risks), strict mode in CI, judged on the whole suite          | Built  | #383, #478       |
-| ENG-4 | Release gate GO / CONDITIONAL / NO-GO with reasons                                           | Built  | #276, #421       |
-| ENG-5 | Environment drift and secret sync                                                            | Built  | #263, #474       |
+| Id    | Requirement                                                                                                                                                                                | Status  | Cards                  |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ---------------------- |
+| ENG-1 | Licensed runtime carries the versioned rule base from the four books and standards; client strategy exposes selected rule IDs, applicability and rationale; automation coverage and audits | Partial | #380, #386, #392, #591 |
+| ENG-2 | KPI catalogue (book metrics + DORA, SLO, coverage, mutation…) computed from runs and records                                                                                               | Built   | #391, #396             |
+| ENG-3 | Test design check (techniques, risks), strict mode in CI, judged on the whole suite                                                                                                        | Built   | #383, #478             |
+| ENG-4 | Release gate GO / CONDITIONAL / NO-GO with reasons                                                                                                                                         | Built   | #276, #421             |
+| ENG-5 | Environment drift and secret sync                                                                                                                                                          | Built   | #263, #474             |
 
 ### Capabilities (CAP) — the tentacles
 
@@ -114,19 +114,19 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 
 ### Evidence and knowledge (EVC)
 
-| Id     | Requirement                                                                                                                                                | Status  | Cards      |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
-| EVC-1  | Each client framework keeps an evidence center: results and evidence of every tool, run history, deployments, defects and tickets, KPIs                    | Partial | #530       |
-| EVC-2  | Before-and-after Keystone: the assessment baseline per KPI and the change since                                                                            | Built   | #530, #489 |
-| EVC-3  | Deterministic forecasts of each KPI with intervals; release risk and time to target                                                                        | Built   | #530       |
-| EVC-4  | Market reference bands from public sources; an optional anonymised aggregate export the client reviews before sending                                      | Missing | #530       |
-| EVC-5  | Outputs: static report, dataset for the client's BI, auditor evidence pack; no client data leaves the client                                               | Partial | #530       |
-| EVC-6  | Knowledge intake: web pages, files, videos and conversations recorded with citations and turned into proposals against the catalogue, rules and book       | Partial | #531       |
-| EVC-7  | The QAOps loop (trigger, execute, report, learn) with roles and pipeline health ships in every generated framework                                         | Partial | #532       |
-| EVC-8  | Market and domain intelligence: cited signals (tool health, competitors, reviews, radars) become scored gap proposals against the SRS, rerun on a schedule | Built   | #537       |
-| EVC-9  | Clients get domain intelligence in their assessment and evidence center; research providers only as opt-in adapters on the user's licence                  | Partial | #537       |
-| EVC-10 | Keystone 360 dashboard: the IP's QA/QE health and its whole operation, past, present and forecast, with drill-down                                         | Partial | #542       |
-| EVC-11 | Each client framework's dashboard shows QA/QE health per product and portfolio from the same engine                                                        | Partial | #530       |
+| Id     | Requirement                                                                                                                                                                                                                              | Status  | Cards      |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------- |
+| EVC-1  | Each client framework keeps an evidence center: results and evidence of every tool, run history, deployments, defects and tickets, KPIs                                                                                                  | Partial | #530       |
+| EVC-2  | Before-and-after Keystone: the assessment baseline per KPI and the change since                                                                                                                                                          | Built   | #530, #489 |
+| EVC-3  | Deterministic forecasts of each KPI with intervals; release risk and time to target                                                                                                                                                      | Built   | #530       |
+| EVC-4  | Market reference bands from public sources; an optional anonymised aggregate export the client reviews before sending                                                                                                                    | Missing | #530       |
+| EVC-5  | Outputs: static report, dataset for the client's BI, auditor evidence pack; no client data leaves the client                                                                                                                             | Partial | #530       |
+| EVC-6  | Knowledge intake records provenance for web, files, videos, repositories and conversations; evaluates evidence against product direction, maturity and plan; proposes cited skill, rule, catalogue or product updates for owner approval | Partial | #531, #591 |
+| EVC-7  | The QAOps loop (trigger, execute, report, learn) with roles and pipeline health ships in every generated framework                                                                                                                       | Partial | #532       |
+| EVC-8  | Market and domain intelligence: cited signals (tool health, competitors, reviews, radars) become scored gap proposals against the SRS, rerun on a schedule                                                                               | Built   | #537       |
+| EVC-9  | Clients get domain intelligence in their assessment and evidence center; research providers only as opt-in adapters on the user's licence                                                                                                | Partial | #537       |
+| EVC-10 | Keystone 360 dashboard: the IP's QA/QE health and its whole operation, past, present and forecast, with drill-down                                                                                                                       | Partial | #542       |
+| EVC-11 | Each client framework's dashboard shows QA/QE health per product and portfolio from the same engine                                                                                                                                      | Partial | #530       |
 
 ### Adapters (ADP)
 

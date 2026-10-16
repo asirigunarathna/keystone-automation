@@ -3,6 +3,7 @@
 - Status: accepted (direction set by the owner, 2026-10-09)
 - Date: 2026-10-09
 - Supersedes: client branches in the IP repository and source exports (ADR 0005, `docs/branching.md` client track)
+- Rule-data distribution amended by ADR 0021.
 
 ## Context
 
@@ -48,7 +49,7 @@ The rule base (`rules/*.json`) becomes an engine with explained decisions:
 
 - `client:export` and client branches are retired; deliveries are generated and versioned instead.
 - Keystone is published as a versioned library (#33, registry #58) before the first client delivery.
-- The generator, rule base, packs and catalogue stay in the IP repository; clients receive their scaffold and the library dependency.
+- The generator, packs and catalogue stay in the IP repository. The licensed runtime carries the versioned rule data; ADR 0021 governs its client-facing projection.
 - The Acme rehearsal (#83) runs this model end to end: delivery v1.0.0, then two library upgrades without touching client-written tests.
 
 ## Implementation notes

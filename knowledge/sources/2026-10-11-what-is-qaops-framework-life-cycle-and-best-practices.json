@@ -3,6 +3,11 @@
   "kind": "web",
   "title": "What Is QAOps? Framework, Life Cycle, and Best Practices",
   "capturedAt": "2026-10-11T13:31:22.276Z",
+  "captureStatus": "captured",
+  "reviewStatus": "decided",
+  "disposition": "defer",
+  "dispositionAt": "2026-10-16",
+  "dispositionReason": "Owner approved retaining this QAOps article as background only; no rule, skill, or best-practice promotion. Reopen only for a specific claim with fresh evidence.",
   "sha256": "d60cc25bc7eae661de4ef87c6a7c6b0ab19554a1d1c4e954cbe5b98fc0bcf447",
   "words": 6128,
   "tools": [

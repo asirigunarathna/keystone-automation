@@ -3,6 +3,11 @@
   "kind": "web",
   "title": "QAOps: Framework and Best Practices to Know About - testRigor AI-Based Automated Testing Tool",
   "capturedAt": "2026-10-11T13:31:16.182Z",
+  "captureStatus": "captured",
+  "reviewStatus": "decided",
+  "disposition": "defer",
+  "dispositionAt": "2026-10-16",
+  "dispositionReason": "Owner approved retaining this QAOps article as background only; no rule, skill, or best-practice promotion. Reopen only for a specific claim with fresh evidence.",
   "sha256": "85ca5e91ce613d59aefde0ca79cb1f35b4f653a3e49db0b875f12bddd2ce5b47",
   "words": 2665,
   "tools": [
