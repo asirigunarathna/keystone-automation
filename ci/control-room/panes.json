@@ -1,26 +1,32 @@
 [
   {
     "id": "workbench",
-    "title": "Workbench · VS Code · Claude Code · opencode · AI-DLC",
-    "url": "https://localhost:6901",
-    "note": "first time: open it in its own tab and accept the certificate; sign in as kasm_user"
+    "title": "Workbench \u00b7 VS Code \u00b7 Claude Code \u00b7 opencode \u00b7 AI-DLC",
+    "url": "/workbench/?resize=remote",
+    "note": "the control room's one login covers it"
   },
   {
     "id": "qwen",
-    "title": "Qwen Code · tasks as they run",
-    "url": "http://localhost:7681",
+    "title": "Qwen Code \u00b7 tasks as they run",
+    "url": "/qwen/",
     "note": "read-only"
   },
   {
+    "id": "instructions",
+    "title": "Instructions \u00b7 what each agent was told",
+    "url": "/instructions/",
+    "note": "briefs, commands, outcome checks \u00b7 read-only"
+  },
+  {
     "id": "ollama",
-    "title": "Ollama · models loaded on this Mac",
-    "url": "http://localhost:7682",
+    "title": "Ollama \u00b7 models loaded on this Mac",
+    "url": "/ollama/",
     "note": "read-only"
   },
   {
     "id": "keystone",
-    "title": "Keystone · runners, proofs, gates, tasks",
-    "url": "http://localhost:7683",
+    "title": "Keystone \u00b7 runners, proofs, gates, tasks",
+    "url": "/keystone/",
     "note": "read-only"
   }
 ]

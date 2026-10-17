@@ -78,7 +78,8 @@ const fail = (msg) => {
 };
 const opt = (argv, n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
 
-function password() {
+/** The workbench password from the macOS Keychain, generated there on first use. */
+export function password() {
   const find = spawnSync(
     'security',
     ['find-generic-password', '-s', KEYCHAIN, '-a', os.userInfo().username, '-w'],
@@ -120,7 +121,9 @@ function up(argv) {
     env: { ...process.env, VNC_PW: password() },
   });
   if (started.status !== 0) fail(started.stderr.trim());
-  console.log(`workbench: https://localhost:${PORT}  (user kasm_user; the browser warns once about the self-signed certificate)
+  // Join the control room's network so its front door serves the desktop at /workbench/ (#640).
+  run(['network', 'connect', 'keystone-control-room_default', NAME]);
+  console.log(`workbench: in the control room at http://localhost:6900 (or https://localhost:${PORT}); user kasm_user
 password: security find-generic-password -s ${KEYCHAIN} -w   (in your Terminal; it stays in the Keychain)
 repository: ${repo} → /home/kasm-user/${path.basename(repo)}
 stop: npm run workbench -- down`);

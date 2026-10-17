@@ -1,5 +1,6 @@
-# Keystone control room (#640): one browser tab, four panes. Every service is pinned, bound to this
-# machine only and read-only: the panes watch, they cannot act.
+# Keystone control room (#640): one browser tab at http://localhost:6900. nginx is the only published
+# port and proxies every pane on a path; the workbench joins this network when it starts. Every
+# service is pinned and read-only: the panes watch, they cannot act.
 name: keystone-control-room
 x-pane: &pane
   build: { context: ., dockerfile: ttyd.Containerfile }
@@ -15,41 +16,63 @@ services:
     volumes:
       - ./index.html:/usr/share/nginx/html/index.html:ro
       - ./panes.json:/usr/share/nginx/html/panes.json:ro
+      - ./default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${KEYSTONE_HTPASSWD:?set by npm run control-room}:/etc/nginx/htpasswd:ro
+    environment:
+      WORKBENCH_AUTH: ${WORKBENCH_AUTH:?set by npm run control-room}
+      NGINX_ENVSUBST_FILTER: WORKBENCH_AUTH
     restart: unless-stopped
   qwen:
     <<: *pane
-    ports: ['127.0.0.1:7681:7681']
     command:
       [
-        'ttyd',
-        '-R',
-        '-t',
-        'fontSize=13',
-        '-t',
-        'disableLeaveAlert=true',
-        'sh',
-        '-c',
+        ttyd,
+        -b,
+        /qwen,
+        -R,
+        -t,
+        fontSize=13,
+        -t,
+        disableLeaveAlert=true,
+        sh,
+        -c,
         'tail -n 300 -F /logs/qwen.log',
       ]
   ollama:
     <<: *pane
-    ports: ['127.0.0.1:7682:7681']
     environment: { OLLAMA_URL: 'http://host.docker.internal:11434' }
     extra_hosts: ['host.docker.internal:host-gateway']
     volumes: ['./ollama.sh:/ollama.sh:ro']
-    command: ['ttyd', '-R', '-t', 'fontSize=13', '-t', 'disableLeaveAlert=true', 'sh', '/ollama.sh']
+    command: [ttyd, -b, /ollama, -R, -t, fontSize=13, -t, disableLeaveAlert=true, sh, /ollama.sh]
   keystone:
     <<: *pane
-    ports: ['127.0.0.1:7683:7681']
     command:
       [
-        'ttyd',
-        '-R',
-        '-t',
-        'fontSize=13',
-        '-t',
-        'disableLeaveAlert=true',
-        'sh',
-        '-c',
+        ttyd,
+        -b,
+        /keystone,
+        -R,
+        -t,
+        fontSize=13,
+        -t,
+        disableLeaveAlert=true,
+        sh,
+        -c,
         'tail -n 300 -F /logs/keystone.log',
+      ]
+  instructions:
+    <<: *pane
+    command:
+      [
+        ttyd,
+        -b,
+        /instructions,
+        -R,
+        -t,
+        fontSize=13,
+        -t,
+        disableLeaveAlert=true,
+        sh,
+        -c,
+        'tail -n 400 -F /logs/instructions.log',
       ]

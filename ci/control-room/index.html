@@ -124,7 +124,7 @@
   <body>
     <header>
       <h1>Keystone Control Room</h1>
-      <span>click a pane's title to focus it · Esc returns to all four</span>
+      <span>click a pane's title to focus it · Esc returns to every pane</span>
     </header>
     <main id="grid"></main>
     <script>
@@ -150,9 +150,24 @@
       fetch('panes.json', { cache: 'no-store' })
         .then((r) => r.json())
         .then((panes) => {
-          const cols = Math.ceil(Math.sqrt(panes.length));
-          grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-          grid.style.gridTemplateRows = `repeat(${Math.ceil(panes.length / cols)}, 1fr)`;
+          // Every pane the same size; the column count is the one whose panes come closest to the shape of
+          // the window divided evenly (owner, 2026-10-17). Recomputed whenever the window changes.
+          const arrange = () => {
+            const n = panes.length;
+            const { width, height } = grid.getBoundingClientRect();
+            let best = 1;
+            let score = Infinity;
+            for (let cols = 1; cols <= n; cols++) {
+              const rows = Math.ceil(n / cols);
+              const cell = width / cols / (height / rows); // a cell's width-to-height ratio
+              const s = Math.abs(Math.log(cell / (16 / 10))) + (cols * rows - n) * 0.35; // near 16:10, few empty cells
+              if (s < score) [best, score] = [cols, s];
+            }
+            grid.style.gridTemplateColumns = `repeat(${best}, minmax(0, 1fr))`;
+            grid.style.gridTemplateRows = `repeat(${Math.ceil(n / best)}, minmax(0, 1fr))`;
+          };
+          arrange();
+          new ResizeObserver(arrange).observe(document.body);
           panes.forEach((p, i) => {
             const hint = el('span', { className: 'hint' });
             if (p.url.startsWith('https:'))
