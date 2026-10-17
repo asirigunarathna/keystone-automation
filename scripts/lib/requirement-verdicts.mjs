@@ -3,7 +3,8 @@
  * requirement from executed evidence only. Pure and deterministic (ADR 0011).
  *
  * Criterion verdicts:
- *   Verified    every case tagged @ac:<req>/<criterion> ran in the required environment and passed,
+ *   Verified    every case tagged @ac:<req>/<criterion> and every manual session on it (#553) ran in
+ *               the required environment and passed,
  *               after the story last changed
  *   Failing     a tagged case ran and failed (a filed defect is named)
  *   Stale       the tagged cases passed, but the story changed after that run
@@ -30,6 +31,7 @@ export function parseStory(ticket) {
     title: ticket.title,
     url: ticket.url,
     updatedAt: ticket.updatedAt,
+    sprint: ticket.sprint,
     requirement,
     criteria,
   };
@@ -38,25 +40,53 @@ export function parseStory(ticket) {
 const FAILED = new Set(['failed', 'timedOut', 'interrupted']);
 
 /** Verdict and evidence for one criterion. */
-export function criterionVerdict({ requirement, criterion, updatedAt }, { run, cases, codeLinks, defectOf }) {
+export function criterionVerdict(
+  { requirement, criterion, updatedAt, key },
+  { run, cases, codeLinks, defectOf, sessions = [] },
+) {
   const tag = `@ac:${requirement}/${criterion.id}`;
   const tagged = cases.filter((c) => c.tags.includes(tag));
   const executed = run.envOk ? tagged.filter((c) => c.status !== 'skipped') : [];
+  // Manual sessions (#553) count as executed evidence in the required environment, like cases.
+  const manual = sessions.filter(
+    (s) =>
+      (s.story === key || s.requirement === requirement) &&
+      (s.criteria ?? []).includes(criterion.id) &&
+      s.env === run.requiredEnv,
+  );
   const code = codeLinks[`${requirement}/${criterion.id}`] ?? [];
-  const evidence = executed.map((c) => ({
-    run: run.id,
-    at: run.at,
-    env: run.env,
-    commit: run.commit,
-    case: c.title,
-    status: c.status,
-    steps: (c.steps ?? []).map((s) => s.title).slice(0, 6),
-    defect: FAILED.has(c.status) ? (defectOf(c.title) ?? null) : null,
-  }));
-  if (executed.some((c) => FAILED.has(c.status))) return { verdict: 'Failing', tag, evidence, code };
-  if (executed.length && executed.every((c) => c.status === 'passed'))
-    return { verdict: updatedAt && updatedAt > run.at ? 'Stale' : 'Verified', tag, evidence, code };
-  if (tagged.length || code.length)
+  const evidence = [
+    ...executed.map((c) => ({
+      run: run.id,
+      at: run.at,
+      env: run.env,
+      commit: run.commit,
+      case: c.title,
+      status: c.status,
+      steps: (c.steps ?? []).map((s) => s.title).slice(0, 6),
+      defect: FAILED.has(c.status) ? (defectOf(c.title) ?? null) : null,
+    })),
+    ...manual.map((s) => ({
+      run: 'manual',
+      at: s.at,
+      env: s.env,
+      commit: null,
+      case: `manual: ${s.charter}${s.tester ? ` (${s.tester})` : ''}`,
+      status: s.result === 'pass' ? 'passed' : s.result === 'issues' ? 'failed' : 'skipped',
+      steps: s.notes ? [s.notes] : [],
+      defect: (s.defects ?? [])[0] ?? null,
+    })),
+  ];
+  const ran = evidence.filter((e) => e.status !== 'skipped');
+  if (ran.some((e) => FAILED.has(e.status))) return { verdict: 'Failing', tag, evidence, code };
+  if (ran.length && ran.every((e) => e.status === 'passed')) {
+    const latest = ran
+      .map((e) => e.at)
+      .sort((a, b) => a.localeCompare(b))
+      .at(-1);
+    return { verdict: updatedAt && updatedAt > latest ? 'Stale' : 'Verified', tag, evidence, code };
+  }
+  if (tagged.length || code.length || manual.length)
     return {
       verdict: 'Unverified',
       tag,
@@ -64,8 +94,8 @@ export function criterionVerdict({ requirement, criterion, updatedAt }, { run, c
       code,
       why: !run.envOk
         ? `the latest run was in ${run.env}, not ${run.requiredEnv}`
-        : tagged.length
-          ? 'tagged cases did not run'
+        : tagged.length || manual.length
+          ? 'tagged cases or sessions did not run'
           : 'code is linked but no case verifies it',
     };
   return { verdict: 'Missing', tag, evidence, code };
@@ -88,7 +118,10 @@ export function ledger(stories, context) {
     const story = parseStory(ticket);
     const criteria = story.criteria.map((criterion) => ({
       ...criterion,
-      ...criterionVerdict({ requirement: story.requirement, criterion, updatedAt: story.updatedAt }, context),
+      ...criterionVerdict(
+        { requirement: story.requirement, criterion, updatedAt: story.updatedAt, key: story.key },
+        context,
+      ),
     }));
     return { ...story, criteria, verdict: requirementVerdict(criteria.map((c) => c.verdict)) };
   });

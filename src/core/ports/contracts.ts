@@ -171,6 +171,8 @@ export interface Ticket {
   updatedAt?: string;
   /** Plain-text body; trackers that store rich text return its text. */
   description?: string;
+  /** The sprint or iteration it is planned in (a milestone on GitHub, GitLab and Gitea) (#553). */
+  sprint?: string;
 }
 
 /** A defect Keystone files; the fingerprint keeps one ticket per defect across runs. */

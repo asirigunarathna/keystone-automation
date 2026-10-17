@@ -80,7 +80,19 @@ for (const dir of all('code-repo').length ? all('code-repo').map((d) => path.res
       (codeLinks[m[1]] ??= []).push(`${path.basename(dir)}@${line.split(' ')[0]}`);
   }
 
-const result = ledger(tickets, { run, cases, codeLinks, defectOf });
+// Manual sessions (#553), recorded with npx keystone manual session.
+const sessionsFile = path.join(root, 'manual/sessions.jsonl');
+const sessions = existsSync(sessionsFile)
+  ? readFileSync(sessionsFile, 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => JSON.parse(l))
+  : [];
+// Bugs ride along for the traceability chain (#554); the ledger is stories and epics.
+const result = ledger(
+  tickets.filter((t) => t.type !== 'bug'),
+  { run, cases, codeLinks, defectOf, sessions },
+);
 const at = new Date().toISOString();
 const ICON = {
   Verified: '✅',
