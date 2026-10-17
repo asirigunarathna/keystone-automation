@@ -6,7 +6,7 @@ import '../adapters';
 
 /**
  * The tracker half of the requirement ledger (#535), run by `npx keystone requirements`: reads the
- * client's stories and epics with their bodies (acceptance criteria) and when they last changed,
+ * client's stories, epics and bugs with their bodies (acceptance criteria) and when they last changed,
  * through the tracker adapter they enabled. Read-only.
  */
 test('the client tracker stories are read for the requirement ledger', async () => {
@@ -15,7 +15,7 @@ test('the client tracker stories are read for the requirement ledger', async () 
   const out = path.join(PROJECT_ROOT, 'reports/requirement-tickets.json');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const tickets = trackers.length
-    ? await trackers[0]!.port.tickets({ types: ['story', 'epic'], limit: 100 })
+    ? await trackers[0]!.port.tickets({ types: ['story', 'epic', 'bug'], limit: 100 })
     : [];
   fs.writeFileSync(out, `${JSON.stringify({ tracker: trackers[0]?.name ?? null, tickets }, null, 2)}\n`);
 });

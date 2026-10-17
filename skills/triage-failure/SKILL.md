@@ -1,8 +1,9 @@
 ---
-name: keystone-triage-failure
+name: triage-failure
 description: Triage a failed Keystone run from its summary — cause, failing step, known fixes, issue bundle — and take the right next action without opening heavy reports.
-version: 1.0.0
-trust: reviewed
+metadata:
+  version: '1.0.0'
+  trust: reviewed
 ---
 
 # Triaging a failed Keystone run

@@ -2,6 +2,54 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.7.7",
+      "date": "2026-10-17",
+      "change": "Phase 1 plan (owner direction): the end client product, blocks A–I to 1.0.0; Phase 2 by client demand",
+      "sha256": "f74f47938ece3b6865c24903f8ee35a46dffdf612679b4ebd12871639ede0935"
+    },
+    {
+      "version": "1.7.6",
+      "date": "2026-10-17",
+      "change": "Sealed IP layer (ADR 0022): rules and catalogue data ship sealed in the runtime; client strategies list rule IDs and applicability only",
+      "sha256": "a38382e3e3cfb8b9227034ff2c61050d726bcd4b584a30288447a202e195aff0"
+    },
+    {
+      "version": "1.7.5",
+      "date": "2026-10-16",
+      "change": "Clarifies the end-to-end learning map as a governed workflow: EVC-6 intake is Partial and research/disposition remain human-reviewed",
+      "sha256": "29b66b4d5d6fac9425154342f3dbf5a9a1a27071397d61b92f08eb44688bfdb4"
+    },
+    {
+      "version": "1.7.4",
+      "date": "2026-10-16",
+      "change": "Visual map connects evidence review, the four knowledge homes, product governance and the client framework lifecycle; clarifies data boundaries and catalogue role",
+      "sha256": "b2ca31cac22b3d68480fc96ca2d5705e9b53fc736a2bc86bbe77a572facc3a74"
+    },
+    {
+      "version": "1.7.3",
+      "date": "2026-10-16",
+      "change": "Rule data is packaged in the licensed runtime and client projection is limited; ENG-1 remains Partial until the new runtime is released; four-repository cleanup is sequenced before the next product phase",
+      "sha256": "78acb6b27025275741462de6f8e339372686b25642ef60a13e187f748a6a2293"
+    },
+    {
+      "version": "1.7.2",
+      "date": "2026-10-16",
+      "change": "Licensed runtime carries versioned rule data; generated client strategies expose only selected rule IDs, applicability and rationale",
+      "sha256": "cffbe5260cc6f612acffc6e4377ef3a7bcfc1fe2c688f353036800b3de3e1377"
+    },
+    {
+      "version": "1.7.1",
+      "date": "2026-10-16",
+      "change": "Rechecked external requirements-verification tool claims: distinguished the WinniX ReqTracer VS Code extension from the historic Java tool; qualified marketplace search results and capability claims",
+      "sha256": "c4990be713664185097c7ad2a9103af3ab40e2bfadd976e0e889441e9b373f07"
+    },
+    {
+      "version": "1.7.0",
+      "date": "2026-10-16",
+      "change": "Canonical product knowledge moves into the internal Agent Skills library; generated product Markdown and versioned PDF remain the human views; learning proposals stay aligned to owner-approved direction",
+      "sha256": "fccf24eff58964fb3eaec2b4e8e169ccda4ae196c5359450b80cfec7d9640ba9"
+    },
+    {
       "version": "1.6.4",
       "date": "2026-10-12",
       "change": "Market and domain intelligence (EVC-8 Built, EVC-9 Partial): weekly tool health for every open-source tool in the landscape, cited signals and gap proposals ranked against the SRS; the client assessment shows the health of the tools in place",

@@ -3,6 +3,11 @@
   "kind": "web",
   "title": "What is QAOps? Lifecycle, Benefits & Best Practices Guide",
   "capturedAt": "2026-10-11T13:31:19.866Z",
+  "captureStatus": "captured",
+  "reviewStatus": "decided",
+  "disposition": "defer",
+  "dispositionAt": "2026-10-16",
+  "dispositionReason": "Owner approved retaining this QAOps article as background only; no rule, skill, or best-practice promotion. Reopen only for a specific claim with fresh evidence.",
   "sha256": "86bd19f5ed1ecc3ad98ed86a9dc22f1668588f24afd75487e1ef68706b8996d6",
   "words": 2839,
   "tools": [

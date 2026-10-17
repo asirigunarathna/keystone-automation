@@ -1,0 +1,13 @@
+{
+  "commands": ["roadmap", "verify", "product:book", "brochure", "matrices", "knowledge"],
+  "files": [
+    "AGENTS.md",
+    "docs/agents.md",
+    "docs/architecture.md",
+    "docs/adr/0015-client-delivery.md",
+    "docs/adr/0016-locked-library-and-client-licences.md",
+    "docs/work-policy.md",
+    "skills/keystone-product/references/README.md",
+    "scripts/knowledge.mjs"
+  ]
+}

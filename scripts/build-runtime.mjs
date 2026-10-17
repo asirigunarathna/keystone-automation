@@ -3,7 +3,8 @@
  * declarations, internal path aliases rewritten, and a package manifest for @keystone/runtime.
  * `--pack` also writes the tarball (dist/keystone-runtime-<version>.tgz) for local installs.
  * A locked build (ADR 0016) minifies scripts with names kept, ships no source maps and writes
- * build-info.json with the licence public keys, so runs need a valid client licence. The lock ships
+ * build-info.json with the licence public keys, so runs need a valid client licence. Rules and
+ * catalogue data ship sealed in ip.sealed (ADR 0022), never as readable files. The lock ships
  * from 1.0.0 (owner decision 2026-10-10): package.json keystoneRuntime.locked switches it on;
  * `--lock` forces it for CI checks. `--test-public-key <pem>` adds a throwaway key (kid "test") for
  * CI; never used to publish.
@@ -20,11 +21,14 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { nodeBin, npmCli, packageArgs } from './lib/bin.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const out = path.join(root, 'dist/runtime');
+/** Catalogue files the runtime and its client tools read (KPIs, assessment placement and health). */
+const SEALED_CATALOGUE = ['kpis.json', 'landscape.json', 'capabilities.json', 'market/tool-health.json'];
 const run = (cmd, args, cwd = root) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
 
 rmSync(out, { recursive: true, force: true });
@@ -61,7 +65,7 @@ const manifest = {
   bin: { keystone: 'cli/keystone.mjs' },
 };
 writeFileSync(path.join(out, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-// The client-side tools (npx keystone <tool>); generator, rules, packs and deliveries stay in the IP repo.
+// The client-side tools (npx keystone <tool>); generator, packs and deliveries stay in the IP repo.
 const CLI_TOOLS = [
   'gate',
   'trends',
@@ -87,27 +91,46 @@ const CLI_TOOLS = [
   'assess',
   'evidence',
   'requirements',
+  'manual',
+  'trace',
 ];
 mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
   copyFileSync(path.join(root, 'scripts', `${t}.mjs`), path.join(out, 'cli', `${t}.mjs`));
-for (const lib of ['project', 'bin', 'detect', 'assess-score', 'forecast', 'requirement-verdicts', 'market'])
+for (const lib of [
+  'project',
+  'bin',
+  'detect',
+  'assess-score',
+  'forecast',
+  'requirement-verdicts',
+  'manual',
+  'trace-chain',
+  'market',
+  'catalogue-data',
+])
   copyFileSync(path.join(root, `scripts/lib/${lib}.mjs`), path.join(out, `cli/lib/${lib}.mjs`));
-// The landscape for the assessment's tool placement (#489).
-mkdirSync(path.join(out, 'cli/data'), { recursive: true });
-copyFileSync(path.join(root, 'catalogue/landscape.json'), path.join(out, 'cli/data/landscape.json'));
-copyFileSync(path.join(root, 'catalogue/capabilities.json'), path.join(out, 'cli/data/capabilities.json'));
-copyFileSync(
-  path.join(root, 'catalogue/market/tool-health.json'),
-  path.join(out, 'cli/data/tool-health.json'),
-);
+// Sealed IP (ADR 0022): the rule base and the catalogue data the runtime and its tools read ship as
+// one sealed file, never as readable rule or catalogue files.
+const readJson = (file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
+const sealedIp = {
+  rules: Object.fromEntries(
+    readdirSync(path.join(root, 'rules'))
+      .filter((f) => f.endsWith('.json'))
+      .sort()
+      .map((f) => [f, readJson(`rules/${f}`)]),
+  ),
+  catalogue: Object.fromEntries(SEALED_CATALOGUE.map((f) => [path.basename(f), readJson(`catalogue/${f}`)])),
+};
+const { sealIp } = createRequire(import.meta.url)(path.join(out, 'core/ip.js'));
+writeFileSync(path.join(out, 'ip.sealed'), sealIp(sealedIp, pkg.version));
 // Swagger 2.0 conversion (#465), shared by the API layers and the typed-client generator.
 copyFileSync(path.join(root, 'scripts/lib/openapi3.mjs'), path.join(out, 'cli/lib/openapi3.mjs'));
 mkdirSync(path.join(out, 'lint'), { recursive: true });
 copyFileSync(path.join(root, 'templates/lint/client.mjs'), path.join(out, 'lint/client.mjs'));
 copyFileSync(path.join(root, 'templates/cli/keystone.mjs'), path.join(out, 'cli/keystone.mjs'));
-// Locked build (ADR 0016): minify every shipped script, keep names for supportable stack traces,
-// ship no source maps, embed the licence public keys. Unlocked builds ship as before.
+// Every build minifies its shipped scripts (ADR 0022), keeping names for supportable stack traces;
+// the locked build (ADR 0016) adds the licence check. No source maps; the licence public keys are embedded.
 const locked = pkg.keystoneRuntime?.locked === true || process.argv.includes('--lock');
 const { transformSync } = await import('esbuild');
 const walk = (dir) =>
@@ -116,7 +139,7 @@ const walk = (dir) =>
   );
 for (const file of walk(out)) {
   if (file.endsWith('.map')) rmSync(file);
-  else if (locked && /\.(m?js)$/.test(file)) {
+  else if (/\.(m?js)$/.test(file)) {
     const { code } = transformSync(readFileSync(file, 'utf8'), {
       loader: 'js',
       minify: true,

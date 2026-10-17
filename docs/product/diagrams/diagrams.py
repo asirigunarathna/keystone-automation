@@ -287,3 +287,148 @@ b.append(text(850, 294, 'aggregate, reviewed by', 11))
 b.append(text(850, 312, 'the client before sending', 11))
 b.append(line(700, 300, 758, 290, GREY, dash=True))
 svg('evidence-center.svg', W, H, '\n'.join(b))
+
+# 10 · learning to client framework -----------------------------------------
+W, H = 1440, 980
+b = [ARROW]
+b.append(text(720, 30, 'FROM EVIDENCE TO A CLIENT-OWNED FRAMEWORK', 22, NAVY, 'bold'))
+b.append(text(720, 52, 'Owner-reviewed process; EVC-6 intake is Partial, and client-generation maturity varies by requirement.', 12, GREY))
+
+pipeline = [
+    (24, 74, 230, 126, 'Signals', AMBER, [
+        'Owner and client needs',
+        'Official docs · standards · repos',
+        'Keystone tests and Acme battleground',
+    ]),
+    (274, 74, 240, 126, 'Capture and extract', AMBER, [
+        'Source identity and provenance',
+        'Claims, citations, capture status',
+        'Untrusted until reviewed',
+    ]),
+    (534, 74, 270, 126, 'Research and compare', AMBER, [
+        'Verify claims against authoritative sources',
+        'Check freshness, duplicates and conflicts',
+        'Map to strategy, SRS, maturity and plan',
+    ]),
+    (824, 74, 230, 126, 'Owner disposition', AMBER, [
+        'Accept · reject · defer · duplicate',
+        'Accepted changes get a linked card',
+        'No automatic promotion',
+    ]),
+    (1074, 74, 342, 126, 'Product direction controls scope', NAVY, [
+        'Vision · objectives · approved ADRs',
+        'SRS says what is built and proven',
+        'Release plan orders work; owner decides changes',
+    ]),
+]
+for x, y, w, h, title, color, items in pipeline:
+    b.append(box(x, y, w, h, '#ffffff', color, 12, 1.8))
+    b.append(text(x + w / 2, y + 26, title, 14, color, 'bold'))
+    for i, item in enumerate(items):
+        b.append(text(x + w / 2, y + 52 + i * 19, item, 10.5, INK))
+for x1, x2 in [(254, 274), (514, 534), (804, 824), (1054, 1074)]:
+    b.append(line(x1, 137, x2, 137))
+
+b.append(text(720, 232, 'THE FOUR KNOWLEDGE HOMES — DISTINCT SOURCES, LINKED BY EXPLICIT REFERENCES', 15, NAVY, 'bold'))
+homes = [
+    (24, '#eff6ff', NAVY, '1 · RULES', [
+        'Sourced, broad QA/QE principles',
+        'Normative; deterministic enforcement',
+        'Feeds the licensed rule engine',
+    ]),
+    (380, '#f0fdfa', TEAL, '2 · BEST PRACTICES', [
+        'Reviewed, context-specific guidance',
+        'Playwright + k6 / Tracetest / ZAP',
+        'Maestro stays mobile-specific',
+    ]),
+    (736, '#f8fafc', GREY, '3 · SKILLS', [
+        'Reusable procedures for people or agents',
+        'Author cases · supervise agents · triage',
+        'Guides work; does not replace the engine',
+    ]),
+    (1092, '#ecfdf5', GREEN, '4 · CATALOGUE', [
+        'Structured facts and mappings — not prose',
+        'Playwright · Maestro · Bruno/SuperTest',
+        'k6/Artillery · Tracetest · ZAP · status varies',
+    ]),
+]
+for x, fill, color, title, items in homes:
+    b.append(box(x, 252, 324, 158, fill, color, 12, 2.2 if title.startswith('4') else 1.5))
+    b.append(text(x + 162, 282, title, 14, color, 'bold'))
+    for i, item in enumerate(items):
+        b.append(text(x + 162, 314 + i * 22, item, 10.5, INK))
+    footer = {
+        '1 · RULES': 'Feeds deterministic checks and gates',
+        '2 · BEST PRACTICES': 'Context-specific advice, not universal rule',
+        '3 · SKILLS': 'Workflow guidance, not runtime capability',
+        '4 · CATALOGUE': 'Feeds assessment and guided CLI choices',
+    }[title]
+    b.append(text(x + 162, 390, footer, 9.5, color, 'bold'))
+
+b.append(box(24, 430, 440, 76, '#fff7ed', AMBER, 10, 1.4))
+b.append(text(244, 456, 'Knowledge review record', 13, AMBER, 'bold'))
+b.append(text(244, 478, 'Source · claim · evidence · disposition · owner · date', 10.5))
+b.append(box(480, 430, 460, 76, '#f8fafc', GREY, 10, 1.4))
+b.append(text(710, 456, 'Delivery board', 13, GREY, 'bold'))
+b.append(text(710, 478, 'SRS-linked cards · acceptance · dependencies · status', 10.5))
+b.append(box(956, 430, 460, 76, '#eff6ff', NAVY, 10, 1.4))
+b.append(text(1186, 456, 'Explicit trace links', 13, NAVY, 'bold'))
+b.append(text(1186, 478, 'Source ↔ home ↔ SRS ↔ card ↔ implementation ↔ tests', 10.5))
+b.append(text(720, 532, 'ASSESSMENT AND THE GUIDED CLI READ THE CATALOGUE; ONLY APPROVED RULES BECOME ENGINE POLICY', 13, NAVY, 'bold'))
+
+delivery = [
+    (24, 'Client needs and wants', TEAL, [
+        'Products · systems · risks',
+        'Existing tools · suites · CI',
+        'Client remains data owner',
+    ]),
+    (262, 'Assess the current state', AMBER, [
+        'Read-only discovery',
+        'As-is → to-be → route',
+        'ASM-1 Partial; ASM-2..6 Built',
+    ]),
+    (500, 'Guided CLI profile', TEAL, [
+        'Choose QA branches and tools',
+        'Validate needs, constraints, plan',
+        'GEN-2 Missing',
+    ]),
+    (738, 'Generate the framework', TEAL, [
+        'Build from approved profile',
+        'Domains · packs · adapters · CI',
+        'GEN-1 Built; GEN-4 Partial',
+    ]),
+    (976, 'Licensed Keystone runtime', NAVY, [
+        'Deterministic engine + modules',
+        'Tool bridges and client adapters',
+        'Versioned rules; no source copied',
+    ]),
+    (1214, 'Operate in client house', NAVY, [
+        'Client-owned repo and test suites',
+        'Playwright · Maestro · k6 · others',
+        'Run evidence and gate decisions',
+    ]),
+]
+for x, title, color, items in delivery:
+    b.append(box(x, 560, 202, 158, '#ffffff', color, 12, 1.7))
+    b.append(text(x + 101, 589, title, 12.5, color, 'bold'))
+    for i, item in enumerate(items):
+        b.append(text(x + 101, 622 + i * 22, item, 9.5, INK))
+for x1, x2 in [(226, 262), (464, 500), (702, 738), (940, 976), (1178, 1214)]:
+    b.append(line(x1, 638, x2, 638))
+
+b.append(box(24, 754, 650, 140, '#ecfdf5', TEAL, 12, 1.6))
+b.append(text(349, 782, 'CLIENT FEEDBACK LOOP — STAYS WITH THE CLIENT', 13, TEAL, 'bold'))
+b.append(text(349, 812, 'Runs · defects · traces · deployments · evidence center · trends', 11))
+b.append(text(349, 836, 'Feeds the client’s next assessment and improvement plan.', 11))
+b.append(text(349, 866, 'Raw client data does not flow back into Keystone.', 10, TEAL, 'bold'))
+b.append(box(704, 754, 712, 140, '#fff7ed', AMBER, 12, 1.6))
+b.append(text(1060, 782, 'KEYSTONE LEARNING LOOP — REVIEWED INPUTS ONLY', 13, AMBER, 'bold'))
+b.append(text(1060, 812, 'Public tool/market signals + Keystone’s own tests and Acme battleground findings', 10.5))
+b.append(text(1060, 836, 'Optional client aggregates only after anonymisation, review and explicit opt-in.', 10.5))
+b.append(text(1060, 866, 'Evidence informs a proposal; an owner decision and card govern any change.', 10.5, AMBER, 'bold'))
+b.append(f"<path d='M1400,754 C1432,700 1432,64 138,64 L138,72' fill='none' stroke='{AMBER}' stroke-width='1.8' stroke-dasharray='6 4' marker-end='url(#a)'/>")
+b.append(text(1110, 738, 'public + Keystone-owned signals feed the next research cycle', 10, AMBER, anchor='start'))
+b.append(line(1315, 720, 349, 754, TEAL, dash=True))
+b.append(text(720, 928, 'Not neural-network learning: links are cited, reviewable records. AI is not called by the deterministic core.', 11, GREY))
+b.append(text(720, 951, 'Built / Partial / Missing and tool parity come from the SRS and catalogue—not from this conceptual map.', 10, GREY))
+svg('learning-to-framework.svg', W, H, '\n'.join(b))

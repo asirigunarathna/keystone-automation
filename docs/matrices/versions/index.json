@@ -1,6 +1,12 @@
 {
   "versions": [
     {
+      "version": "1.2.0",
+      "date": "2026-10-17",
+      "change": "Landscape adds SuperTest, Jaeger and Grafana Tempo as inventory (#593); plan snapshot refreshed",
+      "sha256": "7f4ef78a5437462e649efa28799924eb86339398ea794243b977e6e3bc0687f4"
+    },
+    {
       "version": "1.1.0",
       "date": "2026-10-12",
       "change": "Mobile app performance on handsets (Video Optimizer, Perfetto, Macrobenchmark, Xcode Instruments; #561); traffic proxies mitmproxy, Proxyman, Charles (#562); Katalon Studio for mobile and API (#563); Luciq and Firebase Performance (#564); plan snapshot refreshed",

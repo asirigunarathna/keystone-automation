@@ -10,7 +10,7 @@
  *   keystone.json        selected modules and adapters
  *   client.config.ts     environments, module budgets, run policy
  *   domains/<domain>/    ui, flows, api, data, tests/web, tests/api, with .scaffold.ts starters
- *   TEST-STRATEGY.md     applicable rules, test matrix, chosen tools with reasons, gaps
+ *   TEST-STRATEGY.md     applicable rule metadata, test matrix, chosen tools with reasons, gaps
  * Hand-written files are never overwritten; TEST-STRATEGY.md and keystone.json are regenerated
  * (keystone.json only with --force once edited by hand). Scaffolds are not tests until renamed to
  * .spec.ts, so nothing hollow ever runs (TQA-001).
@@ -572,7 +572,12 @@ function strategy(p, facts, rules, caps, packCounts = {}, gaps = []) {
   const wanted = caps.filter((c) => p.wants.includes(c.key));
   const unknown = p.wants.filter((w) => !caps.some((c) => c.key === w));
   const applicable = rules.filter((r) => effective(r, facts));
-  const byArea = applicable.reduce((acc, r) => ((acc[r.area] ??= []).push(r), acc), {});
+  const applicableIds = new Set(applicable.map((r) => r.id));
+  const ruleDecisions = new Map(
+    decisions(p, facts, rules)
+      .filter((d) => d.kind === 'rule')
+      .map((d) => [d.key, d]),
+  );
   const lines = [
     `# Test strategy — ${p.client}`,
     '',
@@ -641,7 +646,7 @@ function strategy(p, facts, rules, caps, packCounts = {}, gaps = []) {
     '| --- | --- | --- | --- | --- |',
     ...packs.map(
       (k) =>
-        `| ${k.name} | ${k.levels.join(', ')} | ${k.types.join(', ')} | ${k.scaffolds.length ? packCounts[k.key] : 'configuration'} | ${k.rules.join(', ') || '—'} |`,
+        `| ${k.name} | ${k.levels.join(', ')} | ${k.types.join(', ')} | ${k.scaffolds.length ? packCounts[k.key] : 'configuration'} | ${k.rules.filter((id) => applicableIds.has(id)).join(', ') || '—'} |`,
     ),
   );
   if (overrides.rules.length || overrides.packs.length)
@@ -695,14 +700,18 @@ function strategy(p, facts, rules, caps, packCounts = {}, gaps = []) {
         ].join('\n')
       : '- None: the plan carries everything the applicable rules check.',
     '',
-    `## Applicable rules (${applicable.length} of ${rules.length})`,
+    `## Applicable rules (${applicable.length})`,
     '',
-    'From the Keystone QA/QE rule base; `must` rules are binding for this engagement.',
+    'Selected rule IDs and why each applies, as audit references. The rules themselves stay sealed in the licensed Keystone runtime (ADR 0022).',
+    '',
+    '| Rule ID | Applies because |',
+    '| --- | --- |',
+    ...applicable.map((r) => {
+      const decision = ruleDecisions.get(r.id);
+      if (!decision) fail(`Missing decision for applicable rule ${r.id}`);
+      return `| ${r.id} | ${cell(decision.why)} |`;
+    }),
   );
-  for (const [area, list] of Object.entries(byArea)) {
-    lines.push('', `### ${area}`, '');
-    for (const r of list) lines.push(`- **${r.id}** (${r.level}) ${r.title} — ${r.statement}`);
-  }
   return `${lines.join('\n')}\n`;
 }
 

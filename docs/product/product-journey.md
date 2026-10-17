@@ -4,6 +4,16 @@ How a client moves from first contact to assured quality, what Keystone automate
 
 ![Client journey](diagrams/journey.svg)
 
+![From reviewed learning to a client-owned framework](diagrams/learning-to-framework.svg)
+
+## How learning becomes the client product
+
+This map connects Keystone's two loops: governed learning about Keystone's own product and the client's assess-to-operate journey. It makes the four knowledge homes visible without merging them. The **catalogue is home four**: factual tool and capability data read by assessment and guided setup; it is not an integration or a parity claim.
+
+Accepted evidence is linked to canonical guidance, catalogue facts, requirements and implementation cards with citations and stable IDs. This is an explicit, reviewable knowledge graph—not neural-network learning or an automatic promotion pipeline. The learning workflow is governed, but EVC-6 is **Partial**: intake records sources and candidates; source authority, product fit and disposition still require human research and owner review. The licensed runtime enforces approved deterministic rules; skills and best practices guide people and agents; the catalogue informs selection. Product direction and the board govern scope and delivery rather than becoming extra knowledge buckets.
+
+Client evidence remains in the client's framework. Only public signals, Keystone's own tests and battleground findings, or client-reviewed anonymised aggregates may inform Keystone's improvement loop; the latter requires explicit client opt-in. Tools shown are examples from the landscape, not claims that every bridge is implemented or at parity. Check the [SRS](srs.md) and [release plan](plan.md) for current maturity and order.
+
 ## Client journey
 
 | #   | Stage                   | The client                                                                                                                       | Keystone                                                                                                                       | Command or artefact                                    | SRS            |

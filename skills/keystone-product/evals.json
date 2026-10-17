@@ -1,0 +1,10 @@
+{
+  "commands": ["roadmap", "product:docs", "product:book", "knowledge"],
+  "files": [
+    "skills/keystone-product/references/README.md",
+    "skills/keystone-product/references/vision-strategy.md",
+    "skills/keystone-product/references/srs.md",
+    "skills/keystone-product/references/plan.md",
+    "docs/adr/0020-internal-knowledge-library.md"
+  ]
+}

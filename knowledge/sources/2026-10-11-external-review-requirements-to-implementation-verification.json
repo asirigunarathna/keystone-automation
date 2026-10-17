@@ -3,46 +3,101 @@
   "kind": "file",
   "title": "External review: requirements-to-implementation verification",
   "capturedAt": "2026-10-11T13:37:27.887Z",
+  "captureStatus": "captured",
+  "reviewStatus": "decided",
+  "disposition": "defer",
+  "dispositionAt": "2026-10-16",
+  "dispositionReason": "Owner approved the generic requirements-verification claims as covered by built TRC requirements. Trace.Space is already in the catalogue; ReqTracer is only marketplace/repository evidence, and exact-name searches for Mantira and RequirementMatrix were inconclusive. No remaining tool claim is promoted from this source.",
   "sha256": "aa925e113d29dbf8dce9c28cfd655e0a817f4ca7118a4e88089b28922496aedc",
   "words": 168,
   "tools": [
     {
       "name": "Trace.Space",
       "branch": "Requirements traceability and verification",
-      "count": 2
+      "count": 2,
+      "disposition": "duplicate"
     }
   ],
+  "verification": {
+    "checkedAt": "2026-10-16",
+    "entries": [
+      {
+        "name": "Trace.Space",
+        "status": "official-site-verified",
+        "finding": "Official site describes graph-based change-impact analysis, coverage gaps, stale items, affected tests and variants. The tool is already in the catalogue; the site description does not independently verify capability quality.",
+        "disposition": "duplicate",
+        "sources": ["https://www.trace.space/"]
+      },
+      {
+        "name": "ReqTracer",
+        "status": "marketplace-listed",
+        "finding": "WinniX.reqtracer is a separate VS Code Marketplace listing (version 0.4.1; 15 installs; released 2026-02-22; last updated 2026-02-28) linked to WinniX/reqtracer-vscode. Marketplace metadata reports its last commit as eight months ago. Do not conflate it with SourceForge JavaRequirementsTracer or treat its description as an independent capability assessment.",
+        "disposition": "defer",
+        "sources": [
+          "https://marketplace.visualstudio.com/items?itemName=WinniX.reqtracer",
+          "https://github.com/WinniX/reqtracer-vscode",
+          "https://sourceforge.net/projects/reqtracer/"
+        ]
+      },
+      {
+        "name": "Mantira",
+        "status": "not-found-in-searched-marketplaces",
+        "finding": "Exact-name searches in Microsoft Marketplace and Open VSX did not identify a matching extension; this does not prove that the product does not exist elsewhere.",
+        "disposition": "defer",
+        "sources": [
+          "https://marketplace.visualstudio.com/search?term=Mantira&target=VSCode",
+          "https://open-vsx.org/?search=Mantira"
+        ]
+      },
+      {
+        "name": "RequirementMatrix",
+        "status": "not-found-in-searched-marketplaces",
+        "finding": "Exact-name searches in Microsoft Marketplace and Open VSX did not identify a matching extension; this does not prove that the product does not exist elsewhere.",
+        "disposition": "defer",
+        "sources": [
+          "https://marketplace.visualstudio.com/search?term=RequirementMatrix&target=VSCode",
+          "https://open-vsx.org/?search=RequirementMatrix"
+        ]
+      }
+    ],
+    "promotion": "Owner-directed disposition: no new catalogue entry, rule, skill or capability claim is promoted from this source."
+  },
   "kpis": [],
   "terms": [
     {
       "term": "acceptance criteria",
       "category": "practices",
       "count": 1,
-      "inBook": true
+      "inBook": true,
+      "disposition": "duplicate"
     },
     {
       "term": "bidirectional traceability",
       "category": "practices",
       "count": 1,
-      "inBook": false
+      "inBook": false,
+      "disposition": "duplicate"
     },
     {
       "term": "executable verification",
       "category": "practices",
       "count": 1,
-      "inBook": false
+      "inBook": false,
+      "disposition": "duplicate"
     },
     {
       "term": "requirements traceability",
       "category": "practices",
       "count": 1,
-      "inBook": true
+      "inBook": true,
+      "disposition": "duplicate"
     },
     {
       "term": "specification conformance",
       "category": "practices",
       "count": 1,
-      "inBook": false
+      "inBook": false,
+      "disposition": "duplicate"
     }
   ],
   "excerpts": [
