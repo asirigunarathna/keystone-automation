@@ -22,6 +22,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- The PII check now scans a client framework's own test code (domains, shared, perf, suites, manual), not only Keystone's layout, so DAT-001 holds in every client (#610).
 - Every QA/QE rule names its source (#611): the 56 rules that had none now cite the book or standard that states them (xUnit Test Patterns, Continuous Delivery, ISO/IEC/IEEE 29148 and 29119, IEEE 1044, NIST SP 800-53, NIST AI RMF, CWE-798, SLSA, WAI-ARIA, GDPR) or the Keystone decision record that set them; a test fails on a rule without one.
 - Rebuilding an unchanged client changes nothing (#608): the strategy counts the cases each pack plans rather than the files written in that run, and a test now rebuilds a client the team has worked on and requires zero changes.
 - A rebuild no longer brings back any file of a pack the team already finished, starter scripts included (#608).
