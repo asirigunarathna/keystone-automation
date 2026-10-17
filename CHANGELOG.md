@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-10-17
+
 ### Added
 
 - Keystone as the QA/QE plugin of AI-DLC (#607, ADR 0023): `npx keystone aidlc init` writes `keystone-qe`, an AI-DLC plugin (awslabs/aidlc-workflows) that adds Keystone's QA/QE steps to 14 core stages across every phase and five deterministic sensors — testability, traceability, test design, release gate, performance — answered by `npx keystone aidlc-sensor <id>`. Works with any coding agent AI-DLC supports and any cloud, or none.
