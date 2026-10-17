@@ -1,6 +1,6 @@
 # Keystone product book
 
-**Version 1.7.6 · 2026-10-17**
+**Version 1.7.7 · 2026-10-17**
 
 The owner's vision, offering, requirements and plan, each stated once in this internal knowledge library. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set). `docs/product/` is generated from these canonical references.
 
@@ -28,6 +28,7 @@ The client-facing brochure lives in [docs/marketing](../marketing/README.md) wit
 
 | Version | Date       | Change                                                                                                                                                                                                      |
 | ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.7.7   | 2026-10-17 | Phase 1 plan (owner direction): the end client product, blocks A–I to 1.0.0; Phase 2 by client demand                                                                                                       |
 | 1.7.6   | 2026-10-17 | Sealed IP layer (ADR 0022): rules and catalogue data ship sealed in the runtime; client strategies list rule IDs and applicability only                                                                     |
 | 1.7.5   | 2026-10-16 | Clarifies the end-to-end learning map as a governed workflow: EVC-6 intake is Partial and research/disposition remain human-reviewed                                                                        |
 | 1.7.4   | 2026-10-16 | Visual map connects evidence review, the four knowledge homes, product governance and the client framework lifecycle; clarifies data boundaries and catalogue role                                          |

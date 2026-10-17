@@ -4,6 +4,24 @@ Releases in the order the work happens; within a release, cards run top to botto
 
 ![Roadmap](diagrams/roadmap.svg)
 
+## Phase 1 — the end client product (owner direction, 2026-10-17)
+
+The owner's requirements for the end objective are complete: Phase 1 delivers the client framework as the product — generated from a guided profile, owned by the client, working with the tools they already use (including the stack supplied on 2026-10-16), with Keystone inside as a sealed, licensed library — proven on Acme and released as 1.0.0. Everything else waits for client demand (Phase 2). Releases ship as each block closes; every block is proven on `keystone-acme` before it is released.
+
+| Block | Outcome                                                                                                                                                                   | Cards                                        | SRS                        |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------- |
+| A     | One CI/CD path on containerised local runners; the IP sealed in the library; knowledge homes governed                                                                     | #595, #591, #593, #592                       | ENG-1, DEL-3, OPS-1, EVC-6 |
+| B     | Assess, adopt and generate: guided setup detects, ports and installs; the full guided flow proven end to end                                                              | #569, #379, #532                             | GEN-2, ASM-1, NFR-6, EVC-7 |
+| C     | Evidence and traceability: manual testing, end-to-end chain, evidence center                                                                                              | #553, #554, #530                             | TRC-3, TRC-7, EVC-1..5     |
+| D     | The supplied stack at parity: Cypress, Selenium, WebdriverIO; JMeter, Gatling, Locust, Artillery; Bruno, Postman/Newman, SuperTest; Maestro; ZAP and open-source scanners | #72, #73, #568, #498, #501, #502, #503       | TPE-3, TPE-4, TPE-6        |
+| E     | Observability and shift-right: OpenTelemetry, Jaeger, Tempo; Tracetest trace-based checks; bottleneck analysis                                                            | #203, #520, #544                             | OPS-4, OPS-5, PRF-1..4     |
+| F     | Intelligence: change impact, spec-driven regeneration, explainable KPIs and ROI                                                                                           | #515, #516, #517                             | RSK-1..5                   |
+| G     | Supervised agents with Playwright MCP and the client's opt-in AI adapter                                                                                                  | #518, #279                                   | AGT-2, AGT-3               |
+| H     | Distribution: lock and licences on, editions, upgrade check, SBOM and provenance, protection review, standards                                                            | #378, #491, #59, #60, #521, #492, #548, #287 | DEL-2..5, NFR-9            |
+| I     | Acme reset on the released library; mobile closed on Android; release 1.0.0                                                                                               | #27, #138                                    | BTG-1..3                   |
+
+**Phase 2 (by client demand):** commercial tools on the client's licence (#499, #500, #563), mobile observability (#564), feature flags (#549), device clouds (#116), iOS on a macOS VM (#566), handset performance (#561), data and BI assurance (#512, #513, #514), AI assurance (#519), Pact (#113), localization (#114), developer tests and BDD (#505, #202), virtualization (#506), chaos (#507), accessibility and visual peers (#504), schema-driven negative and security cases (#280, #282), code-quality and cloud discovery (#490), the backlog (#48, #65, #259, #284, #285, #493). GitHub Pro (#21) stays off: no paid plans.
+
 ## Release plan (groomed 2026-10-12)
 
 Every open card was groomed against the Definition of Ready (`npm run groom`): 66 of 83 ready (16 proposed wait for the owner), XL cards split (#27 → #566, #567; #73 → #568; #487 → #569), #200 merged into #501, priority by release (0.9.0 P0, 0.10.0 P1, later P2) and a size on every card. Effort is the sum of sizes (XS 0.1, S 0.5, M 1.5, L 4 days); target dates are the owner's decision, recorded in Keystone 360's decision inbox.

@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.7.7",
+      "date": "2026-10-17",
+      "change": "Phase 1 plan (owner direction): the end client product, blocks A–I to 1.0.0; Phase 2 by client demand",
+      "sha256": "f74f47938ece3b6865c24903f8ee35a46dffdf612679b4ebd12871639ede0935"
+    },
+    {
       "version": "1.7.6",
       "date": "2026-10-17",
       "change": "Sealed IP layer (ADR 0022): rules and catalogue data ship sealed in the runtime; client strategies list rule IDs and applicability only",
