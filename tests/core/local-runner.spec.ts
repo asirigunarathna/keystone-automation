@@ -59,6 +59,8 @@ test('serve gives jobs a private Docker-in-Docker engine, never the host socket 
   for (const args of [runner, dind]) {
     expect(args.join(' ')).not.toMatch(/docker\.sock|-p |--publish/);
     expect(args).toContain('--rm');
+    // Sustainability: every container has a CPU and memory ceiling, without swap beyond it.
+    expect(args.join(' ')).toMatch(/--cpus \d+ --memory \d+g --memory-swap \d+g/);
   }
 });
 
@@ -71,7 +73,7 @@ test('host networking only when asked, and still no socket or privileges (#261)'
   const plain = runnerContainerArgs({ repo: 'acme/tests', name: 'r', labels: 'keystone' });
   const host = runnerContainerArgs({ repo: 'acme/tests', name: 'r', labels: 'keystone', hostNetwork: true });
   expect(plain).not.toContain('--network');
-  expect(host.slice(2, 4)).toEqual(['--network', 'host']);
+  expect(host.join(' ')).toContain('--network host');
   expect(host.join(' ')).not.toMatch(/docker\.sock|--privileged|-v |--volume/);
 });
 

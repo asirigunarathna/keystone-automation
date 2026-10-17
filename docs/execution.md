@@ -102,7 +102,8 @@ gh variable delete KEYSTONE_RUNNER -R asirigunarathna/keystone-automation   # ba
 - **Everything runs in containers; nothing is installed on the Mac.** Each job gets a fresh ephemeral runner container that takes one job and is removed; `serve` starts the next one. Jobs that start systems under test (proving ground, client SUTs) use a Docker-in-Docker engine on a private network (`keystone-runner-net`), never the host's container socket, with no published port.
 - **The same gates either way:** board sync, PR card and review checks, CI test and proving ground, cleanup, market watch and runtime publishing are the same workflow files and branch protections; only the machine changes. Releases still promote `dev → stage → main` through the gate.
 - **Safety:** private repositories only (the script refuses public ones); registration tokens come from the owner's `gh` session through the container environment, never argv or files; one job per container, so no job sees another's files.
-- **Cost:** no hosted minutes; compute is this machine's, capped by the container runtime's CPU and memory limits.
+- **Sustainability of the Mac:** containers, not a VM per job. Every job shares the container runtime's one lightweight Linux VM (OrbStack: capped at 3 CPUs and 4 GiB); each runner container is capped at 2 CPUs and 3 GiB and the engine at 2 CPUs and 2 GiB, without extra swap (`--cpus`, `--memory` override for a heavy gate). A container starts in seconds and is removed after its job; an ephemeral VM per job would boot a guest OS (2–4 GB RAM, several GB of disk) for the same isolation. The exception is iOS and macOS work that needs Xcode (#566): an ephemeral macOS VM (Tart) for those jobs only.
+- **Cost:** no hosted minutes; compute is this machine's, within those caps.
 
 ## Client repositories
 

@@ -43,10 +43,19 @@ const gh = (...args) => {
 };
 
 /** Runner settings a container needs; pure, so the safety properties are tested without Docker. */
-export function runnerContainerArgs({ repo, name, labels, image = IMAGE, hostNetwork = false, engine }) {
+export function runnerContainerArgs({
+  repo,
+  name,
+  labels,
+  image = IMAGE,
+  hostNetwork = false,
+  engine,
+  resources = LIMITS.runner,
+}) {
   return [
     'run',
     '--rm',
+    ...limits(resources),
     // --host-network: jobs reach systems the team runs on this machine (localhost), e.g. a deploy
     // verification of a local environment (#261). Off by default.
     ...(hostNetwork ? ['--network', 'host'] : []),
@@ -75,14 +84,22 @@ export function runnerContainerArgs({ repo, name, labels, image = IMAGE, hostNet
 }
 
 const DIND_IMAGE = 'docker:28.5.1-dind';
+/**
+ * Resource caps (sustainability, #595): the Mac stays usable while jobs run. Everything shares the
+ * container runtime's one lightweight VM; a job container and the engine each have a hard ceiling.
+ * Override with --cpus and --memory for a heavy gate.
+ */
+export const LIMITS = { runner: { cpus: '2', memory: '3g' }, engine: { cpus: '2', memory: '2g' } };
+const limits = ({ cpus, memory }) => ['--cpus', cpus, '--memory', memory, '--memory-swap', memory];
 const ENGINE = { name: 'keystone-runner-engine', network: 'keystone-runner-net' };
 
 /** The Docker-in-Docker engine jobs use in serve mode; pure, so its isolation is tested without Docker. */
-export function engineContainerArgs({ name, network }) {
+export function engineContainerArgs({ name, network, resources = LIMITS.engine }) {
   return [
     'run',
     '-d',
     '--rm',
+    ...limits(resources),
     '--privileged',
     '--name',
     name,
