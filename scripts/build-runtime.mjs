@@ -93,6 +93,7 @@ const CLI_TOOLS = [
   'requirements',
   'manual',
   'trace',
+  'adopt',
 ];
 mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
@@ -106,6 +107,7 @@ for (const lib of [
   'requirement-verdicts',
   'manual',
   'trace-chain',
+  'adopt',
   'market',
   'catalogue-data',
 ])

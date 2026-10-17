@@ -170,7 +170,10 @@ function deriveFacts(p) {
 const usesKeystone = (cap, existing) =>
   cap.status === 'built' && Boolean(cap.module) && !cap.alternatives.some((a) => existing.includes(a.tool));
 
-function chooseTool(cap, existing) {
+function chooseTool(cap, existing, chosen = {}) {
+  const picked = cap.alternatives.find((a) => a.tool === chosen[cap.key]);
+  if (picked) return { tool: picked.tool, reason: `chosen in guided setup — ${picked.when} (ADR 0019)` };
+  if (chosen[cap.key]) return { tool: cap.defaultTool, reason: 'chosen in guided setup: Keystone default' };
   const kept = cap.alternatives.find((a) => existing.includes(a.tool));
   return kept
     ? { tool: kept.tool, reason: `kept: client already runs it — ${kept.when} (DEL-002)` }
@@ -258,6 +261,47 @@ const TEST_MANAGEMENT = {
   },
 };
 
+/** Trackers (#488): the adapter, its options and secrets; tickets are read and defects filed there. */
+const TRACKERS = {
+  'github-issues': {
+    dir: 'github-issues',
+    title: 'GitHub Issues',
+    options: `{ repo: '<owner/name>' }`,
+    secrets: 'GITHUB_TOKEN',
+  },
+  'gitlab-issues': {
+    dir: 'gitlab',
+    title: 'GitLab issues',
+    options: `{ project: '<group/project>' }`,
+    secrets: 'GITLAB_TOKEN',
+  },
+  'gitea-issues': {
+    dir: 'gitea',
+    title: 'Gitea issues',
+    options: `{ url: 'https://<gitea host>', repo: '<owner/name>' }`,
+    secrets: 'GITEA_TOKEN',
+  },
+  jira: {
+    dir: 'jira',
+    title: 'Jira',
+    options: `{ url: 'https://<org>.atlassian.net', project: '<KEY>' }`,
+    secrets: 'JIRA_EMAIL, JIRA_API_TOKEN',
+  },
+  'azure-boards': {
+    dir: 'azure-boards',
+    title: 'Azure Boards',
+    options: `{ org: '<org>', project: '<project>' }`,
+    secrets: 'AZURE_DEVOPS_PAT',
+  },
+  linear: { dir: 'linear', title: 'Linear', options: `{ team: '<TEAM>' }`, secrets: 'LINEAR_API_KEY' },
+  redmine: {
+    dir: 'redmine',
+    title: 'Redmine',
+    options: `{ url: 'https://<redmine host>', project: '<identifier>' }`,
+    secrets: 'REDMINE_API_KEY',
+  },
+};
+
 /** Adapters in client config; chosen integrations stay off until the team fills in their settings. */
 function adapterConfig(p) {
   const entries = [
@@ -267,7 +311,12 @@ function adapterConfig(p) {
   const provider = SECRETS[p.constraints.secrets];
   const tm = TEST_MANAGEMENT[p.constraints.testManagement];
   const notifier = NOTIFIERS[p.constraints.notifications];
-  if (!provider.example && !tm && !notifier) return `{ ${entries.join(', ')} }`;
+  const tracker = TRACKERS[p.constraints.tracker];
+  if (!provider.example && !tm && !notifier && !tracker) return `{ ${entries.join(', ')} }`;
+  if (tracker)
+    entries.push(
+      `// Tickets read and defects filed in ${tracker.title}; secrets ${tracker.secrets}, then enable.\n      '${p.constraints.tracker}': { enabled: false, options: ${tracker.options} }`,
+    );
   if (notifier)
     entries.push(
       `// Failed runs to ${notifier.title}; set the secret ${notifier.secret}, then enable.\n      '${p.constraints.notifications}': { enabled: false }`,
@@ -623,7 +672,7 @@ function strategy(p, facts, rules, caps, packCounts = {}, gaps = []) {
     '| --- | --- | --- | --- | --- |',
   );
   for (const c of wanted) {
-    const { tool, reason } = chooseTool(c, p.constraints.existingTools);
+    const { tool, reason } = chooseTool(c, p.constraints.existingTools, p.constraints.tools);
     lines.push(
       `| ${c.name} | ${c.level} | ${tool} | ${reason} | ${
         c.status !== 'built'
@@ -787,7 +836,7 @@ function decisions(p, facts, rules) {
     });
   }
   for (const c of caps.filter((x) => p.wants.includes(x.key))) {
-    const { tool, reason } = chooseTool(c, p.constraints.existingTools);
+    const { tool, reason } = chooseTool(c, p.constraints.existingTools, p.constraints.tools);
     out.push({ kind: 'tool', key: c.key, value: tool, why: reason });
   }
   for (const r of rules.filter((x) => effective(x, facts))) {
@@ -835,6 +884,7 @@ const adapters = [
     ? [`test-management/${p.constraints.testManagement}`]
     : []),
   ...(NOTIFIERS[p.constraints.notifications] ? [`notifiers/${p.constraints.notifications}`] : []),
+  ...(TRACKERS[p.constraints.tracker] ? [`trackers/${TRACKERS[p.constraints.tracker].dir}`] : []),
 ];
 // The client's pipeline (shared gates only): in place in a client repo, under ci/ otherwise.
 const ciEntry = CI[p.constraints.ci];

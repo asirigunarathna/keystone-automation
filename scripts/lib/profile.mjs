@@ -27,6 +27,18 @@ export const FACTS = [
   'health-data',
 ];
 
+/** Trackers a profile can name (#488): the adapter that reads tickets and files defects. */
+export const TRACKERS = [
+  'none',
+  'github-issues',
+  'gitlab-issues',
+  'gitea-issues',
+  'jira',
+  'azure-boards',
+  'linear',
+  'redmine',
+];
+
 /** Secrets providers a profile can name (#32); the generator holds each one's CI lines. */
 export const SECRET_KEYS = [
   'env',
@@ -72,6 +84,10 @@ export const profileSchema = z.strictObject({
   constraints: z
     .strictObject({
       existingTools: z.array(z.string()).default([]),
+      // The tool chosen per capability in guided setup (GEN-2): the default or a peer it runs (ADR 0019).
+      tools: z.record(z.string(), z.string()).default({}),
+      // Where tickets are read and defects filed (#488).
+      tracker: z.enum(TRACKERS).default('none'),
       ci: z
         .enum([
           'github-actions',
@@ -98,6 +114,8 @@ export const profileSchema = z.strictObject({
     })
     .default({
       existingTools: [],
+      tools: {},
+      tracker: 'none',
       ci: 'github-actions',
       aiEnabled: false,
       deviceCloud: 'none',

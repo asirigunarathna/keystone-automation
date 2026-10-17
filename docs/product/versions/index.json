@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.7.8",
+      "date": "2026-10-17",
+      "change": "GEN-2 Built: the guided flow asks tools per capability, the tracker and the test plan; adoption ports existing suites (#569)",
+      "sha256": "25aabd555b5eeda982a64f15c15cd39448c364034e3725f1c6786e669f3f45f5"
+    },
+    {
       "version": "1.7.7",
       "date": "2026-10-17",
       "change": "Phase 1 plan (owner direction): the end client product, blocks A–I to 1.0.0; Phase 2 by client demand",
