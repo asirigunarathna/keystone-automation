@@ -187,7 +187,20 @@ test.describe('framework generator (#295)', () => {
     const finished = path.join(repo, 'domains/checkout/tests/perf/checkout-load.spec.ts');
     fs.mkdirSync(path.dirname(finished), { recursive: true });
     fs.writeFileSync(finished, '// written by the team\n');
-    const res = spawnSync('node', [script, '--profile', example, '--repo', repo, '--runtime', '^9.9.9'], {
+    // k6 chosen for load, so the performance pack (spec scaffold and k6 starter) is selected.
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.constraints = { ...profile.constraints, tools: { performance: 'k6' } };
+    const withK6 = path.join(out, 'profile-k6.json');
+    fs.writeFileSync(withK6, JSON.stringify(profile));
+    const fresh = path.join(out, 'fresh');
+    spawnSync('node', [script, '--profile', withK6, '--repo', fresh, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(
+      fs.existsSync(path.join(fresh, 'perf/checkout-browse.js')),
+      'a fresh client gets the starter',
+    ).toBe(true);
+    const res = spawnSync('node', [script, '--profile', withK6, '--repo', repo, '--runtime', '^9.9.9'], {
       encoding: 'utf8',
     });
     expect(res.status, res.stderr).toBe(0);

@@ -21,6 +21,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- Rebuilding an unchanged client changes nothing (#608): the strategy counts the cases each pack plans rather than the files written in that run, and a test now rebuilds a client the team has worked on and requires zero changes.
 - A rebuild no longer brings back any file of a pack the team already finished, starter scripts included (#608).
 - The client lint preset knows Cypress's globals in Cypress suites and skips tool output (Gatling reports, Cypress screenshots and videos) (#72, #498).
 - Selecting the shared CI projects no longer pulls in native-app and device-cloud projects through the isolated phase, which waits only for shared projects; device-bound projects run last in the chain (#600).

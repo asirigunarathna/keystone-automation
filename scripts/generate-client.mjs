@@ -615,11 +615,14 @@ function scaffolds(p, facts, created) {
     }
   }
   for (const { pack, files } of groups.values()) {
+    // The strategy counts the cases a pack plans for this client, written now, still a scaffold or
+    // already finished: the same on every rebuild (#608).
+    counts[pack] += files.filter(({ file }) => file.endsWith('.scaffold.ts')).length;
     const finished = files.some(
       ({ file }) => file.endsWith('.scaffold.ts') && existsSync(file.replace(/\.scaffold\.ts$/, '.spec.ts')),
     );
     if (finished) continue;
-    for (const { file, content } of files) if (writeOnce(file, content, created)) counts[pack]++;
+    for (const { file, content } of files) writeOnce(file, content, created);
   }
   return counts;
 }
