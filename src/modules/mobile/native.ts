@@ -163,6 +163,18 @@ export async function nativeSession(
   return remoteOptions(hub, { ...capabilities, ...extra });
 }
 
+/** Whether a local Appium server answers its status endpoint (a short probe, never a session). */
+export async function localDeviceReachable(server: string, timeoutMs = 2_000): Promise<boolean> {
+  try {
+    const res = await fetch(new URL('status', server.endsWith('/') ? server : `${server}/`), {
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 const passed = (info: TestInfo) => info.status === info.expectedStatus;
 
 /** Runs one native session for a test: evidence on failure, outcome on the cloud dashboard, always closed. */
@@ -180,6 +192,14 @@ export async function withNativeSession(
   const native = nativeSchema.parse(raw);
   const config = loadConfig();
   useModule(mobileModule.name, config);
+  // No local device is a visible skip with its reason, not a failure of the app (#615); a gate that
+  // must exercise devices sets KEYSTONE_REQUIRE_DEVICES=1 and an absent device fails the run.
+  if (!native.cloud && !(await localDeviceReachable(native.server))) {
+    const reason = `No local Appium answering at ${native.server}: start the emulator and Appium (DEVICES.md) or use a device cloud`;
+    if (process.env.KEYSTONE_REQUIRE_DEVICES === '1')
+      throw new FrameworkError(reason, 'MOBILE_DEVICE_UNREACHABLE');
+    info.skip(true, reason);
+  }
   const driver = await connect(await nativeSession(config, native, info.titlePath.slice(1).join(' › ')));
   try {
     await use(driver);
