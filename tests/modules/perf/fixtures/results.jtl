@@ -1,0 +1,11 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1792207348938,73,inventory,500,Internal Server Error,users 1-1,text,false,,496,147,2,2,http://host.docker.internal:8080/api/v3/store/inventory,70,0,15
+1792207349366,21,inventory,500,Internal Server Error,users 1-2,text,false,,496,147,2,2,http://host.docker.internal:8080/api/v3/store/inventory,21,0,2
+1792207349514,10,inventory,500,Internal Server Error,users 1-1,text,false,,496,147,2,2,http://host.docker.internal:8080/api/v3/store/inventory,10,0,2
+1792207349891,43,inventory,500,Internal Server Error,users 1-2,text,false,,496,147,2,2,http://host.docker.internal:8080/api/v3/store/inventory,43,0,4
+1792207350026,11,inventory,500,Internal Server Error,users 1-1,text,false,,496,147,2,2,http://host.docker.internal:8080/api/v3/store/inventory,11,0,2
+1792207350437,5,inventory,500,Internal Server Error,users 1-2,text,false,,496,147,2,2,http://host.docker.internal:8080/api/v3/store/inventory,5,0,1
+1792207350540,22,inventory,500,Internal Server Error,users 1-1,text,false,,496,147,2,2,http://host.docker.internal:8080/api/v3/store/inventory,22,0,2
+1792207350947,13,inventory,500,Internal Server Error,users 1-2,text,false,,496,147,2,2,http://host.docker.internal:8080/api/v3/store/inventory,12,0,2
+1792207351064,24,inventory,500,Internal Server Error,users 1-1,text,false,,496,147,2,2,http://host.docker.internal:8080/api/v3/store/inventory,24,0,2
+1792207351462,41,inventory,500,Internal Server Error,users 1-2,text,false,,496,147,2,2,http://host.docker.internal:8080/api/v3/store/inventory,41,0,3

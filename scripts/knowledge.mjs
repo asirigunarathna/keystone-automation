@@ -1,9 +1,8 @@
 /**
  * Knowledge and practice intake (#531): a web page, a file, a YouTube talk or an exported chat or
  * agent session becomes a recorded source and a proposal the owner reviews. Deterministic (ADR
- * 0011): text is captured and matched against the catalogue (tools in catalogue/landscape.json,
- * metrics in catalogue/kpis.json) and the QA/QE lexicon (knowledge/lexicon.json); terms the product
- * book does not cover yet are proposed with short cited excerpts. No model is called.
+ * 0011): captured text is lexically matched against the tool and KPI catalogues and the QA/QE
+ * lexicon. Matches are search aids, not claim review or owner dispositions. No model is called.
  *
  *   npm run knowledge -- add <url|file> [--kind web|video|file|chat] [--title "…"]
  *   npm run knowledge -- list
@@ -139,22 +138,22 @@ function vocabulary() {
   );
   const { kpis } = JSON.parse(readFileSync(path.join(root, 'catalogue/kpis.json'), 'utf8'));
   const lexicon = JSON.parse(readFileSync(path.join(root, 'knowledge/lexicon.json'), 'utf8'));
-  const book = readdirSync(path.join(root, 'docs/product'))
+  const product = readdirSync(path.join(root, 'skills/keystone-product/references'))
     .filter((f) => f.endsWith('.md'))
-    .map((f) => readFileSync(path.join(root, 'docs/product', f), 'utf8'))
+    .map((f) => readFileSync(path.join(root, 'skills/keystone-product/references', f), 'utf8'))
     .join('\n')
     .toLowerCase();
-  return { tools, kpis: kpis.map((k) => k.name), lexicon, book };
+  return { tools, kpis: kpis.map((k) => k.name), lexicon, product };
 }
 
 /** Generic words that do not make a term new on their own: "accessibility testing" is covered by "accessibility". */
 const GENERIC = /\s(testing|tests?|analysis|management|engineering)$/i;
-function covered(term, vocab) {
+function inProductSet(term, vocab) {
   const forms = [term, term.replace(GENERIC, ''), ...(vocab.lexicon.aliases?.[term] ?? [])];
   return forms.some(
     (f) =>
       f.length > 2 &&
-      count(vocab.book, f.toLowerCase(), 'g') + count(vocab.book, `${f.toLowerCase()}s`, 'g') > 0,
+      count(vocab.product, f.toLowerCase(), 'g') + count(vocab.product, `${f.toLowerCase()}s`, 'g') > 0,
   );
 }
 
@@ -171,12 +170,12 @@ function analyse(text, vocab) {
         term,
         category,
         count: count(text, term, 'gi'),
-        inBook: covered(term, vocab),
+        inProductSet: inProductSet(term, vocab),
       })),
     )
     .filter((t) => t.count)
     .sort((a, b) => b.count - a.count || a.term.localeCompare(b.term, 'en'));
-  const fresh = terms.filter((t) => !t.inBook);
+  const fresh = terms.filter((t) => !t.inProductSet);
   // Sentences, one line at a time, without Markdown heading marks.
   const sentences = text
     .split(/(?<=[.!?])\s|\n/)
@@ -208,62 +207,83 @@ const slugOf = (s) =>
     .replaceAll(/^-|-$/g, '');
 
 function proposal(source, result) {
-  const fresh = result.terms.filter((t) => !t.inBook);
+  if (source.captureStatus === 'failed') {
+    return [
+      `# Knowledge intake failed: ${source.title || source.source}`,
+      '',
+      `Source: ${source.source} (${source.kind}, attempted ${source.capturedAt.slice(0, 10)})`,
+      `Owner disposition: ${source.disposition}`,
+      '',
+      `Capture error: ${source.error}`,
+      '',
+      'No analysis was run. This is not a finding that the source contains no new knowledge.',
+      'Review the error, choose another supported source format, or retry after the source is available.',
+      '',
+    ].join('\n');
+  }
+  const fresh = result.terms.filter((t) => !t.inProductSet);
   return [
     `# Knowledge proposal: ${source.title || source.source}`,
     '',
-    `Source: ${source.source} (${source.kind}, captured ${source.capturedAt.slice(0, 10)}, sha256 ${source.sha256.slice(0, 12)})${source.note ? ` — ${source.note}` : ''}`,
+    `Source: ${source.source} (${source.kind}, captured ${source.capturedAt.slice(0, 10)}, sha256 ${source.sha256.slice(0, 12)})`,
+    `Owner disposition: ${source.disposition}`,
     '',
-    '## New to the product book',
+    '## Candidate terms not matched in the product set',
     '',
     fresh.length
       ? fresh
           .map(
             (t) =>
-              `- **${t.term}** (${t.category}, ${t.count}×) — decide: add to the book, a rule, a KPI or a card`,
+              `- **${t.term}** (${t.category}, ${t.count}×) — destination unassigned; review the cited context and compare with rules, best practices, skills, catalogue, and product direction`,
           )
           .join('\n')
-      : '- Nothing new: every QA/QE term in this source is covered.',
+      : '- No lexicon terms were found outside the product references. This does not establish completeness, novelty, or approval.',
     '',
     '## Evidence (short excerpts)',
     '',
     result.excerpts.length ? result.excerpts.map((e) => `- ${e.term}: "${e.text}"`).join('\n') : '- —',
     '',
-    '## Already in Keystone',
+    '## Lexical matches for review (not dispositions)',
     '',
     `- Tools: ${result.tools.map((t) => `${t.name} (${t.branch})`).join(', ') || '—'}`,
     `- Metrics: ${result.kpis.map((k) => k.name).join(', ') || '—'}`,
     `- Practices and terms: ${
       result.terms
-        .filter((t) => t.inBook)
+        .filter((t) => t.inProductSet)
         .map((t) => t.term)
         .join(', ') || '—'
     }`,
     '',
-    '_Review: approved items become cards citing this source; the source stays recorded in knowledge/sources._',
+    '_Lexical matches are search aids only. The owner records a disposition for each claim before any canonical content changes._',
     '',
   ].join('\n');
 }
 
 if (command === 'add' && target) {
-  // A source that cannot be read is still recorded, so the attempt and its reason are not lost.
-  const captured = await capture(target, opt('kind')).catch((e) => ({
-    kind: opt('kind') ?? 'web',
-    title: '',
-    text: '',
-    note: `not captured: ${e.message}`,
-  }));
+  let captured;
+  let captureError;
+  try {
+    captured = await capture(target, opt('kind'));
+  } catch (error) {
+    captureError = error instanceof Error ? error.message : String(error);
+  }
   const capturedAt = new Date().toISOString();
   const source = {
     source: /^https?:\/\//.test(target) ? target : path.relative(root, path.resolve(target)),
-    kind: captured.kind,
-    title: opt('title') ?? captured.title,
+    kind: captured?.kind ?? opt('kind') ?? (/^https?:\/\//.test(target) ? 'web' : 'file'),
+    title: opt('title') ?? captured?.title ?? '',
     capturedAt,
-    sha256: createHash('sha256').update(captured.text).digest('hex'),
-    words: captured.text.split(/\s+/).filter(Boolean).length,
-    ...(captured.note ? { note: captured.note } : {}),
+    captureStatus: captureError ? 'failed' : 'captured',
+    reviewStatus: 'pending',
+    disposition: 'pending',
+    sha256: captured ? createHash('sha256').update(captured.text).digest('hex') : null,
+    words: captured?.text.split(/\s+/).filter(Boolean).length ?? 0,
+    ...(captureError ? { error: captureError } : {}),
+    ...(captured?.note ? { note: captured.note } : {}),
   };
-  const result = analyse(captured.text, vocabulary());
+  const result = captureError
+    ? { tools: [], kpis: [], terms: [], excerpts: [] }
+    : analyse(captured.text, vocabulary());
   const name = `${capturedAt.slice(0, 10)}-${slugOf(source.title || target)}`;
   mkdirSync(path.join(dir, 'sources'), { recursive: true });
   mkdirSync(path.join(dir, 'proposals'), { recursive: true });
@@ -272,16 +292,21 @@ if (command === 'add' && target) {
     `${JSON.stringify({ ...source, ...result }, null, 2)}\n`,
   );
   writeFileSync(path.join(dir, 'proposals', `${name}.md`), proposal(source, result));
-  const fresh = result.terms.filter((t) => !t.inBook).length;
-  console.log(
-    `${name}: ${source.words} words · ${result.tools.length} tools · ${result.kpis.length} metrics · ${result.terms.length} terms (${fresh} new to the book) → knowledge/proposals/${name}.md`,
-  );
+  if (captureError) {
+    console.error(`${name}: capture failed; no analysis run. See knowledge/proposals/${name}.md`);
+    process.exitCode = 1;
+  } else {
+    const fresh = result.terms.filter((t) => !t.inProductSet).length;
+    console.log(
+      `${name}: ${source.words} words · ${result.tools.length} tools · ${result.kpis.length} metrics · ${result.terms.length} terms (${fresh} candidate terms not matched in the product set) → knowledge/proposals/${name}.md`,
+    );
+  }
 } else if (command === 'list') {
   const sources = existsSync(path.join(dir, 'sources')) ? readdirSync(path.join(dir, 'sources')).sort() : [];
   for (const f of sources) {
     const s = JSON.parse(readFileSync(path.join(dir, 'sources', f), 'utf8'));
     console.log(
-      `${s.capturedAt.slice(0, 10)}  ${s.kind.padEnd(5)}  ${s.terms.filter((t) => !t.inBook).length} new  ${s.title || s.source}`,
+      `${s.capturedAt.slice(0, 10)}  ${s.kind.padEnd(5)}  ${s.captureStatus ?? 'legacy'}  ${s.disposition ?? 'pending'}  ${s.title || s.source}`,
     );
   }
 } else {

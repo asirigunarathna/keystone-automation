@@ -2,6 +2,102 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.7.11",
+      "date": "2026-10-17",
+      "change": "Plan places #594, #600, #602, #607, #608 in Phase 1; diagram links fixed",
+      "sha256": "85c4f474714cb788d7bfea0946ba7d9f728eb96a7ab906732437c5939757a764"
+    },
+    {
+      "version": "1.7.10",
+      "date": "2026-10-17",
+      "change": "JMeter, Gatling, Locust and Artillery at P2 under workload and SLA profiles (#498)",
+      "sha256": "a888da21a1a8ae56c6bc9eab262dc7d24eb14c921875944485c72f86814a3444"
+    },
+    {
+      "version": "1.7.9",
+      "date": "2026-10-17",
+      "change": "Cypress at parity P3 through the native bridge (#72)",
+      "sha256": "66d992eb85ba838662cdb9fd67b8d485bbde0fae423b1390168a03747ac0c64e"
+    },
+    {
+      "version": "1.7.8",
+      "date": "2026-10-17",
+      "change": "GEN-2 Built: the guided flow asks tools per capability, the tracker and the test plan; adoption ports existing suites (#569)",
+      "sha256": "25aabd555b5eeda982a64f15c15cd39448c364034e3725f1c6786e669f3f45f5"
+    },
+    {
+      "version": "1.7.7",
+      "date": "2026-10-17",
+      "change": "Phase 1 plan (owner direction): the end client product, blocks A–I to 1.0.0; Phase 2 by client demand",
+      "sha256": "f74f47938ece3b6865c24903f8ee35a46dffdf612679b4ebd12871639ede0935"
+    },
+    {
+      "version": "1.7.6",
+      "date": "2026-10-17",
+      "change": "Sealed IP layer (ADR 0022): rules and catalogue data ship sealed in the runtime; client strategies list rule IDs and applicability only",
+      "sha256": "a38382e3e3cfb8b9227034ff2c61050d726bcd4b584a30288447a202e195aff0"
+    },
+    {
+      "version": "1.7.5",
+      "date": "2026-10-16",
+      "change": "Clarifies the end-to-end learning map as a governed workflow: EVC-6 intake is Partial and research/disposition remain human-reviewed",
+      "sha256": "29b66b4d5d6fac9425154342f3dbf5a9a1a27071397d61b92f08eb44688bfdb4"
+    },
+    {
+      "version": "1.7.4",
+      "date": "2026-10-16",
+      "change": "Visual map connects evidence review, the four knowledge homes, product governance and the client framework lifecycle; clarifies data boundaries and catalogue role",
+      "sha256": "b2ca31cac22b3d68480fc96ca2d5705e9b53fc736a2bc86bbe77a572facc3a74"
+    },
+    {
+      "version": "1.7.3",
+      "date": "2026-10-16",
+      "change": "Rule data is packaged in the licensed runtime and client projection is limited; ENG-1 remains Partial until the new runtime is released; four-repository cleanup is sequenced before the next product phase",
+      "sha256": "78acb6b27025275741462de6f8e339372686b25642ef60a13e187f748a6a2293"
+    },
+    {
+      "version": "1.7.2",
+      "date": "2026-10-16",
+      "change": "Licensed runtime carries versioned rule data; generated client strategies expose only selected rule IDs, applicability and rationale",
+      "sha256": "cffbe5260cc6f612acffc6e4377ef3a7bcfc1fe2c688f353036800b3de3e1377"
+    },
+    {
+      "version": "1.7.1",
+      "date": "2026-10-16",
+      "change": "Rechecked external requirements-verification tool claims: distinguished the WinniX ReqTracer VS Code extension from the historic Java tool; qualified marketplace search results and capability claims",
+      "sha256": "c4990be713664185097c7ad2a9103af3ab40e2bfadd976e0e889441e9b373f07"
+    },
+    {
+      "version": "1.7.0",
+      "date": "2026-10-16",
+      "change": "Canonical product knowledge moves into the internal Agent Skills library; generated product Markdown and versioned PDF remain the human views; learning proposals stay aligned to owner-approved direction",
+      "sha256": "fccf24eff58964fb3eaec2b4e8e169ccda4ae196c5359450b80cfec7d9640ba9"
+    },
+    {
+      "version": "1.6.4",
+      "date": "2026-10-12",
+      "change": "Market and domain intelligence (EVC-8 Built, EVC-9 Partial): weekly tool health for every open-source tool in the landscape, cited signals and gap proposals ranked against the SRS; the client assessment shows the health of the tools in place",
+      "sha256": "34b2d41d2f2b7cdd76c443ad30007dae5b3d09ded0e3797a33aa2f05a2c96485"
+    },
+    {
+      "version": "1.6.3",
+      "date": "2026-10-12",
+      "change": "Requirement verification ledger (TRC-7, TRC-8 Built): npx keystone requirements gives every acceptance criterion a verdict from executed evidence in the required environment",
+      "sha256": "a780daf0f233f675125d375798be06e402f98f2f4854eb3257d29e0aae17d9fd"
+    },
+    {
+      "version": "1.6.2",
+      "date": "2026-10-12",
+      "change": "Evidence center (EVC-2, EVC-3 Built, EVC-5 Partial): npx keystone evidence gives baseline vs now, verdicts against targets, least-squares forecasts with 95% intervals and a BI dataset, loaded into the client dashboard",
+      "sha256": "8c56d4ea704af4438d27d6824092e945ab811506dcf852df300e59b5621ab3b2"
+    },
+    {
+      "version": "1.6.1",
+      "date": "2026-10-12",
+      "change": "Assessment built (ASM-1 Partial, ASM-2..6 Built, ADR 0018): npx keystone assess reads repositories and the tracker, scores eleven dimensions with evidence, sizes the route and seeds the profile",
+      "sha256": "71889ccf769587c2284dc4c3f244a7ee3bb10229543765395bbb2649e3d4d20f"
+    },
+    {
       "version": "1.6.0",
       "date": "2026-10-12",
       "change": "Strategy positioning: rigour inside the box, reach outside it; the level, type and technique catalogue with standards and governing rules; client dashboards show both halves with evidence; decide in Keystone 360; landscape adds mobile app performance on handsets, traffic proxies, Katalon for mobile and API, mobile observability; backlog groomed and the release plan with effort per release",

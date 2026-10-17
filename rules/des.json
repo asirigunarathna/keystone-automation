@@ -55,7 +55,8 @@
           "kind": "lint",
           "ref": "tag guard (ADR 0009)"
         }
-      ]
+      ],
+      "sources": ["Keystone ADR 0009 — tags, suites and layers"]
     },
     {
       "id": "DES-004",
@@ -68,7 +69,8 @@
           "kind": "scaffold",
           "ref": "@e2e journeys per domain (#295)"
         }
-      ]
+      ],
+      "sources": ["ISO/IEC/IEEE 29119-4 — scenario testing"]
     },
     {
       "id": "DES-005",

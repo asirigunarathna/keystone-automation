@@ -49,6 +49,8 @@ export const TAG_PREFIXES = {
   layer: /^L[0-4]$/,
   /** Requirement id for traceability: `@req:ORD-12`. */
   req: /^[A-Za-z][A-Za-z0-9._-]*$/,
+  /** Acceptance criterion the case verifies (#535): `@ac:ORD-12/AC-2` (requirement, then criterion). */
+  ac: /^[A-Za-z][A-Za-z0-9._-]*\/[A-Za-z][A-Za-z0-9._-]*$/,
   /** Test case id for traceability: `@tc:TC-310`. */
   tc: /^[A-Za-z][A-Za-z0-9._-]*$/,
   /** Defect the case reproduces, traced both ways (#485): `@bug:ACME-6`. */

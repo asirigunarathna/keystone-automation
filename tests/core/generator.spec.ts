@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { PROJECT_ROOT } from '../../src/core';
+import { loadRules, PROJECT_ROOT } from '../../src/core';
 
 // The generator, rule base and catalogue are IP: present in the Keystone repo, absent in client exports.
 const script = path.join(PROJECT_ROOT, 'scripts/generate-client.mjs');
@@ -68,9 +68,21 @@ test.describe('framework generator (#295)', () => {
   test('selects rules by profile facts and keeps the client’s existing tools', () => {
     generate(example, out);
     const strategy = fs.readFileSync(path.join(out, 'acme/TEST-STRATEGY.md'), 'utf8');
-    expect(strategy).toContain('**LAY-003**'); // OpenAPI present → contracts from the spec
-    expect(strategy).toContain('**AIG-001**'); // deterministic by default always applies
-    expect(strategy).not.toContain('**AIG-002**'); // AI disabled in the profile
+    expect(strategy).toContain('| LAY-003 | facts: openapi |'); // OpenAPI present → contracts from the spec
+    expect(strategy).toContain('| AIG-001 | always applies |'); // deterministic by default always applies
+    expect(strategy).not.toContain('AIG-002'); // AI disabled in the profile
+    const openApiRule = loadRules().find((r) => r.id === 'LAY-003')!;
+    expect(strategy).toContain('| LAY-003 | facts: openapi |');
+    expect(strategy).not.toContain(openApiRule.rationale);
+    expect(strategy).not.toContain(openApiRule.title);
+    expect(strategy).not.toContain(openApiRule.statement);
+    const { decisions } = JSON.parse(fs.readFileSync(path.join(out, 'acme/keystone.decisions.json'), 'utf8'));
+    const selected = new Set(
+      decisions.filter((d: { kind: string }) => d.kind === 'rule').map((d: { key: string }) => d.key),
+    );
+    loadRules()
+      .filter((rule) => !selected.has(rule.id))
+      .forEach((rule) => expect(strategy, `unselected rule ${rule.id}`).not.toContain(rule.id));
     expect(strategy).toMatch(/\| Load and performance \| System \| jmeter \| kept/);
     // Performance is built, but the client keeps JMeter: no k6 module or scaffolds, results via import.
     expect(strategy).toMatch(
@@ -136,7 +148,11 @@ test.describe('framework generator (#295)', () => {
       key: 'visual-lens',
       why: 'override by Acme QA lead: Brand sign-off on checkout',
     });
-    expect(decisions).toContainEqual({ kind: 'rule', key: 'LAY-003', why: 'facts: openapi' });
+    expect(decisions).toContainEqual({
+      kind: 'rule',
+      key: 'LAY-003',
+      why: 'facts: openapi',
+    });
     expect(decisions.find((d: { key: string }) => d.key === 'performance')).toMatchObject({
       kind: 'tool',
       value: 'jmeter',
@@ -145,6 +161,53 @@ test.describe('framework generator (#295)', () => {
     expect(fs.readFileSync(path.join(out, 'acme/TEST-STRATEGY.md'), 'utf8')).toContain(
       '- rule AIG-002 enabled by Acme QA lead',
     );
+    expect(fs.readFileSync(path.join(out, 'acme/TEST-STRATEGY.md'), 'utf8')).toContain(
+      '| AIG-002 | override by Acme QA lead: Client wants supervised AI triage |',
+    );
+  });
+
+  test('a rebuild never brings back a scaffold the team already finished as a spec (#600)', () => {
+    const repo = path.join(out, 'acme-test-automation');
+    const finished = path.join(repo, 'domains/checkout/tests/web/pay-with-a-saved-card.spec.ts');
+    fs.mkdirSync(path.dirname(finished), { recursive: true });
+    fs.writeFileSync(finished, '// written by the team\n');
+    const res = spawnSync('node', [script, '--profile', example, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(fs.existsSync(finished.replace('.spec.ts', '.scaffold.ts'))).toBe(false);
+    expect(fs.readFileSync(finished, 'utf8')).toBe('// written by the team\n');
+    expect(fs.existsSync(path.join(repo, 'domains/checkout/tests/api/checkout-workflows.scaffold.ts'))).toBe(
+      true,
+    );
+  });
+
+  test('a finished pack brings back none of its files, starter scripts included (#608)', () => {
+    const repo = path.join(out, 'acme-test-automation');
+    const finished = path.join(repo, 'domains/checkout/tests/perf/checkout-load.spec.ts');
+    fs.mkdirSync(path.dirname(finished), { recursive: true });
+    fs.writeFileSync(finished, '// written by the team\n');
+    // k6 chosen for load, so the performance pack (spec scaffold and k6 starter) is selected.
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.constraints = { ...profile.constraints, tools: { performance: 'k6' } };
+    const withK6 = path.join(out, 'profile-k6.json');
+    fs.writeFileSync(withK6, JSON.stringify(profile));
+    const fresh = path.join(out, 'fresh');
+    spawnSync('node', [script, '--profile', withK6, '--repo', fresh, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(
+      fs.existsSync(path.join(fresh, 'perf/checkout-browse.js')),
+      'a fresh client gets the starter',
+    ).toBe(true);
+    const res = spawnSync('node', [script, '--profile', withK6, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(fs.existsSync(path.join(repo, 'domains/checkout/tests/perf/checkout-load.scaffold.ts'))).toBe(
+      false,
+    );
+    expect(fs.existsSync(path.join(repo, 'perf/checkout-browse.js'))).toBe(false);
   });
 
   test('--repo generates a client framework repository on the Keystone library, without Keystone source (#363)', () => {

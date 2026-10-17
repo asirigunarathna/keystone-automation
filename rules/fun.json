@@ -16,7 +16,8 @@
           "kind": "gate",
           "ref": "run policy pr/main (#80)"
         }
-      ]
+      ],
+      "sources": ["ISTQB Glossary — smoke test"]
     },
     {
       "id": "FUN-002",
@@ -51,7 +52,8 @@
           "kind": "review",
           "ref": "case review"
         }
-      ]
+      ],
+      "sources": ["xUnit Test Patterns (Meszaros) — State Verification"]
     },
     {
       "id": "FUN-004",
@@ -84,7 +86,8 @@
       ],
       "appliesWhen": {
         "any": ["mobile"]
-      }
+      },
+      "sources": ["Keystone ADR 0013 — mobile stack"]
     },
     {
       "id": "FUN-006",

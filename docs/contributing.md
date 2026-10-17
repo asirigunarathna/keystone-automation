@@ -1,6 +1,6 @@
 # Contributing to this test suite
 
-1. **Branch** from `<client>-dev` (or `dev`): `<kind>/<card>-<slug>`, e.g. `feat/142-checkout-refund`.
+1. **Branch** from `dev`: `<kind>/<card>-<slug>`, e.g. `feat/142-checkout-refund`.
 2. **Place code by layer:** locators in `domains/<domain>/ui/`, business actions in `flows/`, contracts in `api/`, data in `data/`, cases in `tests/web|api/`. Lint enforces it.
 3. **Tag every case:** a suite tag (`@smoke`, `@sanity`, `@regression`, `@e2e`, `@feature:<name>`), plus `@domain`, `@layer`, `@req`, `@tc`, `@op` where they apply ([ADR 0009](adr/0009-tags-suites-and-layers.md)).
 4. **Assert outcomes,** never literals; no fixed waits, no focused or skipped tests (lint).

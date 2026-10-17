@@ -14,7 +14,7 @@ permissions:
 jobs:
   review:
     if: github.actor != 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v7
@@ -23,4 +23,5 @@ jobs:
       - name: Review against Keystone's rules
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/review.mjs ${{ github.event.pull_request.number }} --post
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/review.mjs "$PR_NUMBER" --post

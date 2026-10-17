@@ -7,7 +7,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { projectRoot as root } from './lib/project.mjs';
 
-const DIRS = ['clients', 'tests', 'compose', 'catalogue'];
+// Keystone's layout and a client framework's (domains, shared, perf, suites, manual), so DAT-001 holds
+// in every client's own test code too (#610).
+const DIRS = ['clients', 'tests', 'compose', 'catalogue', 'domains', 'shared', 'perf', 'suites', 'manual'];
 const EXT = /\.(ts|js|mjs|json|ya?ml|md|csv|har|txt)$/;
 // Reserved test domains, plus test-inbox services whose every address is a disposable test inbox (#260).
 const RESERVED =

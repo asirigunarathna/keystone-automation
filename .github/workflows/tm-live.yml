@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   kiwi-tcms:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7

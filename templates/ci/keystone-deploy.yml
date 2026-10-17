@@ -23,7 +23,7 @@ concurrency:
 run-name: 'verify ${{ inputs.service }} ${{ inputs.version }} on ${{ inputs.env }}'
 jobs:
   verify:
-    runs-on: ${{ inputs.runner == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     timeout-minutes: 20
     env:
       CLIENT: '{{CLIENT}}'
@@ -46,12 +46,19 @@ jobs:
           key: keystone-deployments-${{ inputs.env }}-${{ github.run_id }}
           restore-keys: keystone-deployments-${{ inputs.env }}-
       - id: verify
-        run: npm run -s test:ci
+        # The deployed service's projects (KEYSTONE_SERVICE), or the shared CI projects without one.
+        run: |
+          if [ -n "$KEYSTONE_SERVICE" ]; then npm test -- --pass-with-no-tests; else npm run -s test:ci; fi
       # A failed verification marks the deployment as needing remediation (change failure rate).
+      # Inputs reach the shell only through the environment, never pasted into the script (S7630).
       - if: ${{ !cancelled() }}
-        run: >-
-          npm run -s ks -- deploy --client "$CLIENT" --env "$TEST_ENV"
-          --status ${{ steps.verify.outcome == 'success' && 'success' || 'failed' }}
-          ${{ inputs.commit && format('--commit {0}', inputs.commit) || '' }}
+        env:
+          OUTCOME: ${{ steps.verify.outcome }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          status=failed
+          [ "$OUTCOME" = success ] && status=success
+          # The client framework's own Keystone CLI (installed with the runtime), not a Keystone-repo script.
+          ./node_modules/.bin/keystone deploy --client "$CLIENT" --env "$TEST_ENV" --status "$status" ${COMMIT:+--commit "$COMMIT"}
       - if: ${{ !cancelled() }}
         run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

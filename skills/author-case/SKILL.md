@@ -1,8 +1,9 @@
 ---
-name: keystone-author-case
+name: author-case
 description: Write or change a Keystone test case the way the framework expects — domain layout, flows, tags, steps, factories and locators — so it passes the gates first time.
-version: 1.0.0
-trust: reviewed
+metadata:
+  version: '1.0.0'
+  trust: reviewed
 ---
 
 # Authoring a Keystone test case

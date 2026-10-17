@@ -37,21 +37,42 @@ const publicApi = [
 
 const [command] = process.argv.slice(2);
 let failed = 0;
+
+function parseFrontmatter(md) {
+  if (!md.startsWith('---\n')) return {};
+  const frontMatter = md.slice(4).split('\n---')[0];
+  const meta = {};
+  let inMetadata = false;
+  for (const line of frontMatter.split('\n')) {
+    const topLevel = /^([a-zA-Z][\w-]*):[ \t]*(.*)$/.exec(line);
+    if (topLevel) {
+      inMetadata = topLevel[1] === 'metadata';
+      if (!inMetadata) meta[topLevel[1]] = topLevel[2].trim();
+      continue;
+    }
+    const nested = inMetadata && /^[ \t]+([a-zA-Z][\w-]*):[ \t]*(.*)$/.exec(line);
+    if (nested) meta[nested[1]] = nested[2].trim().replace(/^(['"])(.*)\1$/, '$2');
+  }
+  return meta;
+}
+
 for (const name of skills) {
   const md = readFileSync(path.join(dir, name, 'SKILL.md'), 'utf8');
-  const frontMatter = md.startsWith('---\n') ? md.slice(4).split('\n---')[0] : '';
-  const meta = Object.fromEntries(
-    [...frontMatter.matchAll(/^(\w+):[ \t]*(\S.*)$/gm)].map((m) => [m[1], m[2].trim()]),
-  );
+  const meta = parseFrontmatter(md);
   if (command === 'list') {
     console.log(`${meta.name} ${meta.version} [${meta.trust}] — ${meta.description}`);
     continue;
   }
   const evals = JSON.parse(readFileSync(path.join(dir, name, 'evals.json'), 'utf8'));
   const problems = [];
-  for (const k of ['name', 'description', 'version'])
-    if (!meta[k]) problems.push(`frontmatter: ${k} missing`);
-  if (!TRUST.includes(meta.trust)) problems.push(`frontmatter: trust must be ${TRUST.join('|')}`);
+  for (const k of ['name', 'description']) if (!meta[k]) problems.push(`frontmatter: ${k} missing`);
+  if (meta.name && meta.name !== name) problems.push(`frontmatter: name must match directory "${name}"`);
+  if (meta.name && (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(meta.name) || meta.name.length > 64))
+    problems.push('frontmatter: name must be 1-64 lowercase letters, numbers or single hyphens');
+  if (meta.description?.length > 1024)
+    problems.push('frontmatter: description must be at most 1024 characters');
+  if (!meta.version) problems.push('frontmatter metadata: version missing');
+  if (!TRUST.includes(meta.trust)) problems.push(`frontmatter metadata: trust must be ${TRUST.join('|')}`);
   for (const c of evals.commands ?? [])
     if (!scripts[c]) problems.push(`command "npm run ${c}" does not exist`);
   if (ruleIds)

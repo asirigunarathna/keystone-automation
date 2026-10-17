@@ -13,7 +13,7 @@ permissions:
   packages: write
 jobs:
   publish:
-    runs-on: ${{ inputs.runner == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v7

@@ -24,7 +24,8 @@
           "kind": "lint",
           "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
-      ]
+      ],
+      "sources": ["Keystone ADR 0011 — deterministic by default"]
     },
     {
       "id": "AIG-002",
@@ -40,7 +41,11 @@
       ],
       "appliesWhen": {
         "any": ["ai-enabled"]
-      }
+      },
+      "sources": [
+        "Keystone ADR 0011 — AI only as a client opt-in adapter",
+        "NIST AI Risk Management Framework 1.0 — Govern"
+      ]
     },
     {
       "id": "AIG-003",
@@ -56,7 +61,11 @@
       ],
       "appliesWhen": {
         "any": ["ai-enabled"]
-      }
+      },
+      "sources": [
+        "Keystone ADR 0011 — AI output is a proposal people approve",
+        "NIST AI Risk Management Framework 1.0 — Manage"
+      ]
     },
     {
       "id": "AIG-004",
@@ -72,7 +81,11 @@
       ],
       "appliesWhen": {
         "any": ["ai-enabled"]
-      }
+      },
+      "sources": [
+        "Keystone ADR 0011 — budgeted, logged AI",
+        "NIST AI Risk Management Framework 1.0 — Measure"
+      ]
     },
     {
       "id": "AIG-005",
@@ -92,7 +105,8 @@
       ],
       "appliesWhen": {
         "any": ["ai-enabled"]
-      }
+      },
+      "sources": ["Keystone ADR 0011 — every suite runs with AI off"]
     },
     {
       "id": "AIG-006",

@@ -74,6 +74,8 @@ export const systemSettingsSchema = z.object({
   /** Absent where the product does not run in this environment: its domains are then not run. */
   baseUrl: z.url().optional(),
   domains: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1),
+  /** The test-id attribute this product's markup uses, when it differs from the web module's (#608). */
+  testIdAttribute: z.string().min(1).optional(),
 });
 
 export const settingsSchema = z.object({

@@ -47,7 +47,8 @@
           "kind": "check",
           "ref": "client export (#16)"
         }
-      ]
+      ],
+      "sources": ["Keystone ADR 0015 — client delivery"]
     },
     {
       "id": "DEL-004",
@@ -64,7 +65,8 @@
           "kind": "check",
           "ref": "handover kit check in npm run verify (#399)"
         }
-      ]
+      ],
+      "sources": ["Keystone ADR 0015 — client delivery; handover kit (#399)"]
     },
     {
       "id": "DEL-005",
@@ -77,7 +79,8 @@
           "kind": "check",
           "ref": "--framework-only export"
         }
-      ]
+      ],
+      "sources": ["Keystone ADR 0015 — the library is a versioned dependency clients upgrade"]
     },
     {
       "id": "DEL-006",

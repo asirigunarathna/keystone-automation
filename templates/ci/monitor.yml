@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   monitor:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     container: mcr.microsoft.com/playwright:v1.63.0-noble
     env: { CLIENT: '{{CLIENT}}', TEST_ENV: production, RUN_TRIGGER: monitor }
     steps:

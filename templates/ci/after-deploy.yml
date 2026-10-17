@@ -13,12 +13,15 @@
 jobs:
   keystone-verify:
     needs: deploy
-    runs-on: ubuntu-latest
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     permissions: {}
     steps:
+      # Values reach the shell through the environment, never pasted into the script (S7630).
       - env:
           GH_TOKEN: ${{ secrets.KEYSTONE_DISPATCH_TOKEN }}
+          SERVICE: ${{ github.event.repository.name }}
+          COMMIT: ${{ github.sha }}
+          VERSION: ${{ github.run_number }}
         run: >-
           gh workflow run keystone-deploy.yml --repo {{REPO}} --ref main
-          -f env=qa -f service=${{ github.event.repository.name }}
-          -f commit=${{ github.sha }} -f version=${{ github.run_number }}
+          -f env=qa -f service="$SERVICE" -f commit="$COMMIT" -f version="$VERSION"

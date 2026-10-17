@@ -16,6 +16,10 @@ import { z } from 'zod';
 import { projectRoot as root } from './lib/project.mjs';
 import { nodeBin, packageArgs } from './lib/bin.mjs';
 
+/** What an agent may start (ADR 0011): run-policy triggers on the local or container target. */
+const RUN_TRIGGERS = ['pre-push', 'pr', 'pre-stage', 'stage', 'main', 'nightly'];
+const RUN_TARGETS = ['local', 'container'];
+
 const MAX_CHARS = 8_000;
 const allowRun = process.env.KEYSTONE_MCP_ALLOW_RUN === 'true';
 
@@ -91,12 +95,12 @@ server.registerTool(
       : 'Disabled: the owner has not allowed agent-started runs (KEYSTONE_MCP_ALLOW_RUN).',
     inputSchema: {
       client: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'a client name: lower-case letters, digits, dashes'),
-      trigger: z.enum(['pre-push', 'pr', 'pre-stage', 'stage', 'main', 'nightly']),
+      trigger: z.enum(RUN_TRIGGERS),
       env: z
         .string()
         .regex(/^[a-z0-9][a-z0-9-]*$/)
         .optional(),
-      target: z.enum(['local', 'container']).default('local'),
+      target: z.enum(RUN_TARGETS).default('local'),
     },
   },
   async ({ client, trigger, env, target }) => {
@@ -116,6 +120,17 @@ server.registerTool(
           .find((name) => name === client)
       : undefined;
     if (existsSync(ks) && !known) return reply(`Refused: no client "${client}" in this repository.`);
+    // Every value passed on is a constant from an allowlist, never the agent's text (#602): the
+    // trigger and target from the run policy, the environment from the client's own profile.
+    const runTrigger = RUN_TRIGGERS.find((t) => t === trigger);
+    const runTarget = RUN_TARGETS.find((t) => t === target);
+    const profileFile = known ? path.join(clients, known, 'profile.json') : path.join(root, 'profile.json');
+    const environments = existsSync(profileFile)
+      ? (JSON.parse(readFileSync(profileFile, 'utf8')).environments ?? [])
+      : [];
+    const runEnv = env ? environments.find((e) => e === env) : undefined;
+    if (!runTrigger || !runTarget) return reply('Refused: unknown trigger or target.');
+    if (env && !runEnv) return reply(`Refused: no environment "${env}" in the client's profile.`);
     const run = existsSync(ks)
       ? spawnSync(
           nodeBin,
@@ -125,17 +140,17 @@ server.registerTool(
             '--client',
             known,
             '--trigger',
-            trigger,
+            runTrigger,
             '--target',
-            target,
-            ...(env ? ['--env', env] : []),
+            runTarget,
+            ...(runEnv ? ['--env', runEnv] : []),
           ],
           { cwd: root, encoding: 'utf8' },
         )
       : spawnSync(nodeBin, packageArgs('@playwright/test', 'playwright', ['test']), {
           cwd: root,
           encoding: 'utf8',
-          env: { ...process.env, RUN_TRIGGER: trigger, ...(env ? { TEST_ENV: env } : {}) },
+          env: { ...process.env, RUN_TRIGGER: runTrigger, ...(runEnv ? { TEST_ENV: runEnv } : {}) },
         });
     return reply(`exit ${run.status}\n\n${readReport('summary.md') ?? run.stderr}`);
   },

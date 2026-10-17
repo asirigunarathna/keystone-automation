@@ -311,3 +311,31 @@ test.describe('hybrid apps (#567)', () => {
     );
   });
 });
+
+test('without a reachable local Appium the case is skipped with its reason, or fails when devices are required (#615)', async () => {
+  const local = {
+    platform: 'android',
+    device: 'keystone-pixel',
+    app: '/apps/app.apk',
+    server: 'http://127.0.0.1:9/',
+  };
+  const skipped: string[] = [];
+  const { testInfo } = info('passed', local);
+  (testInfo as unknown as { skip: (c: boolean, r: string) => void }).skip = (_c, reason) => {
+    skipped.push(reason);
+    throw new Error('skipped');
+  };
+  let connected = false;
+  const connect = async () => {
+    connected = true;
+    return fakeDriver().driver;
+  };
+  await expect(withNativeSession(testInfo, connect, async () => undefined)).rejects.toThrow('skipped');
+  expect(skipped[0]).toMatch(/No local Appium answering at http:\/\/127\.0\.0\.1:9\/.*DEVICES\.md/);
+  expect(connected).toBe(false);
+  await withEnv({ KEYSTONE_REQUIRE_DEVICES: '1' }, async () => {
+    await expect(withNativeSession(testInfo, connect, async () => undefined)).rejects.toMatchObject({
+      code: 'MOBILE_DEVICE_UNREACHABLE',
+    });
+  });
+});

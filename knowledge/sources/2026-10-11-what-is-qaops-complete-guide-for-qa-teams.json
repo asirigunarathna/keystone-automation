@@ -3,6 +3,11 @@
   "kind": "web",
   "title": "What is QAOps? Complete Guide for QA Teams",
   "capturedAt": "2026-10-11T13:31:17.527Z",
+  "captureStatus": "captured",
+  "reviewStatus": "decided",
+  "disposition": "defer",
+  "dispositionAt": "2026-10-16",
+  "dispositionReason": "Owner approved retaining this QAOps article as background only; no rule, skill, or best-practice promotion. Reopen only for a specific claim with fresh evidence.",
   "sha256": "8180091efba22f77f25e52f3953c5d57ed7c1f9b354c9c5a4ceb1634506ca190",
   "words": 2625,
   "tools": [
