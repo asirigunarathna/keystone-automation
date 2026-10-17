@@ -45,7 +45,7 @@
     "AGT-1": ["tests/core/agents-init.spec.ts", "tests/core/mcp.spec.ts"],
     "EVC-1": ["tests/core/trends.spec.ts", "tests/core/kpi-calculator.spec.ts"],
     "EVC-6": ["tests/core/knowledge.spec.ts"],
-    "EVC-7": ["tests/core/run-policy.spec.ts", "tests/core/gate.spec.ts"],
+    "EVC-7": ["tests/core/run-policy.spec.ts", "tests/core/gate.spec.ts", "tests/core/qaops.spec.ts"],
     "ADP-1": ["tests/core/integrations.spec.ts", "tests/adapters/open-source.spec.ts"],
     "ADP-2": [
       "tests/adapters/ci-notifiers.spec.ts",

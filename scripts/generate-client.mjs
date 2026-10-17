@@ -11,6 +11,7 @@
  *   client.config.ts     environments, module budgets, run policy
  *   domains/<domain>/    ui, flows, api, data, tests/web, tests/api, with .scaffold.ts starters
  *   TEST-STRATEGY.md     applicable rule metadata, test matrix, chosen tools with reasons, gaps
+ *   QAOPS.md             the QAOps loop, RACI, pipeline health and the first charter (#532)
  * Hand-written files are never overwritten; TEST-STRATEGY.md and keystone.json are regenerated
  * (keystone.json only with --force once edited by hand). Scaffolds are not tests until renamed to
  * .spec.ts, so nothing hollow ever runs (TQA-001).
@@ -260,6 +261,68 @@ const TEST_MANAGEMENT = {
     secrets: 'AZURE_DEVOPS_PAT',
   },
 };
+
+/** Who does what in each operating model (QAOps, #532): R responsible, A accountable, C consulted, I informed. */
+const RACI = {
+  embedded: { dev: 'R', qa: 'A', ops: 'C', product: 'C' },
+  'system-team': { dev: 'C', qa: 'R', ops: 'C', product: 'A' },
+  tcoe: { dev: 'C', qa: 'R', ops: 'I', product: 'A' },
+  'managed-service': { dev: 'C', qa: 'R', ops: 'C', product: 'A' },
+};
+
+/**
+ * QAOPS.md (#532, EVC-7): the QAOps loop as this client runs it — trigger, execute, report, learn —
+ * with its commands, who does what, the pipeline health it watches and its first exploratory
+ * charter. Regenerated from the profile, like the strategy.
+ */
+function qaops(p) {
+  const model = p.plan?.operatingModel ?? 'embedded';
+  const roles = p.plan?.roles;
+  const raci = RACI[model];
+  const owner = roles?.strategy ?? 'QA lead';
+  const high = p.domains.filter((d) => d.risk === 'high').map((d) => d.name);
+  const row = (activity, r) => `| ${activity} | ${r.dev} | ${r.qa} | ${r.ops} | ${r.product} |`;
+  const kpis = p.plan?.kpis?.length
+    ? p.plan.kpis.map((k) => `- ${k.id}: ${k.target} (${k.owner})`)
+    : ['- pass-rate, flaky-rate, feedback-time, escaped-defects (set targets in profile.json plan.kpis)'];
+  return [
+    `# QAOps at ${p.client}`,
+    '',
+    `Quality run as an operation: every change is tested in the pipeline behind gates, results reach QA, Dev and Ops together, and production signals feed the next cycle. Operating model: **${model}**${roles ? `; strategy owner ${roles.strategy}, triage ${roles.triage}, acceptance ${roles.acceptance.join(', ')}` : ''}.`,
+    '',
+    '## The loop',
+    '',
+    '| Stage | Here | Command |',
+    '| --- | --- | --- |',
+    `| Trigger | Pull requests, merges, deployments and the nightly schedule select suites by run policy (${p.constraints.ci}) | \`RUN_TRIGGER=pr npm test\` |`,
+    '| Execute | Each tool the profile chose runs its suites; results join one model | `npm test`; ported suites `npm run suites` |',
+    '| Report | Summary with failures, causes and pipeline health; release gate; defects in the tracker | `reports/summary.md`, `npx keystone gate`, `npx keystone defects` |',
+    '| Learn | Evidence center: baseline vs now, KPI trends and forecasts; manual sessions and traceability | `npx keystone evidence`, `npx keystone manual plan`, `npx keystone trace` |',
+    '',
+    '## Who does what (RACI)',
+    '',
+    '| Activity | Developers | QA | Operations | Product |',
+    '| --- | --- | --- | --- | --- |',
+    row('Cases for new features', { ...raci, dev: 'R', qa: 'A' }),
+    row('Pipeline and gates', raci),
+    row('Failure triage and defects', { dev: 'R', qa: 'A', ops: 'C', product: 'I' }),
+    row('Release decision', { dev: 'I', qa: 'R', ops: 'C', product: 'A' }),
+    row('Production signals back into tests', { dev: 'C', qa: 'R', ops: 'A', product: 'I' }),
+    '',
+    '## Pipeline health',
+    '',
+    'Every run appends to `reports/history.jsonl`; `reports/summary.md` ends with the health of the last ten runs (runs passed, flaky cases per run, median duration). A falling pass rate or rising flakiness is triaged before new work.',
+    '',
+    '## KPIs reviewed together',
+    '',
+    ...kpis,
+    '',
+    '## First exploratory charter',
+    '',
+    `Owner ${owner}, 60 minutes: explore ${high.length ? high.join(', ') : p.domains[0].name} with the stories of the current sprint as the map; record it with \`npx keystone manual session --story <key> --charter 1 --result pass|issues|blocked --criteria <AC ids>\` so it counts as evidence. \`npx keystone manual plan\` lists the charters for every story in the sprint.`,
+    '',
+  ].join('\n');
+}
 
 /** Trackers (#488): the adapter, its options and secrets; tickets are read and defects filed there. */
 const TRACKERS = {
@@ -963,6 +1026,7 @@ const planned = planGaps(
   kpis,
 );
 writeFileSync(path.join(clientDir, 'TEST-STRATEGY.md'), strategy(p, facts, rules, caps, packCounts, planned));
+writeFileSync(path.join(clientDir, 'QAOPS.md'), qaops(p));
 // Regenerated every time and reproducible (no timestamps): the same inputs give the same decisions.
 writeFileSync(
   path.join(clientDir, 'keystone.decisions.json'),
