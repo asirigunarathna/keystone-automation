@@ -131,7 +131,7 @@ copyFileSync(path.join(root, 'scripts/lib/openapi3.mjs'), path.join(out, 'cli/li
 mkdirSync(path.join(out, 'lint'), { recursive: true });
 copyFileSync(path.join(root, 'templates/lint/client.mjs'), path.join(out, 'lint/client.mjs'));
 copyFileSync(path.join(root, 'templates/cli/keystone.mjs'), path.join(out, 'cli/keystone.mjs'));
-// Every build minifies its shipped scripts (ADR 0022), keeping names for supportable stack traces;
+// Every build minifies its shipped scripts (ADR 0022); top-level names stay for supportable stack traces;
 // the locked build (ADR 0016) adds the licence check. No source maps; the licence public keys are embedded.
 const locked = pkg.keystoneRuntime?.locked === true || process.argv.includes('--lock');
 const { transformSync } = await import('esbuild');
@@ -145,7 +145,9 @@ for (const file of walk(out)) {
     const { code } = transformSync(readFileSync(file, 'utf8'), {
       loader: 'js',
       minify: true,
-      keepNames: true,
+      // No keepNames: its helper would be serialised into functions Playwright runs in the
+      // browser (page.evaluate) and fail there. Top-level and exported names stay in transform mode.
+      keepNames: false,
     });
     writeFileSync(file, code);
   }

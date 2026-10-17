@@ -58,14 +58,24 @@ export function isolate(
   const invert = skipQuarantine ? /@quarantine|@isolated/ : /@isolated/;
   const functional = projects.filter((p) => runsClientCases(p) && !exclusive(p));
   const names = functional.map((c) => c.name!);
+  // Device-bound projects (native apps, device clouds) need a device: an isolated phase waits for
+  // them only when it is their own, so selecting the shared CI projects never pulls them in (#600).
+  const deviceBound = (name: string) => /^(mobile-native-|cloud-)/.test(name);
+  const shared = names.filter((n) => !deviceBound(n));
   const base = projects.map((p) => (functional.includes(p) ? { ...p, grepInvert: invert } : p));
-  const isolated = functional.map<Project>((p, i) => ({
+  // The isolated phase runs one project after another, shared projects first, device-bound last.
+  const chain = [...shared, ...names.filter(deviceBound)];
+  const previous = (name: string) => chain[chain.indexOf(name) - 1];
+  const isolated = functional.map<Project>((p) => ({
     ...p,
     name: `${p.name}-isolated`,
     grep: runGrep ? new RegExp(`^(?=.*@isolated)(?=.*(?:${runGrep.source}))`) : /@isolated/,
     grepInvert: skipQuarantine ? /@quarantine/ : undefined,
     fullyParallel: false,
-    dependencies: [...names, ...(i ? [`${names[i - 1]}-isolated`] : [])],
+    dependencies: [
+      ...(deviceBound(p.name!) ? [...shared, p.name!] : shared),
+      ...(previous(p.name!) ? [`${previous(p.name!)}-isolated`] : []),
+    ],
   }));
   // Load runs alone after the functional phase, even when a functional case failed: it is the
   // teardown of a marker every functional and isolated project depends on (#585). Playwright skips

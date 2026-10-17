@@ -17,6 +17,12 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- Selecting the shared CI projects no longer pulls in native-app and device-cloud projects through the isolated phase, which waits only for shared projects; device-bound projects run last in the chain (#600).
+- Minified runtime builds no longer break browser-evaluated functions: `keepNames` injected a helper that `page.evaluate` sent to the page (#600; also latent in the locked build).
+- The client lint preset knows Node's globals in the team's tooling scripts (`*.mjs`, `*.cjs`) (#600).
+- Manual test plans compute a risk's exposure from its likelihood and impact (#553).
+- A choice of Keystone's default tool over a kept peer brings Keystone's module back (#600).
+- Insights load with an empty knowledge proposal queue (#600).
 - A rebuild over a client repository never brings back a scaffold the team already finished as a `.spec.ts` (#600); found preparing Acme's rebuild.
 - Load tests run even when a functional case fails (#585): perf is the teardown of a functional-phase marker instead of a dependent of every functional project, so it still runs last and alone but is no longer skipped; the passive security baseline runs with the functional projects. Reporters leave the internal marker out of results and counts. On Acme an unexpected failure had skipped perf and security ('4 did not run').
 

@@ -92,6 +92,21 @@ export function keystoneClientRules({ base = '' } = {}) {
       files: [at('**/perf/**/*.js')],
       languageOptions: { globals: { __ENV: 'readonly', __VU: 'readonly', __ITER: 'readonly' } },
     },
+    // Tooling scripts the team runs with Node (seeds, helpers): Node's globals (#600).
+    {
+      files: [at('**/*.mjs'), at('**/*.cjs')],
+      languageOptions: {
+        globals: {
+          process: 'readonly',
+          Buffer: 'readonly',
+          console: 'readonly',
+          fetch: 'readonly',
+          URL: 'readonly',
+          setTimeout: 'readonly',
+          clearTimeout: 'readonly',
+        },
+      },
+    },
     { files: [at('**/*.ts')], rules: imports() },
     {
       files: [at('**/tests/**/*.ts')],

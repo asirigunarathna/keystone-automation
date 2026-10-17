@@ -63,9 +63,9 @@ test('a client answers the guided questions and receives a framework whose plan 
     expect(decisions).toContainEqual(
       expect.objectContaining({ kind: 'tool', key: 'performance', value: 'jmeter' }),
     );
-    expect(JSON.parse(fs.readFileSync(path.join(repo, 'keystone.json'), 'utf8')).adapters).toContain(
-      'trackers/jira',
-    );
+    const ks = JSON.parse(fs.readFileSync(path.join(repo, 'keystone.json'), 'utf8'));
+    expect(ks.adapters).toContain('trackers/jira');
+    expect(ks.modules).not.toContain('perf'); // JMeter, the kept peer, serves performance
     expect(fs.readFileSync(path.join(repo, 'client.config.ts'), 'utf8')).toContain(
       "'jira': { enabled: false",
     );
@@ -108,6 +108,40 @@ test('a tool the client picks over the default and its peers is recorded and gen
         value: 'gatling',
         why: expect.stringMatching(/chosen in guided setup/),
       }),
+    );
+    // The peer serves performance, so Keystone's own load module is not added.
+    expect(
+      JSON.parse(fs.readFileSync(path.join(out, 'initech/keystone.json'), 'utf8')).modules,
+    ).not.toContain('perf');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('choosing Keystone’s default over a kept peer brings Keystone’s module back (#600)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-guided-'));
+  try {
+    const answers = path.join(dir, 'answers.json');
+    const profileFile = path.join(dir, 'profile.json');
+    fs.writeFileSync(
+      answers,
+      JSON.stringify({
+        client: 'umbrella',
+        summary: 'An orders API load tested with JMeter and k6',
+        systems: 'orders',
+        'systems.orders.kind': 'api',
+        domains: 'orders',
+        facts: 'performance-critical',
+        existingTools: 'jmeter',
+        'tools.performance': 'k6',
+      }),
+    );
+    expect(node(['scripts/client-new.mjs', '--answers', answers, '--out', profileFile]).status).toBe(0);
+    expect(JSON.parse(fs.readFileSync(profileFile, 'utf8')).constraints.tools).toEqual({ performance: 'k6' });
+    const out = path.join(dir, 'clients');
+    expect(node(['scripts/generate-client.mjs', '--profile', profileFile, '--out', out]).status).toBe(0);
+    expect(JSON.parse(fs.readFileSync(path.join(out, 'umbrella/keystone.json'), 'utf8')).modules).toContain(
+      'perf',
     );
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

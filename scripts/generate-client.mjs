@@ -168,8 +168,13 @@ function deriveFacts(p) {
 
 /** Default tool unless the client already runs a listed alternative (augment before replacing, DEL-002). */
 /** Keystone's module covers a capability only when it is built and the client is not keeping its own tool. */
-const usesKeystone = (cap, existing) =>
-  cap.status === 'built' && Boolean(cap.module) && !cap.alternatives.some((a) => existing.includes(a.tool));
+/** Keystone's module serves the capability unless the client's chosen or kept tool is a peer (ADR 0019). */
+const usesKeystone = (cap, existing, chosen = {}) =>
+  cap.status === 'built' &&
+  Boolean(cap.module) &&
+  (chosen[cap.key]
+    ? !cap.alternatives.some((a) => a.tool === chosen[cap.key])
+    : !cap.alternatives.some((a) => existing.includes(a.tool)));
 
 function chooseTool(cap, existing, chosen = {}) {
   const picked = cap.alternatives.find((a) => a.tool === chosen[cap.key]);
@@ -543,7 +548,7 @@ function selectPacks(p, facts) {
     return (
       cap &&
       p.wants.includes(cap.key) &&
-      usesKeystone(cap, p.constraints.existingTools) &&
+      usesKeystone(cap, p.constraints.existingTools, p.constraints.tools) &&
       pack.needsFacts.every((f) => facts.has(f))
     );
   });
@@ -743,7 +748,7 @@ function strategy(p, facts, rules, caps, packCounts = {}, gaps = []) {
       `| ${c.name} | ${c.level} | ${tool} | ${reason} | ${
         c.status !== 'built'
           ? `planned (${c.card})`
-          : usesKeystone(c, p.constraints.existingTools)
+          : usesKeystone(c, p.constraints.existingTools, p.constraints.tools)
             ? 'built'
             : "client's tool; results via npm run import:results"
       } |`,
@@ -934,7 +939,9 @@ const modules = [
     // Support module every framework needs: factories and cleanup (DAT-001, DAT-002).
     'data',
     ...caps
-      .filter((c) => p.wants.includes(c.key) && usesKeystone(c, p.constraints.existingTools))
+      .filter(
+        (c) => p.wants.includes(c.key) && usesKeystone(c, p.constraints.existingTools, p.constraints.tools),
+      )
       .map((c) => c.module),
     // Packs added by client overrides bring their module.
     ...selectPacks(p, facts)

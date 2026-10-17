@@ -80,4 +80,12 @@ test.describe('client repo lint preset (#406)', () => {
     );
     expect(found.filter((m) => m.startsWith('no-undef'))).toEqual([]);
   });
+
+  test('knows Node globals in the team’s tooling scripts (#600)', async () => {
+    const found = await lint(
+      'compose/seed.mjs',
+      "const r = await fetch(process.env.URL ?? '');\nconsole.log(Buffer.from(await r.text()).length);\n",
+    );
+    expect(found.filter((m) => m.startsWith('no-undef'))).toEqual([]);
+  });
 });
