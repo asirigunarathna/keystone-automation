@@ -86,7 +86,42 @@ export function keystoneClientRules({ base = '' } = {}) {
     'no-restricted-imports': ['error', { patterns: [PUBLIC_API, ...patterns, MODEL_SDKS] }],
   });
   return [
-    { ignores: [at('**/*.scaffold.ts')] },
+    // Scaffolds until they become tests; tool output (Gatling reports, Cypress screenshots and videos).
+    {
+      ignores: [
+        at('**/*.scaffold.ts'),
+        at('**/target/**'),
+        at('**/cypress/screenshots/**'),
+        at('**/cypress/videos/**'),
+      ],
+    },
+    // Cypress suites (#72) run in Cypress's runtime: its globals, and CommonJS configs.
+    {
+      files: [
+        at('**/*.cy.{js,ts}'),
+        at('**/cypress/support/**/*.{js,ts}'),
+        at('**/cypress.config.{js,cjs}'),
+        at('**/keystone.cypress.config.cjs'),
+      ],
+      languageOptions: {
+        globals: {
+          cy: 'readonly',
+          Cypress: 'readonly',
+          describe: 'readonly',
+          context: 'readonly',
+          it: 'readonly',
+          before: 'readonly',
+          beforeEach: 'readonly',
+          after: 'readonly',
+          afterEach: 'readonly',
+          expect: 'readonly',
+          require: 'readonly',
+          module: 'writable',
+          process: 'readonly',
+        },
+      },
+      rules: { '@typescript-eslint/no-require-imports': 'off' },
+    },
     // k6 load scripts (ADR 0012) run in k6's runtime, which provides __ENV, __VU and __ITER (#435).
     {
       files: [at('**/perf/**/*.js')],

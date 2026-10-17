@@ -19,6 +19,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- The client lint preset knows Cypress's globals in Cypress suites and skips tool output (Gatling reports, Cypress screenshots and videos) (#72, #498).
 - Selecting the shared CI projects no longer pulls in native-app and device-cloud projects through the isolated phase, which waits only for shared projects; device-bound projects run last in the chain (#600).
 - Minified runtime builds no longer break browser-evaluated functions: `keepNames` injected a helper that `page.evaluate` sent to the page (#600; also latent in the locked build).
 - The client lint preset knows Node's globals in the team's tooling scripts (`*.mjs`, `*.cjs`) (#600).
