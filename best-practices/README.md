@@ -22,7 +22,8 @@ An accepted practice must identify:
 
 ## Practices
 
-| Practice                                                                                         | Scope                                                                     | Review                                                                 |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| [Playwright test-agent, CLI and MCP workflow](playwright-agent-workflow.md)                      | Playwright-specific planner, generator, healer, CLI and MCP behavior      | Accepted 2026-10-16; refresh against upstream revisions when upgrading |
-| [Playwright and cross-stack functional/NFR integrations](playwright-cross-stack-integrations.md) | Playwright combinations with performance, tracing, security and MCP tools | Accepted 2026-10-16; verify pinned tool versions before adoption       |
+| Practice                                                                                         | Scope                                                                     | Review                                                                                     |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Playwright test-agent, CLI and MCP workflow](playwright-agent-workflow.md)                      | Playwright-specific planner, generator, healer, CLI and MCP behavior      | Accepted 2026-10-16; refresh against upstream revisions when upgrading                     |
+| [Playwright and cross-stack functional/NFR integrations](playwright-cross-stack-integrations.md) | Playwright combinations with performance, tracing, security and MCP tools | Accepted 2026-10-16; verify pinned tool versions before adoption                           |
+| [Quality engineering inside an AI-DLC workflow](aidlc-quality-engineering.md)                    | AI-DLC 2.x workflows with the keystone-qe plugin                          | Accepted 2026-10-17; refresh when AI-DLC changes test strategy, posture or sensor contract |

@@ -1,6 +1,6 @@
 # Keystone product book
 
-**Version 1.7.12 · 2026-10-17**
+**Version 1.7.13 · 2026-10-17**
 
 The owner's vision, offering, requirements and plan, each stated once in this internal knowledge library. **Every session starts here after the roadmap**; work that does not trace to this set is either a new idea for the owner (a `proposed` card) or a change of thinking (brainstorm with the owner, then a new version of this set). `docs/product/` is generated from these canonical references.
 
@@ -28,6 +28,7 @@ The client-facing brochure lives in [docs/marketing](../marketing/README.md) wit
 
 | Version | Date       | Change                                                                                                                                                                                                      |
 | ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.7.13  | 2026-10-17 | Gap 19 updated: Keystone AI-DLC (#622) closes lifecycle orchestration; AI-DLC QA/QE practice absorbed (#624)                                                                                                |
 | 1.7.12  | 2026-10-17 | Plan block G: Keystone AI-DLC distribution (#622, ADR 0024)                                                                                                                                                 |
 | 1.7.11  | 2026-10-17 | Plan places #594, #600, #602, #607, #608 in Phase 1; diagram links fixed                                                                                                                                    |
 | 1.7.10  | 2026-10-17 | JMeter, Gatling, Locust and Artillery at P2 under workload and SLA profiles (#498)                                                                                                                          |

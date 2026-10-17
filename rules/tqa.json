@@ -121,6 +121,50 @@
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — maintainability"
       ],
       "measures": ["test-maintenance-ratio"]
+    },
+    {
+      "id": "TQA-008",
+      "level": "must",
+      "title": "Tests and targets are never weakened to pass",
+      "statement": "A failing test, threshold, coverage target or baseline is fixed at its cause; it is never skipped, loosened, rewritten to match the behaviour, or excluded from coverage to make a run pass. A coverage exclusion needs a reason and evidence that it took effect.",
+      "rationale": "Weakening the check hides the defect and turns the suite into a rubber stamp.",
+      "enforcement": [
+        {
+          "kind": "gate",
+          "ref": "PR review, test-quality guard (#275)"
+        },
+        {
+          "kind": "review",
+          "ref": "threshold and baseline changes"
+        }
+      ],
+      "sources": [
+        "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — Build and Test failure predicate; coverage-ignore pragmas",
+        "xUnit Test Patterns (Meszaros) — Self-Checking Test"
+      ],
+      "measures": ["escaped-defects"]
+    },
+    {
+      "id": "TQA-009",
+      "level": "should",
+      "title": "A new test is seen to fail before it passes",
+      "statement": "When tests are written before the code (TDD, BDD, ATDD), each new test is run first and fails for the missing behaviour, not for a broken test; its failing output is kept as evidence before the code makes it pass.",
+      "rationale": "A test never seen failing may be unable to fail.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "keystone-qe test-design stage (#622)"
+        },
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ],
+      "sources": [
+        "Test-Driven Development: By Example (Beck) — red, green, refactor",
+        "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — Code Generation Testing Contract"
+      ],
+      "measures": ["mutation-score"]
     }
   ]
 }

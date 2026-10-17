@@ -332,6 +332,46 @@
       ],
       "sources": ["Agile Manifesto", "Scrum Guide", "SAFe — built-in quality"],
       "measures": ["requirement-coverage"]
+    },
+    {
+      "id": "STR-017",
+      "level": "should",
+      "title": "Every quality target ends with a verdict",
+      "statement": "Each measurable quality target is listed with its source, expected value, actual value, evidence and owning stage, and ends Met, Not Met or Unverified; Unverified counts as not met, and a target is deferred only to a later stage that is scheduled to verify it.",
+      "rationale": "A target nobody verified passes silently; making Unverified a failure keeps quality goals honest.",
+      "enforcement": [
+        {
+          "kind": "gate",
+          "ref": "release gate (npm run gate, #276)"
+        },
+        {
+          "kind": "doc",
+          "ref": "keystone-qe Build and Test gate record (#622)"
+        }
+      ],
+      "sources": [
+        "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — Build and Test target verification matrix",
+        "ISO/IEC/IEEE 29119-2 — test monitoring and control"
+      ],
+      "measures": ["requirement-coverage"]
+    },
+    {
+      "id": "STR-018",
+      "level": "should",
+      "title": "Lifecycle phase boundaries are verified from traceability",
+      "statement": "Before work moves from requirements to design, from design to build, and from build to operation, the trace from requirements through design, code and tests is checked for gaps and contradictions, and the verdict is recorded.",
+      "rationale": "Gaps found at a phase boundary cost less than gaps found in production.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "keystone-qe traceability and testability sensors (#622)"
+        }
+      ],
+      "sources": [
+        "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — phase boundary verification",
+        "IEEE 1012 — verification and validation per lifecycle activity"
+      ],
+      "measures": ["phase-containment"]
     }
   ]
 }

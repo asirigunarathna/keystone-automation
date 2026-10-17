@@ -15,7 +15,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 - **Formula:** defects found in production per release, by severity
 - **Better:** lower · **Starting target:** no critical; high trending down
 - **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
-- **Measures rules:** DEF-008, FUN-008, REP-004
+- **Measures rules:** DEF-008, FUN-008, REP-004, TQA-008
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics; ISO/IEC 25023
 
 ### defect-density
@@ -65,7 +65,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 - **Formula:** measured journeys within their p95 or Web Vitals budget / measured journeys
 - **Better:** higher · **Starting target:** 100%
 - **Data:** run-history · **Keystone:** built — perf module budgets in the run summary
-- **Measures rules:** NFR-001, NFR-008
+- **Measures rules:** NFR-001, NFR-008, NFR-012, NFR-013
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — performance efficiency; Google Web Vitals
 
 ## Coverage and progress
@@ -77,7 +77,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 - **Formula:** requirements with a passing tagged test / requirements in scope
 - **Better:** higher · **Starting target:** 100% of must requirements
 - **Data:** run-history · **Keystone:** built — traceability matrix (#104), npm run gate; npm run kpis (#391)
-- **Measures rules:** REQ-005, STR-016
+- **Measures rules:** REQ-005, REQ-009, STR-016, STR-017
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring; ISO/IEC/IEEE 29119-3
 
 ### risk-coverage
@@ -149,7 +149,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 - **Formula:** defects found in the phase they were introduced / defects introduced in that phase
 - **Better:** higher
 - **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
-- **Measures rules:** DEF-008, REQ-006
+- **Measures rules:** DEF-008, REQ-006, STR-018
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — defect management; IEEE 1044
 
 ### review-effectiveness
@@ -159,7 +159,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 - **Formula:** defects found by reviews / defects found before release
 - **Better:** higher
 - **Data:** defect-tracker · **Keystone:** built — npm run kpis (#391)
-- **Measures rules:** REQ-006
+- **Measures rules:** AIG-007, REQ-006
 - **Sources:** ISO/IEC 20246; Software Testing Foundations (Spillner, Linz, Schaefer) — reviews
 
 ### defect-rejection-rate
@@ -179,7 +179,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 - **Formula:** killed mutants / viable mutants, on critical components
 - **Better:** higher
 - **Data:** ci · **Keystone:** built — npm run kpis --mutation, Stryker report (#396)
-- **Measures rules:** TQA-001
+- **Measures rules:** TQA-001, TQA-009
 - **Sources:** Jia and Harman, mutation testing survey (2011)
 
 ## Defect flow
@@ -243,7 +243,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 - **Formula:** cases that passed only on retry / executed cases, over recent runs
 - **Better:** lower · **Starting target:** 2% or less
 - **Data:** run-history · **Keystone:** built — npm run trends, npm run gate --max-flaky-rate; npm run kpis (#391)
-- **Measures rules:** EXE-004
+- **Measures rules:** DAT-007, EXE-004
 - **Sources:** Google Testing Blog, flaky tests
 
 ### feedback-time
@@ -253,7 +253,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 - **Formula:** duration from push to test verdict, per pipeline stage
 - **Better:** lower · **Starting target:** commit stage 10 minutes or less
 - **Data:** run-history · **Keystone:** built — npm run trends (run duration); npm run kpis (#391)
-- **Measures rules:** EXE-003, LAY-009
+- **Measures rules:** AIG-008, EXE-003, LAY-009
 - **Sources:** Continuous Delivery (Humble, Farley); DORA, Accelerate State of DevOps
 
 ### quarantine-age
@@ -305,7 +305,7 @@ Each KPI answers one question and measures at least one rule ([rule base](rules.
 - **Formula:** deployments that need remediation / deployments
 - **Better:** lower
 - **Data:** ci · **Keystone:** built — npm run deploy + npm run kpis (#396)
-- **Measures rules:** FUN-007, REP-010
+- **Measures rules:** FUN-007, FUN-010, REP-010
 - **Sources:** DORA, Accelerate State of DevOps
 
 ### failed-deployment-recovery-time
