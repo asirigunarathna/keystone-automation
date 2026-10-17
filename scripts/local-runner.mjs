@@ -21,14 +21,18 @@
  * separate Docker-in-Docker engine); work comes here only through runner: local or KEYSTONE_RUNNER.
  */
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tool } from './lib/bin.mjs';
 
 /** The runner image: the official runner plus the GitHub CLI (ci/runner.Containerfile), built locally. */
-const IMAGE = 'keystone/actions-runner:2.338.0';
 const IMAGE_FILE = path.join(import.meta.dirname, '../ci/runner.Containerfile');
+// Tagged by the Containerfile's content (#633): a change to the image definition builds a new image
+// instead of reusing the old one under a fixed tag.
+const IMAGE = `keystone/actions-runner:2.338.0-${createHash('sha256').update(readFileSync(IMAGE_FILE)).digest('hex').slice(0, 12)}`;
 const PREFIX = 'keystone-runner-';
 const cli = process.env.CONTAINER_CLI || 'docker';
 const [command, ...argv] = process.argv.slice(2);
@@ -125,6 +129,12 @@ function ensureImage(image) {
     stdio: 'inherit',
   });
   if (r.status !== 0) fail(`the runner image did not build (${cli} ${r.status})`);
+  // Pin and prune (SUS-004): runner images of an older Containerfile are never used again.
+  const tags = spawnSync(cli, ['images', 'keystone/actions-runner', '--format', '{{.Repository}}:{{.Tag}}'], {
+    encoding: 'utf8',
+  }).stdout;
+  for (const old of tags.split('\n').filter((t) => t && t !== image))
+    spawnSync(cli, ['rmi', old], { stdio: 'ignore' });
 }
 
 function startEngine() {
@@ -197,9 +207,20 @@ async function serve() {
   console.log(
     `serving ${repos.join(', ')} on labels self-hosted,${labels}; stop with npm run runner -- down`,
   );
+  // Serve until stopped: a signal ends the loop after the current job instead of killing it mid-job.
+  const stop = new AbortController();
+  const serving = () => !stop.signal.aborted;
+  for (const signal of ['SIGINT', 'SIGTERM'])
+    process.once(signal, () => {
+      stop.abort();
+      console.log(`runner: ${signal} — finishing the current job, then stopping`);
+    });
   await Promise.all(
     repos.map(async (repo) => {
-      for (;;) {
+      while (serving()) {
+        // The engine can stop between jobs (a container runtime restart, memory pressure): a job
+        // without it fails every container step, so it is checked before each one (#633).
+        startEngine();
         await runOnce(repo, labels);
         await new Promise((r) => setTimeout(r, 2000));
       }

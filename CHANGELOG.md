@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- Local runners (#633): `serve` checks the Docker-in-Docker engine before every job (it had stopped and every container step failed), and the runner image is tagged by its Containerfile's content so a change is built, with superseded images pruned.
+
+### Added
+
+- `npm run aidlc:proof` and the `aidlc-proof` workflow (#635): keystone-qe is proven against the real AI-DLC at a pinned commit in a container (validates, composes idempotently on Claude Code, Cursor and opencode, the test-first route compiles, every check fires with findings, an absent Keystone reports unavailable, doctor passes); 12 assertions, exit 1 on the first that fails.
+
+### Fixed
+
 - Estate audit (#633): the local runner image carries the Docker Compose plugin (pinned v5.6.0), so CI's proving ground starts its systems under test; the cleanup workflow can check out the private repository; `scripts/container.mjs` prunes runner images and `node_modules` volumes of older lockfiles; promotion PRs carry conventional titles; every Keystone release rolls out to every client framework repository with a defined branching model (`docs/branching.md`).
 
 ## [0.9.3] - 2026-10-17
