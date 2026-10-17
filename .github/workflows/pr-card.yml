@@ -11,7 +11,7 @@ permissions:
 jobs:
   card:
     if: github.actor != 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     timeout-minutes: 2
     steps:
       - name: PR references a card

@@ -19,7 +19,6 @@ permissions:
 
 jobs:
   market:
-    # The repository variable KEYSTONE_RUNNER=local sends the schedule to the local runner too.
     runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
