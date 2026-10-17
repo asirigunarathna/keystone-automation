@@ -62,7 +62,7 @@ Bridge the gap between the tools on the market and the expertise needed to use t
 
 ## The battleground: Acme
 
-![Acme battleground](diagrams/battleground.svg)
+![Acme battleground](../../../docs/product/diagrams/battleground.svg)
 
 | Name                                        | What it is                                                                                                       |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -79,7 +79,7 @@ Rule: a capability ships only after it ran on acme-forge; every real defect foun
 
 ## Market and forecast (October 2026)
 
-![Market size and projection](diagrams/market.svg)
+![Market size and projection](../../../docs/product/diagrams/market.svg)
 
 - **Size:** automation testing about USD 24–40 billion in 2026, growing 14–17% a year ([IMARC](https://www.imarcgroup.com/automation-testing-market-statistics), [summary of Fortune data](https://macaubusiness.com/automation-testing-market-gains-momentum-at-14-64-cagr-as-ai-and-devops-redefine-software-quality/)); testing and QA services about USD 50–62 billion, growing 11–13% ([Research and Markets](https://www.researchandmarkets.com/reports/6243803/software-testing-qa-services-market-outlook), [Technavio](https://www.technavio.com/report/software-testing-services-market-share-industry-analysis)); AI-enabled testing about 18% a year from a small base. Publishers differ; use the ranges. The chart projects the midpoints.
 - **Demand:** AI-first quality engineering with governance; shift-left and shift-right converging (QAOps); managed, outcome-based QA; multi-framework estates (Playwright, Cypress and Selenium side by side; k6, JMeter and NeoLoad side by side); audit-ready evidence for regulated industries ([ThinkSys 2026](https://thinksys.com/qa-testing/qa-trends-report-2026/), [State of test automation 2026](https://testdino.com/blog/state-of-automation)).

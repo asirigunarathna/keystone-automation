@@ -172,10 +172,10 @@ Lean execution is the default and ships with every export: compact agent summari
 
 ## Engagement model and delivery
 
-1. Cut `<client>-main`, `<client>-stage`, `<client>-dev` from an IP release ([branching.md](branching.md)).
-2. `npm run new:client -- <name>`; select modules and adapters in `clients/<name>/keystone.json`.
-3. Configure environments and sustainability in `client.config.ts`; write pages, schemas and tests against `@framework`.
-4. Promote `<client>-dev → <client>-stage → <client>-main`.
+1. Assess the client's estate (`npx keystone assess`) and build their profile with the guided CLI (`npm run ks -- client new`).
+2. Record the delivery (`npm run ks -- delivery init --client <name> --profile profile.json`).
+3. The client's team configures environments in `client.config.ts` and finishes the generated scaffolds into tests against `@framework`, in their own repository and branches.
+4. Their CI runs Keystone's shared gates; heavy runs stay local or on their own runners (`KEYSTONE_RUNNER`).
 5. `npm run ks -- delivery release` records a versioned client delivery and `delivery build --repo <dir>` generates the client framework repository on `@keystone/runtime`, which carries the rule base and catalogue data sealed (ADR 0015, 0022); client strategies list only applicable rule IDs and why each applies. Upgrades raise the library version.
 6. The published library is locked (ADR 0016): minified without source maps, and it runs only with a valid client licence (`keystone.licence`, Ed25519-signed, verified offline at run start). Owner runbook: [licence.md](licence.md).
 

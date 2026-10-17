@@ -2,7 +2,7 @@
 
 Generated from `rules/*.json` by `npm run rules:doc`; edit the JSON, not this file. 141 rules in 16 areas — must 91, should 48, may 2.
 
-Each rule states when it applies (profile facts) and how Keystone enforces it. The licensed runtime carries the rule data; each client strategy exposes only selected rule IDs, applicability and rationale.
+Each rule states when it applies (profile facts) and how Keystone enforces it. The licensed runtime carries the rule data sealed (ADR 0022); each client strategy lists only applicable rule IDs and why each applies.
 
 **Automated:** 119 of 141 rules are enforced by lint, gate, check or scaffold; 22 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
 
