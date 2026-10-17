@@ -22,10 +22,13 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 import os from 'node:os';
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tool } from './lib/bin.mjs';
 
-const IMAGE = 'ghcr.io/actions/actions-runner:2.338.0';
+/** The runner image: the official runner plus the GitHub CLI (ci/runner.Containerfile), built locally. */
+const IMAGE = 'keystone/actions-runner:2.338.0';
+const IMAGE_FILE = path.join(import.meta.dirname, '../ci/runner.Containerfile');
 const PREFIX = 'keystone-runner-';
 const cli = process.env.CONTAINER_CLI || 'docker';
 const [command, ...argv] = process.argv.slice(2);
@@ -114,6 +117,16 @@ export function engineContainerArgs({ name, network, resources = LIMITS.engine }
   ];
 }
 
+/** Builds the runner image once (in the container runtime) when this machine does not have it. */
+function ensureImage(image) {
+  if (image !== IMAGE) return;
+  if (spawnSync(cli, ['image', 'inspect', image], { stdio: 'ignore' }).status === 0) return;
+  const r = spawnSync(cli, ['build', '-t', image, '-f', IMAGE_FILE, path.dirname(IMAGE_FILE)], {
+    stdio: 'inherit',
+  });
+  if (r.status !== 0) fail(`the runner image did not build (${cli} ${r.status})`);
+}
+
 function startEngine() {
   const running = spawnSync(cli, ['ps', '-q', '--filter', `name=^${ENGINE.name}$`], { encoding: 'utf8' });
   if (running.stdout.trim()) return;
@@ -131,6 +144,7 @@ function up() {
   if (gh('api', `repos/${repo}`, '-q', '.private') !== 'true')
     fail(`${repo} is public: self-hosted runners serve private repositories only (GitHub guidance).`);
   const jobs = Number(opt('jobs', 1));
+  ensureImage(opt('image', IMAGE));
   const labels = opt('labels', 'keystone');
   for (let i = 1; i <= jobs; i++) {
     const token = gh('api', '-X', 'POST', `repos/${repo}/actions/runners/registration-token`, '-q', '.token');
@@ -178,6 +192,7 @@ async function serve() {
     if (gh('api', `repos/${repo}`, '-q', '.private') !== 'true')
       fail(`${repo} is public: self-hosted runners serve private repositories only (GitHub guidance).`);
   const labels = opt('labels', 'keystone');
+  ensureImage(opt('image', IMAGE));
   startEngine();
   console.log(
     `serving ${repos.join(', ')} on labels self-hosted,${labels}; stop with npm run runner -- down`,
