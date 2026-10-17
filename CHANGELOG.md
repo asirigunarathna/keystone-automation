@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- A product of a portfolio keeps its own test-id attribute (`systems.<name>.testIdAttribute`, core 1.25.0, additive), so each product's markup convention keeps Keystone's locator rule (#608). Acme's battleground gains forge-astronomy, a microservice commerce platform (OpenTelemetry Demo), with web, API, failure-flag and tracing cases.
 - API tool parity, first slice (#501): `keystone import newman|bruno|hurl` keeps each assertion as a step with expected and actual; `npx keystone api-collection --spec … --name …` generates L0–L2 (no server error, documented status, response schema) as a Postman collection Newman runs and Bruno imports. Proven on Acme: forge-orders-api and Forge's API collections run by Newman in a container.
 - Performance parity (#498, TPE-4): `perf.run(script, { tool, system })` runs k6, JMeter, Locust, Artillery or Gatling under the same workload profile (users, duration) and SLA profile (p95, p99, error rate, throughput), each in a pinned container (Gatling through the client's Maven project), and normalises every tool's own results to one summary with budgets. k6 also runs in its container by default (`PERF_EXECUTOR=local` for a local binary). Proven on Acme against forge-orders-api and forge-api with all five tools.
 - Cypress at parity P3 (#72, TPE-3): `@keystone/runtime/cypress` registers the bridge in `cypress.config` and `@keystone/runtime/cypress/support` adds `cy.step(title, expected, body)` and `cy.metric(name, value, { unit, max })`; each spec's results reach the results model with tags, requirement and test-case ids, steps with expected and actual, retries, metrics with budgets and screenshots, run through the client's adapters and imported into the summary (`keystone import keystone`). Conformance proven from a real Cypress 16 run recorded in a container; Acme's pre-Keystone Cypress suite runs natively against forge-shop-web. Adoption ports JavaScript Cypress configs onto the bridge.
@@ -20,6 +21,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- A rebuild no longer brings back any file of a pack the team already finished, starter scripts included (#608).
 - The client lint preset knows Cypress's globals in Cypress suites and skips tool output (Gatling reports, Cypress screenshots and videos) (#72, #498).
 - Selecting the shared CI projects no longer pulls in native-app and device-cloud projects through the isolated phase, which waits only for shared projects; device-bound projects run last in the chain (#600).
 - Minified runtime builds no longer break browser-evaluated functions: `keepNames` injected a helper that `page.evaluate` sent to the page (#600; also latent in the locked build).

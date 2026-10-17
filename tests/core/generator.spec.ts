@@ -182,6 +182,21 @@ test.describe('framework generator (#295)', () => {
     );
   });
 
+  test('a finished pack brings back none of its files, starter scripts included (#608)', () => {
+    const repo = path.join(out, 'acme-test-automation');
+    const finished = path.join(repo, 'domains/checkout/tests/perf/checkout-load.spec.ts');
+    fs.mkdirSync(path.dirname(finished), { recursive: true });
+    fs.writeFileSync(finished, '// written by the team\n');
+    const res = spawnSync('node', [script, '--profile', example, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(fs.existsSync(path.join(repo, 'domains/checkout/tests/perf/checkout-load.scaffold.ts'))).toBe(
+      false,
+    );
+    expect(fs.existsSync(path.join(repo, 'perf/checkout-browse.js'))).toBe(false);
+  });
+
   test('--repo generates a client framework repository on the Keystone library, without Keystone source (#363)', () => {
     const repo = path.join(out, 'acme-test-automation');
     const res = spawnSync('node', [script, '--profile', example, '--repo', repo, '--runtime', '^9.9.9'], {

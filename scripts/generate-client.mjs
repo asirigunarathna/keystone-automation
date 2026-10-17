@@ -572,6 +572,10 @@ function scaffolds(p, facts, created) {
     for (const dir of ['ui', 'flows', 'api', 'data'])
       writeOnce(path.join(clientDir, 'domains', d.name, dir, '.gitkeep'), '', created);
   const counts = {};
+  // Every file a pack would write, grouped by pack, domain and journey: a group the team already
+  // finished (one of its scaffolds is now a .spec.ts) writes nothing again, not even its starter
+  // scripts (#600, #608).
+  const groups = new Map();
   for (const pack of selectPacks(p, facts)) {
     counts[pack.key] = 0;
     for (const sc of pack.scaffolds) {
@@ -601,13 +605,21 @@ function scaffolds(p, facts, created) {
               }))
             : [base];
         for (const vars of items) {
-          const file = path.join(clientDir, fill(sc.path, vars));
-          // A scaffold the team already finished (renamed to .spec.ts) is never written again (#600).
-          if (existsSync(file.replace(/\.scaffold\.ts$/, '.spec.ts'))) continue;
-          if (writeOnce(file, fill(template, vars), created)) counts[pack.key]++;
+          const key = `${pack.key}|${d.name}|${vars.slug ?? ''}`;
+          if (!groups.has(key)) groups.set(key, { pack: pack.key, files: [] });
+          groups
+            .get(key)
+            .files.push({ file: path.join(clientDir, fill(sc.path, vars)), content: fill(template, vars) });
         }
       }
     }
+  }
+  for (const { pack, files } of groups.values()) {
+    const finished = files.some(
+      ({ file }) => file.endsWith('.scaffold.ts') && existsSync(file.replace(/\.scaffold\.ts$/, '.spec.ts')),
+    );
+    if (finished) continue;
+    for (const { file, content } of files) if (writeOnce(file, content, created)) counts[pack]++;
   }
   return counts;
 }

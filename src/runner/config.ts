@@ -194,6 +194,7 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
           ...p,
           name: `${p.name}-${system.name}`,
           metadata: { ...p.metadata, system: system.name },
+          ...(system.testIdAttribute ? { use: { ...p.use, testIdAttribute: system.testIdAttribute } } : {}),
         })),
       );
     }
