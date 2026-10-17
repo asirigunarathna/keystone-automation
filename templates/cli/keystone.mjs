@@ -41,6 +41,8 @@ const TOOLS = {
   failures: ['failures.mjs', 'record and list known fixes'],
   'known-failures': ['known-failures.mjs', 'review the known-failures registry'],
   'api-client': ['api-client.mjs', 'typed API client and L3 starters from an OpenAPI spec'],
+  aidlc: ['aidlc.mjs', 'install the keystone-qe plugin into AI-DLC (aidlc init)'],
+  'aidlc-sensor': ['aidlc.mjs', 'one keystone-qe sensor verdict for AI-DLC (JSON)'],
   'api-collection': [
     'api-collection.mjs',
     'API layers L0–L2 from a spec as a Postman collection (Newman, Bruno)',

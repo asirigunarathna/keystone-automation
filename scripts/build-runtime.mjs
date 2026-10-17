@@ -14,6 +14,7 @@
 import { execFileSync } from 'node:child_process';
 import {
   copyFileSync,
+  cpSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -104,6 +105,7 @@ const CLI_TOOLS = [
   'trace',
   'adopt',
   'api-collection',
+  'aidlc',
 ];
 mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
@@ -121,6 +123,7 @@ for (const lib of [
   'market',
   'catalogue-data',
   'api-collection',
+  'aidlc-sensors',
 ])
   copyFileSync(path.join(root, `scripts/lib/${lib}.mjs`), path.join(out, `cli/lib/${lib}.mjs`));
 // Sealed IP (ADR 0022): the rule base and the catalogue data the runtime and its tools read ship as
@@ -137,6 +140,8 @@ const sealedIp = {
 };
 const { sealIp } = createRequire(import.meta.url)(path.join(out, 'core/ip.js'));
 writeFileSync(path.join(out, 'ip.sealed'), sealIp(sealedIp, pkg.version));
+// The keystone-qe AI-DLC plugin (#607), written into a client repository by `keystone aidlc init`.
+cpSync(path.join(root, 'templates/aidlc'), path.join(out, 'cli/data/aidlc'), { recursive: true });
 // Swagger 2.0 conversion (#465), shared by the API layers and the typed-client generator.
 copyFileSync(path.join(root, 'scripts/lib/openapi3.mjs'), path.join(out, 'cli/lib/openapi3.mjs'));
 mkdirSync(path.join(out, 'lint'), { recursive: true });
