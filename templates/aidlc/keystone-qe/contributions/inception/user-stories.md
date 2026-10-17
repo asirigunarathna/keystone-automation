@@ -2,6 +2,8 @@
 target: user-stories
 plugin: keystone-qe
 adds:
+  scopes:
+    - keystone-qe-tdd
   sensors:
     - keystone-qe-testability
     - keystone-qe-traceability

@@ -1,6 +1,6 @@
 # 0023 — Keystone as the QA/QE plugin of AI-DLC
 
-- Status: accepted (owner direction, 2026-10-17)
+- Status: accepted (owner direction, 2026-10-17); sensor invocation and scope amended by ADR 0024
 - Date: 2026-10-17
 - Card: #607 · Extends: ADR 0011 (deterministic by default), ADR 0019 (tools are peers), ADR 0022 (sealed IP)
 

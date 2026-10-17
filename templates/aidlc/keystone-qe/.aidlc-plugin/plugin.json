@@ -1,15 +1,20 @@
 {
   "name": "keystone-qe",
-  "version": "1.0.0",
-  "description": "Keystone's QA/QE control over every AI-DLC stage: testable requirements, test design by technique, traceability from requirement to evidence, release gates, performance budgets, shift-left and shift-right \u2014 deterministic sensors on any coding agent and any cloud.",
+  "version": "0.2.0",
+  "description": "Keystone QA/QE for AI-DLC: Keystone in control of quality at every stage. A test-first scope (keystone-qe-tdd), failing acceptance tests before code, a QE test architect agent, deterministic sensors that run the project's Keystone (release gate blocking), and QA/QE steps in 14 core stages.",
   "author": {
     "name": "Keystone"
   },
   "dependencies": ["core"],
   "aidlc": {
     "contributes": {
+      "stages": "stages/",
       "overlays": "contributions/",
-      "sensors": "sensors/"
+      "agents": "agents/",
+      "scopes": "scopes/",
+      "knowledge": "knowledge/",
+      "sensors": "sensors/",
+      "tools": "tools/"
     }
   }
 }
