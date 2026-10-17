@@ -131,6 +131,56 @@
         "Keystone ADR 0011",
         "Advanced Software Testing Vol. 1, Test Analyst (Black) — experience-based techniques"
       ]
+    },
+    {
+      "id": "AIG-007",
+      "level": "should",
+      "title": "AI output is verified adversarially against evidence",
+      "statement": "An AI-produced artifact or test is reviewed by an independent pass that tries to refute it and grounds every finding in machine-checkable evidence (runs, schemas, acceptance criteria), not in the producer's own account.",
+      "rationale": "A reviewer that confirms rather than refutes adds no assurance.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "ADR 0011"
+        },
+        {
+          "kind": "doc",
+          "ref": "keystone-qe sensors and Quality-agent instruction (#622)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["ai-enabled"]
+      },
+      "sources": [
+        "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — adversarial review contract",
+        "NIST AI Risk Management Framework 1.0 — Measure"
+      ],
+      "measures": ["review-effectiveness"]
+    },
+    {
+      "id": "AIG-008",
+      "level": "should",
+      "title": "Automated fix loops are bounded and escalate to a person",
+      "statement": "An agent repairing a failure gets a fixed number of attempts, classifies the root cause and estimates each candidate fix's effort, cost and risk; when the bound is reached it stops and hands the options to a person, who alone decides to give up.",
+      "rationale": "Unbounded self-repair burns budget and hides decisions people should make.",
+      "enforcement": [
+        {
+          "kind": "review",
+          "ref": "ADR 0011"
+        },
+        {
+          "kind": "doc",
+          "ref": "AI gateway budgets (#279)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["ai-enabled"]
+      },
+      "sources": [
+        "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — Build and Test failure-escalation ladder and loop-back",
+        "NIST AI Risk Management Framework 1.0 — Manage"
+      ],
+      "measures": ["feedback-time"]
     }
   ]
 }

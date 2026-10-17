@@ -1,10 +1,11 @@
 ---
 id: keystone-qe-performance
 kind: deterministic
-command: npx keystone aidlc-sensor performance
+command: bun {{HARNESS_DIR}}/tools/aidlc-sensor-keystone-qe-performance.ts
 default_severity: advisory
-description: Performance budgets of the latest run hold (p95, p99, error rate, throughput) whatever load tool ran
-category: document-shape
+fire_on: gate
+description: Load cases over their SLA budgets in the latest results, whichever load tool ran them
+category: keystone-qe
 matches: '**/{aidlc-docs,intents}/**'
 input_schema:
   output_path: string
@@ -14,13 +15,14 @@ output_schema:
   findings_count: integer
   findings: string[]
   reason: string
-timeout_seconds: 30
+timeout_seconds: 120
 ---
 
 # keystone-qe-performance sensor
 
-Reads the latest run summary. Every load case over its SLA profile is a finding, named with its tool and the budget it broke.
+Reads `reports/keystone-results.json`; each load metric outside its budget (k6, JMeter, Gatling, Locust or Artillery, judged the same way) is a finding.
 
-Deterministic (Keystone ADR 0011): the same artifacts and results give the same verdict; no model is
-called. AI-DLC sensors are advisory today; Keystone's own gate in the client's CI is the blocking
-authority, so a finding here is also a finding there.
+The worker (`tools/aidlc-sensor-keystone-qe-performance.ts`) runs the project's own Keystone
+(`node_modules/.bin/keystone aidlc-sensor performance`), so the verdict comes from the same deterministic
+checks the team's CI runs (Keystone ADR 0011: no model is called). Without Keystone installed in the
+project the worker exits 127 and AI-DLC records the check as unavailable.

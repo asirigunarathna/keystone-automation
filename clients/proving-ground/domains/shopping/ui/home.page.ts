@@ -13,9 +13,13 @@ export class JuiceShopHome extends JuiceShopHomeBase {
 
   /** Opens the search box when it is closed; a second search reuses the open box. */
   async search(term: string): Promise<void> {
+    // Wait on state, never on a snapshot (AUT-004): under a loaded gate run the box can still be
+    // opening when a one-off isVisible() looks, and the search was then never submitted.
     if (!(await this.searchBox.isVisible())) await this.openSearch.click();
+    await this.searchBox.waitFor({ state: 'visible' });
     await this.searchBox.fill(term);
     await this.searchBox.press('Enter');
+    await this.page.waitForURL((url) => url.hash.includes(`q=${encodeURIComponent(term)}`));
   }
 
   /** A product card, found by its image's accessible name. */

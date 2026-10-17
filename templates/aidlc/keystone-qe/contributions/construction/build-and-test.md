@@ -2,6 +2,8 @@
 target: build-and-test
 plugin: keystone-qe
 adds:
+  scopes:
+    - keystone-qe-tdd
   produces:
     - keystone-qe-gate-record
   sensors:

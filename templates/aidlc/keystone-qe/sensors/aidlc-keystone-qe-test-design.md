@@ -1,11 +1,12 @@
 ---
 id: keystone-qe-test-design
 kind: deterministic
-command: npx keystone aidlc-sensor test-design
+command: bun {{HARNESS_DIR}}/tools/aidlc-sensor-keystone-qe-test-design.ts
 default_severity: advisory
-description: Test cases name their design technique and high-risk domains are covered (Keystone DES and STR rules)
-category: document-shape
-matches: '**/{aidlc-docs,intents}/**'
+fire_on: gate
+description: The test design check's findings: techniques and risks the plan expects but the tests lack
+category: keystone-qe
+matches: "**/{aidlc-docs,intents}/**"
 input_schema:
   output_path: string
   stage_slug: string
@@ -14,13 +15,14 @@ output_schema:
   findings_count: integer
   findings: string[]
   reason: string
-timeout_seconds: 120
+timeout_seconds: 300
 ---
 
 # keystone-qe-test-design sensor
 
-Runs Keystone's design check (`npx keystone design`) over the client's tests and profile. Each finding — a case without a technique, a high-risk domain without cases, a risk without coverage — is reported.
+Runs `npx keystone design` and reports each finding of `reports/design.md`.
 
-Deterministic (Keystone ADR 0011): the same artifacts and results give the same verdict; no model is
-called. AI-DLC sensors are advisory today; Keystone's own gate in the client's CI is the blocking
-authority, so a finding here is also a finding there.
+The worker (`tools/aidlc-sensor-keystone-qe-test-design.ts`) runs the project's own Keystone
+(`node_modules/.bin/keystone aidlc-sensor test-design`), so the verdict comes from the same deterministic
+checks the team's CI runs (Keystone ADR 0011: no model is called). Without Keystone installed in the
+project the worker exits 127 and AI-DLC records the check as unavailable.

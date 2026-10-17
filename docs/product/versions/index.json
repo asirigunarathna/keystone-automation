@@ -2,6 +2,18 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.7.13",
+      "date": "2026-10-17",
+      "change": "Gap 19 updated: Keystone AI-DLC (#622) closes lifecycle orchestration; AI-DLC QA/QE practice absorbed (#624)",
+      "sha256": "1a0414946df72d36930743a163444eef73e661082b04543b988f2f11784f5b0c"
+    },
+    {
+      "version": "1.7.12",
+      "date": "2026-10-17",
+      "change": "Plan block G: Keystone AI-DLC distribution (#622, ADR 0024)",
+      "sha256": "4b375df802214256f33fae042b1c729d397b4773497e55947df08cafe458a0d6"
+    },
+    {
       "version": "1.7.11",
       "date": "2026-10-17",
       "change": "Plan places #594, #600, #602, #607, #608 in Phase 1; diagram links fixed",

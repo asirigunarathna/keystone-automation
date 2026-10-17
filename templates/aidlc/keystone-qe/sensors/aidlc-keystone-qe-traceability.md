@@ -1,10 +1,11 @@
 ---
 id: keystone-qe-traceability
 kind: deterministic
-command: npx keystone aidlc-sensor traceability
+command: bun {{HARNESS_DIR}}/tools/aidlc-sensor-keystone-qe-traceability.ts
 default_severity: advisory
-description: Every requirement and acceptance criterion is reached by a test tagged with it (@req, @ac)
-category: document-traceability
+fire_on: gate
+description: Every requirement id in the record is reached by a test tagged @req:<id> in the project's Keystone framework
+category: keystone-qe
 matches: '**/{aidlc-docs,intents}/**'
 input_schema:
   output_path: string
@@ -14,13 +15,14 @@ output_schema:
   findings_count: integer
   findings: string[]
   reason: string
-timeout_seconds: 60
+timeout_seconds: 120
 ---
 
 # keystone-qe-traceability sensor
 
-Collects the requirement and criterion ids the stages wrote and the Keystone tags in the client's tests (`@req:<id>`, `@ac:<id>/AC-n`). An id no test names is a finding; the requirement ledger (`npx keystone requirements`) later turns tags into executed verdicts.
+Reads the requirement and story ids in the stage's record and the `@req:`/`@ac:` tags of the tests under `domains/`; each id no test reaches is a finding.
 
-Deterministic (Keystone ADR 0011): the same artifacts and results give the same verdict; no model is
-called. AI-DLC sensors are advisory today; Keystone's own gate in the client's CI is the blocking
-authority, so a finding here is also a finding there.
+The worker (`tools/aidlc-sensor-keystone-qe-traceability.ts`) runs the project's own Keystone
+(`node_modules/.bin/keystone aidlc-sensor traceability`), so the verdict comes from the same deterministic
+checks the team's CI runs (Keystone ADR 0011: no model is called). Without Keystone installed in the
+project the worker exits 127 and AI-DLC records the check as unavailable.

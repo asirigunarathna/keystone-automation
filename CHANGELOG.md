@@ -4,6 +4,19 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-10-17
+
+### Fixed
+
+- The proving ground's search waits for the search box and the results route instead of a one-off visibility check; it failed in 1 of 3 loaded gate runs (#628).
+- keystone-qe checks report once per stage, on its primary deliverable, instead of repeating each finding on every file (a release gate ran once per Build and Test deliverable); `aidlc init --posture tdd` writes each posture field on one line so AI-DLC's Testing Contract keeps the whole ordering (#626, found in the live demo).
+- keystone-qe sensors named `npx keystone aidlc-sensor` as their command; AI-DLC runs only worker scripts and records a failed start as a pass, so they never evaluated. Each sensor now ships a worker that runs the project's Keystone, fires at the gate, and the release gate blocks (#622). The sensor CLI reads one intent's record, not every intent's (#622).
+
+### Added
+
+- Keystone AI-DLC (#622, ADR 0024): the `keystone-qe` plugin becomes a QA/QE-first, test-driven distribution on the open AI-DLC core — scope `keystone-qe-tdd`, stage `keystone-qe-test-design` (failing acceptance tests before code), agent `keystone-qe-test-architect-agent`, a Quality-agent instruction, a doctor check, and `npx keystone aidlc init --harness <h> --posture tdd` that builds and composes it. Proven in a container: validates, composes on Claude Code, Cursor and opencode, every sensor fires with findings.
+- `npm run ui -- conformance --client <c>`: every page object opened in each desktop and phone project; a ready indicator that depends on the viewport, or a locator matching several elements, is an error before any test fails on it (#617). It found the proving ground's login page waiting on a transient welcome banner.
+
 ## [0.9.2] - 2026-10-17
 
 ### Added

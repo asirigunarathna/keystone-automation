@@ -237,6 +237,13 @@
       "match": ["42001"],
       "card": "#548",
       "group": "AI systems"
+    },
+    {
+      "id": "aidlc",
+      "name": "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0)",
+      "match": ["AI-DLC", "aidlc-workflows"],
+      "card": "#622",
+      "group": "Delivery lifecycle"
     }
   ]
 }
