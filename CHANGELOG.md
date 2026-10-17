@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- keystone-qe checks report once per stage, on its primary deliverable, instead of repeating each finding on every file (a release gate ran once per Build and Test deliverable); `aidlc init --posture tdd` writes each posture field on one line so AI-DLC's Testing Contract keeps the whole ordering (#626, found in the live demo).
 - keystone-qe sensors named `npx keystone aidlc-sensor` as their command; AI-DLC runs only worker scripts and records a failed start as a pass, so they never evaluated. Each sensor now ships a worker that runs the project's Keystone, fires at the gate, and the release gate blocks (#622). The sensor CLI reads one intent's record, not every intent's (#622).
 
 ### Added

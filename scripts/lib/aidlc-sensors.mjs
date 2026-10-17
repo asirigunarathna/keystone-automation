@@ -11,6 +11,19 @@ const AC = /^\s*[-*]?\s*(?:\[[ xX]\]\s*)?(AC-\d+)\s*[:.]\s*(.*)$/;
 const VAGUE =
   /\b(fast|quick(ly)?|easy|easily|user[- ]friendly|intuitive|nice|good|appropriate|robust|seamless|etc\.?|as needed|and so on)\b/i;
 
+/**
+ * The one deliverable of a stage a whole-record check reports on (#626). AI-DLC fires a gate sensor
+ * once per declared deliverable; a check that reads the whole record would repeat its findings on
+ * each. Primary: the first (by name) stage output that names a requirement or story id, else the
+ * first output; questions, timestamps and the stage diary never count.
+ */
+export function primaryDeliverable(files) {
+  const eligible = files
+    .filter(({ file }) => /\.md$/.test(file) && !/(-questions|-timestamp)\.md$|(^|\/)memory\.md$/.test(file))
+    .sort((a, b) => a.file.localeCompare(b.file));
+  return (eligible.find(({ text }) => ID.test(text)) ?? eligible[0])?.file;
+}
+
 export const verdict = (findings, reason) => ({
   pass: findings.length === 0,
   findings_count: findings.length,

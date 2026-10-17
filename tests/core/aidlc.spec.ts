@@ -37,6 +37,7 @@ const lib = async () =>
     testDesign: (report: string) => Verdict;
     releaseGate: (report: string) => Verdict;
     performance: (results: object) => Verdict;
+    primaryDeliverable: (files: { file: string; text: string }[]) => string | undefined;
   };
 
 test('the plugin contributes to every phase through AI-DLC seams only, and its sensors exist', () => {
@@ -184,6 +185,31 @@ test('test design and performance read the reports Keystone writes', async () =>
   expect(performance(results).findings).toEqual(['orders · jmeter: p95 900 ms outside {"max":800}']);
 });
 
+test('a whole-record check reports once per stage, on its primary deliverable (#626)', async () => {
+  const { primaryDeliverable } = await lib();
+  // The User Stories and Test Design stages of the live demo.
+  expect(
+    primaryDeliverable([
+      { file: 'personas.md', text: '## Customer' },
+      { file: 'stories.md', text: '## US-1 Refund\nRequirement: FR-1' },
+      { file: 'user-stories-assessment.md', text: 'FR-1 covered by US-1' },
+      { file: 'memory.md', text: 'FR-1' },
+    ]),
+  ).toBe('stories.md');
+  expect(
+    primaryDeliverable([
+      { file: 'keystone-qe-test-plan.md', text: '| FR-1 |' },
+      { file: 'keystone-qe-acceptance-tests.md', text: '| FR-1 |' },
+    ]),
+  ).toBe('keystone-qe-acceptance-tests.md');
+  expect(
+    primaryDeliverable([
+      { file: 'requirements-analysis-questions.md', text: 'FR-1' },
+      { file: 'build-instructions.md', text: 'npm ci' },
+    ]),
+  ).toBe('build-instructions.md');
+});
+
 test('npx keystone aidlc init installs the plugin; each sensor answers in the AI-DLC contract', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-aidlc-'));
   try {
@@ -203,6 +229,8 @@ test('npx keystone aidlc init installs the plugin; each sensor answers in the AI
     const team = fs.readFileSync(path.join(root, 'aidlc/spaces/default/memory/team.md'), 'utf8');
     expect(team).toMatch(/## Testing Posture\n\nMethodology: TDD\n/);
     expect(team).toContain('## Guard Policy');
+    // AI-DLC reads one line per field: the whole ordering sits on its line (#626).
+    expect(team).toMatch(/^Ordering: .*then implement each testable layer test-first.*green\.$/m);
     // A posture the team affirmed stays as it is.
     expect(cli('init', '--posture', 'tdd').stdout).toContain('left as the team affirmed it');
     expect(fs.existsSync(path.join(root, 'aidlc-plugins/keystone-qe/.aidlc-plugin/plugin.json'))).toBe(true);
@@ -226,6 +254,13 @@ test('npx keystone aidlc init installs the plugin; each sensor answers in the AI
       findings_count: 0,
       findings: [],
       reason: 'no findings',
+    });
+    // Another deliverable of the same stage passes through to the primary one.
+    const questions = path.join(path.dirname(doc), 'notes.md');
+    fs.writeFileSync(questions, 'Notes without ids.\n');
+    expect(JSON.parse(cli('traceability', '--output-path', questions).stdout)).toMatchObject({
+      pass: true,
+      reason: 'reported on requirements.md',
     });
     expect(JSON.parse(cli('traceability', '--output-path', doc).stdout)).toMatchObject({
       pass: false,
