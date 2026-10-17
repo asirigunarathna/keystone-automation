@@ -9,6 +9,7 @@ on:
 
 permissions:
   actions: write
+  contents: read # checkout of this private repository (#633: 'Repository not found' without it)
 
 jobs:
   cleanup:

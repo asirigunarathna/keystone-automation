@@ -35,6 +35,18 @@ if (fresh) {
   run(['build', '-f', 'Containerfile', '-t', image, '.']);
 }
 
+// Pin and prune (SUS-004, #633): an image and node_modules volume per lockfile; the ones built for an
+// older lockfile are never used again, so they go once the current one exists.
+const stale = (list) => list.split('\n').filter((n) => n && !n.endsWith(lockHash));
+for (const old of stale(
+  quiet(['images', 'keystone-runner', '--format', '{{.Repository}}:{{.Tag}}']).stdout ?? '',
+))
+  quiet(['rmi', old]);
+for (const old of stale(
+  quiet(['volume', 'ls', '-q', '--filter', 'name=keystone-node-modules-']).stdout ?? '',
+))
+  quiet(['volume', 'rm', old]);
+
 const sutNetwork = 'keystone-sut_default';
 const network = quiet(['network', 'inspect', sutNetwork]).status === 0 ? ['--network', sutNetwork] : [];
 // Perf and security lenses run natively, not in the runner (#410): they start their own containers.
