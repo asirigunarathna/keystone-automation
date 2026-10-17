@@ -37,7 +37,7 @@ gitGraph
 Rules:
 
 - No direct pushes to `dev`, `stage`, `main`.
-- Promotions (`dev → stage`, `stage → main`) use a merge commit so the branches stay aligned; features are squash-merged.
+- Promotions (`dev → stage`, `stage → main`) use a merge commit so the branches stay aligned; features are squash-merged. A promotion PR is titled `chore: release X.Y.Z (dev → stage)` or `chore: release X.Y.Z (stage → main)` so the review check's conventional-prefix rule holds.
 - Every promotion carries the release gate verdict (`npm run gate`, #276): NO-GO blocks it; CONDITIONAL needs the release owner to accept each listed risk in the release ticket.
 - `main` is tagged on every merge (`vX.Y.Z`, SemVer of the package; `CORE_API_VERSION` moves independently and only for core changes).
 - IP branches never contain real client folders: only `clients/_template` and `clients/demo` (CI enforces this).
@@ -58,6 +58,29 @@ npm run ks -- delivery build --client acme --version 1.0.0 --repo ../keystone-ac
 | Client framework repo                | the client's workspace, tests and pipeline; `@keystone/runtime` in `package.json`                                             |
 
 - Upgrades: raise the `@keystone/runtime` version in the client repo; record the delivery with `delivery release`. Client-written tests are never regenerated or overwritten.
+- **Every Keystone release rolls out to every client (#633).** After `vX.Y.Z` is published, each client framework repository is rebuilt from that release and its `main` becomes the new product; the GitHub view and every local checkout then show the current product, never an older one.
+
+### Client framework repository branching
+
+| Branch / tag                | Purpose                                                                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main`                      | the client product as delivered by the latest Keystone release; changed only through pull requests                                                                        |
+| `release/keystone-X.Y.Z`    | one rollout per Keystone release: runtime raised to `X.Y.Z`, framework rebuilt (`delivery build`), the client's checks green, then merged into `main` with a merge commit |
+| tag `keystone-X.Y.Z`        | the delivered state of each rollout on `main`, to compare or restore                                                                                                      |
+| tag `archive/<name>-<date>` | a retired state kept for reference; the branch itself is deleted                                                                                                          |
+| `feat/*`, `fix/*`           | short-lived client work from `main`, squash-merged                                                                                                                        |
+
+Rollout per release, per client:
+
+```sh
+git switch -c release/keystone-X.Y.Z origin/main          # in the client repository
+npm install --save-dev "@keystone/runtime@npm:@asirigunarathna/keystone-runtime@^X.Y.Z"
+npm run ks -- delivery build --client <client> --version <delivery> --repo ../<client-repo>   # in Keystone
+npm run verify                                             # the client's own checks
+# PR release/keystone-X.Y.Z → main (merge commit), tag keystone-X.Y.Z, delete the branch;
+# every local checkout: git switch main && git pull --prune
+```
+
 - In the client repo, testers use `npx keystone <tool>` (gate, trends, flaky, failures, import, matrix, ui, record, sut, mcp).
 - `clients/` in this repository holds Keystone's own demo and proving ground only; CI rejects any other client folder on IP branches.
 
