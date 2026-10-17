@@ -702,14 +702,14 @@ function strategy(p, facts, rules, caps, packCounts = {}, gaps = []) {
     '',
     `## Applicable rules (${applicable.length})`,
     '',
-    'Selected rule IDs, applicability and rationale. Full rule text is available only in the licensed Keystone runtime.',
+    'Selected rule IDs and why each applies, as audit references. The rules themselves stay sealed in the licensed Keystone runtime (ADR 0022).',
     '',
-    '| Rule ID | Applies because | Rationale |',
-    '| --- | --- | --- |',
+    '| Rule ID | Applies because |',
+    '| --- | --- |',
     ...applicable.map((r) => {
       const decision = ruleDecisions.get(r.id);
       if (!decision) fail(`Missing decision for applicable rule ${r.id}`);
-      return `| ${r.id} | ${cell(decision.why)} | ${cell(r.rationale)} |`;
+      return `| ${r.id} | ${cell(decision.why)} |`;
     }),
   );
   return `${lines.join('\n')}\n`;
@@ -796,7 +796,6 @@ function decisions(p, facts, rules) {
     out.push({
       kind: 'rule',
       key: r.id,
-      rationale: r.rationale,
       why: o
         ? byOverride(o)
         : w

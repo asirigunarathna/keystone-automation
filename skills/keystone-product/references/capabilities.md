@@ -14,7 +14,7 @@ What Keystone is made of, which QA/QE branches and tools it reaches, and how dee
 | **Generator and CLI**         | Guided setup, generation of keystone-<client>, scaffolds, delivery, licence, assessment                                    |
 | **Client framework**          | keystone-<client>: the client's domains, cases, CI and configuration on the licensed library; owned by the client          |
 
-The licensed runtime carries the versioned QA/QE rule data. Generated client strategies disclose only selected rule IDs, why they apply and their rationale; the normative rule text is not copied into client scaffolds (ADR 0021).
+The licensed runtime carries the versioned QA/QE rule data and the catalogue data its tools read, sealed (ADR 0022). Generated client strategies list only applicable rule IDs and why each applies; no rule text, rationale or catalogue file reaches a client.
 
 ## Tool parity (ADR 0019)
 

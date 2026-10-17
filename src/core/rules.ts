@@ -3,6 +3,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { FrameworkError } from './errors';
 import { PROJECT_ROOT } from './config/loader';
+import { bundledIp } from './ip';
 
 /**
  * The QA/QE rule base (#294): Keystone's practice as versioned, validated rules. Rules live as data
@@ -80,20 +81,27 @@ const fileSchema = z.strictObject({
   rules: z.array(ruleSchema),
 });
 
-const BUNDLED_RULES_DIR = path.join(__dirname, '../rules');
-export const RULES_DIR = fs.existsSync(BUNDLED_RULES_DIR)
-  ? BUNDLED_RULES_DIR
-  : path.join(PROJECT_ROOT, 'rules');
+/** The rule base in the Keystone source; an installed runtime reads its sealed copy instead (ADR 0022). */
+export const RULES_DIR = path.join(PROJECT_ROOT, 'rules');
+
+/** Rule files by name: from a directory, or from the runtime's sealed IP when none is given. */
+function ruleFiles(dir?: string): [string, unknown][] {
+  const sealed = dir === undefined ? bundledIp() : null;
+  if (sealed) return Object.entries(sealed.rules).sort(([a], [b]) => a.localeCompare(b));
+  const from = dir ?? RULES_DIR;
+  return fs
+    .readdirSync(from)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((f) => [f, JSON.parse(fs.readFileSync(path.join(from, f), 'utf8'))]);
+}
 
 /** Loads and validates every rules/<area>.json; ids are unique and prefixed by their area. */
-export function loadRules(dir: string = RULES_DIR): Rule[] {
+export function loadRules(dir?: string): Rule[] {
   const rules: Rule[] = [];
   const seen = new Set<string>();
-  for (const file of fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith('.json'))
-    .sort()) {
-    const parsed = fileSchema.safeParse(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')));
+  for (const [file, data] of ruleFiles(dir)) {
+    const parsed = fileSchema.safeParse(data);
     if (!parsed.success) {
       throw new FrameworkError(
         `Invalid rules file ${file}:\n${z.prettifyError(parsed.error)}`,

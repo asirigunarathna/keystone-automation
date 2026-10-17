@@ -22,6 +22,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Security
 
+- Sealed IP layer (ADR 0022): the runtime ships the rule base and the catalogue data its tools read as one sealed file (`ip.sealed`, AES-256-GCM over deflate) instead of readable `rules/*.json` and `cli/data/*.json`; every build is minified; generated client strategies and decisions list applicable rule IDs and why each applies, without rule rationale. Clients pick it up when their delivery is rebuilt.
 - Workflows and CI templates no longer paste dispatch inputs or event data into run scripts (script injection, SonarQube S7630): the deploy and after-deploy templates and the review workflow pass them through the environment, the deploy verification runs the installed Playwright instead of `npx` and records the deployment with the client's own `keystone deploy` (the template called a Keystone-repo script that client frameworks do not have), and a test checks every workflow and template (#261). Found by SonarQube Cloud on Acme's deploy workflow.
 
 ## [0.9.1] - 2026-10-12

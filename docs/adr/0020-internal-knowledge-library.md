@@ -1,6 +1,6 @@
 # 0020 — Keystone internal knowledge library and governed learning
 
-- Status: accepted (owner direction, 2026-10-16)
+- Status: accepted (owner direction, 2026-10-16); §6 client projection amended by ADR 0022
 - Date: 2026-10-16
 - Card: #591 · Extends: ADR 0011 (deterministic by default), ADR 0015 (client delivery)
 

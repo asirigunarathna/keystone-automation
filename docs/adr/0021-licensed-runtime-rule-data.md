@@ -1,6 +1,6 @@
 # 0021 — Rule data in the licensed runtime
 
-- Status: accepted (owner direction, 2026-10-16)
+- Status: accepted (owner direction, 2026-10-16); readable rule files and the rationale projection superseded by ADR 0022
 - Date: 2026-10-16
 - Card: #591 · Amends: ADR 0015 (client delivery), ADR 0020 (internal knowledge library)
 

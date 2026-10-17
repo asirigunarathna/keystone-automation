@@ -72,7 +72,8 @@ test.describe('framework generator (#295)', () => {
     expect(strategy).toContain('| AIG-001 | always applies |'); // deterministic by default always applies
     expect(strategy).not.toContain('AIG-002'); // AI disabled in the profile
     const openApiRule = loadRules().find((r) => r.id === 'LAY-003')!;
-    expect(strategy).toContain(`| LAY-003 | facts: openapi | ${openApiRule.rationale} |`);
+    expect(strategy).toContain('| LAY-003 | facts: openapi |');
+    expect(strategy).not.toContain(openApiRule.rationale);
     expect(strategy).not.toContain(openApiRule.title);
     expect(strategy).not.toContain(openApiRule.statement);
     const { decisions } = JSON.parse(fs.readFileSync(path.join(out, 'acme/keystone.decisions.json'), 'utf8'));
@@ -150,7 +151,6 @@ test.describe('framework generator (#295)', () => {
     expect(decisions).toContainEqual({
       kind: 'rule',
       key: 'LAY-003',
-      rationale: loadRules().find((r) => r.id === 'LAY-003')!.rationale,
       why: 'facts: openapi',
     });
     expect(decisions.find((d: { key: string }) => d.key === 'performance')).toMatchObject({
@@ -161,9 +161,8 @@ test.describe('framework generator (#295)', () => {
     expect(fs.readFileSync(path.join(out, 'acme/TEST-STRATEGY.md'), 'utf8')).toContain(
       '- rule AIG-002 enabled by Acme QA lead',
     );
-    const aiRule = loadRules().find((r) => r.id === 'AIG-002')!;
     expect(fs.readFileSync(path.join(out, 'acme/TEST-STRATEGY.md'), 'utf8')).toContain(
-      `| AIG-002 | override by Acme QA lead: Client wants supervised AI triage | ${aiRule.rationale} |`,
+      '| AIG-002 | override by Acme QA lead: Client wants supervised AI triage |',
     );
   });
 

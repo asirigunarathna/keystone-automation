@@ -14,7 +14,7 @@ What Keystone is made of, which QA/QE branches and tools it reaches, and how dee
 | **Generator and CLI**         | Guided setup, generation of keystone-<client>, scaffolds, delivery, licence, assessment                                    |
 | **Client framework**          | keystone-<client>: the client's domains, cases, CI and configuration on the licensed library; owned by the client          |
 
-The licensed runtime carries the versioned QA/QE rule data. Generated client strategies disclose only selected rule IDs, why they apply and their rationale; the normative rule text is not copied into client scaffolds (ADR 0021).
+The licensed runtime carries the versioned QA/QE rule data and the catalogue data its tools read, sealed (ADR 0022). Generated client strategies list only applicable rule IDs and why each applies; no rule text, rationale or catalogue file reaches a client.
 
 ## Tool parity (ADR 0019)
 
@@ -70,7 +70,7 @@ Today: **✓** built (tool named at its parity level), **◐** built, live proof
 | Branch | Open source and free | Commercial | Today | Cards |
 | --- | --- | --- | --- | --- |
 | Web UI | Playwright, Cypress, Selenium, WebdriverIO, Puppeteer, TestCafe, Nightwatch, Robot Framework | Tricentis Tosca, Katalon, testRigor, mabl, Ranorex, OpenText UFT One, Leapwork | ✓ Playwright P3 · Cypress, Selenium, WebdriverIO, TestCafe, Nightwatch, Robot Framework P1 | #72, #73, #500 |
-| API and services | Playwright request, Postman/Newman (free), Bruno, REST Assured, Karate, Hurl, SoapUI, Schemathesis | ReadyAPI, Postman Enterprise, Katalon Studio | ✓ Playwright request P3 · Postman/Newman (free), Bruno, REST Assured, Karate, Hurl, SoapUI, Schemathesis P1 · API layers L0–L4 from OpenAPI and Swagger 2.0 | #501, #200, #563 |
+| API and services | Playwright request, Postman/Newman (free), Bruno, SuperTest, REST Assured, Karate, Hurl, SoapUI, Schemathesis | ReadyAPI, Postman Enterprise, Katalon Studio | ✓ Playwright request P3 · Postman/Newman (free), Bruno, REST Assured, Karate, Hurl, SoapUI, Schemathesis P1 · API layers L0–L4 from OpenAPI and Swagger 2.0 | #501, #200, #563 |
 | Contracts | Pact, Specmatic, Spring Cloud Contract | PactFlow | ○ | #113 |
 | Mobile native and hybrid | Appium, Maestro, Espresso, XCUITest, Detox | Perfecto, Kobiton, Katalon Studio | ◐ Appium | #27, #53, #502, #563 |
 | Browsers and devices | Selenium Grid, Playwright projects, local emulators | BrowserStack, Sauce Labs, LambdaTest | ✓ Playwright projects P3 · BrowserStack · Sauce Labs · LambdaTest · ◐ local emulators | #116 |
@@ -106,7 +106,7 @@ Today: **✓** built (tool named at its parity level), **◐** built, live proof
 | Resilience and chaos | Toxiproxy, Chaos Mesh, LitmusChaos | Gremlin, AWS FIS, Azure Chaos Studio | ✓ route faults | #507, #115 |
 | Localization | Locale matrix, pseudo-localization | — | ○ | #114 |
 | Compliance and privacy | Keystone rule engine | — | ◐ rule engine (planned checks) | #287 |
-| Observability and monitoring | OpenTelemetry, Prometheus, Grafana, journeys as monitors, Firebase Performance Monitoring | Datadog, Dynatrace, New Relic, Checkly, Luciq (formerly Instabug) | ○ | #203, #286, #564 |
+| Observability and monitoring | OpenTelemetry, Jaeger, Grafana Tempo, Prometheus, Grafana, journeys as monitors, Firebase Performance Monitoring | Datadog, Dynatrace, New Relic, Checkly, Luciq (formerly Instabug) | ○ | #203, #286, #564 |
 | Virtual services and test data | WireMock, Mountebank, Hoverfly, Microcks, Testcontainers, Faker, mitmproxy, Proxyman | Broadcom DevTest, Parasoft Virtualize, Tonic, Delphix, K2view, Charles Proxy | ○ | #506, #204, #562 |
 | Code quality and mutation | SonarQube, Stryker, PIT | SonarQube Cloud, Codacy | ◐ mutation score KPI | #505, #490 |
 | Synthetic monitoring | Keystone scheduled journeys, Uptime Kuma, Prometheus blackbox exporter, Grafana k6 | Checkly, New Relic Synthetics, Datadog Synthetics, Grafana Cloud Synthetic Monitoring, Dynatrace Synthetic, Elastic Synthetics | ◐ @monitor journeys, read-only | #286, #520 |

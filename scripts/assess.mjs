@@ -18,6 +18,7 @@ import { nodeBin, packageArgs } from './lib/bin.mjs';
 import { detectRepo, placeTools } from './lib/detect.mjs';
 import { clientDir, projectRoot as root, singleClient } from './lib/project.mjs';
 import { domainHealth } from './lib/market.mjs';
+import { catalogueData } from './lib/catalogue-data.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
@@ -28,29 +29,17 @@ const json = (f, fallback) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8'
 const client = opt('client') ?? (singleClient ? undefined : 'demo');
 const workspace = clientDir(client ?? '');
 const repos = (all('repo').length ? all('repo') : [root]).map((r) => detectRepo(path.resolve(r)));
-// The landscape travels with the runtime (cli/data) and lives in the catalogue in the Keystone repository.
-const landscapeFile = [
-  path.join(import.meta.dirname, 'data/landscape.json'),
-  path.join(import.meta.dirname, '../catalogue/landscape.json'),
-].find(existsSync);
-const landscape = landscapeFile ? json(landscapeFile, { branches: [] }) : { branches: [] };
+// The landscape travels sealed in the runtime (ADR 0022) and lives in the catalogue in the Keystone repository.
+const landscape = catalogueData('landscape.json', { branches: [] });
 // Keystone is the framework, not a tool to place; a Keystone client's coverage comes from its modules.
 const placed = placeTools(
   repos.flatMap((r) => r.tools).filter((t) => t.tool !== 'Keystone'),
   landscape,
 );
 // Domain intelligence (#537, EVC-9): the health of the client's own tools from Keystone's market watch.
-const healthFile = [
-  path.join(import.meta.dirname, 'data/tool-health.json'),
-  path.join(import.meta.dirname, '../catalogue/market/tool-health.json'),
-].find(existsSync);
-const toolHealth = healthFile ? json(healthFile, { tools: {} }) : { checkedAt: null, tools: {} };
+const toolHealth = catalogueData('market/tool-health.json', { checkedAt: null, tools: {} });
 const domain = domainHealth(placed, toolHealth.tools);
-const capabilitiesFile = [
-  path.join(import.meta.dirname, 'data/capabilities.json'),
-  path.join(import.meta.dirname, '../catalogue/capabilities.json'),
-].find(existsSync);
-const capabilities = capabilitiesFile ? json(capabilitiesFile, { capabilities: [] }).capabilities : [];
+const capabilities = catalogueData('capabilities.json', { capabilities: [] }).capabilities;
 
 // The client's own framework, when there is one: profile, modules, adapters, run policy, history.
 // (moduleBranches: the landscape branches the client's built Keystone modules cover.)

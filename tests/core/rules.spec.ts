@@ -38,7 +38,7 @@ test.describe('QA/QE rule base (#294)', () => {
     expect(full.length).toBeGreaterThan(minimal.length);
   });
 
-  test('licensed runtime packages the rule base and loads it without client-local rules', () => {
+  test('licensed runtime seals the rule base and catalogue and loads them without client-local files', () => {
     const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-runtime-rules-'));
     try {
       for (const name of ['src', 'scripts', 'templates', 'catalogue', 'rules', 'licence'])
@@ -65,7 +65,11 @@ test.describe('QA/QE rule base (#294)', () => {
       expect(packed.status, packed.stderr).toBe(0);
       const packResults: { files: { path: string }[] }[] = JSON.parse(packed.stdout);
       const files = new Set(packResults[0]!.files.map((file) => file.path));
-      expect(files.has('rules/lay.json')).toBe(true);
+      // Sealed IP (ADR 0022): no readable rule or catalogue file ships.
+      expect(files.has('ip.sealed')).toBe(true);
+      expect([...files].some((file) => file.startsWith('rules/') || file.startsWith('cli/data/'))).toBe(
+        false,
+      );
       expect(files.has('scripts/generate-client.mjs')).toBe(false);
       expect([...files].some((file) => file.startsWith('skills/') || file.startsWith('packs/'))).toBe(false);
 
@@ -78,8 +82,10 @@ test.describe('QA/QE rule base (#294)', () => {
         "const fs = require('node:fs');",
         `const packageDir = ${JSON.stringify(packageDir)};`,
         "const rules = require(packageDir + '/core/rules.js');",
-        "assert.equal(fs.realpathSync(rules.RULES_DIR), fs.realpathSync(packageDir + '/rules'));",
+        "const kpis = require(packageDir + '/core/kpis.js');",
+        "assert.equal(fs.readFileSync(packageDir + '/ip.sealed').includes('LAY-003'), false);",
         'assert.equal(rules.loadRules().length, 141);',
+        'assert.ok(kpis.loadKpis().length > 30);',
         "assert.equal(fs.existsSync('rules'), false);",
       ].join('\n');
       const load = spawnSync(process.execPath, ['-e', smoke], {

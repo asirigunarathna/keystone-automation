@@ -41,13 +41,13 @@ In scope: the library, the generator and the tools that assess, deliver, operate
 
 ### QA engine (ENG)
 
-| Id    | Requirement                                                                                                                                                                                | Status  | Cards                  |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ---------------------- |
-| ENG-1 | Licensed runtime carries the versioned rule base from the four books and standards; client strategy exposes selected rule IDs, applicability and rationale; automation coverage and audits | Partial | #380, #386, #392, #591 |
-| ENG-2 | KPI catalogue (book metrics + DORA, SLO, coverage, mutation…) computed from runs and records                                                                                               | Built   | #391, #396             |
-| ENG-3 | Test design check (techniques, risks), strict mode in CI, judged on the whole suite                                                                                                        | Built   | #383, #478             |
-| ENG-4 | Release gate GO / CONDITIONAL / NO-GO with reasons                                                                                                                                         | Built   | #276, #421             |
-| ENG-5 | Environment drift and secret sync                                                                                                                                                          | Built   | #263, #474             |
+| Id    | Requirement                                                                                                                                                                                                                        | Status  | Cards                  |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------- |
+| ENG-1 | Licensed runtime carries the versioned rule base from the four books and standards, sealed with the catalogue data (ADR 0022); client strategy lists only applicable rule IDs and why each applies; automation coverage and audits | Partial | #380, #386, #392, #591 |
+| ENG-2 | KPI catalogue (book metrics + DORA, SLO, coverage, mutation…) computed from runs and records                                                                                                                                       | Built   | #391, #396             |
+| ENG-3 | Test design check (techniques, risks), strict mode in CI, judged on the whole suite                                                                                                                                                | Built   | #383, #478             |
+| ENG-4 | Release gate GO / CONDITIONAL / NO-GO with reasons                                                                                                                                                                                 | Built   | #276, #421             |
+| ENG-5 | Environment drift and secret sync                                                                                                                                                                                                  | Built   | #263, #474             |
 
 ### Capabilities (CAP) — the tentacles
 
