@@ -26,5 +26,6 @@ Use this workflow with any coding agent and test stack. A tool may introduce a t
 - Test intent and assertion quality: `TQA-001`, `TQA-004`.
 - Locators and synchronization: `AUT-002`, `AUT-004`.
 - Known failures and triage: `DEF-002`, [author-case](../author-case/SKILL.md), and [triage-failure](../triage-failure/SKILL.md).
+- For Playwright MCP and its cross-stack boundaries, see [Playwright cross-stack integrations](../../best-practices/playwright-cross-stack-integrations.md).
 
 This skill is a reusable procedure, not a new rule source. The referenced rules remain authoritative.

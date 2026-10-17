@@ -16,16 +16,23 @@ Each skill is an [Agent Skills](https://agentskills.io/specification) directory 
 
 Run `node scripts/skills.mjs list` to see the skills and `node scripts/skills.mjs eval` to validate their metadata, references and examples. Keep skill bodies focused; add a `references/` file only when the detail is useful on activation but too long for the skill entrypoint.
 
-## Knowledge categories
+## Four reusable knowledge homes
 
-| Category                                           | Canonical home                                                          | Boundary                                                                                      |
-| -------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| QA/QE rules of thumb                               | [`../rules/`](../rules/)                                                | Sourced, broadly applicable QA/QE principles and their deterministic enforcement              |
-| Tool-, stack-, or domain-exclusive recommendations | [`../best-practices/`](../best-practices/README.md)                     | Context-bound practices that do not transfer without changing their meaning                   |
-| Reusable workflows                                 | [`./`](./)                                                              | Methods that apply across tools; link to rules instead of duplicating normative text          |
-| Product direction and requirements                 | [`keystone-product/references/`](keystone-product/references/README.md) | Owner-approved vision, strategy, SRS and plan                                                 |
-| Factual registries and mappings                    | [`../catalogue/`](../catalogue/)                                        | Machine-readable inventory, definitions and mappings; decision heuristics need classification |
-| Incoming evidence and owner dispositions           | [`../knowledge/`](../knowledge/README.md)                               | Unreviewed intake, provenance, proposals, and review state; not approved knowledge            |
+| Home                  | Canonical home                                      | Holds                                                                                              | Feeds                                                                     |
+| --------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **1. Rules**          | [`../rules/`](../rules/)                            | Sourced, broadly applicable QA/QE principles; normative requirements for deterministic enforcement | Licensed rule engine, design checks and gates                             |
+| **2. Best practices** | [`../best-practices/`](../best-practices/README.md) | Reviewed recommendations tied to a specific tool, stack or domain                                  | People and agent workflows when that context applies                      |
+| **3. Skills**         | [`./`](./)                                          | Repeatable workflows for people or agents; links to canonical rules and practices                  | Guided work, research, authoring, supervision and triage                  |
+| **4. Catalogue**      | [`../catalogue/`](../catalogue/)                    | Structured facts: tools, capabilities, statuses, levels and mappings                               | Client assessment, guided CLI choices and generated product configuration |
+
+The four homes are distinct, but may be linked by stable references. A fact belongs in one canonical home; guidance may point to that fact without copying or reinterpreting it. In particular, **the catalogue is the fourth home**: it is structured data, not another skills or rules folder.
+
+## Governance and evidence (not additional knowledge homes)
+
+| Control plane            | Canonical home                                                          | Role                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Product direction        | [`keystone-product/references/`](keystone-product/references/README.md) | Owner-approved vision, strategy, SRS and release plan; decides what Keystone should build and when   |
+| Evidence and disposition | [`../knowledge/`](../knowledge/README.md)                               | Incoming sources, provenance, claim reviews and owner decisions; unreviewed evidence is not approved |
 
 ## Canonical knowledge
 

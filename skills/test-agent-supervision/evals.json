@@ -5,6 +5,7 @@
     "skills/author-case/SKILL.md",
     "skills/triage-failure/SKILL.md",
     "best-practices/README.md",
+    "best-practices/playwright-cross-stack-integrations.md",
     "docs/test-architecture.md"
   ]
 }

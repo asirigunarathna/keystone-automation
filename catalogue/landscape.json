@@ -122,6 +122,10 @@
           "level": "P1"
         },
         {
+          "name": "SuperTest",
+          "licence": "open-source"
+        },
+        {
           "name": "REST Assured",
           "licence": "open-source",
           "level": "P1"
@@ -1086,6 +1090,14 @@
       "tools": [
         {
           "name": "OpenTelemetry",
+          "licence": "open-source"
+        },
+        {
+          "name": "Jaeger",
+          "licence": "open-source"
+        },
+        {
+          "name": "Grafana Tempo",
           "licence": "open-source"
         },
         {
