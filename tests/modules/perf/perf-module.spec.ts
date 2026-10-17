@@ -5,7 +5,7 @@ test('perf module is experimental and defaults to cheap smoke load (#24, ADR 001
   expect(perfModule).toMatchObject({ name: 'perf', status: 'experimental' });
   const options = perfOptionsSchema.parse({});
   expect(options.image).toMatch(/^grafana\/k6:\d+\.\d+\.\d+$/); // pinned, never latest
-  expect(options.profiles.smoke).toEqual({ vus: 2, duration: '10s' });
+  expect(options.profiles.smoke).toEqual({ vus: 2, duration: '10s', warmup: '5s' }); // unmeasured warm-up (#615)
   expect(options.budgets).toEqual({ p95: 800, errorRate: 0.01 });
   expect(() => perfOptionsSchema.parse({ profiles: { burst: { vus: 0, duration: '1m' } } })).toThrow();
 });

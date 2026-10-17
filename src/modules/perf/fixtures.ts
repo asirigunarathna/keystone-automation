@@ -58,6 +58,18 @@ export const test = base.extend<PerfFixtures>({
             'PERF_NO_BASE_URL',
           );
 
+        // Warm-up first, unmeasured: one user against the same script, so caches, pools and JITs are
+        // warm before the budget is judged (#615).
+        if (shape.warmup)
+          await runLoad({
+            tool: chosen,
+            script: file,
+            baseUrl: withoutTrailingSlashes(baseUrl),
+            vus: 1,
+            duration: shape.warmup,
+            outDir: testInfo.outputPath(`${chosen}-warmup`),
+            image: chosen === 'k6' ? options.image : undefined,
+          }).catch(() => undefined);
         const {
           summary,
           executor,
