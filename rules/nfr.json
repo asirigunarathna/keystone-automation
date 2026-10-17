@@ -223,6 +223,48 @@
         }
       ],
       "sources": ["Advanced Software Testing Vol. 1, Test Analyst (Black) — usability"]
+    },
+    {
+      "id": "NFR-012",
+      "level": "must",
+      "title": "Latency is judged by percentiles, each load test answers one question",
+      "statement": "Response times are judged by percentiles (p95 as the main objective, p99 for the tail), never by averages; each load test is chosen for its question: ramp-up for the breaking point, steady state for sustained capacity, spike for elasticity, soak for leaks.",
+      "rationale": "An average hides the slow requests users feel; a test without a question gives numbers without a decision.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "perf budgets on p95 and p99 (perf module, #498)"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["performance-critical"]
+      },
+      "sources": [
+        "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — NFR validation methods",
+        "Site Reliability Engineering (Beyer et al.) — service level objectives"
+      ],
+      "measures": ["perf-budget-compliance"]
+    },
+    {
+      "id": "NFR-013",
+      "level": "should",
+      "title": "Performance is compared with a baseline",
+      "statement": "Each performance run is compared with the last accepted baseline for the same profile; a degradation beyond the agreed tolerance (10 % unless stated) fails the run even when the absolute budget still holds.",
+      "rationale": "Budgets catch the cliff; baselines catch the slope.",
+      "enforcement": [
+        {
+          "kind": "doc",
+          "ref": "performance strategy in TEST-STRATEGY.md"
+        }
+      ],
+      "appliesWhen": {
+        "any": ["performance-critical"]
+      },
+      "sources": [
+        "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — quality gate 2, performance baseline",
+        "Continuous Delivery (Humble, Farley) — capacity testing"
+      ],
+      "measures": ["perf-budget-compliance"]
     }
   ]
 }

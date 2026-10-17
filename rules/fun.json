@@ -164,6 +164,28 @@
       "sources": [
         "Advanced Software Testing Vol. 1, Test Analyst (Black) — functional quality characteristics"
       ]
+    },
+    {
+      "id": "FUN-010",
+      "level": "should",
+      "title": "Changes to existing systems start from a test baseline",
+      "statement": "Before changing an existing system, the existing suites run and their totals, failures and coverage are recorded; after the change the same suites run again, and every new failure is a regression to fix before the change proceeds.",
+      "rationale": "Without a baseline, a regression cannot be told from a failure that was already there.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "run history and failure classification (#277)"
+        },
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ],
+      "sources": [
+        "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — brownfield safeguards, test baseline protocol",
+        "Working Effectively with Legacy Code (Feathers) — characterization tests"
+      ],
+      "measures": ["change-failure-rate"]
     }
   ]
 }

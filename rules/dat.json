@@ -101,6 +101,28 @@
         }
       ],
       "sources": ["PCI DSS v4.0 req. 6.5"]
+    },
+    {
+      "id": "DAT-007",
+      "level": "should",
+      "title": "Test data is shaped by the real contract",
+      "statement": "Fixtures, factories and stubs are typed by, or checked against, the product's own types, schemas or API specifications, so they break when the real shape changes; data for an error-path test starts from a valid value and changes only the field under test.",
+      "rationale": "Data the real system never produces gives false passes and false failures.",
+      "enforcement": [
+        {
+          "kind": "scaffold",
+          "ref": "data factories (#43)"
+        },
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ],
+      "sources": [
+        "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — test data management",
+        "xUnit Test Patterns (Meszaros) — Creation Method"
+      ],
+      "measures": ["flaky-rate"]
     }
   ]
 }

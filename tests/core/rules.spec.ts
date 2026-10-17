@@ -91,7 +91,7 @@ test.describe('QA/QE rule base (#294)', () => {
         "const rules = require(packageDir + '/core/rules.js');",
         "const kpis = require(packageDir + '/core/kpis.js');",
         "assert.equal(fs.readFileSync(packageDir + '/ip.sealed').includes('LAY-003'), false);",
-        'assert.equal(rules.loadRules().length, 141);',
+        `assert.equal(rules.loadRules().length, ${loadRules().length});`,
         'assert.ok(kpis.loadKpis().length > 30);',
         "assert.equal(fs.existsSync('rules'), false);",
       ].join('\n');

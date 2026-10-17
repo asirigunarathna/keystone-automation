@@ -2,7 +2,7 @@
 name: author-case
 description: Write or change a Keystone test case the way the framework expects — domain layout, flows, tags, steps, factories and locators — so it passes the gates first time.
 metadata:
-  version: '1.0.0'
+  version: '1.1.0'
   trust: reviewed
 ---
 
@@ -29,6 +29,17 @@ Import only from `@framework`. Locators live in ui objects only, and tests never
 3. Assert observable outcomes with web-first assertions; wait on state, never on time (AUT-004); never a literal compared with itself (TQA-001).
 4. Create the data the case needs and remove it: `cleanup.add(label, undo)`.
 5. Prefer locators by test id, then role and name (AUT-002); never XPath or positions.
+
+## Writing it test first
+
+When the case comes before the code (TDD, BDD or ATDD; in AI-DLC the `keystone-qe-test-design` stage):
+
+1. Make the acceptance criterion decidable first: a measure, a state, an observable result; ask when it is vague (REQ-001, REQ-004).
+2. Tag `@req:<id>` and `@ac:<id>/AC-<n>` so the trace runs both ways (REQ-009).
+3. Shape its data from the product's real types, schema or OpenAPI spec; an error-path value starts valid and changes one field (DAT-007).
+4. Run it and keep the failing output: it must fail because the behaviour is missing, not because the case is broken (TQA-009).
+5. When the code is in, make it pass by fixing the code. Never loosen the assertion, threshold or coverage to make it pass (TQA-008).
+6. Changing existing behaviour: record the existing suites' baseline before the change and compare after (FUN-010).
 
 ## Before you hand it over
 

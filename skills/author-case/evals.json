@@ -1,6 +1,22 @@
 {
   "commands": ["verify", "ui", "api:client"],
-  "rules": ["AUT-001", "AUT-002", "AUT-003", "AUT-004", "LAY-003", "DAT-001", "TQA-001", "DEF-002"],
+  "rules": [
+    "AUT-001",
+    "AUT-002",
+    "AUT-003",
+    "AUT-004",
+    "LAY-003",
+    "DAT-001",
+    "TQA-001",
+    "DEF-002",
+    "REQ-001",
+    "REQ-004",
+    "REQ-009",
+    "DAT-007",
+    "TQA-008",
+    "TQA-009",
+    "FUN-010"
+  ],
   "files": ["docs/test-architecture.md", "docs/locator-strategy.md", "docs/test-data-policy.md"],
   "exports": ["defineFactory", "step"],
   "example": {

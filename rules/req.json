@@ -136,6 +136,28 @@
         }
       ],
       "sources": ["Specification by Example (Adzic)", "Agile Manifesto"]
+    },
+    {
+      "id": "REQ-009",
+      "level": "should",
+      "title": "Traceability finds orphans in both directions",
+      "statement": "Every requirement and acceptance criterion is reached by a test, and every test, design element or piece of code traces back to a requirement; anything that traces to nothing is reported as an orphan with its owner.",
+      "rationale": "Untested requirements and unrequired tests are both waste or risk.",
+      "enforcement": [
+        {
+          "kind": "check",
+          "ref": "requirement ledger (npx keystone requirements, #535)"
+        },
+        {
+          "kind": "review",
+          "ref": "case review"
+        }
+      ],
+      "sources": [
+        "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — element-level traceability, reverse coverage and orphans",
+        "ISO/IEC/IEEE 29148 — bidirectional traceability"
+      ],
+      "measures": ["requirement-coverage"]
     }
   ]
 }
