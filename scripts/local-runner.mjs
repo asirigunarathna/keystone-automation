@@ -207,9 +207,16 @@ async function serve() {
   console.log(
     `serving ${repos.join(', ')} on labels self-hosted,${labels}; stop with npm run runner -- down`,
   );
+  // Serve until stopped: a signal ends the loop after the current job instead of killing it mid-job.
+  let serving = true;
+  for (const signal of ['SIGINT', 'SIGTERM'])
+    process.once(signal, () => {
+      serving = false;
+      console.log(`runner: ${signal} — finishing the current job, then stopping`);
+    });
   await Promise.all(
     repos.map(async (repo) => {
-      for (;;) {
+      while (serving) {
         // The engine can stop between jobs (a container runtime restart, memory pressure): a job
         // without it fails every container step, so it is checked before each one (#633).
         startEngine();
