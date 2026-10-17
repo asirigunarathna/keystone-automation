@@ -5,9 +5,10 @@
  * broken or missing link listed. Pure: git and file reads are passed in.
  */
 
+import { requirementOf } from './requirement-verdicts.mjs';
+
 const PRODUCTION = /^(production|prod|incident|escaped)$/i;
 const AC = /\bAC-\d+\b/g;
-const REQUIREMENT = /^\s*Requirement:\s*([A-Za-z][\w.-]*)\s*$/m;
 
 /** Production issues: tracker bugs labelled production (or incident) and defect records found in production. */
 export function productionIssues(tickets, defects) {
@@ -19,7 +20,7 @@ export function productionIssues(tickets, defects) {
         title: t.title,
         url: t.url,
         open: t.open,
-        requirement: REQUIREMENT.exec(t.description ?? '')?.[1] ?? null,
+        requirement: requirementOf(t.description ?? '') ?? null,
         criteria: [...new Set((t.description ?? '').match(AC) ?? [])],
       })),
     ...defects

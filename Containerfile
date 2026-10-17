@@ -15,3 +15,5 @@ RUN npm ci --ignore-scripts --no-audit --no-fund \
  && node node_modules/@playwright/test/cli.js install --with-deps --only-shell chromium \
  && npm cache clean --force \
  && rm -rf /var/lib/apt/lists/*
+# Tests run as the unprivileged node user (#602); the installed files stay root-owned and read-only.
+USER node

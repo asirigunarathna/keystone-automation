@@ -76,7 +76,8 @@ for (const dir of all('code-repo').length ? all('code-repo').map((d) => path.res
   for (const line of git(dir, ['log', '--format=%h %s', '-E', '--grep', '[A-Za-z][A-Za-z0-9._-]*/AC-[0-9]+'])
     .split('\n')
     .filter(Boolean)) {
-    for (const m of line.matchAll(/([A-Za-z][A-Za-z0-9._-]*\/AC-\d+)/g))
+    // A link starts where no id character precedes it, so the scan stays linear (#602, S8786).
+    for (const m of line.matchAll(/(?<![\w.-])([A-Za-z][\w.-]*\/AC-\d+)/g))
       (codeLinks[m[1]] ??= []).push(`${path.basename(dir)}@${line.split(' ')[0]}`);
   }
 
