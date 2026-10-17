@@ -6,12 +6,15 @@
  *   npm run ui -- scan  --client <c> [--env e] [--update]
  *                                                  open each screen live; diff against clients/<c>/ui-baseline/;
  *                                                  --update records the baseline; report reports/ui-scan.md
+ *   npm run ui -- conformance --client <c> [--env e]
+ *                                                  page objects proven on every desktop and phone project (#617)
  *   npm run ui -- heal  [--apply]                  apply reports/heal-proposals.json to the definitions, regenerate
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { nodeBin, packageArgs } from './lib/bin.mjs';
+import { conformanceFindings } from './lib/ui-conformance.mjs';
 import { clientDir as workspaceOf, projectRoot as root } from './lib/project.mjs';
 
 const [command, ...argv] = process.argv.slice(2);
@@ -153,6 +156,36 @@ if (command === 'gen') {
   writeFileSync(path.join(root, 'reports/ui-scan.md'), `${lines.join('\n')}\n`);
   console.log(lines.join('\n'));
   process.exit(res.status ?? 1);
+} else if (command === 'conformance') {
+  // Page objects proven on every desktop and phone project before tests run (#617).
+  const client = opt('client') ?? process.env.CLIENT;
+  const env = { ...process.env, KEYSTONE_UI_CONFORMANCE: '1', ...(client ? { CLIENT: client } : {}) };
+  if (opt('env')) env.TEST_ENV = opt('env');
+  const dir = path.join(root, 'reports/ui-conformance');
+  rmSync(dir, { recursive: true, force: true });
+  spawnSync(nodeBin, packageArgs('@playwright/test', 'playwright', ['test', '--workers=2']), {
+    cwd: root,
+    env,
+    stdio: 'ignore',
+  });
+  const records = walk(dir, (f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(f, 'utf8')));
+  const findings = conformanceFindings(records);
+  const errors = findings.filter((f) => f.severity === 'error');
+  const md = [
+    '# Page-object conformance',
+    '',
+    `${records.length} project(s) · ${records.reduce((n, r) => n + r.results.length, 0)} page-object checks · ${errors.length} error(s) · ${findings.length - errors.length} warning(s)`,
+    '',
+    ...findings.map((f) => `- **${f.severity}** ${f.kind} — ${f.pageObject}: ${f.message}`),
+    '',
+  ].join('\n');
+  writeFileSync(path.join(root, 'reports/ui-conformance.md'), md);
+  console.log(
+    `ui conformance: ${records.length} projects, ${errors.length} error(s) → reports/ui-conformance.md`,
+  );
+  if (!records.length)
+    console.log('ui conformance: no web or phone project ran (is the system under test up?)');
+  process.exit(errors.length || !records.length ? 1 : 0);
 } else if (command === 'heal') {
   const file = path.join(root, 'reports/heal-proposals.json');
   if (!existsSync(file)) {

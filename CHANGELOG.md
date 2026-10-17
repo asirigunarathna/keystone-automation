@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- `npm run ui -- conformance --client <c>`: every page object opened in each desktop and phone project; a ready indicator that depends on the viewport, or a locator matching several elements, is an error before any test fails on it (#617). It found the proving ground's login page waiting on a transient welcome banner.
+
 ## [0.9.2] - 2026-10-17
 
 ### Added

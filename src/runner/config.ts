@@ -11,6 +11,7 @@ import {
   SINGLE_CLIENT,
   systemDomains,
   systemsOf,
+  type FrameworkConfig,
 } from '../core';
 import { webSettingsSchema } from '../core/config/schema';
 import { enforceLicence } from './licence-check';
@@ -287,6 +288,14 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       metadata: { module: 'security' },
     });
 
+  // Page-object conformance (#617): only when asked (npx keystone ui conformance), never in a suite.
+  // Every desktop and phone-emulation project gets a twin that opens its domains' page objects.
+  if (process.env.KEYSTONE_UI_CONFORMANCE) {
+    const twins = conformanceProjects(projects, config, clientDir);
+    projects.length = 0;
+    projects.push(...twins);
+  }
+
   const lean = config.sustainability;
   const capture = { off: 'off', 'on-failure': 'retain-on-failure', always: 'on' } as const;
   const runQuarantined = process.env.RUN_QUARANTINE === 'true';
@@ -334,4 +343,30 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
     ),
     ...overrides,
   });
+}
+
+/** Domains whose page objects a web or phone project exercises: its system's, else the default ones. */
+function conformanceProjects(projects: Project[], config: FrameworkConfig, clientDir: string): Project[] {
+  const domainsDir = path.join(clientDir, 'domains');
+  const all = fs.existsSync(domainsDir) ? fs.readdirSync(domainsDir) : [];
+  const owned = new Set(systemDomains(config, 'web'));
+  return projects
+    .filter((p) => {
+      const m = (p.metadata ?? {}) as { module?: string; native?: unknown; layer?: string };
+      const emulated = m.module === 'mobile' && !m.native && !String(p.name).startsWith('cloud-');
+      return m.module === 'web' || emulated;
+    })
+    .map((p) => {
+      const system = (p.metadata as { system?: string }).system;
+      const domains = system ? (config.systems[system]?.domains ?? []) : all.filter((d) => !owned.has(d));
+      return {
+        ...p,
+        name: `${p.name}-conformance`,
+        testDir: __dirname,
+        testMatch: TASK('ui-conformance'),
+        testIgnore: undefined,
+        grep: undefined,
+        metadata: { ...p.metadata, conformance: { project: p.name, domains, clientDir } },
+      };
+    });
 }
