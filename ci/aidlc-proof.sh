@@ -10,7 +10,7 @@ fail() { echo "FAIL $1"; exit 1; }
 git clone -q https://github.com/awslabs/aidlc-workflows "$W/aidlc" 2>/dev/null || fail "clone AI-DLC"
 git -C "$W/aidlc" checkout -q "$AIDLC_REF" || fail "checkout $AIDLC_REF"
 cp -r /ks/templates/aidlc/keystone-qe "$W/keystone-qe"
-cd "$W/aidlc" && bun install --frozen-lockfile >/dev/null 2>&1 || fail "AI-DLC install"
+cd "$W/aidlc" && bun install --frozen-lockfile --ignore-scripts >/dev/null 2>&1 || fail "AI-DLC install"
 for h in claude cursor opencode; do bun scripts/package.ts "$h" >/dev/null 2>&1 || fail "package $h"; done
 T="$W/aidlc/dist/claude/.claude/tools"
 
