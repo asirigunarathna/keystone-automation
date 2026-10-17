@@ -26,7 +26,8 @@
           "kind": "lint",
           "ref": "tag taxonomy @req (ADR 0009)"
         }
-      ]
+      ],
+      "sources": ["ISO/IEC/IEEE 29148 — requirements are uniquely identified"]
     },
     {
       "id": "REQ-003",
@@ -55,7 +56,8 @@
           "kind": "review",
           "ref": "scenario review"
         }
-      ]
+      ],
+      "sources": ["ISO/IEC/IEEE 29148 — requirements are unambiguous"]
     },
     {
       "id": "REQ-005",
@@ -69,7 +71,8 @@
           "ref": "traceability matrix (#104)"
         }
       ],
-      "measures": ["requirement-coverage"]
+      "measures": ["requirement-coverage"],
+      "sources": ["ISO/IEC/IEEE 29119-3 — traceability of test documentation"]
     },
     {
       "id": "REQ-006",

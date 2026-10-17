@@ -175,6 +175,7 @@ Requirements in scope have stable ids that tests reference with @req tags.
 - **Why:** Traceability needs a key on both ends.
 - **Applies:** always
 - **Enforced by:** lint — tag taxonomy @req (ADR 0009)
+- **Sources:** ISO/IEC/IEEE 29148 — requirements are uniquely identified
 
 ### REQ-003 — Testability of the system is assessed (should)
 
@@ -192,6 +193,7 @@ Ambiguous or conflicting requirements are raised to the owner before tests encod
 - **Why:** Tests that guess turn ambiguity into false confidence.
 - **Applies:** always
 - **Enforced by:** review — scenario review
+- **Sources:** ISO/IEC/IEEE 29148 — requirements are unambiguous
 
 ### REQ-005 — Requirement coverage is visible (must)
 
@@ -201,6 +203,7 @@ Each run reports which requirements passed, failed or were not tested.
 - **Applies:** always
 - **Enforced by:** check — traceability matrix (#104)
 - **Measured by:** [requirement-coverage](kpis.md#requirement-coverage)
+- **Sources:** ISO/IEC/IEEE 29119-3 — traceability of test documentation
 
 ### REQ-006 — The test basis is reviewed before it is built (must)
 
@@ -257,6 +260,7 @@ A case is written once and tagged into every suite it belongs to; suites are nev
 - **Why:** Copies diverge; one source keeps maintenance linear.
 - **Applies:** always
 - **Enforced by:** lint — tag guard (ADR 0009)
+- **Sources:** Keystone ADR 0009 — tags, suites and layers
 
 ### DES-004 — Business journeys are end-to-end (should)
 
@@ -265,6 +269,7 @@ Critical business journeys are covered end to end across UI, API and data.
 - **Why:** Integration defects hide between layers that each pass alone.
 - **Applies:** always
 - **Enforced by:** scaffold — @e2e journeys per domain (#295)
+- **Sources:** ISO/IEC/IEEE 29119-4 — scenario testing
 
 ### DES-005 — Exploratory sessions complement scripts (may)
 
@@ -338,6 +343,7 @@ APIs are tested in layers: L0 stability, L1 coverage, L2 contract (generated), L
 - **Why:** Generated layers absorb change; written layers carry intent.
 - **Applies:** any of api
 - **Enforced by:** lint — @layer tags (ADR 0009); scaffold — api-layers (#22)
+- **Sources:** Keystone ADR 0009 — tags, suites and layers
 
 ### LAY-003 — Contracts come from the spec (must)
 
@@ -346,6 +352,7 @@ When an OpenAPI spec exists, L0–L2 are generated from it at run time and never
 - **Why:** Hand-written contract tests drift from the spec and repeat work.
 - **Applies:** all of openapi
 - **Enforced by:** scaffold — api-layers generator (#22)
+- **Sources:** OpenAPI Specification 3.1; Keystone api-layers (docs/api-layers.md, #22)
 
 ### LAY-004 — Contract-first between services (should)
 
@@ -423,6 +430,7 @@ A small @smoke suite proves each environment is usable after every deploy, in mi
 - **Why:** Fast signal stops wasted downstream runs on broken environments.
 - **Applies:** always
 - **Enforced by:** lint — @smoke tag; gate — run policy pr/main (#80)
+- **Sources:** ISTQB Glossary — smoke test
 
 ### FUN-002 — Regression is selective and complete at gates (must)
 
@@ -441,6 +449,7 @@ Tests assert business outcomes and observable state, not only that actions compl
 - **Why:** Step-only tests pass while the product is wrong.
 - **Applies:** always
 - **Enforced by:** lint — test-quality guard (#275); review — case review
+- **Sources:** xUnit Test Patterns (Meszaros) — State Verification
 
 ### FUN-004 — Roles and permissions are tested (should)
 
@@ -458,6 +467,7 @@ Mobile journeys run on representative devices or emulators, including network an
 - **Why:** Desktop success says little about mobile reality.
 - **Applies:** any of mobile
 - **Enforced by:** scaffold — mobile module (#27)
+- **Sources:** Keystone ADR 0013 — mobile stack
 
 ### FUN-006 — Fixed defects are confirmed and guarded (must)
 
@@ -537,6 +547,7 @@ Render, accessibility, responsive and visual checks run over existing journeys i
 - **Why:** One journey, many results: no duplicated tests.
 - **Applies:** always
 - **Enforced by:** doc — run once, test many ways (#74)
+- **Sources:** Keystone lenses (#74)
 
 ### NFR-005 — Resilience is verified (should)
 
@@ -622,6 +633,7 @@ Each test creates and cleans up the data it needs through factories; seeded data
 - **Why:** Shared mutable data makes tests order-dependent and flaky.
 - **Applies:** always
 - **Enforced by:** scaffold — data factories (#43)
+- **Sources:** xUnit Test Patterns (Meszaros) — Fresh Fixture
 
 ### DAT-003 — Environments are declared, not assumed (must)
 
@@ -630,6 +642,7 @@ Every environment's URLs, settings and known characteristics are declared in con
 - **Why:** Hidden environment assumptions cause unexplained failures.
 - **Applies:** always
 - **Enforced by:** check — config schema validation; doc — environment knowledge files (#257)
+- **Sources:** Continuous Delivery (Humble, Farley) — managing environments
 
 ### DAT-004 — Dependencies are controlled (should)
 
@@ -638,6 +651,7 @@ Third-party and unstable dependencies are mocked, replayed or containerized in a
 - **Why:** Results must depend only on the system under test.
 - **Applies:** always
 - **Enforced by:** scaffold — network control (#112), compose SUTs (#218)
+- **Sources:** xUnit Test Patterns (Meszaros) — Test Double
 
 ### DAT-005 — Environments are reproducible (should)
 
@@ -646,6 +660,7 @@ Systems under test for automation can start from pinned images and reset to a kn
 - **Why:** Reproducible environments make failures reproducible.
 - **Applies:** any of multi-environment, microservices
 - **Enforced by:** scaffold — compose with pinned images (ADR 0008)
+- **Sources:** Continuous Delivery (Humble, Farley) — managing environments; Keystone ADR 0008 — systems under test
 
 ### DAT-006 — No live cardholder data outside production (must)
 
@@ -666,6 +681,7 @@ Client code follows tests → flows → ui/api objects → framework, enforced b
 - **Applies:** always
 - **Enforced by:** lint — layer rules; scaffold — domain structure (#105); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
 - **Measured by:** [test-maintenance-ratio](kpis.md#test-maintenance-ratio)
+- **Sources:** Keystone ADR 0001 — layered architecture
 
 ### AUT-002 — User-facing locators first (must)
 
@@ -674,6 +690,7 @@ Locators use role, label or agreed test ids before text or CSS; XPath and positi
 - **Why:** Stable locators are the main cure for UI test fragility.
 - **Applies:** any of ui
 - **Enforced by:** lint — locator rule (#108); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
+- **Sources:** Keystone locator strategy (docs/locator-strategy.md, #108); WAI-ARIA 1.2 — roles and accessible names
 
 ### AUT-003 — Locators live in one place (must)
 
@@ -682,6 +699,7 @@ Each screen's locators are defined once in its ui object; tests and flows never 
 - **Why:** Duplicated selectors multiply rework on every UI change.
 - **Applies:** any of ui
 - **Enforced by:** lint — no raw selectors outside ui objects (#108); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
+- **Sources:** Keystone locator strategy (docs/locator-strategy.md, #108)
 
 ### AUT-004 — Wait on state, never on time (must)
 
@@ -690,6 +708,7 @@ Tests wait for application state with auto-waiting and web-first assertions; fix
 - **Why:** Time-based waits are both slow and flaky.
 - **Applies:** any of ui
 - **Enforced by:** lint — ban waitForTimeout (#109); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
+- **Sources:** xUnit Test Patterns (Meszaros) — Erratic Test
 
 ### AUT-005 — Tests are independent (must)
 
@@ -698,6 +717,7 @@ Each test runs in isolation (fresh context, own data) and passes in any order an
 - **Why:** Order-dependent tests fail unpredictably and block parallelism.
 - **Applies:** always
 - **Enforced by:** check — fullyParallel run; scaffold — isolation defaults (#109)
+- **Sources:** xUnit Test Patterns (Meszaros) — Independent Test
 
 ### AUT-006 — Generate what can be derived (must)
 
@@ -706,6 +726,7 @@ Code derivable from a spec, definition or template is generated by scripts; gene
 - **Why:** Generation removes repetition and keeps code in sync with its source.
 - **Applies:** always
 - **Enforced by:** scaffold — generators (#22, #255, #258); review — generated-file headers
+- **Sources:** Keystone ADR 0011 — scaffolding and generation are scripts
 
 ### AUT-007 — Configuration is data (must)
 
@@ -714,6 +735,7 @@ Environments, suites, budgets and options are configuration validated by schema,
 - **Why:** One place to change, validated before any run.
 - **Applies:** always
 - **Enforced by:** check — config schema (core)
+- **Sources:** Keystone ADR 0006 — core contracts
 
 ### AUT-008 — Reuse through the framework (should)
 
@@ -722,6 +744,7 @@ Cross-client capabilities live in Keystone modules; client folders contain only 
 - **Why:** Reuse multiplies value across engagements and keeps clients lean.
 - **Applies:** always
 - **Enforced by:** lint — clients import @framework only
+- **Sources:** Keystone ADR 0001 — layered architecture
 
 ### AUT-009 — Automate by return, not by habit (must)
 
@@ -770,6 +793,7 @@ Every test asserts a meaningful outcome; tautologies, empty tests and assertion-
 - **Applies:** always
 - **Enforced by:** lint — test-quality guard (#275); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
 - **Measured by:** [mutation-score](kpis.md#mutation-score)
+- **Sources:** Keystone test-quality guard (#275)
 
 ### TQA-002 — No focused or skipped tests merge (must)
 
@@ -778,6 +802,7 @@ Focused (.only) and skipped tests without a linked card never reach dev.
 - **Why:** Focused tests silently shrink suites; unexplained skips hide defects.
 - **Applies:** always
 - **Enforced by:** lint — forbidOnly + no-skipped-test (#275); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
+- **Sources:** Keystone test-quality guard (#275)
 
 ### TQA-003 — Every test is tagged (must)
 
@@ -786,6 +811,7 @@ Every client test carries at least one suite tag from the taxonomy.
 - **Why:** Untagged tests fall out of every selection.
 - **Applies:** always
 - **Enforced by:** lint — tag guard (ADR 0009)
+- **Sources:** Keystone ADR 0009 — tags, suites and layers
 
 ### TQA-004 — Test code is reviewed like product code (must)
 
@@ -803,6 +829,7 @@ Test titles state the behaviour and expected outcome in domain language.
 - **Why:** Readable names make reports actionable for non-authors.
 - **Applies:** always
 - **Enforced by:** review — case review
+- **Sources:** xUnit Test Patterns (Meszaros) — tests as documentation
 
 ### TQA-006 — Static analysis runs before tests (must)
 
@@ -841,6 +868,7 @@ Heavy and repeated runs happen locally in containers; CI runs only shared gates.
 - **Why:** Cloud minutes and quotas are finite; local runs are free and fast.
 - **Applies:** always
 - **Enforced by:** doc — ADR 0010; gate — pre-push gate
+- **Sources:** Keystone ADR 0010 — local-first execution
 
 ### EXE-003 — Fail fast and stop early (must)
 
@@ -850,6 +878,7 @@ Runs stop after a failure budget and run cheap checks before expensive ones.
 - **Applies:** always
 - **Enforced by:** check — maxFailures, pre-push order
 - **Measured by:** [feedback-time](kpis.md#feedback-time)
+- **Sources:** Continuous Delivery (Humble, Farley) — the commit stage fails fast
 
 ### EXE-004 — Flaky tests are quarantined and fixed (must)
 
@@ -859,6 +888,7 @@ Tests passing only on retry are quarantined with a card and fixed or deleted wit
 - **Applies:** always
 - **Enforced by:** check — flaky detector (#109); lint — @quarantine tag
 - **Measured by:** [flaky-rate](kpis.md#flaky-rate), [quarantine-age](kpis.md#quarantine-age)
+- **Sources:** xUnit Test Patterns (Meszaros) — Erratic Test
 
 ### EXE-005 — Results are identical across targets (should)
 
@@ -867,6 +897,7 @@ The same selection gives the same results locally, in containers and in CI, from
 - **Why:** If results depend on the machine, they prove nothing.
 - **Applies:** always
 - **Enforced by:** check — runner image pinned to lockfile (#219)
+- **Sources:** Continuous Delivery (Humble, Farley) — build once, the same environment everywhere
 
 ### EXE-006 — Entry criteria are checked before a run (must)
 
@@ -905,6 +936,7 @@ Known defects skip only the cases they break, per environment, linked to a bug, 
 - **Applies:** always
 - **Enforced by:** check — known-failures registry (#256)
 - **Measured by:** [quarantine-age](kpis.md#quarantine-age)
+- **Sources:** Keystone known-failures registry (docs/known-failures.md, #256)
 
 ### DEF-003 — Failures are classified (should)
 
@@ -914,6 +946,7 @@ Each failure is labelled product, test, environment, data or flaky by rules befo
 - **Applies:** always
 - **Enforced by:** check — failure classification (#277)
 - **Measured by:** [failure-cause-mix](kpis.md#failure-cause-mix)
+- **Sources:** IEEE 1044 — classification for software anomalies
 
 ### DEF-004 — Defects are filed reproducibly (should)
 
@@ -932,6 +965,7 @@ Recurring failure signatures are matched to curated fixes.
 - **Why:** Teams stop solving the same problem twice.
 - **Applies:** always
 - **Enforced by:** check — failure knowledge base (#278)
+- **Sources:** Keystone failure knowledge base (#278)
 
 ### DEF-006 — Defects follow one lifecycle (must)
 
@@ -972,6 +1006,7 @@ All tools report into one results model; summaries, dashboards and agents read o
 - **Why:** One source of truth makes every report consistent.
 - **Applies:** always
 - **Enforced by:** check — results model (core)
+- **Sources:** Keystone ADR 0014 — runner-neutral engine and one results model
 
 ### REP-002 — Summaries for decisions, details on demand (must)
 
@@ -980,6 +1015,7 @@ Every run produces a short summary; full reports are kept only for failures.
 - **Why:** Decision makers need signal, not volume.
 - **Applies:** always
 - **Enforced by:** check — agent summary, failure-only artifacts
+- **Sources:** Keystone sustainability (docs/sustainability.md) — summaries before raw reports
 
 ### REP-003 — Trends over snapshots (should)
 
@@ -988,6 +1024,7 @@ Flaky rate, duration, budget breaches and pass rate are tracked across runs.
 - **Why:** Single runs mislead; trends reveal drift.
 - **Applies:** always
 - **Enforced by:** check — run trends (#61), local history (#224)
+- **Sources:** ISO/IEC/IEEE 29119-2 — test monitoring and control
 
 ### REP-004 — Release decisions are evidence-based (must)
 
@@ -1006,6 +1043,7 @@ Results reach the client's chat, test management and dashboards through adapters
 - **Why:** Quality information is used where teams already work.
 - **Applies:** always
 - **Enforced by:** scaffold — notifiers (#30), test management (#117)
+- **Sources:** Keystone ADR 0017 — open-source options in every integration category
 
 ### REP-006 — Reports show residual risk, not only counts (must)
 
@@ -1084,6 +1122,7 @@ Deliveries contain the core, the selected modules and the client's own code, nev
 - **Why:** Protects the IP and keeps client repos lean.
 - **Applies:** always
 - **Enforced by:** check — client export (#16)
+- **Sources:** Keystone ADR 0015 — client delivery
 
 ### DEL-004 — Teams can own it after handover (must)
 
@@ -1092,6 +1131,7 @@ Every delivery includes onboarding, glossary, contributing guide and local-first
 - **Why:** A framework only the vendor can run is a liability.
 - **Applies:** always
 - **Enforced by:** doc — onboarding playbook (#62); check — handover kit check in npm run verify (#399)
+- **Sources:** Keystone ADR 0015 — client delivery; handover kit (#399)
 
 ### DEL-005 — Upgrades are routine (should)
 
@@ -1100,6 +1140,7 @@ Clients receive framework upgrades through framework-only exports without touchi
 - **Why:** Frozen frameworks rot; painful upgrades never happen.
 - **Applies:** always
 - **Enforced by:** check — --framework-only export
+- **Sources:** Keystone ADR 0015 — the library is a versioned dependency clients upgrade
 
 ### DEL-006 — Estimates are reasoned and calibrated (must)
 
@@ -1147,6 +1188,7 @@ Compute, storage, network and token spend that changes no decision is treated an
 - **Why:** Cost compounds across clients and runs.
 - **Applies:** always
 - **Enforced by:** doc — docs/sustainability.md; check — usage budgets in every run summary (#350)
+- **Sources:** Green Software Foundation — principles of green software engineering; Keystone sustainability (docs/sustainability.md)
 
 ### SUS-002 — Lean defaults (must)
 
@@ -1155,6 +1197,7 @@ Evidence on failure only, bounded retries, early stop, affected-only early runs 
 - **Why:** Defaults decide most behaviour; lean defaults save by default.
 - **Applies:** always
 - **Enforced by:** check — sustainability config
+- **Sources:** Keystone sustainability (docs/sustainability.md)
 
 ### SUS-003 — Budgets are visible (should)
 
@@ -1164,6 +1207,7 @@ CI minutes, API calls and cloud spend are tracked and capped per client.
 - **Applies:** always
 - **Enforced by:** check — usage budgets (#226)
 - **Measured by:** [ci-compute-usage](kpis.md#ci-compute-usage)
+- **Sources:** Keystone usage budgets (#226)
 
 ### SUS-004 — Pin and prune (must)
 
@@ -1172,6 +1216,7 @@ Tool, image and browser versions are pinned; caches and images are pruned on sch
 - **Why:** Unpinned versions break silently; unpruned storage grows silently.
 - **Applies:** always
 - **Enforced by:** check — pinned images, cleanup (#262)
+- **Sources:** Keystone sustainability (docs/sustainability.md) — pinned images, cleanup (#262)
 
 ### SUS-005 — Debounce automation (should)
 
@@ -1180,6 +1225,7 @@ Automations react to events cheaply and do heavy aggregation on a schedule.
 - **Why:** Event storms must not multiply cost.
 - **Applies:** always
 - **Enforced by:** check — board-sync design (#216)
+- **Sources:** Keystone board-sync design (#216)
 
 ## SEC · Security and privacy of testing
 
@@ -1190,6 +1236,7 @@ Credentials come from secret stores or untracked env files, never from code, con
 - **Why:** Leaked secrets are breaches.
 - **Applies:** always
 - **Enforced by:** check — gitignore .env*, secrets provider (#32)
+- **Sources:** CWE-798 — use of hard-coded credentials
 
 ### SEC-002 — Evidence is redacted (must)
 
@@ -1198,6 +1245,7 @@ Headers, tokens and personal data are redacted from evidence before storage.
 - **Why:** Test evidence travels widely; it must be safe to share.
 - **Applies:** always
 - **Enforced by:** check — api module redaction
+- **Sources:** GDPR Art. 5 — data minimisation
 
 ### SEC-003 — Production is read-only by default (must)
 
@@ -1206,6 +1254,7 @@ Automated runs against production are read-only, rate-limited and explicitly ena
 - **Why:** Tests must never harm real users or data.
 - **Applies:** always
 - **Enforced by:** check — monitor-safe tag (#286); review — run policy
+- **Sources:** Keystone synthetic monitoring safety (#286)
 
 ### SEC-004 — Supply chain is checked (should)
 
@@ -1214,6 +1263,7 @@ Dependencies of the framework are audited and updated deliberately.
 - **Why:** A test framework is an attack surface too.
 - **Applies:** always
 - **Enforced by:** check — supply-chain checks (#60), Dependabot
+- **Sources:** SLSA — supply-chain levels for software artifacts
 
 ### SEC-005 — Least privilege for automation (must)
 
@@ -1222,6 +1272,7 @@ Automation accounts and tokens have only the permissions their runs need.
 - **Why:** Over-privileged test accounts are prime targets.
 - **Applies:** always
 - **Enforced by:** review — assessment and onboarding; check — workflow permissions check in npm run verify (#385)
+- **Sources:** NIST SP 800-53 AC-6 — least privilege
 
 ### SEC-006 — Payment systems are scanned and penetration tested on schedule (must)
 
@@ -1251,6 +1302,7 @@ Scaffolding, generation, selection, classification and gates are scripts and rul
 - **Why:** Repeatable, auditable results are the product.
 - **Applies:** always
 - **Enforced by:** doc — ADR 0011; review — architecture review; lint — model SDK imports banned outside src/adapters/ai (#385); lint — client repos: @keystone/runtime/eslint preset in npm run verify (#406)
+- **Sources:** Keystone ADR 0011 — deterministic by default
 
 ### AIG-002 — AI only by client opt-in (must)
 
@@ -1259,6 +1311,7 @@ AI capabilities exist only as adapters a client explicitly enables in config.
 - **Why:** Clients decide their AI and data policies.
 - **Applies:** any of ai-enabled
 - **Enforced by:** check — supervised AI gateway (#279)
+- **Sources:** Keystone ADR 0011 — AI only as a client opt-in adapter; NIST AI Risk Management Framework 1.0 — Govern
 
 ### AIG-003 — AI output is a proposal (must)
 
@@ -1267,6 +1320,7 @@ Anything an AI produces is reviewed by a person and passes the same gates as hum
 - **Why:** Accountability stays with people.
 - **Applies:** any of ai-enabled
 - **Enforced by:** gate — PR review, test-quality guard (#275)
+- **Sources:** Keystone ADR 0011 — AI output is a proposal people approve; NIST AI Risk Management Framework 1.0 — Manage
 
 ### AIG-004 — AI is budgeted and logged (must)
 
@@ -1275,6 +1329,7 @@ Every AI call is within budget and logged with model, size and cost; personal da
 - **Why:** Unbounded AI use is a cost and privacy risk.
 - **Applies:** any of ai-enabled
 - **Enforced by:** check — AI gateway (#279)
+- **Sources:** Keystone ADR 0011 — budgeted, logged AI; NIST AI Risk Management Framework 1.0 — Measure
 
 ### AIG-005 — Deterministic fallback (must)
 
@@ -1283,6 +1338,7 @@ Turning AI off never breaks a run; every AI-assisted step has a deterministic pa
 - **Why:** Dependence on a model is fragility.
 - **Applies:** any of ai-enabled
 - **Enforced by:** review — ADR 0011; gate — verify and CI run every suite with AI off (#385)
+- **Sources:** Keystone ADR 0011 — every suite runs with AI off
 
 ### AIG-006 — Agents test like people, with a charter (should)
 

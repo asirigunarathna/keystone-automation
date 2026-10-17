@@ -38,6 +38,13 @@ test.describe('QA/QE rule base (#294)', () => {
     expect(full.length).toBeGreaterThan(minimal.length);
   });
 
+  test('every rule names its source: a book, a standard or the Keystone decision that set it (#611)', () => {
+    const unsourced = loadRules()
+      .filter((r) => !r.sources.length)
+      .map((r) => r.id);
+    expect(unsourced).toEqual([]);
+  });
+
   test('licensed runtime seals the rule base and catalogue and loads them without client-local files', () => {
     const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-runtime-rules-'));
     try {

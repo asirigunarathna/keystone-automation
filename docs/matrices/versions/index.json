@@ -1,6 +1,12 @@
 {
   "versions": [
     {
+      "version": "1.5.0",
+      "date": "2026-10-17",
+      "change": "Every rule names its source (#611)",
+      "sha256": "b65bac4f15367b23c6065c3dcbc0438f844caaa8cd34f4f8f5027d640217e3ab"
+    },
+    {
       "version": "1.4.0",
       "date": "2026-10-17",
       "change": "Load tools at P2 under workload and SLA profiles (#498)",

@@ -12,7 +12,8 @@
           "kind": "check",
           "ref": "gitignore .env*, secrets provider (#32)"
         }
-      ]
+      ],
+      "sources": ["CWE-798 — use of hard-coded credentials"]
     },
     {
       "id": "SEC-002",
@@ -25,7 +26,8 @@
           "kind": "check",
           "ref": "api module redaction"
         }
-      ]
+      ],
+      "sources": ["GDPR Art. 5 — data minimisation"]
     },
     {
       "id": "SEC-003",
@@ -42,7 +44,8 @@
           "kind": "review",
           "ref": "run policy"
         }
-      ]
+      ],
+      "sources": ["Keystone synthetic monitoring safety (#286)"]
     },
     {
       "id": "SEC-004",
@@ -55,7 +58,8 @@
           "kind": "check",
           "ref": "supply-chain checks (#60), Dependabot"
         }
-      ]
+      ],
+      "sources": ["SLSA — supply-chain levels for software artifacts"]
     },
     {
       "id": "SEC-005",
@@ -72,7 +76,8 @@
           "kind": "check",
           "ref": "workflow permissions check in npm run verify (#385)"
         }
-      ]
+      ],
+      "sources": ["NIST SP 800-53 AC-6 — least privilege"]
     },
     {
       "id": "SEC-006",
