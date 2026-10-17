@@ -22,12 +22,46 @@ test('the runner container is ephemeral, socket-free and keeps the token out of 
   expect(script).toContain('unset RUNNER_TOKEN && ./run.sh');
 });
 
-test('Keystone CI sends work to a local runner only on an explicit dispatch', () => {
-  const ci = fs.readFileSync(path.join(PROJECT_ROOT, '.github/workflows/ci.yml'), 'utf8');
-  expect(ci).toContain(
-    "runs-on: ${{ inputs.runner == 'local' && fromJSON('[\"self-hosted\",\"keystone\"]') || 'ubuntu-latest' }}",
-  );
-  expect(ci.match(/self-hosted/g)).toHaveLength(1);
+test('every workflow job and client CI template follows the KEYSTONE_RUNNER switch (#595)', () => {
+  const SWITCH =
+    "runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('[\"self-hosted\",\"keystone\"]') || 'ubuntu-latest' }}";
+  const files = [
+    ...fs.readdirSync(path.join(PROJECT_ROOT, '.github/workflows')).map((f) => `.github/workflows/${f}`),
+    ...fs
+      .readdirSync(path.join(PROJECT_ROOT, 'templates/ci'))
+      .filter((f) => f.endsWith('.yml') && !['azure-pipelines.yml', '.gitlab-ci.yml'].includes(f))
+      .map((f) => `templates/ci/${f}`),
+  ];
+  for (const file of files) {
+    const lines = fs
+      .readFileSync(path.join(PROJECT_ROOT, file), 'utf8')
+      .split('\n')
+      .filter((l) => l.trim().startsWith('runs-on:'));
+    expect(lines.length, file).toBeGreaterThan(0);
+    for (const line of lines) expect(line.trim(), file).toBe(SWITCH);
+  }
+});
+
+test('serve gives jobs a private Docker-in-Docker engine, never the host socket (#595)', async () => {
+  const { runnerContainerArgs, engineContainerArgs } = (await import(
+    pathToFileURL(path.join(PROJECT_ROOT, 'scripts/local-runner.mjs')).href
+  )) as {
+    runnerContainerArgs: (o: object) => string[];
+    engineContainerArgs: (o: object) => string[];
+  };
+  const engine = { name: 'keystone-runner-engine', network: 'keystone-runner-net' };
+  const runner = runnerContainerArgs({ repo: 'acme/tests', name: 'r', labels: 'keystone', engine });
+  expect(runner.join(' ')).toContain('--network keystone-runner-net');
+  expect(runner).toContain('DOCKER_HOST=tcp://keystone-runner-engine:2375');
+  expect(runner).not.toContain('--privileged');
+  const dind = engineContainerArgs(engine);
+  expect(dind.join(' ')).toContain('--network keystone-runner-net');
+  for (const args of [runner, dind]) {
+    expect(args.join(' ')).not.toMatch(/docker\.sock|-p |--publish/);
+    expect(args).toContain('--rm');
+    // Sustainability: every container has a CPU and memory ceiling, without swap beyond it.
+    expect(args.join(' ')).toMatch(/--cpus \d+ --memory \d+g --memory-swap \d+g/);
+  }
 });
 
 test('host networking only when asked, and still no socket or privileges (#261)', async () => {
@@ -39,7 +73,7 @@ test('host networking only when asked, and still no socket or privileges (#261)'
   const plain = runnerContainerArgs({ repo: 'acme/tests', name: 'r', labels: 'keystone' });
   const host = runnerContainerArgs({ repo: 'acme/tests', name: 'r', labels: 'keystone', hostNetwork: true });
   expect(plain).not.toContain('--network');
-  expect(host.slice(2, 4)).toEqual(['--network', 'host']);
+  expect(host.join(' ')).toContain('--network host');
   expect(host.join(' ')).not.toMatch(/docker\.sock|--privileged|-v |--volume/);
 });
 
@@ -49,7 +83,7 @@ test('the deploy template verifies only the deployed service, on the runner the 
   // Client frameworks have the runtime's keystone CLI, not the Keystone repo's npm scripts.
   expect(deploy).toContain('./node_modules/.bin/keystone deploy');
   expect(deploy).not.toContain('npm run -s ks');
-  expect(deploy).toContain("inputs.runner == 'local'");
+  expect(deploy).toContain("(inputs.runner || vars.KEYSTONE_RUNNER) == 'local'");
 });
 
 test('workflows and CI templates never paste inputs or event data into a run script (script injection, S7630)', () => {
