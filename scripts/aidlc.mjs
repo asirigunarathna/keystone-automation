@@ -17,6 +17,7 @@ import path from 'node:path';
 import { nodeBin } from './lib/bin.mjs';
 import {
   performance,
+  primaryDeliverable,
   releaseGate,
   testability,
   testDesign,
@@ -55,10 +56,12 @@ const HARNESS_DIR = {
   opencode: '.aidlc',
   copilot: '.aidlc',
 };
-const TDD = `Methodology: TDD
-Ordering: for each requirement, write its failing acceptance tests first (keystone-qe-test-design), then
-implement each testable layer test-first until they pass; refactor with the suite green.
-Coverage: Keystone's suites, requirement ledger and release gate decide; the scope's coverage floor still applies.`;
+// One field per line: AI-DLC reads `Field: value` lines, so a wrapped value would be cut (#626).
+const TDD = [
+  'Methodology: TDD',
+  'Ordering: for each requirement, write its failing acceptance tests first (keystone-qe-test-design), then implement each testable layer test-first until they pass; refactor with the suite green.',
+  "Coverage: Keystone's suites, requirement ledger and release gate decide; the scope's coverage floor still applies.",
+].join('\n');
 
 /** Records TDD under ## Testing Posture in the active space's team.md when the section holds no practice yet. */
 function setPosture() {
@@ -139,6 +142,18 @@ const run = (tool) =>
   spawnSync(nodeBin, [path.join(import.meta.dirname, `${tool}.mjs`)], { cwd: root, encoding: 'utf8' });
 const report = (f) =>
   existsSync(path.join(root, 'reports', f)) ? readFileSync(path.join(root, 'reports', f), 'utf8') : '';
+
+// Report once per stage: on its other deliverables the check passes through, naming where it reports (#626).
+if (output && existsSync(output)) {
+  const stageDir = path.dirname(path.resolve(output));
+  const primary = primaryDeliverable(
+    readdirSync(stageDir)
+      .filter((f) => statSync(path.join(stageDir, f)).isFile())
+      .map((f) => ({ file: f, text: readFileSync(path.join(stageDir, f), 'utf8') })),
+  );
+  if (primary && primary !== path.basename(output))
+    print({ pass: true, findings_count: 0, findings: [], reason: `reported on ${primary}` });
+}
 
 switch (id) {
   case 'testability':
