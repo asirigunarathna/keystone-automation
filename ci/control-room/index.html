@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keystone Control Room</title>
+    <style>
+      /* Layout: four live panes in a grid; a pane's title bar takes it full screen, Esc returns. */
+      :root {
+        --bg: #0f1412;
+        --pane: #151c19;
+        --line: #26312d;
+        --ink: #dfe9e4;
+        --muted: #8fa39b;
+        --accent: #4fc3ae;
+        --warn: #e8b04c;
+        --f-ui: 'Atkinson Hyperlegible', system-ui, sans-serif;
+        --f-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font: 14px/1.4 var(--f-ui);
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      header h1 {
+        font-size: 15px;
+        margin: 0;
+        letter-spacing: 0.02em;
+      }
+      header span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 6px;
+        padding: 6px;
+        min-height: 0;
+      }
+      main.focus {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
+      }
+      main.focus section:not(.open) {
+        display: none;
+      }
+      section {
+        background: var(--pane);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        min-height: 0;
+        min-width: 0;
+      }
+      section.open {
+        border-color: var(--accent);
+      }
+      .bar {
+        all: unset;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--line);
+        font: 600 12px/1.2 var(--f-mono);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .bar:hover,
+      .bar:focus-visible {
+        color: var(--accent);
+      }
+      .bar .hint {
+        margin-left: auto;
+        font-weight: 400;
+        text-transform: none;
+        color: var(--muted);
+      }
+      .bar a {
+        color: var(--warn);
+        text-transform: none;
+        font-weight: 400;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #000;
+        border-radius: 0 0 6px 6px;
+      }
+      @media (max-width: 760px) {
+        main {
+          grid-template-columns: 1fr;
+          grid-template-rows: repeat(4, minmax(300px, 1fr));
+        }
+        body {
+          overflow: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Keystone Control Room</h1>
+      <span>click a pane's title to focus it · Esc returns to all four</span>
+    </header>
+    <main id="grid"></main>
+    <script>
+      // Panes come from panes.json (#640): a new view is one entry, and the grid sizes itself to fit.
+      const grid = document.getElementById('grid');
+      const el = (tag, props, ...kids) => {
+        const e = Object.assign(document.createElement(tag), props);
+        e.append(...kids);
+        return e;
+      };
+      const show = (id) => {
+        const open = grid.querySelector('section.open');
+        if (open) open.classList.remove('open');
+        if (!id || (open && open.id === id)) {
+          grid.classList.remove('focus');
+          history.replaceState(null, '', ' ');
+          return;
+        }
+        document.getElementById(id).classList.add('open');
+        grid.classList.add('focus');
+        history.replaceState(null, '', '#' + id);
+      };
+      fetch('panes.json', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((panes) => {
+          const cols = Math.ceil(Math.sqrt(panes.length));
+          grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+          grid.style.gridTemplateRows = `repeat(${Math.ceil(panes.length / cols)}, 1fr)`;
+          panes.forEach((p, i) => {
+            const hint = el('span', { className: 'hint' });
+            if (p.url.startsWith('https:'))
+              hint.append(
+                el('a', {
+                  href: p.url,
+                  target: '_blank',
+                  rel: 'noopener',
+                  textContent: 'open in its own tab',
+                }),
+                ` · ${p.note ?? ''}`,
+              );
+            else hint.textContent = p.note ?? '';
+            const bar = el('button', { className: 'bar' }, `${i + 1} · ${p.title}`, hint);
+            bar.addEventListener('click', (e) => {
+              if (e.target.tagName !== 'A') show(p.id);
+            });
+            grid.append(
+              el(
+                'section',
+                { id: p.id },
+                bar,
+                el('iframe', { src: p.url, title: p.title, allow: 'clipboard-read; clipboard-write' }),
+              ),
+            );
+          });
+          if (location.hash.length > 1 && document.getElementById(location.hash.slice(1)))
+            show(location.hash.slice(1));
+        });
+      addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') show(null);
+      });
+    </script>
+  </body>
+</html>

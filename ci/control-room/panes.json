@@ -1,0 +1,26 @@
+[
+  {
+    "id": "workbench",
+    "title": "Workbench · VS Code · Claude Code · opencode · AI-DLC",
+    "url": "https://localhost:6901",
+    "note": "first time: open it in its own tab and accept the certificate; sign in as kasm_user"
+  },
+  {
+    "id": "qwen",
+    "title": "Qwen Code · tasks as they run",
+    "url": "http://localhost:7681",
+    "note": "read-only"
+  },
+  {
+    "id": "ollama",
+    "title": "Ollama · models loaded on this Mac",
+    "url": "http://localhost:7682",
+    "note": "read-only"
+  },
+  {
+    "id": "keystone",
+    "title": "Keystone · runners, proofs, gates, tasks",
+    "url": "http://localhost:7683",
+    "note": "read-only"
+  }
+]

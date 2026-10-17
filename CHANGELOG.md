@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Keystone workbench (#640): `npm run workbench -- up` opens a browser desktop over KasmVNC (`kasmweb/vs-code:1.18.0` pinned by digest) at https://localhost:6901 with VS Code, opencode 1.18.34 on the host's Ollama, AI-DLC 2.11.0 and, optionally, the Claude Code extension; Node and Bun pinned by checksum; the local repository mounted in; localhost only; password generated into the macOS Keychain.
+- Keystone control room (#640): `npm run control-room -- up` serves one browser tab (http://localhost:6900) whose panes come from `ci/control-room/panes.json` — the workbench, Qwen Code's tasks, Ollama's loaded models and Keystone's activity — each read-only, pinned and bound to this machine; a pane's title takes it full screen.
+
 ### Fixed
 
 - Local runners (#633): `serve` checks the Docker-in-Docker engine before every job (it had stopped and every container step failed), and the runner image is tagged by its Containerfile's content so a change is built, with superseded images pruned.

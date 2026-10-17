@@ -1,0 +1,55 @@
+# Keystone control room (#640): one browser tab, four panes. Every service is pinned, bound to this
+# machine only and read-only: the panes watch, they cannot act.
+name: keystone-control-room
+x-pane: &pane
+  build: { context: ., dockerfile: ttyd.Containerfile }
+  image: keystone/control-room-pane:1.7.8
+  read_only: true
+  restart: unless-stopped
+  volumes:
+    - ${KEYSTONE_LOGS:?set by npm run control-room}:/logs:ro
+services:
+  web:
+    image: nginxinc/nginx-unprivileged:1.31.5-alpine
+    ports: ['127.0.0.1:6900:8080']
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./panes.json:/usr/share/nginx/html/panes.json:ro
+    restart: unless-stopped
+  qwen:
+    <<: *pane
+    ports: ['127.0.0.1:7681:7681']
+    command:
+      [
+        'ttyd',
+        '-R',
+        '-t',
+        'fontSize=13',
+        '-t',
+        'disableLeaveAlert=true',
+        'sh',
+        '-c',
+        'tail -n 300 -F /logs/qwen.log',
+      ]
+  ollama:
+    <<: *pane
+    ports: ['127.0.0.1:7682:7681']
+    environment: { OLLAMA_URL: 'http://host.docker.internal:11434' }
+    extra_hosts: ['host.docker.internal:host-gateway']
+    volumes: ['./ollama.sh:/ollama.sh:ro']
+    command: ['ttyd', '-R', '-t', 'fontSize=13', '-t', 'disableLeaveAlert=true', 'sh', '/ollama.sh']
+  keystone:
+    <<: *pane
+    ports: ['127.0.0.1:7683:7681']
+    command:
+      [
+        'ttyd',
+        '-R',
+        '-t',
+        'fontSize=13',
+        '-t',
+        'disableLeaveAlert=true',
+        'sh',
+        '-c',
+        'tail -n 300 -F /logs/keystone.log',
+      ]
