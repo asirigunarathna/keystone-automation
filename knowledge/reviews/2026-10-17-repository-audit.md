@@ -95,3 +95,11 @@ Machine-checked over every tracked file (713) and every open card (107), so the 
 - Shipped tools and adapters without tests: #610.
 - Rules without a source: #611.
 - SRS: no Built or Partial claim without evidence.
+
+## Correction (same day)
+
+The library-unit check matched folder names only: the Azure Boards and Azure Test Plans adapters are
+tested under their display names (`tests/adapters/trackers.spec.ts`, `tests/adapters/test-management.spec.ts`).
+#610 is scoped to the shipped scripts with no direct test (deploy-record, env-config, locator-report,
+pii-check, test-trigger, new-client, board-sync, compose-index, catalogue-data); for each, the card
+first checks whether its library is already tested before adding a test.
