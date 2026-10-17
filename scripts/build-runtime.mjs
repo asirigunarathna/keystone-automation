@@ -103,6 +103,7 @@ const CLI_TOOLS = [
   'manual',
   'trace',
   'adopt',
+  'api-collection',
 ];
 mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
@@ -119,6 +120,7 @@ for (const lib of [
   'adopt',
   'market',
   'catalogue-data',
+  'api-collection',
 ])
   copyFileSync(path.join(root, `scripts/lib/${lib}.mjs`), path.join(out, `cli/lib/${lib}.mjs`));
 // Sealed IP (ADR 0022): the rule base and the catalogue data the runtime and its tools read ship as

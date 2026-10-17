@@ -1,0 +1,26 @@
+[
+  {
+    "results": [
+      {
+        "name": "pets by status @req:ORD-1",
+        "status": "pass",
+        "runDuration": 0.298030425,
+        "error": null,
+        "assertionResults": [
+          {
+            "lhsExpr": "res.status",
+            "rhsExpr": "eq 200",
+            "status": "pass"
+          }
+        ],
+        "testResults": [
+          {
+            "description": "total is 10",
+            "status": "fail",
+            "error": "expected 'Total 9' to equal 'Total 10'"
+          }
+        ]
+      }
+    ]
+  }
+]

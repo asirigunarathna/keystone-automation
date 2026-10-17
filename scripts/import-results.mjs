@@ -7,6 +7,7 @@
  *   npm run import:results -- k6 <summary-export.json> [--name checkout-load] [--p95 800]
  *   npm run import:results -- zap <zap.json> [--fail-on high]
  *   npm run import:results -- keystone <results.json> [--name cypress]   (a native bridge's run)
+ *   npm run import:results -- newman|bruno|hurl <report.json> [--name n]  (each assertion a step, #501)
  *
  * Writes reports/imported/<name>.json (suites in the results model) and merges counts and
  * failures into reports/summary.json and summary.md.
@@ -17,8 +18,9 @@ import { projectRoot as root } from './lib/project.mjs';
 
 const [format, file, ...argv] = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
-if (!['junit', 'k6', 'zap', 'keystone'].includes(format) || !file) {
-  console.error('Usage: npm run import:results -- junit|k6|zap|keystone <file> [--name n]');
+const FORMATS = ['junit', 'k6', 'zap', 'keystone', 'newman', 'bruno', 'hurl'];
+if (!FORMATS.includes(format) || !file) {
+  console.error(`Usage: npm run import:results -- ${FORMATS.join('|')} <file> [--name n]`);
   process.exit(1);
 }
 const reports = path.resolve(opt('reports') ?? path.join(root, 'reports'));
@@ -133,7 +135,91 @@ function zap(json) {
 /** Results already in Keystone's model, from a native bridge (Cypress #72): steps, tags and evidence kept. */
 const keystone = (json) => JSON.parse(json).suites;
 
-const suites = { junit, k6, zap, keystone }[format](text);
+// API tools (#501): each request is a case, each assertion a step with its expected and actual.
+const TAG = /@[\w:./-]+/g;
+const firstLine = (s = '') =>
+  String(s)
+    .split('\n')
+    .find((l) => l.trim()) ?? '';
+const step = (title, error) => ({
+  title,
+  status: error ? 'failed' : 'passed',
+  durationMs: 0,
+  expected: title,
+  actual: error ? firstLine(error) : 'as expected',
+  ...(error ? { error: { message: firstLine(error) } } : {}),
+  steps: [],
+});
+const apiCase = (id, title, steps, durationMs, metrics = []) => {
+  const tags = [...new Set(title.match(TAG) ?? [])];
+  const failed = steps.find((x) => x.status === 'failed');
+  return {
+    id,
+    title,
+    tags,
+    testCaseId: tags.find((t) => t.startsWith('@tc:'))?.slice(4),
+    requirements: tags.filter((t) => t.startsWith('@req:')).map((t) => t.slice(5)),
+    status: failed ? 'failed' : 'passed',
+    durationMs: Math.max(0, Math.round(durationMs ?? 0)),
+    retries: 0,
+    ...(failed ? { error: { message: `${failed.title}: ${failed.actual}` } } : {}),
+    steps,
+    metrics,
+    artifacts: [],
+  };
+};
+
+/** Newman's JSON reporter (-r json): executions with their assertions and response time. */
+function newman(json) {
+  const cases = JSON.parse(json).run.executions.map((e, i) => {
+    const title = e.item?.name ?? `request ${i + 1}`;
+    const steps = (e.assertions ?? [])
+      .filter((a) => !a.skipped)
+      .map((a) => step(a.assertion, a.error?.message));
+    const time = e.response?.responseTime ?? 0;
+    return apiCase(`${name}::${title}`, title, steps, time, [
+      { name: `api.${name}.response-time`, value: time, unit: 'ms' },
+    ]);
+  });
+  return [{ id: `${name}:newman`, name, module: 'api', layer: 'newman', cases }];
+}
+
+/** Bruno's JSON reporter (bru run --reporter-json): assertions and tests per request. */
+function bruno(json) {
+  const report = JSON.parse(json);
+  const results = (Array.isArray(report) ? report : [report]).flatMap((r) => r.results ?? []);
+  const cases = results.map((r, i) => {
+    const title = r.name ?? r.test?.filename ?? `request ${i + 1}`;
+    const steps = [
+      ...(r.assertionResults ?? []).map((a) =>
+        step(`${a.lhsExpr} ${a.rhsExpr}`, a.status === 'pass' ? undefined : (a.error ?? 'assertion failed')),
+      ),
+      ...(r.testResults ?? []).map((t) =>
+        step(t.description, t.status === 'pass' ? undefined : (t.error ?? 'test failed')),
+      ),
+    ];
+    // Bruno marks a request "pass" when it ran; the assertions and tests decide here.
+    if (r.error) steps.push(step('request', r.error));
+    return apiCase(`${name}::${title}`, title, steps, (r.runDuration ?? 0) * 1000);
+  });
+  return [{ id: `${name}:bruno`, name, module: 'api', layer: 'bruno', cases }];
+}
+
+/** Hurl's JSON report (--report-json <dir>/report.json): a file per case, an entry and its asserts per step. */
+function hurl(json) {
+  const cases = JSON.parse(json).map((f) => {
+    const steps = (f.entries ?? []).flatMap((e, i) =>
+      (e.asserts ?? []).map((a) =>
+        step(`entry ${i + 1}, line ${a.line}`, a.success ? undefined : (a.message ?? 'assert failed')),
+      ),
+    );
+    const title = f.filename ?? 'hurl file';
+    return apiCase(`${name}::${title}`, title, steps, f.time);
+  });
+  return [{ id: `${name}:hurl`, name, module: 'api', layer: 'hurl', cases }];
+}
+
+const suites = { junit, k6, zap, keystone, newman, bruno, hurl }[format](text);
 mkdirSync(path.join(reports, 'imported'), { recursive: true });
 writeFileSync(
   path.join(reports, 'imported', `${name}.json`),
