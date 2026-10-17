@@ -1,6 +1,12 @@
 {
   "versions": [
     {
+      "version": "1.6.0",
+      "date": "2026-10-17",
+      "change": "Eleven rules from AI-DLC's QA/QE practice (#624)",
+      "sha256": "2515657e955f63e97623e96515b1817dab7bc260bafefcc195d89b0af6580e16"
+    },
+    {
       "version": "1.5.0",
       "date": "2026-10-17",
       "change": "Every rule names its source (#611)",

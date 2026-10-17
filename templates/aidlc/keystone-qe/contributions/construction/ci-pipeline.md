@@ -2,6 +2,8 @@
 target: ci-pipeline
 plugin: keystone-qe
 adds:
+  scopes:
+    - keystone-qe-tdd
   produces: []
 fragments:
   - anchor: after-step:4

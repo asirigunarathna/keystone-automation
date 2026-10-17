@@ -1,10 +1,10 @@
 # QA/QE rule base
 
-Generated from `rules/*.json` by `npm run rules:doc`; edit the JSON, not this file. 141 rules in 16 areas — must 91, should 48, may 2.
+Generated from `rules/*.json` by `npm run rules:doc`; edit the JSON, not this file. 152 rules in 16 areas — must 93, should 57, may 2.
 
 Each rule states when it applies (profile facts) and how Keystone enforces it. The licensed runtime carries the rule data sealed (ADR 0022); each client strategy lists only applicable rule IDs and why each applies.
 
-**Automated:** 119 of 141 rules are enforced by lint, gate, check or scaffold; 22 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
+**Automated:** 126 of 152 rules are enforced by lint, gate, check or scaffold; 26 still rely on doc or review only (listed under [Automation backlog](#automation-backlog)).
 
 ## STR · Strategy and governance
 
@@ -157,6 +157,26 @@ Testers work inside delivery teams; developers own unit and integration tests; a
 - **Measured by:** [requirement-coverage](kpis.md#requirement-coverage)
 - **Sources:** Agile Manifesto; Scrum Guide; SAFe — built-in quality
 
+### STR-017 — Every quality target ends with a verdict (should)
+
+Each measurable quality target is listed with its source, expected value, actual value, evidence and owning stage, and ends Met, Not Met or Unverified; Unverified counts as not met, and a target is deferred only to a later stage that is scheduled to verify it.
+
+- **Why:** A target nobody verified passes silently; making Unverified a failure keeps quality goals honest.
+- **Applies:** always
+- **Enforced by:** gate — release gate (npm run gate, #276); doc — keystone-qe Build and Test gate record (#622)
+- **Measured by:** [requirement-coverage](kpis.md#requirement-coverage)
+- **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — Build and Test target verification matrix; ISO/IEC/IEEE 29119-2 — test monitoring and control
+
+### STR-018 — Lifecycle phase boundaries are verified from traceability (should)
+
+Before work moves from requirements to design, from design to build, and from build to operation, the trace from requirements through design, code and tests is checked for gaps and contradictions, and the verdict is recorded.
+
+- **Why:** Gaps found at a phase boundary cost less than gaps found in production.
+- **Applies:** always
+- **Enforced by:** check — keystone-qe traceability and testability sensors (#622)
+- **Measured by:** [phase-containment](kpis.md#phase-containment)
+- **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — phase boundary verification; IEEE 1012 — verification and validation per lifecycle activity
+
 ## REQ · Requirements and testability
 
 ### REQ-001 — Acceptance criteria are testable (must)
@@ -232,6 +252,16 @@ Acceptance criteria are written as concrete examples agreed by business, develop
 - **Applies:** always
 - **Enforced by:** scaffold — test packs per journey (#360); lint — tag taxonomy @req (ADR 0009)
 - **Sources:** Specification by Example (Adzic); Agile Manifesto
+
+### REQ-009 — Traceability finds orphans in both directions (should)
+
+Every requirement and acceptance criterion is reached by a test, and every test, design element or piece of code traces back to a requirement; anything that traces to nothing is reported as an orphan with its owner.
+
+- **Why:** Untested requirements and unrequired tests are both waste or risk.
+- **Applies:** always
+- **Enforced by:** check — requirement ledger (npx keystone requirements, #535); review — case review
+- **Measured by:** [requirement-coverage](kpis.md#requirement-coverage)
+- **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — element-level traceability, reverse coverage and orphans; ISO/IEC/IEEE 29148 — bidirectional traceability
 
 ## DES · Test design
 
@@ -508,6 +538,16 @@ Data exchanged with other systems is checked for accuracy and completeness where
 - **Enforced by:** scaffold — contract testing (#113), messaging module (#48)
 - **Sources:** Advanced Software Testing Vol. 1, Test Analyst (Black) — functional quality characteristics
 
+### FUN-010 — Changes to existing systems start from a test baseline (should)
+
+Before changing an existing system, the existing suites run and their totals, failures and coverage are recorded; after the change the same suites run again, and every new failure is a regression to fix before the change proceeds.
+
+- **Why:** Without a baseline, a regression cannot be told from a failure that was already there.
+- **Applies:** always
+- **Enforced by:** check — run history and failure classification (#277); review — case review
+- **Measured by:** [change-failure-rate](kpis.md#change-failure-rate)
+- **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — brownfield safeguards, test baseline protocol; Working Effectively with Legacy Code (Feathers) — characterization tests
+
 ## NFR · Non-functional testing
 
 ### NFR-001 — Performance budgets are explicit (must)
@@ -615,6 +655,26 @@ Key journeys get a heuristic or checklist-based usability review, and high-impac
 - **Enforced by:** review — usability review
 - **Sources:** Advanced Software Testing Vol. 1, Test Analyst (Black) — usability
 
+### NFR-012 — Latency is judged by percentiles, each load test answers one question (must)
+
+Response times are judged by percentiles (p95 as the main objective, p99 for the tail), never by averages; each load test is chosen for its question: ramp-up for the breaking point, steady state for sustained capacity, spike for elasticity, soak for leaks.
+
+- **Why:** An average hides the slow requests users feel; a test without a question gives numbers without a decision.
+- **Applies:** any of performance-critical
+- **Enforced by:** check — perf budgets on p95 and p99 (perf module, #498)
+- **Measured by:** [perf-budget-compliance](kpis.md#perf-budget-compliance)
+- **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — NFR validation methods; Site Reliability Engineering (Beyer et al.) — service level objectives
+
+### NFR-013 — Performance is compared with a baseline (should)
+
+Each performance run is compared with the last accepted baseline for the same profile; a degradation beyond the agreed tolerance (10 % unless stated) fails the run even when the absolute budget still holds.
+
+- **Why:** Budgets catch the cliff; baselines catch the slope.
+- **Applies:** any of performance-critical
+- **Enforced by:** doc — performance strategy in TEST-STRATEGY.md
+- **Measured by:** [perf-budget-compliance](kpis.md#perf-budget-compliance)
+- **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — quality gate 2, performance baseline; Continuous Delivery (Humble, Farley) — capacity testing
+
 ## DAT · Test data and environments
 
 ### DAT-001 — No real personal data (must)
@@ -670,6 +730,16 @@ Primary account numbers and sensitive authentication data are never used in deve
 - **Applies:** any of payments
 - **Enforced by:** check — PII pattern check, Luhn-valid card numbers (#264)
 - **Sources:** PCI DSS v4.0 req. 6.5
+
+### DAT-007 — Test data is shaped by the real contract (should)
+
+Fixtures, factories and stubs are typed by, or checked against, the product's own types, schemas or API specifications, so they break when the real shape changes; data for an error-path test starts from a valid value and changes only the field under test.
+
+- **Why:** Data the real system never produces gives false passes and false failures.
+- **Applies:** always
+- **Enforced by:** scaffold — data factories (#43); review — case review
+- **Measured by:** [flaky-rate](kpis.md#flaky-rate)
+- **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — test data management; xUnit Test Patterns (Meszaros) — Creation Method
 
 ## AUT · Automation engineering
 
@@ -849,6 +919,26 @@ Test code has no branching logic, low complexity and no duplication; shared step
 - **Enforced by:** review — case review; lint — layer rules
 - **Measured by:** [test-maintenance-ratio](kpis.md#test-maintenance-ratio)
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — maintainability
+
+### TQA-008 — Tests and targets are never weakened to pass (must)
+
+A failing test, threshold, coverage target or baseline is fixed at its cause; it is never skipped, loosened, rewritten to match the behaviour, or excluded from coverage to make a run pass. A coverage exclusion needs a reason and evidence that it took effect.
+
+- **Why:** Weakening the check hides the defect and turns the suite into a rubber stamp.
+- **Applies:** always
+- **Enforced by:** gate — PR review, test-quality guard (#275); review — threshold and baseline changes
+- **Measured by:** [escaped-defects](kpis.md#escaped-defects)
+- **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — Build and Test failure predicate; coverage-ignore pragmas; xUnit Test Patterns (Meszaros) — Self-Checking Test
+
+### TQA-009 — A new test is seen to fail before it passes (should)
+
+When tests are written before the code (TDD, BDD, ATDD), each new test is run first and fails for the missing behaviour, not for a broken test; its failing output is kept as evidence before the code makes it pass.
+
+- **Why:** A test never seen failing may be unable to fail.
+- **Applies:** always
+- **Enforced by:** doc — keystone-qe test-design stage (#622); review — case review
+- **Measured by:** [mutation-score](kpis.md#mutation-score)
+- **Sources:** Test-Driven Development: By Example (Beck) — red, green, refactor; AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — Code Generation Testing Contract
 
 ## EXE · Execution and CI/CD
 
@@ -1349,6 +1439,26 @@ AI agents used for exploration or test generation work to a charter and budget, 
 - **Enforced by:** check — supervised AI gateway (#279); gate — PR review, test-quality guard (#275)
 - **Sources:** Keystone ADR 0011; Advanced Software Testing Vol. 1, Test Analyst (Black) — experience-based techniques
 
+### AIG-007 — AI output is verified adversarially against evidence (should)
+
+An AI-produced artifact or test is reviewed by an independent pass that tries to refute it and grounds every finding in machine-checkable evidence (runs, schemas, acceptance criteria), not in the producer's own account.
+
+- **Why:** A reviewer that confirms rather than refutes adds no assurance.
+- **Applies:** any of ai-enabled
+- **Enforced by:** review — ADR 0011; doc — keystone-qe sensors and Quality-agent instruction (#622)
+- **Measured by:** [review-effectiveness](kpis.md#review-effectiveness)
+- **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — adversarial review contract; NIST AI Risk Management Framework 1.0 — Measure
+
+### AIG-008 — Automated fix loops are bounded and escalate to a person (should)
+
+An agent repairing a failure gets a fixed number of attempts, classifies the root cause and estimates each candidate fix's effort, cost and risk; when the bound is reached it stops and hands the options to a person, who alone decides to give up.
+
+- **Why:** Unbounded self-repair burns budget and hides decisions people should make.
+- **Applies:** any of ai-enabled
+- **Enforced by:** review — ADR 0011; doc — AI gateway budgets (#279)
+- **Measured by:** [feedback-time](kpis.md#feedback-time)
+- **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — Build and Test failure-escalation ladder and loop-back; NIST AI Risk Management Framework 1.0 — Manage
+
 ## Automation backlog
 
 Rules enforced only by doc or review. Each needs a deterministic check; `must` rules first.
@@ -1362,12 +1472,15 @@ Rules enforced only by doc or review. Each needs a deterministic check; `must` r
 - REQ-001 — Acceptance criteria are testable (must)
 - REQ-006 — The test basis is reviewed before it is built (must)
 - STR-006 — Testing principles frame every plan (must)
+- AIG-007 — AI output is verified adversarially against evidence (should)
+- AIG-008 — Automated fix loops are bounded and escalate to a person (should)
 - AUT-011 — Tools are piloted before rollout (should)
 - DEL-008 — Distributed testing has one plan (should)
 - DES-005 — Exploratory sessions complement scripts (may)
 - LAY-006 — Structural coverage scales with criticality (should)
 - NFR-004 — Non-functional checks are lenses, not suites (should)
 - NFR-011 — Usability is evaluated with heuristics and users (should)
+- NFR-013 — Performance is compared with a baseline (should)
 - REP-008 — Report the cost of quality (should)
 - REQ-003 — Testability of the system is assessed (should)
 - REQ-004 — Ambiguity is raised, not guessed (should)
@@ -1375,3 +1488,4 @@ Rules enforced only by doc or review. Each needs a deterministic check; `must` r
 - STR-010 — Test independence matches risk (should)
 - STR-011 — The test process improves from measurement (should)
 - TQA-005 — Names state behaviour (should)
+- TQA-009 — A new test is seen to fail before it passes (should)

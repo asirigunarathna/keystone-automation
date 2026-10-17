@@ -2,6 +2,8 @@
 target: requirements-analysis
 plugin: keystone-qe
 adds:
+  scopes:
+    - keystone-qe-tdd
   sensors:
     - keystone-qe-testability
   required_sections:
