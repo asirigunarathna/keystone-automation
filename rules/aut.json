@@ -21,7 +21,8 @@
           "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ],
-      "measures": ["test-maintenance-ratio"]
+      "measures": ["test-maintenance-ratio"],
+      "sources": ["Keystone ADR 0001 — layered architecture"]
     },
     {
       "id": "AUT-002",
@@ -41,7 +42,11 @@
       ],
       "appliesWhen": {
         "any": ["ui"]
-      }
+      },
+      "sources": [
+        "Keystone locator strategy (docs/locator-strategy.md, #108)",
+        "WAI-ARIA 1.2 — roles and accessible names"
+      ]
     },
     {
       "id": "AUT-003",
@@ -61,7 +66,8 @@
       ],
       "appliesWhen": {
         "any": ["ui"]
-      }
+      },
+      "sources": ["Keystone locator strategy (docs/locator-strategy.md, #108)"]
     },
     {
       "id": "AUT-004",
@@ -81,7 +87,8 @@
       ],
       "appliesWhen": {
         "any": ["ui"]
-      }
+      },
+      "sources": ["xUnit Test Patterns (Meszaros) — Erratic Test"]
     },
     {
       "id": "AUT-005",
@@ -98,7 +105,8 @@
           "kind": "scaffold",
           "ref": "isolation defaults (#109)"
         }
-      ]
+      ],
+      "sources": ["xUnit Test Patterns (Meszaros) — Independent Test"]
     },
     {
       "id": "AUT-006",
@@ -115,7 +123,8 @@
           "kind": "review",
           "ref": "generated-file headers"
         }
-      ]
+      ],
+      "sources": ["Keystone ADR 0011 — scaffolding and generation are scripts"]
     },
     {
       "id": "AUT-007",
@@ -128,7 +137,8 @@
           "kind": "check",
           "ref": "config schema (core)"
         }
-      ]
+      ],
+      "sources": ["Keystone ADR 0006 — core contracts"]
     },
     {
       "id": "AUT-008",
@@ -141,7 +151,8 @@
           "kind": "lint",
           "ref": "clients import @framework only"
         }
-      ]
+      ],
+      "sources": ["Keystone ADR 0001 — layered architecture"]
     },
     {
       "id": "AUT-009",

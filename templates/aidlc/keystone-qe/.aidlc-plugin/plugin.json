@@ -1,0 +1,15 @@
+{
+  "name": "keystone-qe",
+  "version": "1.0.0",
+  "description": "Keystone's QA/QE control over every AI-DLC stage: testable requirements, test design by technique, traceability from requirement to evidence, release gates, performance budgets, shift-left and shift-right \u2014 deterministic sensors on any coding agent and any cloud.",
+  "author": {
+    "name": "Keystone"
+  },
+  "dependencies": ["core"],
+  "aidlc": {
+    "contributes": {
+      "overlays": "contributions/",
+      "sensors": "sensors/"
+    }
+  }
+}

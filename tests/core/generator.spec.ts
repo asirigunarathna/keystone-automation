@@ -166,6 +166,50 @@ test.describe('framework generator (#295)', () => {
     );
   });
 
+  test('a rebuild never brings back a scaffold the team already finished as a spec (#600)', () => {
+    const repo = path.join(out, 'acme-test-automation');
+    const finished = path.join(repo, 'domains/checkout/tests/web/pay-with-a-saved-card.spec.ts');
+    fs.mkdirSync(path.dirname(finished), { recursive: true });
+    fs.writeFileSync(finished, '// written by the team\n');
+    const res = spawnSync('node', [script, '--profile', example, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(fs.existsSync(finished.replace('.spec.ts', '.scaffold.ts'))).toBe(false);
+    expect(fs.readFileSync(finished, 'utf8')).toBe('// written by the team\n');
+    expect(fs.existsSync(path.join(repo, 'domains/checkout/tests/api/checkout-workflows.scaffold.ts'))).toBe(
+      true,
+    );
+  });
+
+  test('a finished pack brings back none of its files, starter scripts included (#608)', () => {
+    const repo = path.join(out, 'acme-test-automation');
+    const finished = path.join(repo, 'domains/checkout/tests/perf/checkout-load.spec.ts');
+    fs.mkdirSync(path.dirname(finished), { recursive: true });
+    fs.writeFileSync(finished, '// written by the team\n');
+    // k6 chosen for load, so the performance pack (spec scaffold and k6 starter) is selected.
+    const profile = JSON.parse(fs.readFileSync(example, 'utf8'));
+    profile.constraints = { ...profile.constraints, tools: { performance: 'k6' } };
+    const withK6 = path.join(out, 'profile-k6.json');
+    fs.writeFileSync(withK6, JSON.stringify(profile));
+    const fresh = path.join(out, 'fresh');
+    spawnSync('node', [script, '--profile', withK6, '--repo', fresh, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(
+      fs.existsSync(path.join(fresh, 'perf/checkout-browse.js')),
+      'a fresh client gets the starter',
+    ).toBe(true);
+    const res = spawnSync('node', [script, '--profile', withK6, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(fs.existsSync(path.join(repo, 'domains/checkout/tests/perf/checkout-load.scaffold.ts'))).toBe(
+      false,
+    );
+    expect(fs.existsSync(path.join(repo, 'perf/checkout-browse.js'))).toBe(false);
+  });
+
   test('--repo generates a client framework repository on the Keystone library, without Keystone source (#363)', () => {
     const repo = path.join(out, 'acme-test-automation');
     const res = spawnSync('node', [script, '--profile', example, '--repo', repo, '--runtime', '^9.9.9'], {

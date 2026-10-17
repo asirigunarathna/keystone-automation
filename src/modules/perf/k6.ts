@@ -26,13 +26,15 @@ export interface K6Summary {
   thresholdsFailed: boolean;
 }
 
+// Containers by default (ADR 0010, #498): a local k6 binary only when PERF_EXECUTOR=local asks for it.
 const hasLocalK6 = async () =>
+  process.env.PERF_EXECUTOR === 'local' &&
   run('k6', ['version'])
     .then(() => true)
     .catch(() => false);
 
 /**
- * Runs a k6 script with a local k6 binary, or the pinned image on the container runtime
+ * Runs a k6 script in the pinned image on the container runtime, or a local k6 binary on request
  * (CONTAINER_CLI, default docker; ADR 0010). The container reaches services on the host through
  * host.docker.internal, so localhost base URLs keep working.
  */

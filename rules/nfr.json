@@ -76,7 +76,8 @@
           "kind": "doc",
           "ref": "run once, test many ways (#74)"
         }
-      ]
+      ],
+      "sources": ["Keystone lenses (#74)"]
     },
     {
       "id": "NFR-005",

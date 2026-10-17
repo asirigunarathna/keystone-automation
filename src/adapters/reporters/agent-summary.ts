@@ -158,6 +158,12 @@ export default class AgentSummaryReporter implements Reporter {
       loadConfig().sustainability.budgets,
     );
     if (usage) fs.appendFileSync(path.join(dir, 'summary.md'), `\n${usage}\n`);
+    const health = pipelineHealth(dir, client, {
+      status: result.status,
+      durationMs: Date.now() - this.started,
+      flaky: this.counts.flaky,
+    });
+    if (health) fs.appendFileSync(path.join(dir, 'summary.md'), `\n${health}\n`);
     appendHistory(dir, {
       at: new Date().toISOString(),
       client,
@@ -252,6 +258,34 @@ export function usageLine(
         ? ' — warning: over 80% of a budget'
         : '';
   return `Usage: ${parts.join(' · ')}${note}`;
+}
+
+/**
+ * Pipeline health (QAOps, #532): over this client's last runs including this one — how many
+ * passed, flaky cases per run and the median duration — so QA, Dev and Ops read the same signal.
+ */
+export function pipelineHealth(
+  dir: string,
+  client: string,
+  current: { status: string; durationMs: number; flaky: number },
+  window = 10,
+): string | undefined {
+  const file = path.join(dir, 'history.jsonl');
+  const past = (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean) : [])
+    .map(
+      (l) =>
+        JSON.parse(l) as { client: string; status: string; durationMs?: number; counts?: { flaky?: number } },
+    )
+    .filter((r) => r.client === client)
+    .map((r) => ({ status: r.status, durationMs: r.durationMs ?? 0, flaky: r.counts?.flaky ?? 0 }));
+  const runs = [...past, current].slice(-window);
+  if (runs.length < 2) return undefined;
+  const passed = runs.filter((r) => r.status === 'passed').length;
+  const flaky = runs.reduce((sum, r) => sum + r.flaky, 0) / runs.length;
+  const sorted = runs.map((r) => r.durationMs).sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)]!;
+  const minutes = (ms: number) => Math.round((ms / 60_000) * 10) / 10;
+  return `Pipeline health (last ${runs.length} runs): ${passed}/${runs.length} passed · ${Math.round(flaky * 10) / 10} flaky cases per run · median ${minutes(median)} min`;
 }
 
 const MAX_UNSTABLE = 200;

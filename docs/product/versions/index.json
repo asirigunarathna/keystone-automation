@@ -2,6 +2,30 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.7.11",
+      "date": "2026-10-17",
+      "change": "Plan places #594, #600, #602, #607, #608 in Phase 1; diagram links fixed",
+      "sha256": "85c4f474714cb788d7bfea0946ba7d9f728eb96a7ab906732437c5939757a764"
+    },
+    {
+      "version": "1.7.10",
+      "date": "2026-10-17",
+      "change": "JMeter, Gatling, Locust and Artillery at P2 under workload and SLA profiles (#498)",
+      "sha256": "a888da21a1a8ae56c6bc9eab262dc7d24eb14c921875944485c72f86814a3444"
+    },
+    {
+      "version": "1.7.9",
+      "date": "2026-10-17",
+      "change": "Cypress at parity P3 through the native bridge (#72)",
+      "sha256": "66d992eb85ba838662cdb9fd67b8d485bbde0fae423b1390168a03747ac0c64e"
+    },
+    {
+      "version": "1.7.8",
+      "date": "2026-10-17",
+      "change": "GEN-2 Built: the guided flow asks tools per capability, the tracker and the test plan; adoption ports existing suites (#569)",
+      "sha256": "25aabd555b5eeda982a64f15c15cd39448c364034e3725f1c6786e669f3f45f5"
+    },
+    {
       "version": "1.7.7",
       "date": "2026-10-17",
       "change": "Phase 1 plan (owner direction): the end client product, blocks A–I to 1.0.0; Phase 2 by client demand",

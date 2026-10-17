@@ -30,7 +30,8 @@
           "kind": "scaffold",
           "ref": "data factories (#43)"
         }
-      ]
+      ],
+      "sources": ["xUnit Test Patterns (Meszaros) — Fresh Fixture"]
     },
     {
       "id": "DAT-003",
@@ -47,7 +48,8 @@
           "kind": "doc",
           "ref": "environment knowledge files (#257)"
         }
-      ]
+      ],
+      "sources": ["Continuous Delivery (Humble, Farley) — managing environments"]
     },
     {
       "id": "DAT-004",
@@ -60,7 +62,8 @@
           "kind": "scaffold",
           "ref": "network control (#112), compose SUTs (#218)"
         }
-      ]
+      ],
+      "sources": ["xUnit Test Patterns (Meszaros) — Test Double"]
     },
     {
       "id": "DAT-005",
@@ -76,7 +79,11 @@
       ],
       "appliesWhen": {
         "any": ["multi-environment", "microservices"]
-      }
+      },
+      "sources": [
+        "Continuous Delivery (Humble, Farley) — managing environments",
+        "Keystone ADR 0008 — systems under test"
+      ]
     },
     {
       "id": "DAT-006",

@@ -91,3 +91,26 @@ test.describe('deployment verifies the deployed service (#261)', () => {
     );
   });
 });
+
+test('the shared isolated phase never waits for a device-bound project (#600)', () => {
+  const out = isolate(
+    [
+      { name: 'mobile-native-android-pixel', testDir: 'clients/acme' },
+      { name: 'web-chromium', testDir: 'clients/acme' },
+      { name: 'api', testDir: 'clients/acme' },
+    ],
+    undefined,
+    true,
+  );
+  const by = Object.fromEntries(out.map((p) => [p.name, p]));
+  // Selecting the shared CI projects pulls in no native app or device-cloud project.
+  expect(by['web-chromium-isolated']!.dependencies).toEqual(['web-chromium', 'api']);
+  expect(by['api-isolated']!.dependencies).toEqual(['web-chromium', 'api', 'web-chromium-isolated']);
+  // A device project's own isolated cases still run after it, last in the chain.
+  expect(by['mobile-native-android-pixel-isolated']!.dependencies).toEqual([
+    'web-chromium',
+    'api',
+    'mobile-native-android-pixel',
+    'api-isolated',
+  ]);
+});

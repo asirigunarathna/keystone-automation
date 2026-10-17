@@ -29,6 +29,7 @@ function licenceVerdict() {
 }
 
 const TOOLS = {
+  adopt: ['adopt.mjs', 'detect tools in place, port existing suites, install only what is missing'],
   assess: ['assess.mjs', 'ecosystem assessment: as-is, to-be, the route and a profile seed'],
   evidence: ['evidence.mjs', 'evidence center: baseline vs now, trends, forecasts, BI dataset'],
   manual: ['manual.mjs', 'manual test plan per sprint story and session records'],
@@ -40,6 +41,12 @@ const TOOLS = {
   failures: ['failures.mjs', 'record and list known fixes'],
   'known-failures': ['known-failures.mjs', 'review the known-failures registry'],
   'api-client': ['api-client.mjs', 'typed API client and L3 starters from an OpenAPI spec'],
+  aidlc: ['aidlc.mjs', 'install the keystone-qe plugin into AI-DLC (aidlc init)'],
+  'aidlc-sensor': ['aidlc.mjs', 'one keystone-qe sensor verdict for AI-DLC (JSON)'],
+  'api-collection': [
+    'api-collection.mjs',
+    'API layers L0–L2 from a spec as a Postman collection (Newman, Bruno)',
+  ],
   design: ['design-check.mjs', 'test design: techniques and risks in high-risk domains'],
   deploy: ['deploy-record.mjs', 'record a deployment or recovery for the DORA keys'],
   env: ['env-config.mjs', 'environment drift check and vault → CI secret sync'],

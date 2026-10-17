@@ -148,3 +148,20 @@ export default defineClientConfig({
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a product keeps its own test-id attribute in its projects (#608)', () => {
+  const config = {
+    systems: {
+      'astronomy-web': {
+        kind: 'web',
+        baseUrl: 'http://astro.test/',
+        domains: ['astro-checkout'],
+        testIdAttribute: 'data-cy',
+      },
+      'code-web': { kind: 'web', baseUrl: 'http://code.test/', domains: ['code-accounts'] },
+    },
+  } as unknown as FrameworkConfig;
+  const [astro, code] = systemsOf(config, 'web');
+  expect(astro).toMatchObject({ name: 'astronomy-web', testIdAttribute: 'data-cy' });
+  expect(code).not.toHaveProperty('testIdAttribute');
+});

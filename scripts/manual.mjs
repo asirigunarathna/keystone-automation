@@ -83,7 +83,11 @@ const own = (requirement) =>
   );
 const tagged = (list, prefix) =>
   new Set(list.flatMap((c) => c.tags.filter((t) => t.startsWith(prefix)).map((t) => t.slice(prefix.length))));
-const risks = profile.plan?.risks ?? [];
+// Exposure is likelihood × impact (1–25) when the plan does not state it.
+const risks = (profile.plan?.risks ?? []).map((r) => ({
+  ...r,
+  exposure: r.exposure ?? r.likelihood * r.impact,
+}));
 const riskOf = (requirement) => {
   const mine = own(requirement);
   const named = tagged(mine, '@risk:');

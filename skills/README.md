@@ -55,6 +55,6 @@ PDFs are derived outputs. Edit their Markdown/JSON inputs, then regenerate rathe
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------- |
 | Product vision, capabilities, SRS, gap analysis and plan | Generated from [`keystone-product/references/`](keystone-product/references/) into the versioned product book | `npm run product:book` |
 | Client-facing offering and editions                      | [`docs/marketing/keystone-brochure-v1.1.0.pdf`](../docs/marketing/keystone-brochure-v1.1.0.pdf)               | `npm run brochure`     |
-| Product capability and coverage matrices                 | [`docs/matrices/keystone-matrices-v1.1.0.pdf`](../docs/matrices/keystone-matrices-v1.1.0.pdf)                 | `npm run matrices`     |
+| Product capability and coverage matrices                 | the current version in [`docs/matrices/`](../docs/matrices/README.md)                                         | `npm run matrices`     |
 
 Versioned PDFs and their source fingerprints are retained with each publication. Use the latest version referenced by the corresponding README; do not edit archived versions.

@@ -14,18 +14,27 @@
  * are verified; Stale, Unverified or Missing otherwise.
  */
 
-const CRITERION = /^\s*[-*]\s*(?:\[[ xX]\]\s*)?(AC-\d+)\s*[:.]\s*(.+?)\s*$/;
-const REQUIREMENT = /^\s*Requirement:\s*([A-Za-z][\w.-]*)\s*$/m;
+// Matched on trimmed lines, with no open-ended tail, so matching stays linear (#602, S8786).
+const CRITERION = /^[-*][ \t]*(?:\[[ xX]\][ \t]*)?(AC-\d+)[ \t]*[:.]/;
+const REQUIREMENT = /^Requirement:[ \t]*([A-Za-z][\w.-]*)$/;
+
+/** The requirement id a ticket body names on a `Requirement: <id>` line. */
+export const requirementOf = (body) =>
+  body
+    .split('\n')
+    .map((l) => REQUIREMENT.exec(l.trim())?.[1])
+    .find(Boolean);
 
 /** The requirement id and acceptance criteria written in a story. */
 export function parseStory(ticket) {
   const body = ticket.description ?? ticket.body ?? '';
-  const requirement = REQUIREMENT.exec(body)?.[1] ?? ticket.key;
-  const criteria = body
-    .split('\n')
-    .map((l) => CRITERION.exec(l))
-    .filter(Boolean)
-    .map((m) => ({ id: m[1], text: m[2] }));
+  const requirement = requirementOf(body) ?? ticket.key;
+  const criteria = body.split('\n').flatMap((line) => {
+    const l = line.trim();
+    const m = CRITERION.exec(l);
+    const text = m ? l.slice(m[0].length).trim() : '';
+    return m && text ? [{ id: m[1], text }] : [];
+  });
   return {
     key: ticket.key,
     title: ticket.title,

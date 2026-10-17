@@ -1,0 +1,28 @@
+{
+  "run": {
+    "executions": [
+      {
+        "item": {
+          "name": "pets by status @req:ORD-1"
+        },
+        "response": {
+          "code": 200,
+          "responseTime": 145
+        },
+        "assertions": [
+          {
+            "assertion": "status is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "total is 10",
+            "skipped": false,
+            "error": {
+              "message": "expected 'Total 9' to deeply equal 'Total 10'"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

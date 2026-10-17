@@ -1,3 +1,6 @@
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -110,4 +113,59 @@ test('the chain names every broken link from story to production', async () => {
     'delivered without being verified',
     'production issue ACME-9: no case covers AC-1',
   ]);
+});
+
+test('a story takes its risk exposure from the plan’s likelihood and impact', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-manual-'));
+  try {
+    const write = (file: string, data: unknown) => {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), JSON.stringify(data));
+    };
+    fs.writeFileSync(path.join(root, 'client.config.ts'), '');
+    write('profile.json', {
+      plan: {
+        risks: [
+          {
+            id: 'repo-loss',
+            domain: 'repos',
+            risk: 'r',
+            likelihood: 3,
+            impact: 5,
+            owner: 'o',
+            mitigation: 'm',
+          },
+        ],
+      },
+    });
+    write('reports/requirement-tickets.json', {
+      tickets: [
+        {
+          key: '#1',
+          type: 'story',
+          title: 'Create a repository',
+          description: 'Requirement: REPO-1\nAC-1: The repository is stored',
+          labels: [],
+        },
+      ],
+    });
+    write('reports/keystone-results.json', {
+      suites: [
+        {
+          module: 'api',
+          cases: [{ title: 'creates', status: 'passed', tags: ['@ac:REPO-1/AC-1', '@risk:repo-loss'] }],
+        },
+      ],
+    });
+    const res = spawnSync(process.execPath, [path.join(PROJECT_ROOT, 'scripts/manual.mjs'), 'plan'], {
+      encoding: 'utf8',
+      env: { ...process.env, KEYSTONE_ROOT: root },
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(fs.readFileSync(path.join(root, 'reports/manual-plan.md'), 'utf8')).toContain(
+      'risk repo-loss, exposure 15',
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

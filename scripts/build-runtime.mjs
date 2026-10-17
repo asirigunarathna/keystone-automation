@@ -14,6 +14,7 @@
 import { execFileSync } from 'node:child_process';
 import {
   copyFileSync,
+  cpSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -54,12 +55,21 @@ const manifest = {
   exports: {
     '.': { types: './index.d.ts', default: './index.js' },
     './playwright': { types: './runner/config.d.ts', default: './runner/config.js' },
+    // Cypress bridge (#72): the plugin for cypress.config and the support commands (cy.step, cy.metric).
+    './cypress': { types: './runner/cypress.d.ts', default: './runner/cypress.js' },
+    './cypress/support': { types: './runner/cypress-support.d.ts', default: './runner/cypress-support.js' },
     // Lint preset for client test code (#406); its plugins are the client repo's devDependencies.
     './eslint': './lint/client.mjs',
     './package.json': './package.json',
   },
   // For consumers on classic "node" module resolution, which ignores "exports" for types.
-  typesVersions: { '*': { playwright: ['runner/config.d.ts'] } },
+  typesVersions: {
+    '*': {
+      playwright: ['runner/config.d.ts'],
+      cypress: ['runner/cypress.d.ts'],
+      'cypress/support': ['runner/cypress-support.d.ts'],
+    },
+  },
   peerDependencies: deps(['@playwright/test']),
   dependencies: deps(['zod', 'dotenv', 'pngjs', '@axe-core/playwright', '@modelcontextprotocol/sdk']),
   bin: { keystone: 'cli/keystone.mjs' },
@@ -93,6 +103,9 @@ const CLI_TOOLS = [
   'requirements',
   'manual',
   'trace',
+  'adopt',
+  'api-collection',
+  'aidlc',
 ];
 mkdirSync(path.join(out, 'cli/lib'), { recursive: true });
 for (const t of CLI_TOOLS)
@@ -106,8 +119,11 @@ for (const lib of [
   'requirement-verdicts',
   'manual',
   'trace-chain',
+  'adopt',
   'market',
   'catalogue-data',
+  'api-collection',
+  'aidlc-sensors',
 ])
   copyFileSync(path.join(root, `scripts/lib/${lib}.mjs`), path.join(out, `cli/lib/${lib}.mjs`));
 // Sealed IP (ADR 0022): the rule base and the catalogue data the runtime and its tools read ship as
@@ -124,12 +140,14 @@ const sealedIp = {
 };
 const { sealIp } = createRequire(import.meta.url)(path.join(out, 'core/ip.js'));
 writeFileSync(path.join(out, 'ip.sealed'), sealIp(sealedIp, pkg.version));
+// The keystone-qe AI-DLC plugin (#607), written into a client repository by `keystone aidlc init`.
+cpSync(path.join(root, 'templates/aidlc'), path.join(out, 'cli/data/aidlc'), { recursive: true });
 // Swagger 2.0 conversion (#465), shared by the API layers and the typed-client generator.
 copyFileSync(path.join(root, 'scripts/lib/openapi3.mjs'), path.join(out, 'cli/lib/openapi3.mjs'));
 mkdirSync(path.join(out, 'lint'), { recursive: true });
 copyFileSync(path.join(root, 'templates/lint/client.mjs'), path.join(out, 'lint/client.mjs'));
 copyFileSync(path.join(root, 'templates/cli/keystone.mjs'), path.join(out, 'cli/keystone.mjs'));
-// Every build minifies its shipped scripts (ADR 0022), keeping names for supportable stack traces;
+// Every build minifies its shipped scripts (ADR 0022); top-level names stay for supportable stack traces;
 // the locked build (ADR 0016) adds the licence check. No source maps; the licence public keys are embedded.
 const locked = pkg.keystoneRuntime?.locked === true || process.argv.includes('--lock');
 const { transformSync } = await import('esbuild');
@@ -143,7 +161,9 @@ for (const file of walk(out)) {
     const { code } = transformSync(readFileSync(file, 'utf8'), {
       loader: 'js',
       minify: true,
-      keepNames: true,
+      // No keepNames: its helper would be serialised into functions Playwright runs in the
+      // browser (page.evaluate) and fail there. Top-level and exported names stay in transform mode.
+      keepNames: false,
     });
     writeFileSync(file, code);
   }

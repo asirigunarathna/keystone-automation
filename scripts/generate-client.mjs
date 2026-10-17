@@ -11,6 +11,7 @@
  *   client.config.ts     environments, module budgets, run policy
  *   domains/<domain>/    ui, flows, api, data, tests/web, tests/api, with .scaffold.ts starters
  *   TEST-STRATEGY.md     applicable rule metadata, test matrix, chosen tools with reasons, gaps
+ *   QAOPS.md             the QAOps loop, RACI, pipeline health and the first charter (#532)
  * Hand-written files are never overwritten; TEST-STRATEGY.md and keystone.json are regenerated
  * (keystone.json only with --force once edited by hand). Scaffolds are not tests until renamed to
  * .spec.ts, so nothing hollow ever runs (TQA-001).
@@ -167,10 +168,18 @@ function deriveFacts(p) {
 
 /** Default tool unless the client already runs a listed alternative (augment before replacing, DEL-002). */
 /** Keystone's module covers a capability only when it is built and the client is not keeping its own tool. */
-const usesKeystone = (cap, existing) =>
-  cap.status === 'built' && Boolean(cap.module) && !cap.alternatives.some((a) => existing.includes(a.tool));
+/** Keystone's module serves the capability unless the client's chosen or kept tool is a peer (ADR 0019). */
+const usesKeystone = (cap, existing, chosen = {}) =>
+  cap.status === 'built' &&
+  Boolean(cap.module) &&
+  (chosen[cap.key]
+    ? !cap.alternatives.some((a) => a.tool === chosen[cap.key])
+    : !cap.alternatives.some((a) => existing.includes(a.tool)));
 
-function chooseTool(cap, existing) {
+function chooseTool(cap, existing, chosen = {}) {
+  const picked = cap.alternatives.find((a) => a.tool === chosen[cap.key]);
+  if (picked) return { tool: picked.tool, reason: `chosen in guided setup — ${picked.when} (ADR 0019)` };
+  if (chosen[cap.key]) return { tool: cap.defaultTool, reason: 'chosen in guided setup: Keystone default' };
   const kept = cap.alternatives.find((a) => existing.includes(a.tool));
   return kept
     ? { tool: kept.tool, reason: `kept: client already runs it — ${kept.when} (DEL-002)` }
@@ -258,6 +267,109 @@ const TEST_MANAGEMENT = {
   },
 };
 
+/** Who does what in each operating model (QAOps, #532): R responsible, A accountable, C consulted, I informed. */
+const RACI = {
+  embedded: { dev: 'R', qa: 'A', ops: 'C', product: 'C' },
+  'system-team': { dev: 'C', qa: 'R', ops: 'C', product: 'A' },
+  tcoe: { dev: 'C', qa: 'R', ops: 'I', product: 'A' },
+  'managed-service': { dev: 'C', qa: 'R', ops: 'C', product: 'A' },
+};
+
+/**
+ * QAOPS.md (#532, EVC-7): the QAOps loop as this client runs it — trigger, execute, report, learn —
+ * with its commands, who does what, the pipeline health it watches and its first exploratory
+ * charter. Regenerated from the profile, like the strategy.
+ */
+function qaops(p) {
+  const model = p.plan?.operatingModel ?? 'embedded';
+  const roles = p.plan?.roles;
+  const raci = RACI[model];
+  const owner = roles?.strategy ?? 'QA lead';
+  const high = p.domains.filter((d) => d.risk === 'high').map((d) => d.name);
+  const row = (activity, r) => `| ${activity} | ${r.dev} | ${r.qa} | ${r.ops} | ${r.product} |`;
+  const kpis = p.plan?.kpis?.length
+    ? p.plan.kpis.map((k) => `- ${k.id}: ${k.target} (${k.owner})`)
+    : ['- pass-rate, flaky-rate, feedback-time, escaped-defects (set targets in profile.json plan.kpis)'];
+  return [
+    `# QAOps at ${p.client}`,
+    '',
+    `Quality run as an operation: every change is tested in the pipeline behind gates, results reach QA, Dev and Ops together, and production signals feed the next cycle. Operating model: **${model}**${roles ? `; strategy owner ${roles.strategy}, triage ${roles.triage}, acceptance ${roles.acceptance.join(', ')}` : ''}.`,
+    '',
+    '## The loop',
+    '',
+    '| Stage | Here | Command |',
+    '| --- | --- | --- |',
+    `| Trigger | Pull requests, merges, deployments and the nightly schedule select suites by run policy (${p.constraints.ci}) | \`RUN_TRIGGER=pr npm test\` |`,
+    '| Execute | Each tool the profile chose runs its suites; results join one model | `npm test`; ported suites `npm run suites` |',
+    '| Report | Summary with failures, causes and pipeline health; release gate; defects in the tracker | `reports/summary.md`, `npx keystone gate`, `npx keystone defects` |',
+    '| Learn | Evidence center: baseline vs now, KPI trends and forecasts; manual sessions and traceability | `npx keystone evidence`, `npx keystone manual plan`, `npx keystone trace` |',
+    '',
+    '## Who does what (RACI)',
+    '',
+    '| Activity | Developers | QA | Operations | Product |',
+    '| --- | --- | --- | --- | --- |',
+    row('Cases for new features', { ...raci, dev: 'R', qa: 'A' }),
+    row('Pipeline and gates', raci),
+    row('Failure triage and defects', { dev: 'R', qa: 'A', ops: 'C', product: 'I' }),
+    row('Release decision', { dev: 'I', qa: 'R', ops: 'C', product: 'A' }),
+    row('Production signals back into tests', { dev: 'C', qa: 'R', ops: 'A', product: 'I' }),
+    '',
+    '## Pipeline health',
+    '',
+    'Every run appends to `reports/history.jsonl`; `reports/summary.md` ends with the health of the last ten runs (runs passed, flaky cases per run, median duration). A falling pass rate or rising flakiness is triaged before new work.',
+    '',
+    '## KPIs reviewed together',
+    '',
+    ...kpis,
+    '',
+    '## First exploratory charter',
+    '',
+    `Owner ${owner}, 60 minutes: explore ${high.length ? high.join(', ') : p.domains[0].name} with the stories of the current sprint as the map; record it with \`npx keystone manual session --story <key> --charter 1 --result pass|issues|blocked --criteria <AC ids>\` so it counts as evidence. \`npx keystone manual plan\` lists the charters for every story in the sprint.`,
+    '',
+  ].join('\n');
+}
+
+/** Trackers (#488): the adapter, its options and secrets; tickets are read and defects filed there. */
+const TRACKERS = {
+  'github-issues': {
+    dir: 'github-issues',
+    title: 'GitHub Issues',
+    options: `{ repo: '<owner/name>' }`,
+    secrets: 'GITHUB_TOKEN',
+  },
+  'gitlab-issues': {
+    dir: 'gitlab',
+    title: 'GitLab issues',
+    options: `{ project: '<group/project>' }`,
+    secrets: 'GITLAB_TOKEN',
+  },
+  'gitea-issues': {
+    dir: 'gitea',
+    title: 'Gitea issues',
+    options: `{ url: 'https://<gitea host>', repo: '<owner/name>' }`,
+    secrets: 'GITEA_TOKEN',
+  },
+  jira: {
+    dir: 'jira',
+    title: 'Jira',
+    options: `{ url: 'https://<org>.atlassian.net', project: '<KEY>' }`,
+    secrets: 'JIRA_EMAIL, JIRA_API_TOKEN',
+  },
+  'azure-boards': {
+    dir: 'azure-boards',
+    title: 'Azure Boards',
+    options: `{ org: '<org>', project: '<project>' }`,
+    secrets: 'AZURE_DEVOPS_PAT',
+  },
+  linear: { dir: 'linear', title: 'Linear', options: `{ team: '<TEAM>' }`, secrets: 'LINEAR_API_KEY' },
+  redmine: {
+    dir: 'redmine',
+    title: 'Redmine',
+    options: `{ url: 'https://<redmine host>', project: '<identifier>' }`,
+    secrets: 'REDMINE_API_KEY',
+  },
+};
+
 /** Adapters in client config; chosen integrations stay off until the team fills in their settings. */
 function adapterConfig(p) {
   const entries = [
@@ -267,7 +379,12 @@ function adapterConfig(p) {
   const provider = SECRETS[p.constraints.secrets];
   const tm = TEST_MANAGEMENT[p.constraints.testManagement];
   const notifier = NOTIFIERS[p.constraints.notifications];
-  if (!provider.example && !tm && !notifier) return `{ ${entries.join(', ')} }`;
+  const tracker = TRACKERS[p.constraints.tracker];
+  if (!provider.example && !tm && !notifier && !tracker) return `{ ${entries.join(', ')} }`;
+  if (tracker)
+    entries.push(
+      `// Tickets read and defects filed in ${tracker.title}; secrets ${tracker.secrets}, then enable.\n      '${p.constraints.tracker}': { enabled: false, options: ${tracker.options} }`,
+    );
   if (notifier)
     entries.push(
       `// Failed runs to ${notifier.title}; set the secret ${notifier.secret}, then enable.\n      '${p.constraints.notifications}': { enabled: false }`,
@@ -431,7 +548,7 @@ function selectPacks(p, facts) {
     return (
       cap &&
       p.wants.includes(cap.key) &&
-      usesKeystone(cap, p.constraints.existingTools) &&
+      usesKeystone(cap, p.constraints.existingTools, p.constraints.tools) &&
       pack.needsFacts.every((f) => facts.has(f))
     );
   });
@@ -455,6 +572,10 @@ function scaffolds(p, facts, created) {
     for (const dir of ['ui', 'flows', 'api', 'data'])
       writeOnce(path.join(clientDir, 'domains', d.name, dir, '.gitkeep'), '', created);
   const counts = {};
+  // Every file a pack would write, grouped by pack, domain and journey: a group the team already
+  // finished (one of its scaffolds is now a .spec.ts) writes nothing again, not even its starter
+  // scripts (#600, #608).
+  const groups = new Map();
   for (const pack of selectPacks(p, facts)) {
     counts[pack.key] = 0;
     for (const sc of pack.scaffolds) {
@@ -483,11 +604,25 @@ function scaffolds(p, facts, created) {
                   .replace(/^-|-$/g, ''),
               }))
             : [base];
-        for (const vars of items)
-          if (writeOnce(path.join(clientDir, fill(sc.path, vars)), fill(template, vars), created))
-            counts[pack.key]++;
+        for (const vars of items) {
+          const key = `${pack.key}|${d.name}|${vars.slug ?? ''}`;
+          if (!groups.has(key)) groups.set(key, { pack: pack.key, files: [] });
+          groups
+            .get(key)
+            .files.push({ file: path.join(clientDir, fill(sc.path, vars)), content: fill(template, vars) });
+        }
       }
     }
+  }
+  for (const { pack, files } of groups.values()) {
+    // The strategy counts the cases a pack plans for this client, written now, still a scaffold or
+    // already finished: the same on every rebuild (#608).
+    counts[pack] += files.filter(({ file }) => file.endsWith('.scaffold.ts')).length;
+    const finished = files.some(
+      ({ file }) => file.endsWith('.scaffold.ts') && existsSync(file.replace(/\.scaffold\.ts$/, '.spec.ts')),
+    );
+    if (finished) continue;
+    for (const { file, content } of files) writeOnce(file, content, created);
   }
   return counts;
 }
@@ -623,12 +758,12 @@ function strategy(p, facts, rules, caps, packCounts = {}, gaps = []) {
     '| --- | --- | --- | --- | --- |',
   );
   for (const c of wanted) {
-    const { tool, reason } = chooseTool(c, p.constraints.existingTools);
+    const { tool, reason } = chooseTool(c, p.constraints.existingTools, p.constraints.tools);
     lines.push(
       `| ${c.name} | ${c.level} | ${tool} | ${reason} | ${
         c.status !== 'built'
           ? `planned (${c.card})`
-          : usesKeystone(c, p.constraints.existingTools)
+          : usesKeystone(c, p.constraints.existingTools, p.constraints.tools)
             ? 'built'
             : "client's tool; results via npm run import:results"
       } |`,
@@ -787,7 +922,7 @@ function decisions(p, facts, rules) {
     });
   }
   for (const c of caps.filter((x) => p.wants.includes(x.key))) {
-    const { tool, reason } = chooseTool(c, p.constraints.existingTools);
+    const { tool, reason } = chooseTool(c, p.constraints.existingTools, p.constraints.tools);
     out.push({ kind: 'tool', key: c.key, value: tool, why: reason });
   }
   for (const r of rules.filter((x) => effective(x, facts))) {
@@ -819,7 +954,9 @@ const modules = [
     // Support module every framework needs: factories and cleanup (DAT-001, DAT-002).
     'data',
     ...caps
-      .filter((c) => p.wants.includes(c.key) && usesKeystone(c, p.constraints.existingTools))
+      .filter(
+        (c) => p.wants.includes(c.key) && usesKeystone(c, p.constraints.existingTools, p.constraints.tools),
+      )
       .map((c) => c.module),
     // Packs added by client overrides bring their module.
     ...selectPacks(p, facts)
@@ -835,6 +972,7 @@ const adapters = [
     ? [`test-management/${p.constraints.testManagement}`]
     : []),
   ...(NOTIFIERS[p.constraints.notifications] ? [`notifiers/${p.constraints.notifications}`] : []),
+  ...(TRACKERS[p.constraints.tracker] ? [`trackers/${TRACKERS[p.constraints.tracker].dir}`] : []),
 ];
 // The client's pipeline (shared gates only): in place in a client repo, under ci/ otherwise.
 const ciEntry = CI[p.constraints.ci];
@@ -913,6 +1051,7 @@ const planned = planGaps(
   kpis,
 );
 writeFileSync(path.join(clientDir, 'TEST-STRATEGY.md'), strategy(p, facts, rules, caps, packCounts, planned));
+writeFileSync(path.join(clientDir, 'QAOPS.md'), qaops(p));
 // Regenerated every time and reproducible (no timestamps): the same inputs give the same decisions.
 writeFileSync(
   path.join(clientDir, 'keystone.decisions.json'),

@@ -33,6 +33,7 @@
     "product:book": "npm run product:docs && node scripts/product-book.mjs",
     "knowledge": "node scripts/knowledge.mjs",
     "dashboard": "node scripts/dashboard.mjs",
+    "adopt": "node scripts/adopt.mjs",
     "assess": "node scripts/assess.mjs",
     "evidence": "node scripts/evidence.mjs",
     "requirements": "node scripts/requirements.mjs",

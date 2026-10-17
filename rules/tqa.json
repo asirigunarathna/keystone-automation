@@ -17,7 +17,8 @@
           "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
       ],
-      "measures": ["mutation-score"]
+      "measures": ["mutation-score"],
+      "sources": ["Keystone test-quality guard (#275)"]
     },
     {
       "id": "TQA-002",
@@ -34,7 +35,8 @@
           "kind": "lint",
           "ref": "client repos: @keystone/runtime/eslint preset in npm run verify (#406)"
         }
-      ]
+      ],
+      "sources": ["Keystone test-quality guard (#275)"]
     },
     {
       "id": "TQA-003",
@@ -47,7 +49,8 @@
           "kind": "lint",
           "ref": "tag guard (ADR 0009)"
         }
-      ]
+      ],
+      "sources": ["Keystone ADR 0009 — tags, suites and layers"]
     },
     {
       "id": "TQA-004",
@@ -74,7 +77,8 @@
           "kind": "review",
           "ref": "case review"
         }
-      ]
+      ],
+      "sources": ["xUnit Test Patterns (Meszaros) — tests as documentation"]
     },
     {
       "id": "TQA-006",

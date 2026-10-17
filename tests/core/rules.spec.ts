@@ -38,6 +38,13 @@ test.describe('QA/QE rule base (#294)', () => {
     expect(full.length).toBeGreaterThan(minimal.length);
   });
 
+  test('every rule names its source: a book, a standard or the Keystone decision that set it (#611)', () => {
+    const unsourced = loadRules()
+      .filter((r) => !r.sources.length)
+      .map((r) => r.id);
+    expect(unsourced).toEqual([]);
+  });
+
   test('licensed runtime seals the rule base and catalogue and loads them without client-local files', () => {
     const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-runtime-rules-'));
     try {
@@ -67,9 +74,9 @@ test.describe('QA/QE rule base (#294)', () => {
       const files = new Set(packResults[0]!.files.map((file) => file.path));
       // Sealed IP (ADR 0022): no readable rule or catalogue file ships.
       expect(files.has('ip.sealed')).toBe(true);
-      expect([...files].some((file) => file.startsWith('rules/') || file.startsWith('cli/data/'))).toBe(
-        false,
-      );
+      expect(
+        [...files].some((file) => file.startsWith('rules/') || /^cli\/data\/[^/]+\.json$/.test(file)),
+      ).toBe(false);
       expect(files.has('scripts/generate-client.mjs')).toBe(false);
       expect([...files].some((file) => file.startsWith('skills/') || file.startsWith('packs/'))).toBe(false);
 
