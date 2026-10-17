@@ -1,6 +1,12 @@
 {
   "versions": [
     {
+      "version": "1.3.0",
+      "date": "2026-10-17",
+      "change": "Cypress at parity P3 (#72)",
+      "sha256": "160f58d3e834007de3939500f0fc731fa81bfaafaf99e6d976ac4fb4aa8074d7"
+    },
+    {
       "version": "1.2.0",
       "date": "2026-10-17",
       "change": "Landscape adds SuperTest, Jaeger and Grafana Tempo as inventory (#593); plan snapshot refreshed",

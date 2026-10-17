@@ -156,6 +156,7 @@ if (argv.includes('--port') && ports.length) {
       mkdirSync(path.dirname(path.join(root, p.to, f)), { recursive: true });
       cpSync(path.join(p.sourceDir, f), path.join(root, p.to, f));
     }
+    for (const x of p.extra ?? []) writeFileSync(path.join(root, p.to, x.path), x.content);
     scripts[`suite:${p.name}`] = p.script;
     console.log(`ported ${p.name} → ${p.to}`);
   }

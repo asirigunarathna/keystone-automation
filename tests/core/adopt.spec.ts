@@ -6,7 +6,15 @@ import { PROJECT_ROOT } from '../../src/core';
 // Adoption (#569): tools in place mapped to the client's capabilities, existing suites ported as
 // peers whose results join the run, and only the missing tools installed.
 type Mapping = { capability: string; use: string; source: string; peers: { tool: string }[] };
-type Port = { name: string; runner: string; to: string; files: string[]; script: string; results: string };
+type Port = {
+  name: string;
+  runner: string;
+  to: string;
+  files: string[];
+  script: string;
+  results: string;
+  extra?: { path: string; content: string }[];
+};
 type Install = { what: string; kind: string; present: boolean; command: string };
 type Lib = {
   mapCapabilities: (wants: string[], detected: object[], capabilities: object[]) => Mapping[];
@@ -101,6 +109,17 @@ test('existing suites are found by their tool and ported with a run script and a
   expect(ports[2]!.script).toContain('keystone import k6 reports/ported/k6-legacy-checkout.json');
   expect(ports[3]).toMatchObject({ results: 'not imported yet: Keystone reads JUnit, k6 and ZAP results' });
   expect(ports[3]!.script).not.toContain('keystone import');
+  // A JavaScript Cypress config runs natively through the bridge (#72): no JUnit import step.
+  expect(ports[1]).toMatchObject({
+    script: 'cypress run --project suites/cypress/legacy/. --config-file keystone.cypress.config.cjs',
+    results: 'native bridge (P3): steps, tags, retries, evidence',
+  });
+  expect(ports[1]!.extra).toEqual([
+    expect.objectContaining({
+      path: 'keystone.cypress.config.cjs',
+      content: expect.stringContaining("require('./cypress.config.js')"),
+    }),
+  ]);
 });
 
 test('only what is missing is installed; system toolchains are commands for the platform', async () => {

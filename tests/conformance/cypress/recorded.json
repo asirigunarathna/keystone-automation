@@ -1,0 +1,131 @@
+{
+  "spec": "cypress/e2e/scenario.cy.js",
+  "results": {
+    "tests": [
+      {
+        "attempts": [
+          {
+            "state": "passed"
+          }
+        ],
+        "displayError": null,
+        "duration": 70,
+        "state": "passed",
+        "title": ["scenario", "conformance passes @smoke @req:REQ-1 @tc:TC-1"]
+      },
+      {
+        "attempts": [
+          {
+            "state": "failed"
+          },
+          {
+            "state": "failed"
+          }
+        ],
+        "displayError": "AssertionError: Timed out retrying after 4000ms: expected 'Total 9' to equal 'Total 10'\n    at eval (webpack:///./cypress/e2e/scenario.cy.js:8:68)\n    at Context.eval (webpack:///./support.js:1:336)\n    at getRet (http://localhost:43839/__cypress/runner/cypress_runner.js:120748:20)\n    at tryCatcher (http://localhost:43839/__cypress/runner/cypress_runner.js:1780:23)\n    at Promise.attempt.Promise.try (http://localhost:43839/__cypress/runner/cypress_runner.js:4288:29)\n    at Context.thenFn (http://localhost:43839/__cypress/runner/cypress_runner.js:120759:66)\n    at Context.then (http://localhost:43839/__cypress/runner/cypress_runner.js:121010:21)\n    at wrapped (http://localhost:43839/__cypress/runner/cypress_runner.js:146066:19)",
+        "duration": 8273,
+        "state": "failed",
+        "title": ["scenario", "conformance fails"]
+      },
+      {
+        "attempts": [
+          {
+            "state": "pending"
+          }
+        ],
+        "displayError": null,
+        "duration": 0,
+        "state": "pending",
+        "title": ["scenario", "conformance skips"]
+      },
+      {
+        "attempts": [
+          {
+            "state": "failed"
+          },
+          {
+            "state": "passed"
+          }
+        ],
+        "displayError": null,
+        "duration": 4163,
+        "state": "passed",
+        "title": ["scenario", "conformance retries"]
+      }
+    ],
+    "screenshots": [
+      {
+        "height": 720,
+        "name": null,
+        "path": "/e2e/cypress/screenshots/scenario.cy.js/scenario -- conformance fails (failed).png",
+        "takenAt": "2026-10-17T02:46:13.521Z",
+        "width": 1280
+      },
+      {
+        "height": 720,
+        "name": null,
+        "path": "/e2e/cypress/screenshots/scenario.cy.js/scenario -- conformance fails (failed) (attempt 2).png",
+        "takenAt": "2026-10-17T02:46:17.687Z",
+        "width": 1280
+      },
+      {
+        "height": 720,
+        "name": null,
+        "path": "/e2e/cypress/screenshots/scenario.cy.js/scenario -- conformance retries (failed).png",
+        "takenAt": "2026-10-17T02:46:21.839Z",
+        "width": 1280
+      }
+    ],
+    "video": null
+  },
+  "events": [
+    {
+      "kind": "step",
+      "test": ["scenario", "conformance passes @smoke @req:REQ-1 @tc:TC-1"],
+      "attempt": 0,
+      "title": "Open the order",
+      "expected": "The order is shown",
+      "event": "start",
+      "at": 1792205169461
+    },
+    {
+      "kind": "step",
+      "test": ["scenario", "conformance passes @smoke @req:REQ-1 @tc:TC-1"],
+      "attempt": 0,
+      "title": "Open the order",
+      "event": "end",
+      "at": 1792205169484
+    },
+    {
+      "kind": "metric",
+      "test": ["scenario", "conformance passes @smoke @req:REQ-1 @tc:TC-1"],
+      "attempt": 0,
+      "metric": {
+        "name": "conformance.page-ready",
+        "value": 120,
+        "unit": "ms",
+        "budget": {
+          "max": 1000
+        }
+      }
+    },
+    {
+      "kind": "step",
+      "test": ["scenario", "conformance fails"],
+      "attempt": 0,
+      "title": "Check the total",
+      "expected": "Total 10",
+      "event": "start",
+      "at": 1792205169518
+    },
+    {
+      "kind": "step",
+      "test": ["scenario", "conformance fails"],
+      "attempt": 1,
+      "title": "Check the total",
+      "expected": "Total 10",
+      "event": "start",
+      "at": 1792205173680
+    }
+  ]
+}

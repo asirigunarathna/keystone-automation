@@ -40,6 +40,26 @@ export function mapCapabilities(wants, detected, capabilities) {
   });
 }
 
+/** The wrapper config a ported Cypress project runs with: the team's config plus the bridge (#72). */
+export const NATIVE_CYPRESS_CONFIG = 'keystone.cypress.config.cjs';
+export const nativeCypressConfig = (
+  config,
+) => `// Written by keystone adopt (#72): the team's ${config} plus Keystone's Cypress bridge.
+const { keystoneCypress } = require('@keystone/runtime/cypress');
+const loaded = require('./${config}');
+const base = loaded.default ?? loaded;
+module.exports = {
+  ...base,
+  e2e: {
+    ...base.e2e,
+    setupNodeEvents(on, config) {
+      keystoneCypress(on);
+      return base.e2e?.setupNodeEvents ? base.e2e.setupNodeEvents(on, config) : config;
+    },
+  },
+};
+`;
+
 /**
  * How each kind of existing suite runs inside the framework and how its results join the run:
  * the command (paths relative to the framework) and the import format of `keystone import`.
@@ -65,8 +85,15 @@ const RUNNERS = {
       );
     },
     entry: (files) => files.find((f) => /cypress\.config\./.test(f)),
-    run: (dir, f, out) =>
-      `cypress run --project ${dir}/${f.includes('/') ? f.slice(0, f.lastIndexOf('/')) : '.'} --reporter junit --reporter-options mochaFile=${out}-[hash].xml`,
+    // A JavaScript config runs through Keystone's native bridge (#72, P3) via a wrapper config that
+    // keeps the team's own file; a TypeScript config reports JUnit for import.
+    native: (f) => /\.c?js$/.test(f),
+    run: (dir, f, out) => {
+      const project = `${dir}/${f.includes('/') ? f.slice(0, f.lastIndexOf('/')) : '.'}`;
+      return /\.c?js$/.test(f)
+        ? `cypress run --project ${project} --config-file ${NATIVE_CYPRESS_CONFIG}`
+        : `cypress run --project ${project} --reporter junit --reporter-options mochaFile=${out}-[hash].xml`;
+    },
     results: 'junit',
     install: { what: 'cypress', kind: 'npm', package: 'cypress' },
   },
@@ -162,9 +189,11 @@ export function portPlan(suites) {
     const out = `reports/ported/${name}`;
     const r = RUNNERS[s.runner];
     const run = r.run(dir, s.entry, out);
-    const importStep = r.results
-      ? `keystone import ${r.results} ${s.runner === 'cypress' ? `${out}-*.xml` : `${out}.${r.results === 'k6' ? 'json' : 'xml'}`} --name ${name}`
-      : null;
+    const native = r.native?.(s.entry) ?? false;
+    const importStep =
+      !native && r.results
+        ? `keystone import ${r.results} ${s.runner === 'cypress' ? `${out}-*.xml` : `${out}.${r.results === 'k6' ? 'json' : 'xml'}`} --name ${name}`
+        : null;
     return {
       name,
       tool: s.tool,
@@ -174,9 +203,20 @@ export function portPlan(suites) {
       files: s.files,
       // Results are imported whether the suite passed or failed; the suite's own exit code is kept.
       script: importStep ? `${run}; s=$?; ${importStep}; exit $s` : run,
-      results: r.results
-        ? `imported as ${r.results}`
-        : 'not imported yet: Keystone reads JUnit, k6 and ZAP results',
+      results: native
+        ? 'native bridge (P3): steps, tags, retries, evidence'
+        : r.results
+          ? `imported as ${r.results}`
+          : 'not imported yet: Keystone reads JUnit, k6 and ZAP results',
+      // Files the port writes beside the copied suite.
+      extra: native
+        ? [
+            {
+              path: `${s.entry.includes('/') ? s.entry.slice(0, s.entry.lastIndexOf('/') + 1) : ''}${NATIVE_CYPRESS_CONFIG}`,
+              content: nativeCypressConfig(s.entry.split('/').pop()),
+            },
+          ]
+        : [],
     };
   });
 }

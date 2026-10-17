@@ -54,12 +54,21 @@ const manifest = {
   exports: {
     '.': { types: './index.d.ts', default: './index.js' },
     './playwright': { types: './runner/config.d.ts', default: './runner/config.js' },
+    // Cypress bridge (#72): the plugin for cypress.config and the support commands (cy.step, cy.metric).
+    './cypress': { types: './runner/cypress.d.ts', default: './runner/cypress.js' },
+    './cypress/support': { types: './runner/cypress-support.d.ts', default: './runner/cypress-support.js' },
     // Lint preset for client test code (#406); its plugins are the client repo's devDependencies.
     './eslint': './lint/client.mjs',
     './package.json': './package.json',
   },
   // For consumers on classic "node" module resolution, which ignores "exports" for types.
-  typesVersions: { '*': { playwright: ['runner/config.d.ts'] } },
+  typesVersions: {
+    '*': {
+      playwright: ['runner/config.d.ts'],
+      cypress: ['runner/cypress.d.ts'],
+      'cypress/support': ['runner/cypress-support.d.ts'],
+    },
+  },
   peerDependencies: deps(['@playwright/test']),
   dependencies: deps(['zod', 'dotenv', 'pngjs', '@axe-core/playwright', '@modelcontextprotocol/sdk']),
   bin: { keystone: 'cli/keystone.mjs' },

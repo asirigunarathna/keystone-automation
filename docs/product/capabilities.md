@@ -22,7 +22,7 @@ Tools are peers. Keystone carves the best idea of each tool into the engine once
 
 ![Parity levels P0 to P4](diagrams/parity.svg)
 
-Levels are measured, not claimed: each bridge runs the same reference scenario and `tests/core/conformance.spec.ts` computes its level (today Playwright P3, JUnit-reporting tools P1). Target: P3 for every recognised open-source tool; P2 for commercial tools, driven through their CLI or API on the client's own licence (never resold, never a paid plan for proof).
+Levels are measured, not claimed: each bridge runs the same reference scenario and `tests/core/conformance.spec.ts` computes its level (today Playwright and Cypress P3, JUnit-reporting tools P1). Target: P3 for every recognised open-source tool; P2 for commercial tools, driven through their CLI or API on the client's own licence (never resold, never a paid plan for proof).
 
 ### Carved capabilities
 
@@ -69,7 +69,7 @@ Today: **✓** built (tool named at its parity level), **◐** built, live proof
 
 | Branch | Open source and free | Commercial | Today | Cards |
 | --- | --- | --- | --- | --- |
-| Web UI | Playwright, Cypress, Selenium, WebdriverIO, Puppeteer, TestCafe, Nightwatch, Robot Framework | Tricentis Tosca, Katalon, testRigor, mabl, Ranorex, OpenText UFT One, Leapwork | ✓ Playwright P3 · Cypress, Selenium, WebdriverIO, TestCafe, Nightwatch, Robot Framework P1 | #72, #73, #500 |
+| Web UI | Playwright, Cypress, Selenium, WebdriverIO, Puppeteer, TestCafe, Nightwatch, Robot Framework | Tricentis Tosca, Katalon, testRigor, mabl, Ranorex, OpenText UFT One, Leapwork | ✓ Playwright P3 · Cypress P3 · Selenium, WebdriverIO, TestCafe, Nightwatch, Robot Framework P1 | #72, #73, #500 |
 | API and services | Playwright request, Postman/Newman (free), Bruno, SuperTest, REST Assured, Karate, Hurl, SoapUI, Schemathesis | ReadyAPI, Postman Enterprise, Katalon Studio | ✓ Playwright request P3 · Postman/Newman (free), Bruno, REST Assured, Karate, Hurl, SoapUI, Schemathesis P1 · API layers L0–L4 from OpenAPI and Swagger 2.0 | #501, #200, #563 |
 | Contracts | Pact, Specmatic, Spring Cloud Contract | PactFlow | ○ | #113 |
 | Mobile native and hybrid | Appium, Maestro, Espresso, XCUITest, Detox | Perfecto, Kobiton, Katalon Studio | ◐ Appium | #27, #53, #502, #563 |

@@ -22,7 +22,7 @@ Tools are peers. Keystone carves the best idea of each tool into the engine once
 
 ![Parity levels P0 to P4](../../../docs/product/diagrams/parity.svg)
 
-Levels are measured, not claimed: each bridge runs the same reference scenario and `tests/core/conformance.spec.ts` computes its level (today Playwright P3, JUnit-reporting tools P1). Target: P3 for every recognised open-source tool; P2 for commercial tools, driven through their CLI or API on the client's own licence (never resold, never a paid plan for proof).
+Levels are measured, not claimed: each bridge runs the same reference scenario and `tests/core/conformance.spec.ts` computes its level (today Playwright and Cypress P3, JUnit-reporting tools P1). Target: P3 for every recognised open-source tool; P2 for commercial tools, driven through their CLI or API on the client's own licence (never resold, never a paid plan for proof).
 
 ### Carved capabilities
 

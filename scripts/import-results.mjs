@@ -6,6 +6,7 @@
  *   npm run import:results -- junit <file.xml> [--name cypress]
  *   npm run import:results -- k6 <summary-export.json> [--name checkout-load] [--p95 800]
  *   npm run import:results -- zap <zap.json> [--fail-on high]
+ *   npm run import:results -- keystone <results.json> [--name cypress]   (a native bridge's run)
  *
  * Writes reports/imported/<name>.json (suites in the results model) and merges counts and
  * failures into reports/summary.json and summary.md.
@@ -16,8 +17,8 @@ import { projectRoot as root } from './lib/project.mjs';
 
 const [format, file, ...argv] = process.argv.slice(2);
 const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : undefined);
-if (!['junit', 'k6', 'zap'].includes(format) || !file) {
-  console.error('Usage: npm run import:results -- junit|k6|zap <file> [--name n]');
+if (!['junit', 'k6', 'zap', 'keystone'].includes(format) || !file) {
+  console.error('Usage: npm run import:results -- junit|k6|zap|keystone <file> [--name n]');
   process.exit(1);
 }
 const reports = path.resolve(opt('reports') ?? path.join(root, 'reports'));
@@ -129,7 +130,10 @@ function zap(json) {
   return [{ id: `${name}:zap`, name, module: 'import:zap', cases }];
 }
 
-const suites = { junit, k6, zap }[format](text);
+/** Results already in Keystone's model, from a native bridge (Cypress #72): steps, tags and evidence kept. */
+const keystone = (json) => JSON.parse(json).suites;
+
+const suites = { junit, k6, zap, keystone }[format](text);
 mkdirSync(path.join(reports, 'imported'), { recursive: true });
 writeFileSync(
   path.join(reports, 'imported', `${name}.json`),
