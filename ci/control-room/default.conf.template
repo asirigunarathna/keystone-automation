@@ -49,8 +49,8 @@ server {
   }
 
   # ttyd panes run with a base path equal to their location, so the URI passes through unchanged.
-  location /qwen/ { set $qwen http://qwen:7681; proxy_pass $qwen; }
   location /ollama/ { set $ollama http://ollama:7681; proxy_pass $ollama; }
-  location /keystone/ { set $keystone http://keystone:7681; proxy_pass $keystone; }
+  location /qwen/ { set $qwen http://qwen:7681; proxy_pass $qwen; }
   location /instructions/ { set $instructions http://instructions:7681; proxy_pass $instructions; }
+  location /keystone/ { set $keystone http://keystone:7681; proxy_pass $keystone; }
 }

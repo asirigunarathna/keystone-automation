@@ -6,6 +6,7 @@
  *   npm run control-room -- up      start and open http://localhost:6900
  *   npm run control-room -- down
  *   npm run control-room -- log <keystone|qwen|instructions> <line...>   append a line to a feed
+ *   npm run control-room -- say <agent> <kind> <text...>                 a turn in the Conversation pane
  */
 import { appendFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -21,7 +22,7 @@ const cli = process.env.KEYSTONE_CONTAINER_CLI ?? 'docker';
 const [command, ...argv] = process.argv.slice(2);
 
 mkdirSync(LOGS, { recursive: true });
-for (const f of ['qwen.log', 'keystone.log', 'instructions.log'])
+for (const f of ['qwen.log', 'keystone.log', 'instructions.log', 'agents.jsonl'])
   if (!existsSync(path.join(LOGS, f))) writeFileSync(path.join(LOGS, f), '');
 // One login for every pane (user keystone, the workbench's Keychain password). nginx gets a hashed
 // copy to check against and, through its environment only, the credential it signs in to the
@@ -61,11 +62,21 @@ if (command === 'up') {
   if (process.platform === 'darwin') spawnSync('open', ['http://localhost:6900']);
 } else if (command === 'down') {
   compose('down');
-} else if (command === 'log' && ['keystone', 'qwen', 'instructions'].includes(argv[0])) {
+} else if (command === 'say' && argv.length >= 3) {
+  // One turn in the Conversation pane: npm run control-room -- say <agent> <kind> <text...>
   appendFileSync(
-    path.join(LOGS, `${argv[0]}.log`),
-    `${new Date().toTimeString().slice(0, 8)}  ${argv.slice(1).join(' ')}\n`,
+    path.join(LOGS, 'agents.jsonl'),
+    `${JSON.stringify({ t: new Date().toISOString(), agent: argv[0], kind: argv[1], text: argv.slice(2).join(' ') })}\n`,
   );
+} else if (command === 'log' && ['keystone', 'qwen', 'instructions'].includes(argv[0])) {
+  const line = argv.slice(1).join(' ');
+  appendFileSync(path.join(LOGS, `${argv[0]}.log`), `${new Date().toTimeString().slice(0, 8)}  ${line}\n`);
+  // Keystone activity is Claude's work: it appears in the Conversation pane as Claude's actions.
+  if (argv[0] === 'keystone')
+    appendFileSync(
+      path.join(LOGS, 'agents.jsonl'),
+      `${JSON.stringify({ t: new Date().toISOString(), agent: 'claude', kind: 'action', text: line })}\n`,
+    );
 } else {
   console.error('usage: npm run control-room -- up | down | log <keystone|qwen> <line...>');
   process.exit(1);

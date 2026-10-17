@@ -14,54 +14,32 @@ services:
     image: nginxinc/nginx-unprivileged:1.31.5-alpine
     ports: ['127.0.0.1:6900:8080']
     volumes:
-      - ./index.html:/usr/share/nginx/html/index.html:ro
-      - ./panes.json:/usr/share/nginx/html/panes.json:ro
+      # The page files as one folder: a single-file mount keeps the old file after an editor replaces it.
+      - ./site:/usr/share/nginx/html:ro
+      - ${KEYSTONE_LOGS:?set by npm run control-room}:/usr/share/nginx/html/feeds:ro
       - ./default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ${KEYSTONE_HTPASSWD:?set by npm run control-room}:/etc/nginx/htpasswd:ro
     environment:
       WORKBENCH_AUTH: ${WORKBENCH_AUTH:?set by npm run control-room}
       NGINX_ENVSUBST_FILTER: WORKBENCH_AUTH
     restart: unless-stopped
-  qwen:
-    <<: *pane
-    command:
-      [
-        ttyd,
-        -b,
-        /qwen,
-        -R,
-        -t,
-        fontSize=13,
-        -t,
-        disableLeaveAlert=true,
-        sh,
-        -c,
-        'tail -n 300 -F /logs/qwen.log',
-      ]
   ollama:
     <<: *pane
     environment: { OLLAMA_URL: 'http://host.docker.internal:11434' }
     extra_hosts: ['host.docker.internal:host-gateway']
     volumes: ['./ollama.sh:/ollama.sh:ro']
     command: [ttyd, -b, /ollama, -R, -t, fontSize=13, -t, disableLeaveAlert=true, sh, /ollama.sh]
-  keystone:
+  qwen:
     <<: *pane
-    command:
-      [
-        ttyd,
-        -b,
-        /keystone,
-        -R,
-        -t,
-        fontSize=13,
-        -t,
-        disableLeaveAlert=true,
-        sh,
-        -c,
-        'tail -n 300 -F /logs/keystone.log',
-      ]
+    volumes:
+      - ${KEYSTONE_LOGS:?set by npm run control-room}:/logs:ro
+      - ./feed.sh:/feed.sh:ro
+    command: [ttyd, -b, /qwen, -R, -t, fontSize=13, -t, disableLeaveAlert=true, sh, /feed.sh, qwen.log]
   instructions:
     <<: *pane
+    volumes:
+      - ${KEYSTONE_LOGS:?set by npm run control-room}:/logs:ro
+      - ./feed.sh:/feed.sh:ro
     command:
       [
         ttyd,
@@ -73,6 +51,13 @@ services:
         -t,
         disableLeaveAlert=true,
         sh,
-        -c,
-        'tail -n 400 -F /logs/instructions.log',
+        /feed.sh,
+        instructions.log,
       ]
+  keystone:
+    <<: *pane
+    volumes:
+      - ${KEYSTONE_LOGS:?set by npm run control-room}:/logs:ro
+      - ./feed.sh:/feed.sh:ro
+    command:
+      [ttyd, -b, /keystone, -R, -t, fontSize=13, -t, disableLeaveAlert=true, sh, /feed.sh, keystone.log]

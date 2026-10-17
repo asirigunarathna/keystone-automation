@@ -1,13 +1,20 @@
 [
   {
+    "id": "conversation",
+    "title": "Conversation \u00b7 every agent's actions, live",
+    "url": "/conversation.html",
+    "note": "Claude \u00b7 Qwen \u00b7 checks"
+  },
+  {
     "id": "workbench",
     "title": "Workbench \u00b7 VS Code \u00b7 Claude Code \u00b7 opencode \u00b7 AI-DLC",
     "url": "/workbench/?resize=remote",
-    "note": "the control room's one login covers it"
+    "note": "the control room's one login covers it",
+    "span": 2
   },
   {
     "id": "qwen",
-    "title": "Qwen Code \u00b7 tasks as they run",
+    "title": "Qwen \u00b7 raw steps as they run",
     "url": "/qwen/",
     "note": "read-only"
   },
@@ -15,7 +22,7 @@
     "id": "instructions",
     "title": "Instructions \u00b7 what each agent was told",
     "url": "/instructions/",
-    "note": "briefs, commands, outcome checks \u00b7 read-only"
+    "note": "briefs, commands, outcome checks"
   },
   {
     "id": "ollama",
