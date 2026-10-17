@@ -78,20 +78,31 @@ On a 16 GB fanless laptop: two Playwright workers, one pod for the systems under
 | Testcontainers                                                                        | Works with OrbStack unchanged; with Podman set `DOCKER_HOST` to the Podman socket                                                       |
 | Podman instead                                                                        | `brew install podman && podman machine init --cpus 3 --memory 4096 --disk-size 30 && podman machine start`, then `CONTAINER_CLI=podman` |
 
-## GitHub orchestrates, this machine computes (#223)
+## CI/CD strategy: GitHub orchestrates, containers on this machine compute (#223, #595)
 
-A run can be started from GitHub and executed here, at no hosted-minute cost:
+One pipeline definition, two places to run it. Every workflow job in Keystone and in every generated client framework carries the same switch:
 
-```sh
-npm run runner -- up --jobs 1     # one ephemeral runner in a container, takes one job, then goes
-gh workflow run ci.yml -f runner=local -f trigger=stage
-npm run runner -- down            # stop containers, remove registrations
+```yaml
+runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
 ```
 
-- Only the `test` job of `ci.yml` and the `publish` job of `publish-runtime.yml`, and only on a dispatch with `runner: local`; pushes, pull requests and schedules stay on hosted runners.
-- When hosted runners are unavailable (the account's included minutes are used and paid plans are off), pull requests are verified with `npm run verify`, the `test` job dispatched with `runner=local -f trigger=stage`, `npm run review -- <pr> --post` and SonarQube Cloud; releases publish with `gh workflow run publish-runtime.yml --ref vX.Y.Z -f runner=local`.
-- Ephemeral runners (one job, then removed), no container socket mounted, private repositories only (the script refuses public ones). Registration tokens come from your `gh` session and reach the container through its environment, never argv or files.
-- The proving-ground job starts systems under test with containers, so it stays hosted, or runs locally with `npm run ks -- run`.
+| Mode                | When                                                                      | How                                                                                            |
+| ------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Hosted              | Hosted minutes available                                                  | Repository variable `KEYSTONE_RUNNER` unset; GitHub's runners                                  |
+| Local, standing     | Hosted runners unavailable, or heavy gates (proving ground, perf, mobile) | `gh variable set KEYSTONE_RUNNER --body local`, then `npm run runner -- serve` on this machine |
+| Local, one dispatch | A single run on this machine while the rest stays hosted                  | `npm run runner -- up`, then `gh workflow run <workflow> -f runner=local`                      |
+
+```bash
+gh variable set KEYSTONE_RUNNER --body local -R asirigunarathna/keystone-automation
+npm run runner -- serve --repo asirigunarathna/keystone-automation --repo asirigunarathna/keystone-acme
+npm run runner -- down     # stop runners and the engine, remove registrations
+gh variable delete KEYSTONE_RUNNER -R asirigunarathna/keystone-automation   # back to hosted
+```
+
+- **Everything runs in containers; nothing is installed on the Mac.** Each job gets a fresh ephemeral runner container that takes one job and is removed; `serve` starts the next one. Jobs that start systems under test (proving ground, client SUTs) use a Docker-in-Docker engine on a private network (`keystone-runner-net`), never the host's container socket, with no published port.
+- **The same gates either way:** board sync, PR card and review checks, CI test and proving ground, cleanup, market watch and runtime publishing are the same workflow files and branch protections; only the machine changes. Releases still promote `dev → stage → main` through the gate.
+- **Safety:** private repositories only (the script refuses public ones); registration tokens come from the owner's `gh` session through the container environment, never argv or files; one job per container, so no job sees another's files.
+- **Cost:** no hosted minutes; compute is this machine's, capped by the container runtime's CPU and memory limits.
 
 ## Client repositories
 

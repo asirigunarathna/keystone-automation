@@ -23,7 +23,7 @@ concurrency:
 run-name: 'verify ${{ inputs.service }} ${{ inputs.version }} on ${{ inputs.env }}'
 jobs:
   verify:
-    runs-on: ${{ inputs.runner == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     timeout-minutes: 20
     env:
       CLIENT: '{{CLIENT}}'

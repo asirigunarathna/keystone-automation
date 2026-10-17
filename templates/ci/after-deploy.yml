@@ -13,7 +13,7 @@
 jobs:
   keystone-verify:
     needs: deploy
-    runs-on: ubuntu-latest
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     permissions: {}
     steps:
       # Values reach the shell through the environment, never pasted into the script (S7630).
