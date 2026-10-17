@@ -15,6 +15,7 @@ test('every client project leaves @isolated cases to a companion that runs after
   const out = isolate(projects, undefined, true);
   const by = Object.fromEntries(out.map((p) => [p.name, p]));
   expect(Object.keys(by)).toEqual([
+    'keystone-phase',
     'framework',
     'web-chromium',
     'api',
@@ -23,6 +24,7 @@ test('every client project leaves @isolated cases to a companion that runs after
     'security',
     'web-chromium-isolated',
     'api-isolated',
+    'security-isolated',
   ]);
   expect(by['framework']).toEqual(projects[0]);
   expect(by['keystone-env']).toEqual(projects[3]);
@@ -33,23 +35,31 @@ test('every client project leaves @isolated cases to a companion that runs after
     fullyParallel: false,
     testDir: 'clients/acme',
   });
-  // One isolated project at a time, after every parallel one.
-  expect(by['web-chromium-isolated']!.dependencies).toEqual(['web-chromium', 'api']);
-  expect(by['api-isolated']!.dependencies).toEqual(['web-chromium', 'api', 'web-chromium-isolated']);
-  // Load and security own the system: after every functional and isolated project, one at a time.
-  expect(by['perf']!.dependencies).toEqual(['web-chromium', 'api', 'web-chromium-isolated', 'api-isolated']);
-  expect(by['security']!.dependencies).toEqual([
+  // One isolated project at a time, after every parallel one; all of them in the functional phase.
+  expect(by['web-chromium-isolated']!.dependencies).toEqual([
     'web-chromium',
     'api',
-    'web-chromium-isolated',
-    'api-isolated',
-    'perf',
+    'security',
+    'keystone-phase',
   ]);
+  expect(by['api-isolated']!.dependencies).toEqual([
+    'web-chromium',
+    'api',
+    'security',
+    'web-chromium-isolated',
+    'keystone-phase',
+  ]);
+  // The passive security baseline runs with the functional projects (#585).
+  expect(by['security']!.dependencies).toEqual(['keystone-phase']);
+  // Load owns the system: the teardown of the functional phase, so it runs last, alone, and even
+  // when a functional case failed (a dependency would have been skipped) (#585).
+  expect(by['keystone-phase']).toMatchObject({ teardown: 'perf' });
+  expect(by['perf']!.dependencies).toBeUndefined();
   expect(by['perf']!.grepInvert).toBeUndefined();
 });
 
 test('the run policy still selects among isolated cases, and quarantine can be lifted', () => {
-  const [, , , , , , iso] = isolate(projects, /@smoke|@e2e/, false);
+  const iso = isolate(projects, /@smoke|@e2e/, false).find((p) => p.name === 'web-chromium-isolated');
   expect((iso!.grep as RegExp).test('inventory survives @isolated @regression')).toBe(false);
   expect((iso!.grep as RegExp).test('inventory survives @smoke @isolated')).toBe(true);
   expect(iso!.grepInvert).toBeUndefined();
@@ -80,4 +90,27 @@ test.describe('deployment verifies the deployed service (#261)', () => {
       /No projects exercise the deployed service "billing"/,
     );
   });
+});
+
+test('the shared isolated phase never waits for a device-bound project (#600)', () => {
+  const out = isolate(
+    [
+      { name: 'mobile-native-android-pixel', testDir: 'clients/acme' },
+      { name: 'web-chromium', testDir: 'clients/acme' },
+      { name: 'api', testDir: 'clients/acme' },
+    ],
+    undefined,
+    true,
+  );
+  const by = Object.fromEntries(out.map((p) => [p.name, p]));
+  // Selecting the shared CI projects pulls in no native app or device-cloud project.
+  expect(by['web-chromium-isolated']!.dependencies).toEqual(['web-chromium', 'api']);
+  expect(by['api-isolated']!.dependencies).toEqual(['web-chromium', 'api', 'web-chromium-isolated']);
+  // A device project's own isolated cases still run after it, last in the chain.
+  expect(by['mobile-native-android-pixel-isolated']!.dependencies).toEqual([
+    'web-chromium',
+    'api',
+    'mobile-native-android-pixel',
+    'api-isolated',
+  ]);
 });

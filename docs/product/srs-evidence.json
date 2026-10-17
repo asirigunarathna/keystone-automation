@@ -37,7 +37,11 @@
     "TPE-1": ["tests/core/landscape.spec.ts"],
     "TPE-2": ["tests/core/conformance.spec.ts"],
     "TPE-3": ["tests/core/conformance.spec.ts", "tests/core/import-results.spec.ts"],
-    "TPE-4": ["tests/core/import-results.spec.ts", "tests/modules/perf/perf-module.spec.ts"],
+    "TPE-4": [
+      "tests/core/import-results.spec.ts",
+      "tests/modules/perf/perf-module.spec.ts",
+      "tests/modules/perf/tools.spec.ts"
+    ],
     "TPE-7": ["tests/core/conformance.spec.ts"],
     "DQA-1": ["tests/modules/data/data-module.spec.ts", "tests/adapters/data-sources.spec.ts"],
     "RSK-4": ["tests/modules/api-layers/api-layers.spec.ts", "tests/core/api-impact.spec.ts"],
@@ -45,7 +49,7 @@
     "AGT-1": ["tests/core/agents-init.spec.ts", "tests/core/mcp.spec.ts"],
     "EVC-1": ["tests/core/trends.spec.ts", "tests/core/kpi-calculator.spec.ts"],
     "EVC-6": ["tests/core/knowledge.spec.ts"],
-    "EVC-7": ["tests/core/run-policy.spec.ts", "tests/core/gate.spec.ts"],
+    "EVC-7": ["tests/core/run-policy.spec.ts", "tests/core/gate.spec.ts", "tests/core/qaops.spec.ts"],
     "ADP-1": ["tests/core/integrations.spec.ts", "tests/adapters/open-source.spec.ts"],
     "ADP-2": [
       "tests/adapters/ci-notifiers.spec.ts",
@@ -80,7 +84,21 @@
     "TRC-9": ["tests/core/srs-status.spec.ts"],
     "EVC-10": ["tests/core/dashboard.spec.ts", "tests/core/insights.spec.ts"],
     "OPS-6": ["tests/modules/api/monitor.spec.ts"],
-    "EVC-11": ["tests/core/insights.spec.ts"]
+    "EVC-11": ["tests/core/insights.spec.ts"],
+    "ASM-2": ["tests/core/assess.spec.ts"],
+    "ASM-3": ["tests/core/assess.spec.ts"],
+    "ASM-4": ["tests/core/assess.spec.ts"],
+    "ASM-5": ["tests/core/assess.spec.ts"],
+    "ASM-6": ["tests/core/assess.spec.ts"],
+    "ASM-1": ["tests/adapters/trackers.spec.ts"],
+    "EVC-2": ["tests/core/forecast.spec.ts"],
+    "EVC-3": ["tests/core/forecast.spec.ts"],
+    "EVC-5": ["tests/core/forecast.spec.ts", "tests/core/insights.spec.ts"],
+    "TRC-7": ["tests/core/requirements.spec.ts"],
+    "TRC-8": ["tests/core/requirements.spec.ts"],
+    "EVC-8": ["tests/core/market.spec.ts"],
+    "EVC-9": ["tests/core/market.spec.ts"],
+    "GEN-2": ["tests/core/client-new.spec.ts", "tests/core/guided-flow.spec.ts", "tests/core/adopt.spec.ts"]
   },
   "policy": {
     "NFR-4": "No paid plans or owner cards (vision principle 'No surprise cost', ADR 0010)"

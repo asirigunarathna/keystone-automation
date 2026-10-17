@@ -20,6 +20,7 @@ interface Issue {
   html_url: string;
   body?: string;
   labels?: { id: number; name: string }[];
+  milestone?: { title: string } | null;
   updated_at: string;
 }
 
@@ -33,7 +34,7 @@ const NAME = 'gitea-issues';
 export const giteaIssues = defineAdapter({
   name: NAME,
   kind: 'tracker',
-  version: '1.0.0',
+  version: '1.1.0',
   status: 'experimental',
   description:
     'Gitea and Forgejo issues (self-hosted, open source): reads tickets; files and comments on defects.',
@@ -61,6 +62,7 @@ export const giteaIssues = defineAdapter({
         labels,
         updatedAt: i.updated_at,
         ...(i.body ? { description: i.body } : {}),
+        ...(i.milestone ? { sprint: i.milestone.title } : {}),
       };
     };
     // Gitea takes label ids when filing; the defect label is created once if the repo lacks it.

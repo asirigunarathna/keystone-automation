@@ -52,6 +52,10 @@ const result = spawnSync(
     '--ipc=host',
     ...network,
     ...env,
+    // On Linux the run writes reports into the mounted repository as the host user (#602).
+    ...(process.platform === 'linux' && process.getuid
+      ? ['--user', `${process.getuid()}:${process.getgid()}`, '-e', 'HOME=/tmp']
+      : []),
     '-e',
     'KEYSTONE_RUNNER_CONTAINER=1',
     '-v',

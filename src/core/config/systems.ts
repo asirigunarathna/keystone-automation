@@ -9,6 +9,7 @@ export interface SystemUnderTest {
   kind: 'web' | 'api';
   baseUrl: string;
   domains: string[];
+  testIdAttribute?: string;
 }
 
 /** The client's further systems of one kind that run in this environment (have an address), in name order. */
@@ -16,7 +17,13 @@ export const systemsOf = (config: Pick<FrameworkConfig, 'systems'>, kind: 'web' 
   Object.entries(config.systems ?? {})
     .filter(([, s]) => s.kind === kind && s.baseUrl)
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, s]) => ({ name, kind: s.kind, baseUrl: s.baseUrl!, domains: s.domains }));
+    .map(([name, s]) => ({
+      name,
+      kind: s.kind,
+      baseUrl: s.baseUrl!,
+      domains: s.domains,
+      ...(s.testIdAttribute ? { testIdAttribute: s.testIdAttribute } : {}),
+    }));
 
 /** Every domain a further system owns, whether or not the system runs in this environment. */
 export const systemDomains = (config: Pick<FrameworkConfig, 'systems'>, kind: 'web' | 'api'): string[] =>

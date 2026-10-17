@@ -16,6 +16,10 @@
           "kind": "check",
           "ref": "usage budgets in every run summary (#350)"
         }
+      ],
+      "sources": [
+        "Green Software Foundation — principles of green software engineering",
+        "Keystone sustainability (docs/sustainability.md)"
       ]
     },
     {
@@ -29,7 +33,8 @@
           "kind": "check",
           "ref": "sustainability config"
         }
-      ]
+      ],
+      "sources": ["Keystone sustainability (docs/sustainability.md)"]
     },
     {
       "id": "SUS-003",
@@ -43,7 +48,8 @@
           "ref": "usage budgets (#226)"
         }
       ],
-      "measures": ["ci-compute-usage"]
+      "measures": ["ci-compute-usage"],
+      "sources": ["Keystone usage budgets (#226)"]
     },
     {
       "id": "SUS-004",
@@ -56,7 +62,8 @@
           "kind": "check",
           "ref": "pinned images, cleanup (#262)"
         }
-      ]
+      ],
+      "sources": ["Keystone sustainability (docs/sustainability.md) — pinned images, cleanup (#262)"]
     },
     {
       "id": "SUS-005",
@@ -69,7 +76,8 @@
           "kind": "check",
           "ref": "board-sync design (#216)"
         }
-      ]
+      ],
+      "sources": ["Keystone board-sync design (#216)"]
     }
   ]
 }

@@ -441,6 +441,8 @@ export function decisionItems({
 /** Research proposals (knowledge/proposals/*.md) as inbox input. */
 export function readProposals(root) {
   const dir = path.join(root, 'knowledge/proposals');
+  // An empty queue has no folder in git: no proposals.
+  if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
     .map((file) => {

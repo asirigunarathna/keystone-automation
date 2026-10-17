@@ -21,6 +21,8 @@ export default tseslint.config(
       'templates/client/**',
       'dist/**',
       '.cache/**',
+      // Runs in Cypress's own runtime (#72); recorded in a container for the conformance suite.
+      'tests/conformance/cypress/**',
     ],
   },
   js.configs.recommended,

@@ -5,7 +5,7 @@ test('perf module is experimental and defaults to cheap smoke load (#24, ADR 001
   expect(perfModule).toMatchObject({ name: 'perf', status: 'experimental' });
   const options = perfOptionsSchema.parse({});
   expect(options.image).toMatch(/^grafana\/k6:\d+\.\d+\.\d+$/); // pinned, never latest
-  expect(options.profiles.smoke).toEqual({ vus: 2, duration: '10s' });
+  expect(options.profiles.smoke).toEqual({ vus: 2, duration: '10s', warmup: '5s' }); // unmeasured warm-up (#615)
   expect(options.budgets).toEqual({ p95: 800, errorRate: 0.01 });
   expect(() => perfOptionsSchema.parse({ profiles: { burst: { vus: 0, duration: '1m' } } })).toThrow();
 });
@@ -15,7 +15,9 @@ const restore = (key: string, value: string | undefined) =>
 
 test('without k6 or a container runtime the run fails clearly, never silently', async ({}, testInfo) => {
   const previous = process.env.CONTAINER_CLI;
+  const path = process.env.PATH;
   process.env.CONTAINER_CLI = 'keystone-no-such-runtime';
+  process.env.PATH = testInfo.outputPath('no-tools'); // a machine without k6 on its PATH
   try {
     await expect(
       runK6({
@@ -29,5 +31,6 @@ test('without k6 or a container runtime the run fails clearly, never silently', 
     ).rejects.toThrow(/No k6 binary and no "keystone-no-such-runtime" CLI/);
   } finally {
     restore('CONTAINER_CLI', previous);
+    restore('PATH', path);
   }
 });

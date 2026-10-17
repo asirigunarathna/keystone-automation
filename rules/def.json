@@ -27,7 +27,8 @@
           "ref": "known-failures registry (#256)"
         }
       ],
-      "measures": ["quarantine-age"]
+      "measures": ["quarantine-age"],
+      "sources": ["Keystone known-failures registry (docs/known-failures.md, #256)"]
     },
     {
       "id": "DEF-003",
@@ -41,7 +42,8 @@
           "ref": "failure classification (#277)"
         }
       ],
-      "measures": ["failure-cause-mix"]
+      "measures": ["failure-cause-mix"],
+      "sources": ["IEEE 1044 — classification for software anomalies"]
     },
     {
       "id": "DEF-004",
@@ -72,7 +74,8 @@
           "kind": "check",
           "ref": "failure knowledge base (#278)"
         }
-      ]
+      ],
+      "sources": ["Keystone failure knowledge base (#278)"]
     },
     {
       "id": "DEF-006",

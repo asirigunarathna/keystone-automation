@@ -1,6 +1,30 @@
 {
   "versions": [
     {
+      "version": "1.5.0",
+      "date": "2026-10-17",
+      "change": "Every rule names its source (#611)",
+      "sha256": "b65bac4f15367b23c6065c3dcbc0438f844caaa8cd34f4f8f5027d640217e3ab"
+    },
+    {
+      "version": "1.4.0",
+      "date": "2026-10-17",
+      "change": "Load tools at P2 under workload and SLA profiles (#498)",
+      "sha256": "960708025800344574d708a7cc95aad7c2be8060d3b1ab35ce94db74ea5c04ae"
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-10-17",
+      "change": "Cypress at parity P3 (#72)",
+      "sha256": "160f58d3e834007de3939500f0fc731fa81bfaafaf99e6d976ac4fb4aa8074d7"
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-10-17",
+      "change": "Landscape adds SuperTest, Jaeger and Grafana Tempo as inventory (#593); plan snapshot refreshed",
+      "sha256": "7f4ef78a5437462e649efa28799924eb86339398ea794243b977e6e3bc0687f4"
+    },
+    {
       "version": "1.1.0",
       "date": "2026-10-12",
       "change": "Mobile app performance on handsets (Video Optimizer, Perfetto, Macrobenchmark, Xcode Instruments; #561); traffic proxies mitmproxy, Proxyman, Charles (#562); Katalon Studio for mobile and API (#563); Luciq and Firebase Performance (#564); plan snapshot refreshed",

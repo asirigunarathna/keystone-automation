@@ -1106,6 +1106,21 @@ export function dashboards({
   const speed = q('quality', 'case_speed');
   const clientDecisions = q('quality', 'client_decisions');
   const clientKpi = q('quality', 'client_kpis');
+  const evid = q('quality', 'client_evidence');
+  const fore = q('quality', 'client_forecasts');
+  const chain = q('quality', 'client_trace');
+  const manualPlan = q('quality', 'client_manual');
+  const automation = q('quality', 'client_automation');
+  const sessions = q('quality', 'client_sessions');
+  const colour = (column, pairs) =>
+    pairs.map(([value, color]) => ({
+      columns: [column],
+      type: 'single',
+      operator: '=',
+      value,
+      color,
+      highlight_row: false,
+    }));
   const dims = q('quality', 'client_dimensions');
   const STATUS = {
     evidenced: '#84BB4C',
@@ -1314,6 +1329,159 @@ export function dashboards({
           { 'order-by': [['desc', speed.f('duration_seconds')]], limit: 15 },
           12,
           6,
+        ),
+      ],
+    },
+    {
+      name: 'Evidence center',
+      cards: [
+        header(
+          "## Before and after, and where it is heading\nBaseline (the first runs) against now, each KPI judged against its target, and least-squares forecasts with 95% prediction intervals — computed in the client's own repository by `npx keystone evidence`; nothing leaves it.",
+        ),
+        {
+          name: 'KPIs: baseline, now, verdict and forecast',
+          display: 'table',
+          query: {
+            'source-table': evid.id,
+            fields: [
+              'name',
+              'baseline',
+              'now',
+              'change',
+              'target',
+              'verdict',
+              'next_value',
+              'next_low',
+              'next_high',
+              'confidence',
+              'to_target',
+            ].map((c) => evid.f(c)),
+          },
+          settings: {
+            'table.column_formatting': [
+              ['on target', '#84BB4C'],
+              ['off target', '#F9CF48'],
+            ].map(([value, color]) => ({
+              columns: ['verdict'],
+              type: 'single',
+              operator: '=',
+              value,
+              color,
+              highlight_row: false,
+            })),
+          },
+          w: 24,
+          h: 6,
+        },
+        {
+          name: 'Pass rate forecast with its 95% interval (next runs)',
+          display: 'line',
+          query: {
+            'source-table': fore.id,
+            aggregation: [
+              ['max', fore.f('value')],
+              ['max', fore.f('low')],
+              ['max', fore.f('high')],
+            ],
+            breakout: [fore.f('step')],
+            filter: ['=', fore.f('kpi'), 'pass_percent'],
+          },
+          w: 12,
+          h: 7,
+        },
+        {
+          name: 'Run duration forecast with its 95% interval (next runs)',
+          display: 'line',
+          query: {
+            'source-table': fore.id,
+            aggregation: [
+              ['max', fore.f('value')],
+              ['max', fore.f('low')],
+              ['max', fore.f('high')],
+            ],
+            breakout: [fore.f('step')],
+            filter: ['=', fore.f('kpi'), 'duration_minutes'],
+          },
+          w: 12,
+          h: 7,
+        },
+      ],
+    },
+    {
+      name: 'Traceability and manual testing',
+      cards: [
+        header(
+          "## From requirement to production\nEach requirement's chain — story, development, testing (automated cases and manual sessions), delivery, production issues — with the links to fix. Computed in the client's repository by `npx keystone requirements`, `manual plan` and `trace`.",
+        ),
+        {
+          ...grid(
+            'Requirement chains and the links to fix',
+            chain,
+            [
+              'requirement',
+              'title',
+              'sprint',
+              'commits',
+              'verdict',
+              'automated',
+              'manual',
+              'criteria',
+              'delivered',
+              'production',
+              'gaps',
+            ],
+            { 'order-by': [['desc', chain.f('gap_count')]] },
+            24,
+            7,
+          ),
+          settings: {
+            'table.column_formatting': colour('verdict', [
+              ['Verified', '#84BB4C'],
+              ['Partially verified', '#F9CF48'],
+              ['Failing', '#ED6E6E'],
+              ['Stale', '#F9CF48'],
+              ['Unverified', '#DCDFE0'],
+              ['Missing', '#DCDFE0'],
+            ]),
+          },
+        },
+        header(
+          "## What to test by hand, and what to automate\nThe sprint's manual charters (type, level, owner, timebox) and an automation verdict per acceptance criterion with its reason. Sessions recorded with `npx keystone manual session` count as evidence in the requirement ledger.",
+        ),
+        grid(
+          'Manual charters this sprint',
+          manualPlan,
+          ['story', 'title', 'charter_no', 'type', 'level', 'charter', 'owner', 'timebox_minutes'],
+          {},
+          24,
+          6,
+        ),
+        {
+          ...grid(
+            'Automation verdict per acceptance criterion',
+            automation,
+            ['story', 'criterion', 'verdict', 'reason'],
+            {},
+            14,
+            7,
+          ),
+          settings: {
+            'table.column_formatting': colour('verdict', [
+              ['automated', '#84BB4C'],
+              ['automate fully', '#98D9D9'],
+              ['automate partly', '#F9CF48'],
+              ['manual', '#DCDFE0'],
+              ['manual for now', '#DCDFE0'],
+            ]),
+          },
+        },
+        grid(
+          'Manual sessions',
+          sessions,
+          ['at', 'story', 'criteria', 'type', 'result', 'tester', 'env', 'notes'],
+          { 'order-by': [['desc', sessions.f('at')]] },
+          10,
+          7,
         ),
       ],
     },

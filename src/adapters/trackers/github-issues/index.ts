@@ -21,6 +21,7 @@ interface Issue {
   body?: string | null;
   labels: ({ name?: string } | string)[];
   updated_at: string;
+  milestone?: { title: string } | null;
   type?: { name?: string } | null;
   pull_request?: unknown;
 }
@@ -35,7 +36,7 @@ const NAME = 'github-issues';
 export const githubIssues = defineAdapter({
   name: NAME,
   kind: 'tracker',
-  version: '1.0.0',
+  version: '1.1.0',
   status: 'experimental',
   description:
     'GitHub Issues: reads issues as epics, stories, tasks and bugs; files and comments on defects.',
@@ -64,6 +65,7 @@ export const githubIssues = defineAdapter({
         labels,
         updatedAt: i.updated_at,
         ...(i.body ? { description: i.body } : {}),
+        ...(i.milestone ? { sprint: i.milestone.title } : {}),
       };
     };
     return {

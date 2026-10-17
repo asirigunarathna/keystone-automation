@@ -15,6 +15,11 @@ export type PerfBudgets = z.infer<typeof perfBudgetsSchema>;
 const profileSchema = z.object({
   vus: z.number().int().positive(),
   duration: z.string().regex(/^\d+[smh]$/),
+  /** Unmeasured warm-up before the measured run (one user), so a cold start never decides a budget (#615). */
+  warmup: z
+    .string()
+    .regex(/^\d+[smh]$/)
+    .optional(),
 });
 
 export const perfOptionsSchema = z.object({
@@ -24,8 +29,8 @@ export const perfOptionsSchema = z.object({
   image: z.string().default('grafana/k6:2.3.0'),
   /** PERF_PROFILE picks one; smoke is the default so gates stay cheap. */
   profiles: z.record(z.string(), profileSchema).default({
-    smoke: { vus: 2, duration: '10s' },
-    load: { vus: 20, duration: '2m' },
+    smoke: { vus: 2, duration: '10s', warmup: '5s' },
+    load: { vus: 20, duration: '2m', warmup: '15s' },
   }),
   budgets: perfBudgetsSchema.default({ p95: 800, errorRate: 0.01 }),
 });

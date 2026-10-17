@@ -1,0 +1,305 @@
+{
+  "source": "../../docs/supportive-docs/Global_Test_Automation_Top_50_Issues_Report.pdf",
+  "kind": "file",
+  "title": "Global test automation issue matrix",
+  "capturedAt": "2026-10-16T13:16:19.402Z",
+  "captureStatus": "captured",
+  "reviewStatus": "decided",
+  "disposition": "defer",
+  "dispositionAt": "2026-10-16",
+  "dispositionReason": "The report is a synthesized issue checklist, not a statistically validated ranking or cited source for rules and tool claims. The complete 50-item crosswalk found existing guidance and planned requirements; no duplicate rule, skill, catalogue entry, product requirement, or card is promoted.",
+  "note": "Text extracted with pdftotext -layout for review. sha256 is the extracted text hash; the original PDF is retained at source.",
+  "sha256": "c9d221c990b154f45f9ffb8e6c6468f4d8a228112b93da627bf98053a67d86b1",
+  "words": 5151,
+  "tools": [
+    {
+      "name": "Playwright",
+      "branch": "Web UI",
+      "count": 11
+    },
+    {
+      "name": "Appium",
+      "branch": "Mobile native and hybrid",
+      "count": 7
+    },
+    {
+      "name": "Selenium",
+      "branch": "Web UI",
+      "count": 6
+    },
+    {
+      "name": "OpenTelemetry",
+      "branch": "Observability and monitoring",
+      "count": 5
+    },
+    {
+      "name": "XCUITest",
+      "branch": "Mobile native and hybrid",
+      "count": 5
+    },
+    {
+      "name": "Espresso",
+      "branch": "Mobile native and hybrid",
+      "count": 4
+    },
+    {
+      "name": "k6",
+      "branch": "Performance and load",
+      "count": 4
+    },
+    {
+      "name": "axe-core",
+      "branch": "Accessibility",
+      "count": 3
+    },
+    {
+      "name": "Cypress",
+      "branch": "Web UI",
+      "count": 3
+    },
+    {
+      "name": "Grafana",
+      "branch": "Observability and monitoring",
+      "count": 3
+    },
+    {
+      "name": "Prometheus",
+      "branch": "Observability and monitoring",
+      "count": 3
+    },
+    {
+      "name": "WireMock",
+      "branch": "Virtual services and test data",
+      "count": 3
+    },
+    {
+      "name": "ZAP",
+      "branch": "Security",
+      "count": 3
+    },
+    {
+      "name": "Applitools",
+      "branch": "Visual",
+      "count": 2
+    },
+    {
+      "name": "BrowserStack",
+      "branch": "Browsers and devices",
+      "count": 2
+    },
+    {
+      "name": "Gatling",
+      "branch": "Performance and load",
+      "count": 2
+    },
+    {
+      "name": "JMeter",
+      "branch": "Performance and load",
+      "count": 2
+    },
+    {
+      "name": "Locust",
+      "branch": "Performance and load",
+      "count": 2
+    },
+    {
+      "name": "Mountebank",
+      "branch": "Virtual services and test data",
+      "count": 2
+    },
+    {
+      "name": "Newman",
+      "branch": "API and services",
+      "count": 2
+    },
+    {
+      "name": "Pact",
+      "branch": "Contracts",
+      "count": 2
+    },
+    {
+      "name": "Percy",
+      "branch": "Visual",
+      "count": 2
+    },
+    {
+      "name": "Postman",
+      "branch": "API and services",
+      "count": 2
+    },
+    {
+      "name": "REST Assured",
+      "branch": "API and services",
+      "count": 2
+    },
+    {
+      "name": "Sauce Labs",
+      "branch": "Browsers and devices",
+      "count": 2
+    },
+    {
+      "name": "Schemathesis",
+      "branch": "API and services",
+      "count": 2
+    },
+    {
+      "name": "Grafana k6",
+      "branch": "Synthetic monitoring",
+      "count": 1
+    },
+    {
+      "name": "Playwright projects",
+      "branch": "Browsers and devices",
+      "count": 1
+    },
+    {
+      "name": "Selenium Grid",
+      "branch": "Browsers and devices",
+      "count": 1
+    }
+  ],
+  "kpis": [
+    {
+      "name": "Escaped defects",
+      "count": 5
+    },
+    {
+      "name": "Risk coverage",
+      "count": 1
+    },
+    {
+      "name": "Platform coverage",
+      "count": 1
+    },
+    {
+      "name": "Pass rate",
+      "count": 3
+    },
+    {
+      "name": "Flaky rate",
+      "count": 1
+    },
+    {
+      "name": "Feedback time",
+      "count": 4
+    },
+    {
+      "name": "Quarantine age",
+      "count": 2
+    },
+    {
+      "name": "Change failure rate",
+      "count": 1
+    },
+    {
+      "name": "SLO attainment",
+      "count": 1
+    }
+  ],
+  "terms": [
+    {
+      "term": "escaped defects",
+      "category": "metrics",
+      "count": 5,
+      "inProductSet": true
+    },
+    {
+      "term": "observability",
+      "category": "practices",
+      "count": 5,
+      "inProductSet": true
+    },
+    {
+      "term": "quarantine",
+      "category": "practices",
+      "count": 4,
+      "inProductSet": true
+    },
+    {
+      "term": "SAST",
+      "category": "practices",
+      "count": 4,
+      "inProductSet": true
+    },
+    {
+      "term": "service virtualization",
+      "category": "practices",
+      "count": 4,
+      "inProductSet": true
+    },
+    {
+      "term": "visual regression",
+      "category": "practices",
+      "count": 4,
+      "inProductSet": false,
+      "disposition": "duplicate",
+      "reason": "Visual testing is already represented by the CAP-2 visual lens and NFR-004."
+    },
+    {
+      "term": "pass rate",
+      "category": "metrics",
+      "count": 3,
+      "inProductSet": true
+    },
+    {
+      "term": "acceptance criteria",
+      "category": "practices",
+      "count": 2,
+      "inProductSet": true
+    },
+    {
+      "term": "change failure rate",
+      "category": "metrics",
+      "count": 1,
+      "inProductSet": true
+    },
+    {
+      "term": "chaos engineering",
+      "category": "practices",
+      "count": 1,
+      "inProductSet": true
+    },
+    {
+      "term": "cost per run",
+      "category": "metrics",
+      "count": 1,
+      "inProductSet": true
+    },
+    {
+      "term": "DAST",
+      "category": "practices",
+      "count": 1,
+      "inProductSet": true
+    },
+    {
+      "term": "flaky rate",
+      "category": "metrics",
+      "count": 1,
+      "inProductSet": false,
+      "disposition": "duplicate",
+      "reason": "The existing flaky-rate KPI and EXE-004 already cover this measure and practice."
+    },
+    {
+      "term": "test impact analysis",
+      "category": "practices",
+      "count": 1,
+      "inProductSet": false,
+      "disposition": "duplicate",
+      "reason": "FUN-007 and the existing risk/change-impact work (#515) cover this practice."
+    }
+  ],
+  "excerpts": [
+    {
+      "term": "visual regression",
+      "text": "Recommended remediation: Add targeted visual regression with controlled viewport, fonts, locale and animation; combine"
+    },
+    {
+      "term": "flaky rate",
+      "text": "Measure: Flaky rate; retry-pass rate; diagnosis time."
+    },
+    {
+      "term": "test impact analysis",
+      "text": "Representative technologies: CI sharding/matrices, test impact analysis, caching"
+    }
+  ]
+}

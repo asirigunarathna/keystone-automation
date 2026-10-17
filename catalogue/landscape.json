@@ -36,7 +36,7 @@
         {
           "name": "Cypress",
           "licence": "open-source",
-          "level": "P1"
+          "level": "P3"
         },
         {
           "name": "Selenium",
@@ -120,6 +120,10 @@
           "name": "Bruno",
           "licence": "open-source",
           "level": "P1"
+        },
+        {
+          "name": "SuperTest",
+          "licence": "open-source"
         },
         {
           "name": "REST Assured",
@@ -750,20 +754,22 @@
         {
           "name": "JMeter",
           "licence": "open-source",
-          "level": "P1"
+          "level": "P2"
         },
         {
           "name": "Gatling",
           "licence": "open-source",
-          "level": "P1"
+          "level": "P2"
         },
         {
           "name": "Locust",
-          "licence": "open-source"
+          "licence": "open-source",
+          "level": "P2"
         },
         {
           "name": "Artillery",
-          "licence": "open-source"
+          "licence": "open-source",
+          "level": "P2"
         },
         {
           "name": "NeoLoad",
@@ -1086,6 +1092,14 @@
       "tools": [
         {
           "name": "OpenTelemetry",
+          "licence": "open-source"
+        },
+        {
+          "name": "Jaeger",
+          "licence": "open-source"
+        },
+        {
+          "name": "Grafana Tempo",
           "licence": "open-source"
         },
         {

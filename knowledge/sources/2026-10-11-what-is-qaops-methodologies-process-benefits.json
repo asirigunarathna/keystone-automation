@@ -3,6 +3,11 @@
   "kind": "web",
   "title": "What is QAOps? Methodologies, Process & Benefits",
   "capturedAt": "2026-10-11T13:31:23.486Z",
+  "captureStatus": "captured",
+  "reviewStatus": "decided",
+  "disposition": "defer",
+  "dispositionAt": "2026-10-16",
+  "dispositionReason": "Owner approved retaining this QAOps article as background only; no rule, skill, or best-practice promotion. Reopen only for a specific claim with fresh evidence.",
   "sha256": "ea0fab3beb2bbdd65db2bba981cb2bef0cbb912c0bddd5cc6050f93f98b1b527",
   "words": 1865,
   "tools": [

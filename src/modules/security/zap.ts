@@ -26,18 +26,33 @@ export async function zapBaseline(o: {
   spiderMinutes: number;
 }): Promise<{ alerts: ZapAlert[]; report: string; html: string }> {
   fs.mkdirSync(o.outDir, { recursive: true });
-  fs.chmodSync(o.outDir, 0o777); // the ZAP image writes as its own user
   const cli = process.env.CONTAINER_CLI ?? 'docker';
   const target = o.url.replace(/\/\/(localhost|127\.0\.0\.1)(?=[:/])/, '//host.docker.internal');
+  // No host folder is opened to other users (#602): ZAP writes to a throwaway named volume handed to
+  // its own user, and the reports are copied out afterwards.
+  const name = `keystone-zap-${process.pid}-${Date.now()}`;
   try {
+    await run(cli, [
+      'run',
+      '--rm',
+      '--user',
+      'root',
+      '-v',
+      `${name}:/zap/wrk`,
+      o.image,
+      'chown',
+      'zap:zap',
+      '/zap/wrk',
+    ]);
     await run(
       cli,
       [
         'run',
-        '--rm',
-        '--add-host=host.docker.internal:host-gateway',
+        '--name',
+        name,
         '-v',
-        `${o.outDir}:/zap/wrk:rw`,
+        `${name}:/zap/wrk`,
+        '--add-host=host.docker.internal:host-gateway',
         o.image,
         'zap-baseline.py',
         '-t',
@@ -52,6 +67,7 @@ export async function zapBaseline(o: {
       ],
       { maxBuffer: 20 * 1024 * 1024 },
     );
+    for (const file of ['zap.json', 'zap.html']) await run(cli, ['cp', `${name}:/zap/wrk/${file}`, o.outDir]);
   } catch (error) {
     const e = error as { code?: number | string; stderr?: string; stdout?: string };
     if (e.code === 'ENOENT')
@@ -61,13 +77,16 @@ export async function zapBaseline(o: {
       );
     // With -I, a non-zero exit means ZAP itself failed (target unreachable, bad URL).
     throw new FrameworkError(
-      `ZAP baseline failed (${e.code}): ${String(e.stdout ?? e.stderr ?? '')
+      `ZAP baseline failed (${e.code}): ${String(e.stderr || e.stdout || '')
         .trim()
         .split('\n')
         .slice(-3)
         .join(' | ')}`,
       'SECURITY_ZAP_FAILED',
     );
+  } finally {
+    await run(cli, ['rm', '-f', name]).catch(() => undefined);
+    await run(cli, ['volume', 'rm', '-f', name]).catch(() => undefined);
   }
   const report = `${o.outDir}/zap.json`;
   const doc = JSON.parse(fs.readFileSync(report, 'utf8')) as {

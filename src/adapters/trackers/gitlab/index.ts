@@ -22,6 +22,7 @@ interface Issue {
   labels: string[];
   issue_type?: string;
   updated_at: string;
+  milestone?: { title: string } | null;
   epic?: { iid?: number } | null;
 }
 
@@ -35,7 +36,7 @@ const NAME = 'gitlab-issues';
 export const gitlabIssues = defineAdapter({
   name: NAME,
   kind: 'tracker',
-  version: '1.0.0',
+  version: '1.1.0',
   status: 'experimental',
   description: 'GitLab issues (gitlab.com or self-managed): reads tickets; files and comments on defects.',
   create: ({ options, secrets }) => {
@@ -61,6 +62,7 @@ export const gitlabIssues = defineAdapter({
       ...(i.epic?.iid ? { parent: `&${i.epic.iid}` } : {}),
       updatedAt: i.updated_at,
       ...(i.description ? { description: i.description } : {}),
+      ...(i.milestone ? { sprint: i.milestone.title } : {}),
     });
     return {
       async tickets(q = {}) {

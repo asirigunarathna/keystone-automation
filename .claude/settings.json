@@ -5,13 +5,29 @@
     "pr": ""
   },
   "permissions": {
+    "allow": [
+      "Read(./AGENTS.md)",
+      "Read(./README.md)",
+      "Read(./docs/**)",
+      "Read(./skills/**)",
+      "Read(./best-practices/**)",
+      "Read(./rules/**)",
+      "Read(./catalogue/**)",
+      "Read(./src/**)",
+      "Read(./scripts/**)"
+    ],
+    "ask": ["Read(./clients/**)", "Read(./knowledge/**)"],
     "deny": [
       "Read(./node_modules/**)",
       "Read(./reports/artifacts/**)",
       "Read(./reports/html/**)",
       "Read(./test-results/**)",
       "Read(./playwright-report/**)",
-      "Read(./package-lock.json)"
+      "Read(./package-lock.json)",
+      "Read(./.auth/**)",
+      "Read(./.env)",
+      "Read(./clients/**/.env.*)",
+      "Read(./.claude/settings.local.json)"
     ]
   }
 }

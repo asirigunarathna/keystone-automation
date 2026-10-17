@@ -376,6 +376,12 @@ CREATE TABLE IF NOT EXISTS quality.client_kpis (client text, id text, name text,
 CREATE TABLE IF NOT EXISTS quality.client_modules (client text, module text, kind text, version text, status text, description text, PRIMARY KEY (client, module));
 CREATE TABLE IF NOT EXISTS quality.client_dimensions (client text, dimension text, id text, name text, standard text, rules text, keystone text, card text, cases int, passed int, known_defects int, status text, PRIMARY KEY (client, id));
 ALTER TABLE quality.client_dimensions ADD COLUMN IF NOT EXISTS note text;
+CREATE TABLE IF NOT EXISTS quality.client_evidence (client text, kpi text, name text, baseline numeric, now numeric, change numeric, target numeric, better text, verdict text, confidence text, next_value numeric, next_low numeric, next_high numeric, to_target text, PRIMARY KEY (client, kpi));
+CREATE TABLE IF NOT EXISTS quality.client_forecasts (client text, kpi text, name text, step int, value numeric, low numeric, high numeric);
+CREATE TABLE IF NOT EXISTS quality.client_trace (client text, requirement text, story text, title text, sprint text, development int, commits text, verdict text, criteria int, automated int, manual int, delivered text, production text, gaps text, gap_count int);
+CREATE TABLE IF NOT EXISTS quality.client_manual (client text, story text, title text, charter_no int, type text, level text, charter text, owner text, timebox_minutes int);
+CREATE TABLE IF NOT EXISTS quality.client_automation (client text, story text, criterion text, verdict text, reason text);
+CREATE TABLE IF NOT EXISTS quality.client_sessions (client text, at timestamptz, story text, requirement text, criteria text, type text, result text, tester text, env text, notes text);
 CREATE TABLE IF NOT EXISTS quality.clients (client text PRIMARY KEY, display text, short text);
 CREATE TABLE IF NOT EXISTS quality.defects (client text, id text, title text, product text, state text, severity text, found_in text, opened date, closed date, verdict text, ticket text, ticket_url text, PRIMARY KEY (client, id));
 `;
@@ -787,6 +793,132 @@ const clientFile = (repo, client, file) =>
     ? path.join(repo, 'clients', client, file)
     : path.join(repo, file);
 
+/** The evidence center (#530, npx keystone evidence): baseline vs now, verdicts and forecasts. */
+function clientEvidence(client, reports) {
+  const evidence = JSON.parse(read(path.join(reports, 'evidence.json')) || 'null');
+  if (!evidence) return [];
+  const round = (v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : null);
+  return [
+    insert(
+      'quality.client_evidence',
+      evidence.kpis.map((k) => {
+        const next = k.forecast?.reliable ? k.forecast.points[0] : undefined;
+        return {
+          client,
+          kpi: k.key,
+          name: k.name,
+          baseline: round(k.baseline),
+          now: round(k.now),
+          change: round(k.change),
+          target: k.target,
+          better: k.better,
+          verdict: k.onTarget === null ? null : k.onTarget ? 'on target' : 'off target',
+          confidence: k.confidence,
+          next_value: round(next?.value),
+          next_low: round(next?.low),
+          next_high: round(next?.high),
+          to_target: k.toTarget?.reached
+            ? 'met'
+            : k.toTarget?.steps !== undefined
+              ? `about ${k.toTarget.steps}`
+              : (k.toTarget?.reason ?? null),
+        };
+      }),
+    ),
+    insert(
+      'quality.client_forecasts',
+      evidence.kpis.flatMap((k) =>
+        k.forecast?.reliable
+          ? k.forecast.points.map((p) => ({
+              client,
+              kpi: k.key,
+              name: k.name,
+              step: p.step,
+              value: round(p.value),
+              low: round(p.low),
+              high: round(p.high),
+            }))
+          : [],
+      ),
+    ),
+  ];
+}
+
+/** Traceability (#554) and manual testing (#553): the chain per requirement, the sprint's manual plan, automation verdicts and sessions. */
+function clientTrace(client, reports, repo) {
+  const trace = JSON.parse(read(path.join(reports, 'trace.json')) || '{"requirements":[]}');
+  const plan = JSON.parse(read(path.join(reports, 'manual-plan.json')) || '{"stories":[]}');
+  const sessions = read(clientFile(repo, client, 'manual/sessions.jsonl'))
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => JSON.parse(l));
+  return [
+    insert(
+      'quality.client_trace',
+      trace.requirements.map((r) => ({
+        client,
+        requirement: r.requirement,
+        story: r.story.key,
+        title: r.story.title,
+        sprint: r.story.sprint,
+        development: r.development.length,
+        commits: r.development.map((c) => `${c.repo}@${c.sha.slice(0, 7)}`).join(', ') || null,
+        verdict: r.testing.verdict,
+        criteria: r.testing.criteria,
+        automated: r.testing.automated,
+        manual: r.testing.manual,
+        delivered: r.delivery.map((d) => `${d.env} ${d.at.slice(0, 10)}`).join(', ') || null,
+        production: r.production.map((p) => p.key).join(', ') || null,
+        gaps: r.gaps.join('; ') || null,
+        gap_count: r.gaps.length,
+      })),
+    ),
+    insert(
+      'quality.client_manual',
+      plan.stories.flatMap((s) =>
+        s.charters.map((c) => ({
+          client,
+          story: s.key,
+          title: s.title,
+          charter_no: c.id,
+          type: c.type,
+          level: c.level,
+          charter: c.charter,
+          owner: c.owner,
+          timebox_minutes: c.timeboxMinutes,
+        })),
+      ),
+    ),
+    insert(
+      'quality.client_automation',
+      plan.stories.flatMap((s) =>
+        s.criteria.map((c) => ({
+          client,
+          story: s.key,
+          criterion: `${c.id}: ${c.text}`,
+          verdict: c.verdict,
+          reason: c.reason,
+        })),
+      ),
+    ),
+    insert(
+      'quality.client_sessions',
+      sessions.map((s) => ({
+        client,
+        at: s.at,
+        story: s.story,
+        requirement: s.requirement,
+        criteria: (s.criteria ?? []).join(', '),
+        type: s.type,
+        result: s.result,
+        tester: s.tester,
+        env: s.env,
+        notes: s.notes,
+      })),
+    ),
+  ];
+}
+
 /** How a client and its portfolio are named on its dashboard, from its profile. */
 function clientNames(client, repo) {
   const profile = JSON.parse(read(clientFile(repo, client, 'profile.json')) || '{}');
@@ -1024,7 +1156,8 @@ function clientSql(client, repo) {
       ' ON CONFLICT (run_id) DO NOTHING',
     ),
     latest
-      ? `DELETE FROM quality.case_results WHERE run_id = ${lit(latest.id)};\nDELETE FROM quality.metrics WHERE run_id = ${lit(latest.id)};\n`
+      ? // The dashboards show the client's latest run: earlier runs' cases leave (their counts stay in quality.runs).
+        `DELETE FROM quality.case_results WHERE client = ${lit(client)};\nDELETE FROM quality.metrics WHERE client = ${lit(client)};\n`
       : '',
     insert('quality.case_results', cases),
     insert('quality.metrics', metrics),
@@ -1036,6 +1169,12 @@ function clientSql(client, repo) {
     ),
     `DELETE FROM quality.client_kpis WHERE client = ${lit(client)};\nDELETE FROM quality.client_modules WHERE client = ${lit(client)};\n`,
     insert('quality.client_kpis', clientKpis(client, reports)),
+    `DELETE FROM quality.client_evidence WHERE client = ${lit(client)};\nDELETE FROM quality.client_forecasts WHERE client = ${lit(client)};\n`,
+    ...clientEvidence(client, reports),
+    ['client_trace', 'client_manual', 'client_automation', 'client_sessions']
+      .map((t) => `DELETE FROM quality.${t} WHERE client = ${lit(client)};\n`)
+      .join(''),
+    ...clientTrace(client, reports, repo),
     `DELETE FROM quality.client_dimensions WHERE client = ${lit(client)};\n`,
     insert('quality.client_dimensions', clientDimensions(client, latest, defectOf)),
     insert('quality.client_modules', clientModules(client, repo)),

@@ -1,0 +1,42 @@
+# Market and domain intelligence (#537): weekly, re-read the health of every open-source tool in the
+# landscape and rank gap proposals against the SRS. Read-only: the refreshed health and the proposal
+# are a workflow artifact and a job summary; a person brings them into the repository in a PR.
+name: market
+
+on:
+  schedule:
+    - cron: '0 5 * * 1' # Mondays
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Where the job runs: hosted, or local (npm run runner -- up, #223)'
+        type: choice
+        options: [hosted, local]
+        default: hosted
+
+permissions:
+  contents: read
+
+jobs:
+  market:
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc }
+      - name: Refresh tool health and rank gaps
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/market.mjs --refresh
+      - name: Summary
+        run: cat reports/market.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: market-${{ github.run_id }}
+          path: |
+            reports/market.md
+            reports/market.json
+            catalogue/market/tool-health.json
+            knowledge/proposals/*-market-gaps.md
+          retention-days: 30

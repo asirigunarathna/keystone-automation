@@ -1,0 +1,11 @@
+{
+  "commands": ["test:core", "verify"],
+  "rules": ["AIG-003", "AIG-006", "TQA-001", "TQA-004", "AUT-002", "AUT-004", "DEF-002"],
+  "files": [
+    "skills/author-case/SKILL.md",
+    "skills/triage-failure/SKILL.md",
+    "best-practices/README.md",
+    "best-practices/playwright-cross-stack-integrations.md",
+    "docs/test-architecture.md"
+  ]
+}

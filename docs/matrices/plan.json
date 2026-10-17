@@ -179,10 +179,6 @@
     "release": "0.4.0",
     "done": true
   },
-  "#56": {
-    "release": "backlog",
-    "done": false
-  },
   "#57": {
     "release": "0.6.0",
     "done": true
@@ -213,7 +209,7 @@
   },
   "#64": {
     "release": "backlog",
-    "done": false
+    "done": true
   },
   "#65": {
     "release": "backlog",
@@ -361,7 +357,7 @@
   },
   "#136": {
     "release": "0.9.0",
-    "done": false
+    "done": true
   },
   "#137": {
     "release": "0.6.0",
@@ -609,11 +605,7 @@
   },
   "#200": {
     "release": "0.12.0",
-    "done": false
-  },
-  "#201": {
-    "release": "backlog",
-    "done": false
+    "done": true
   },
   "#202": {
     "release": "0.12.0",
@@ -625,7 +617,7 @@
   },
   "#204": {
     "release": "backlog",
-    "done": false
+    "done": true
   },
   "#205": {
     "release": "0.4.0",
@@ -681,7 +673,7 @@
   },
   "#223": {
     "release": "0.9.0",
-    "done": false
+    "done": true
   },
   "#224": {
     "release": "0.6.0",
@@ -733,7 +725,7 @@
   },
   "#261": {
     "release": "0.9.0",
-    "done": false
+    "done": true
   },
   "#262": {
     "release": "backlog",
@@ -800,11 +792,11 @@
     "done": true
   },
   "#279": {
-    "release": "backlog",
+    "release": "0.11.0",
     "done": false
   },
   "#280": {
-    "release": "backlog",
+    "release": "0.12.0",
     "done": false
   },
   "#281": {
@@ -812,12 +804,12 @@
     "done": true
   },
   "#282": {
-    "release": "backlog",
+    "release": "0.12.0",
     "done": false
   },
   "#283": {
     "release": "backlog",
-    "done": false
+    "done": true
   },
   "#284": {
     "release": "backlog",
@@ -832,11 +824,7 @@
     "done": true
   },
   "#287": {
-    "release": "backlog",
-    "done": false
-  },
-  "#288": {
-    "release": "backlog",
+    "release": "1.0.0",
     "done": false
   },
   "#289": {
@@ -845,7 +833,7 @@
   },
   "#290": {
     "release": "backlog",
-    "done": false
+    "done": true
   },
   "#292": {
     "release": "0.4.0",
@@ -1089,11 +1077,11 @@
   },
   "#486": {
     "release": "0.9.0",
-    "done": false
+    "done": true
   },
   "#487": {
     "release": "0.9.0",
-    "done": false
+    "done": true
   },
   "#488": {
     "release": "0.9.0",
@@ -1101,7 +1089,7 @@
   },
   "#489": {
     "release": "0.10.0",
-    "done": false
+    "done": true
   },
   "#490": {
     "release": "0.10.0",
@@ -1121,7 +1109,7 @@
   },
   "#495": {
     "release": "0.9.0",
-    "done": false
+    "done": true
   },
   "#496": {
     "release": "0.9.0",
@@ -1241,7 +1229,7 @@
   },
   "#535": {
     "release": "0.10.0",
-    "done": false
+    "done": true
   },
   "#536": {
     "release": "0.9.0",
@@ -1249,11 +1237,11 @@
   },
   "#537": {
     "release": "0.10.0",
-    "done": false
+    "done": true
   },
   "#542": {
     "release": "0.9.0",
-    "done": false
+    "done": true
   },
   "#544": {
     "release": "0.11.0",
@@ -1268,8 +1256,8 @@
     "done": false
   },
   "#551": {
-    "release": "0.11.0",
-    "done": false
+    "release": "0.9.0",
+    "done": true
   },
   "#553": {
     "release": "0.10.0",
@@ -1281,23 +1269,23 @@
   },
   "#555": {
     "release": "0.9.0",
-    "done": false
+    "done": true
   },
   "#556": {
-    "release": "0.11.0",
-    "done": false
+    "release": "0.9.0",
+    "done": true
   },
   "#557": {
-    "release": "0.11.0",
-    "done": false
+    "release": "0.9.0",
+    "done": true
   },
   "#558": {
     "release": "0.9.0",
-    "done": false
+    "done": true
   },
   "#559": {
     "release": "0.9.0",
-    "done": false
+    "done": true
   },
   "#561": {
     "release": "0.10.0",
@@ -1313,6 +1301,46 @@
   },
   "#564": {
     "release": "0.12.0",
+    "done": false
+  },
+  "#566": {
+    "release": "0.9.0",
+    "done": false
+  },
+  "#567": {
+    "release": "0.9.0",
+    "done": true
+  },
+  "#568": {
+    "release": "0.10.0",
+    "done": false
+  },
+  "#569": {
+    "release": "0.10.0",
+    "done": false
+  },
+  "#577": {
+    "release": "0.10.0",
+    "done": true
+  },
+  "#585": {
+    "release": "0.10.0",
+    "done": true
+  },
+  "#591": {
+    "release": "0.9.0",
+    "done": false
+  },
+  "#592": {
+    "release": "0.9.0",
+    "done": false
+  },
+  "#593": {
+    "release": "0.9.0",
+    "done": false
+  },
+  "#594": {
+    "release": "backlog",
     "done": false
   }
 }

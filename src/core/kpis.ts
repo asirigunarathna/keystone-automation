@@ -3,6 +3,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { FrameworkError } from './errors';
 import { PROJECT_ROOT } from './config/loader';
+import { bundledIp } from './ip';
 
 /**
  * The QA KPI catalogue (#390): every metric Keystone recommends, as validated data in
@@ -62,10 +63,12 @@ export type Kpi = z.output<typeof kpiSchema>;
 export const KPIS_FILE = path.join(PROJECT_ROOT, 'catalogue', 'kpis.json');
 
 /** Loads and validates the KPI catalogue; ids are unique. */
-export function loadKpis(file: string = KPIS_FILE): Kpi[] {
+export function loadKpis(file?: string): Kpi[] {
+  // An installed runtime reads its sealed copy of the catalogue (ADR 0022).
+  const sealed = file === undefined ? bundledIp()?.catalogue['kpis.json'] : undefined;
   const parsed = z
     .strictObject({ kpis: z.array(kpiSchema) })
-    .safeParse(JSON.parse(fs.readFileSync(file, 'utf8')));
+    .safeParse(sealed ?? JSON.parse(fs.readFileSync(file ?? KPIS_FILE, 'utf8')));
   if (!parsed.success) {
     throw new FrameworkError(`Invalid KPI catalogue:\n${z.prettifyError(parsed.error)}`, 'KPIS_INVALID');
   }

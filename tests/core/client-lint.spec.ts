@@ -80,4 +80,27 @@ test.describe('client repo lint preset (#406)', () => {
     );
     expect(found.filter((m) => m.startsWith('no-undef'))).toEqual([]);
   });
+
+  test('knows Node globals in the team’s tooling scripts (#600)', async () => {
+    const found = await lint(
+      'compose/seed.mjs',
+      "const r = await fetch(process.env.URL ?? '');\nconsole.log(Buffer.from(await r.text()).length);\n",
+    );
+    expect(found.filter((m) => m.startsWith('no-undef'))).toEqual([]);
+  });
+
+  test('knows Cypress globals in Cypress suites and skips tool output (#72, #498)', async () => {
+    const spec = await lint(
+      'suites/cypress/legacy/cypress/e2e/home.cy.js',
+      "describe('home', () => { it('loads', () => { cy.visit('/'); }); });\n",
+    );
+    expect(spec.filter((m) => m.startsWith('no-undef'))).toEqual([]);
+    const config = await lint(
+      'suites/cypress/legacy/cypress.config.js',
+      "const { defineConfig } = require('cypress');\nmodule.exports = defineConfig({});\n",
+    );
+    expect(config.filter((m) => /no-undef|no-require-imports/.test(m))).toEqual([]);
+    const report = await lint('perf/orders/target/gatling/run/js/stats.js', 'var stats = {};\n');
+    expect(report.every((m) => m.startsWith('null: File ignored'))).toBe(true);
+  });
 });
