@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-10-17
+
 ### Fixed
 
 - The proving ground's search waits for the search box and the results route instead of a one-off visibility check; it failed in 1 of 3 loaded gate runs (#628).
