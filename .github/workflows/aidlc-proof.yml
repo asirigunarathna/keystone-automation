@@ -1,0 +1,31 @@
+name: aidlc-proof
+
+# keystone-qe proven against the real AI-DLC (#635): whenever the plugin, its checks or the proof
+# change, the plugin must validate, compose on three harnesses and fire every check with findings.
+on:
+  pull_request:
+    paths:
+      - 'templates/aidlc/**'
+      - 'scripts/aidlc*.mjs'
+      - 'scripts/lib/aidlc-sensors.mjs'
+      - 'ci/aidlc-proof.sh'
+      - '.github/workflows/aidlc-proof.yml'
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'local or hosted'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm run -s aidlc:proof
