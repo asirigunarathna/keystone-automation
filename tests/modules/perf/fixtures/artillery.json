@@ -1,0 +1,33 @@
+{
+  "aggregate": {
+    "counters": {
+      "vusers.created_by_name.0": 20,
+      "vusers.created": 20,
+      "http.requests": 20,
+      "http.codes.500": 20,
+      "http.responses": 20,
+      "http.downloaded_bytes": 2200,
+      "plugins.metrics-by-endpoint./api/v3/store/inventory.codes.500": 20,
+      "vusers.failed": 0,
+      "vusers.completed": 20
+    },
+    "rates": {
+      "http.request_rate": 4
+    },
+    "summaries": {
+      "http.response_time": {
+        "min": 3,
+        "max": 89,
+        "count": 20,
+        "mean": 15,
+        "p50": 6,
+        "median": 6,
+        "p75": 10.9,
+        "p90": 13.9,
+        "p95": 87.4,
+        "p99": 87.4,
+        "p999": 87.4
+      }
+    }
+  }
+}

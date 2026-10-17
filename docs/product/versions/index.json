@@ -2,6 +2,12 @@
   "$comment": "Published product book versions, newest first. sha256 fingerprints the rendered source; versions before 1.2.0 were recovered from git history.",
   "versions": [
     {
+      "version": "1.7.10",
+      "date": "2026-10-17",
+      "change": "JMeter, Gatling, Locust and Artillery at P2 under workload and SLA profiles (#498)",
+      "sha256": "a888da21a1a8ae56c6bc9eab262dc7d24eb14c921875944485c72f86814a3444"
+    },
+    {
       "version": "1.7.9",
       "date": "2026-10-17",
       "change": "Cypress at parity P3 through the native bridge (#72)",

@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test as base } from '@playwright/test';
 import { attachMetric, clientRoot, FrameworkError, loadConfig, useModule } from '@core';
-import { runK6, type K6Summary } from './k6';
+import { type K6Summary } from './k6';
+import { LOAD_SCRIPTS, LOAD_TOOLS, runLoad, type LoadTool } from './tools';
 import { perfModule } from './module';
 import { resolvePerfOptions, type PerfBudgets } from './settings';
 
@@ -15,14 +16,19 @@ const withoutTrailingSlashes = (url: string): string => {
 export interface PerfRunOptions {
   /** Profile from modules.perf.profiles; defaults to PERF_PROFILE or "smoke". */
   profile?: string;
+  /** The load tool; by default the one whose script exists (perf/<name>.js k6, .jmx JMeter, .py
+   * Locust, .yml Artillery, <name>/pom.xml Gatling). */
+  tool?: LoadTool;
+  /** A named system of the portfolio (client config systems) instead of the main API (#472, #498). */
+  system?: string;
   /** Overrides the module budgets for this case. */
   budgets?: PerfBudgets;
 }
 
 export interface PerfFixtures {
   perf: {
-    /** Runs clients/<client>/perf/<script>.js against the API base URL and checks its budgets. */
-    run(script: string, options?: PerfRunOptions): Promise<K6Summary>;
+    /** Runs clients/<client>/perf/<script> in its tool against the API base URL and checks its budgets. */
+    run(script: string, options?: PerfRunOptions): Promise<Omit<K6Summary, 'thresholdsFailed'>>;
   };
 }
 
@@ -32,27 +38,39 @@ export const test = base.extend<PerfFixtures>({
     useModule(perfModule.name, config);
     const options = resolvePerfOptions(config);
     await use({
-      async run(script, { profile = process.env.PERF_PROFILE ?? 'smoke', budgets } = {}) {
-        const file = path.join(clientRoot(config.client), 'perf', `${script}.js`);
-        if (!fs.existsSync(file)) throw new FrameworkError(`No perf script ${file}`, 'PERF_SCRIPT_MISSING');
+      async run(script, { profile = process.env.PERF_PROFILE ?? 'smoke', budgets, tool, system } = {}) {
+        const dir = path.join(clientRoot(config.client), 'perf');
+        const chosen = tool ?? LOAD_TOOLS.find((t) => fs.existsSync(path.join(dir, LOAD_SCRIPTS[t](script))));
+        const file = chosen && path.join(dir, LOAD_SCRIPTS[chosen](script));
+        if (!chosen || !file || !fs.existsSync(file))
+          throw new FrameworkError(
+            `No perf script ${path.join(dir, script)} for any load tool`,
+            'PERF_SCRIPT_MISSING',
+          );
         const shape = options.profiles[profile];
         if (!shape) throw new FrameworkError(`No perf profile "${profile}"`, 'PERF_PROFILE_UNKNOWN');
-        const baseUrl = config.api?.baseUrl;
+        const baseUrl = system ? config.systems?.[system]?.baseUrl : config.api?.baseUrl;
         if (!baseUrl)
-          throw new FrameworkError('Perf needs api.baseUrl in the client config', 'PERF_NO_BASE_URL');
+          throw new FrameworkError(
+            system
+              ? `Perf: system "${system}" has no address in this environment`
+              : 'Perf needs api.baseUrl in the client config',
+            'PERF_NO_BASE_URL',
+          );
 
         const {
           summary,
           executor,
           file: summaryFile,
-        } = await runK6({
+        } = await runLoad({
+          tool: chosen,
           script: file,
           baseUrl: withoutTrailingSlashes(baseUrl), // scripts join paths as `${BASE_URL}/path`
           ...shape,
-          outDir: testInfo.outputPath('k6'),
-          image: options.image,
+          outDir: testInfo.outputPath(chosen),
+          image: chosen === 'k6' ? options.image : undefined,
         });
-        await testInfo.attach('k6-summary', { path: summaryFile, contentType: 'application/json' });
+        await testInfo.attach(`${chosen}-results`, { path: summaryFile });
 
         const limits = { ...options.budgets, ...budgets };
         const checks: [string, number, string, { min?: number; max?: number }][] = [
@@ -78,7 +96,7 @@ export const test = base.extend<PerfFixtures>({
         }
         testInfo.annotations.push({
           type: 'perf',
-          description: `${script} · ${profile} (${shape.vus} VUs, ${shape.duration}, ${executor}): p95 ${Math.round(summary.p95)} ms · p99 ${Math.round(summary.p99)} ms · errors ${(summary.errorRate * 100).toFixed(2)}% · ${summary.rps.toFixed(1)} req/s`,
+          description: `${script} · ${chosen} · ${profile} (${shape.vus} VUs, ${shape.duration}, ${executor}): p95 ${Math.round(summary.p95)} ms · p99 ${Math.round(summary.p99)} ms · errors ${(summary.errorRate * 100).toFixed(2)}% · ${summary.rps.toFixed(1)} req/s`,
         });
         if (summary.thresholdsFailed) over.push('k6 thresholds in the script were crossed');
         if (over.length)

@@ -37,7 +37,11 @@
     "TPE-1": ["tests/core/landscape.spec.ts"],
     "TPE-2": ["tests/core/conformance.spec.ts"],
     "TPE-3": ["tests/core/conformance.spec.ts", "tests/core/import-results.spec.ts"],
-    "TPE-4": ["tests/core/import-results.spec.ts", "tests/modules/perf/perf-module.spec.ts"],
+    "TPE-4": [
+      "tests/core/import-results.spec.ts",
+      "tests/modules/perf/perf-module.spec.ts",
+      "tests/modules/perf/tools.spec.ts"
+    ],
     "TPE-7": ["tests/core/conformance.spec.ts"],
     "DQA-1": ["tests/modules/data/data-module.spec.ts", "tests/adapters/data-sources.spec.ts"],
     "RSK-4": ["tests/modules/api-layers/api-layers.spec.ts", "tests/core/api-impact.spec.ts"],

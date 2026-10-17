@@ -754,20 +754,22 @@
         {
           "name": "JMeter",
           "licence": "open-source",
-          "level": "P1"
+          "level": "P2"
         },
         {
           "name": "Gatling",
           "licence": "open-source",
-          "level": "P1"
+          "level": "P2"
         },
         {
           "name": "Locust",
-          "licence": "open-source"
+          "licence": "open-source",
+          "level": "P2"
         },
         {
           "name": "Artillery",
-          "licence": "open-source"
+          "licence": "open-source",
+          "level": "P2"
         },
         {
           "name": "NeoLoad",
