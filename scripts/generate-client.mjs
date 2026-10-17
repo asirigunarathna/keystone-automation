@@ -595,9 +595,12 @@ function scaffolds(p, facts, created) {
                   .replace(/^-|-$/g, ''),
               }))
             : [base];
-        for (const vars of items)
-          if (writeOnce(path.join(clientDir, fill(sc.path, vars)), fill(template, vars), created))
-            counts[pack.key]++;
+        for (const vars of items) {
+          const file = path.join(clientDir, fill(sc.path, vars));
+          // A scaffold the team already finished (renamed to .spec.ts) is never written again (#600).
+          if (existsSync(file.replace(/\.scaffold\.ts$/, '.spec.ts'))) continue;
+          if (writeOnce(file, fill(template, vars), created)) counts[pack.key]++;
+        }
       }
     }
   }

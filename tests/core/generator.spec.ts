@@ -166,6 +166,22 @@ test.describe('framework generator (#295)', () => {
     );
   });
 
+  test('a rebuild never brings back a scaffold the team already finished as a spec (#600)', () => {
+    const repo = path.join(out, 'acme-test-automation');
+    const finished = path.join(repo, 'domains/checkout/tests/web/pay-with-a-saved-card.spec.ts');
+    fs.mkdirSync(path.dirname(finished), { recursive: true });
+    fs.writeFileSync(finished, '// written by the team\n');
+    const res = spawnSync('node', [script, '--profile', example, '--repo', repo, '--runtime', '^9.9.9'], {
+      encoding: 'utf8',
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(fs.existsSync(finished.replace('.spec.ts', '.scaffold.ts'))).toBe(false);
+    expect(fs.readFileSync(finished, 'utf8')).toBe('// written by the team\n');
+    expect(fs.existsSync(path.join(repo, 'domains/checkout/tests/api/checkout-workflows.scaffold.ts'))).toBe(
+      true,
+    );
+  });
+
   test('--repo generates a client framework repository on the Keystone library, without Keystone source (#363)', () => {
     const repo = path.join(out, 'acme-test-automation');
     const res = spawnSync('node', [script, '--profile', example, '--repo', repo, '--runtime', '^9.9.9'], {

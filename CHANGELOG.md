@@ -17,6 +17,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- A rebuild over a client repository never brings back a scaffold the team already finished as a `.spec.ts` (#600); found preparing Acme's rebuild.
 - Load tests run even when a functional case fails (#585): perf is the teardown of a functional-phase marker instead of a dependent of every functional project, so it still runs last and alone but is no longer skipped; the passive security baseline runs with the functional projects. Reporters leave the internal marker out of results and counts. On Acme an unexpected failure had skipped perf and security ('4 did not run').
 
 ### Added
