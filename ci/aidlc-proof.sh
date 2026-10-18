@@ -2,7 +2,8 @@
 # keystone-qe proven against the real AI-DLC (#622, #635): runs inside oven/bun with this repository
 # mounted read-only at /ks. Fails on the first outcome that does not hold.
 set -eu
-AIDLC_REF=${AIDLC_REF:-13544e55d39a69439f7022922883d63c7f6cfca1}
+# The released AI-DLC clients install (v2.11.0 = 6a378b53), never an unreleased commit (#638).
+AIDLC_REF=${AIDLC_REF:-6a378b53c0a4fe0641ed7d8de8dfff94264d5b6a}
 W=$(mktemp -d)
 ok() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; exit 1; }
@@ -22,8 +23,9 @@ for h in claude cursor opencode; do
 done
 
 P="$W/fire"; mkdir -p "$P"; cp -r "$W/aidlc/dist/claude/." "$P/"; cd "$P"
-bun "$T/aidlc-plugin-build.ts" "$W/keystone-qe" claude "$W/build" >/dev/null
-CLAUDE_PLUGIN_ROOT="$W/build" CLAUDE_PROJECT_DIR="$P" AIDLC_HARNESS_DIR=.claude bun "$W/build/hooks/compose.ts" >/dev/null 2>&1 || fail "compose into project"
+# Keystone's own commands install and remove the plugin, as a client runs them.
+ks() { KEYSTONE_ROOT="$P" bun /ks/scripts/aidlc.mjs "$@"; }
+ks init --harness claude 2>&1 | grep -q "built for claude and composed" && ok "keystone aidlc init builds and composes" || fail "keystone aidlc init"
 bun .claude/tools/aidlc.ts engine graph scope keystone-qe-tdd 2>&1 | grep -q keystone-qe-test-design && ok "test-first route compiles" || fail "test-first route"
 
 R="$P/aidlc/spaces/default/intents/261017-proof/inception/requirements-analysis"; mkdir -p "$R" "$P/domains/orders/tests/api"
@@ -39,4 +41,7 @@ fire traceability | grep -q '"result":"failed"' && ok "traceability finds the un
 fire release-gate | grep -q '"result":"failed"' && ok "release gate refuses without results" || fail "release gate"
 for s in test-design performance; do fire "$s" | grep -q '"result":"passed"' && ok "$s answers" || fail "$s"; done
 AIDLC_PROJECT_DIR="$P" bun .claude/tools/aidlc-utility.ts doctor --verbose --project-dir "$P" 2>&1 | grep "Plugin check (keystone-qe)" | grep -vq "^ *ok" && fail "doctor checks" || ok "doctor checks pass"
+ks remove --harness claude 2>&1 | grep -q "switched off in the claude harness" && ok "keystone aidlc remove switches it off" || fail "keystone aidlc remove"
+bun .claude/tools/aidlc.ts engine graph scope keystone-qe-tdd 2>&1 | grep -q keystone-qe-test-design && fail "route gone after remove" || ok "route gone after remove"
+[ ! -e aidlc-plugins/keystone-qe ] && ok "plugin deleted" || fail "plugin deleted"
 echo "keystone-qe proven against AI-DLC $AIDLC_REF"
