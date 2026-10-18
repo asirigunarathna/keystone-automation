@@ -9,7 +9,7 @@ type Lock = { pid: number; what: string; since: string };
 const lib = async () =>
   (await import(pathToFileURL(path.join(PROJECT_ROOT, 'scripts/lanes.mjs')).href)) as {
     blocker: (lane: string, holding: Record<string, Lock>, freeGB: number) => string | null;
-    LANES: Record<string, { excludes: string[]; needsGB: number }>;
+    LANES: Record<'browser' | 'android' | 'ios' | 'model', { excludes: string[]; needsGB: number }>;
   };
 const lock = (what: string): Lock => ({ pid: 1, what, since: '2026-10-18T00:00:00Z' });
 
