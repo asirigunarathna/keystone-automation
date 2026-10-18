@@ -338,7 +338,18 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       ...(process.env.KEYSTONE_WATCH
         ? { launchOptions: { slowMo: Number(process.env.KEYSTONE_WATCH) || 400 } }
         : {}),
+      // ZAP as a proxy (#639): every browser request passes ZAP's passive rules.
+      ...(process.env.KEYSTONE_ZAP_PROXY
+        ? {
+            proxy: { server: `http://127.0.0.1:${process.env.KEYSTONE_ZAP_PORT ?? 8095}` },
+            ignoreHTTPSErrors: true,
+          }
+        : {}),
     },
+    // The proxy starts before the run and its findings are written after it (reports/zap-proxy.json).
+    ...(process.env.KEYSTONE_ZAP_PROXY
+      ? { globalSetup: path.join(__dirname, '..', 'modules', 'security', 'proxy.setup') }
+      : {}),
     metadata: { client: config.client, env: config.env, trigger: run?.trigger, target: run?.target },
     projects: isolate(
       scopeToService(
