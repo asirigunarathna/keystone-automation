@@ -72,6 +72,31 @@ const RUNNERS = {
     results: 'junit',
     install: { what: 'newman', kind: 'npm', package: 'newman' },
   },
+  // SuperTest is an assertion library: its suite runs under the team's own test runner (Vitest, Jest or
+  // Mocha, read from package.json), from inside its project, reporting JUnit (#639).
+  supertest: {
+    tool: 'SuperTest',
+    find: (files, read) =>
+      files.filter(
+        (f) => /(^|\/)package\.json$/.test(f) && !f.includes('node_modules/') && /"supertest"/.test(read(f)),
+      ),
+    meta: (f, read) => {
+      const text = read(f);
+      return { runner: ['vitest', 'jest', 'mocha'].find((t) => new RegExp(`"${t}"`).test(text)) ?? 'jest' };
+    },
+    run: (dir, f, out, meta) => {
+      const project = `${dir}/${f.includes('/') ? f.slice(0, f.lastIndexOf('/')) : '.'}`;
+      const deps = '([ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund)';
+      const xml = `"$OLDPWD/${out}.xml"`;
+      const test = {
+        vitest: `npx vitest run --reporter=default --reporter=junit --outputFile.junit=${xml}`,
+        jest: `npm i --no-save --no-audit --no-fund jest-junit && JEST_JUNIT_OUTPUT_FILE=${xml} npx jest --ci --reporters=default --reporters=jest-junit`,
+        mocha: `npm i --no-save --no-audit --no-fund mocha-junit-reporter && npx mocha --reporter mocha-junit-reporter --reporter-options mochaFile=${xml}`,
+      }[meta?.runner ?? 'jest'];
+      return `(cd ${project} && ${deps} && ${test})`;
+    },
+    results: 'junit',
+  },
   // A Bruno collection is a folder with bruno.json; bru runs from inside it (#639).
   bruno: {
     tool: 'Bruno',
@@ -171,6 +196,7 @@ export function findSuites(repo, files, read) {
       tool: r.tool,
       repo,
       entry,
+      ...(r.meta ? { meta: r.meta(entry, read) } : {}),
       files:
         runner === 'cypress'
           ? found
@@ -200,12 +226,12 @@ export function portPlan(suites) {
       .split('/')
       .pop()
       .replace(/\.(postman_collection\.json|[^.]+)$/, '');
-    // A Bruno collection is named after its folder, not its bruno.json.
+    // A Bruno collection or SuperTest project is named after its folder, not its bruno.json or package.json.
     const folderName = s.entry.includes('/') ? s.entry.split('/').at(-2) : s.repo;
     let name = slug(
       s.runner === 'cypress'
         ? `${s.runner}-${s.repo}`
-        : s.runner === 'bruno'
+        : s.runner === 'bruno' || s.runner === 'supertest'
           ? `${s.runner}-${s.repo}-${folderName}`
           : `${s.runner}-${s.repo}-${leaf}`,
     );
@@ -214,7 +240,7 @@ export function portPlan(suites) {
     const dir = `suites/${s.runner}/${slug(s.repo)}`;
     const out = `reports/ported/${name}`;
     const r = RUNNERS[s.runner];
-    const run = r.run(dir, s.entry, out);
+    const run = r.run(dir, s.entry, out, s.meta);
     const native = r.native?.(s.entry) ?? false;
     const importStep =
       !native && r.results
