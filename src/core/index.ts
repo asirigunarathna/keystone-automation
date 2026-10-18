@@ -84,6 +84,7 @@ export {
   clientRoot,
 } from './config/loader';
 export { environmentDrift, secretKeysFor, type DriftFinding } from './config/drift';
+export { environmentNotConfigured, isPlaceholderHost, projectTargets } from './config/placeholder';
 export { domainSpecs, systemDomains, systemsOf, type SystemUnderTest } from './config/systems';
 export {
   LICENCE_PREFIX,

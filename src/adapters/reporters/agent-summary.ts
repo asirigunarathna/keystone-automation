@@ -44,6 +44,8 @@ export default class AgentSummaryReporter implements Reporter {
   /** Requirement id → cases covering it, with their outcome (traceability, #104). */
   private readonly requirements = new Map<string, { title: string; outcome: string }[]>();
   private readonly failures: Failure[] = [];
+  /** Why cases were not run (#638): every skip is accounted for by its reason; a skip without one says so. */
+  private readonly notRun = new Map<string, { count: number; examples: string[] }>();
   /** Failed and flaky cases of this run, for the run history (flaky detection, trends). */
   private readonly unstable: { key: string; outcome: string }[] = [];
   private started = Date.now();
@@ -106,8 +108,16 @@ export default class AgentSummaryReporter implements Reporter {
     }
     if (outcome === 'expected') this.counts.passed++;
     else if (outcome === 'flaky') this.counts.flaky++;
-    else if (outcome === 'skipped') this.counts.skipped++;
-    else {
+    else if (outcome === 'skipped') {
+      this.counts.skipped++;
+      const reason =
+        test.annotations.find((a) => (a.type === 'not-run' || a.type === 'skip') && a.description)
+          ?.description ?? 'no reason given (a skip should always say why)';
+      const n = this.notRun.get(reason) ?? { count: 0, examples: [] };
+      n.count++;
+      if (n.examples.length < 3) n.examples.push(test.titlePath().slice(3).join(' › '));
+      this.notRun.set(reason, n);
+    } else {
       this.counts.failed++;
       if (this.failures.length < this.limits.maxFailures) this.failures.push(this.describe(test, result));
     }
@@ -131,6 +141,7 @@ export default class AgentSummaryReporter implements Reporter {
       lenses: this.lenses,
       perf: this.perf,
       healed: this.heals.size,
+      notRun: [...this.notRun].map(([reason, n]) => ({ reason, ...n })).sort((a, b) => b.count - a.count),
       requirements: [...this.requirements].map(([id, cases]) => ({
         id,
         status: cases.some((c) => c.outcome === 'unexpected')
@@ -320,7 +331,7 @@ function traceability(reqs: Map<string, { title: string; outcome: string }[]>): 
   return `# Traceability\n\n| Requirement | Outcome | Case |\n| --- | --- | --- |\n${rows.join('\n')}\n`;
 }
 
-function toMarkdown(s: {
+export function toMarkdown(s: {
   client: string;
   env: string;
   status: string;
@@ -334,18 +345,25 @@ function toMarkdown(s: {
   lenses: Record<string, { pages: number; red: number; amber: number; enforced: boolean }>;
   perf: string[];
   healed: number;
+  notRun?: { reason: string; count: number; examples: string[] }[];
   requirements: { id: string; status: string; cases: number }[];
 }): string {
   const { passed, failed, flaky, skipped } = s.counts;
+  // A run that executed nothing is never shown as passed (#638): it says NOT RUN, and why, below.
+  const executed = (passed ?? 0) + (failed ?? 0) + (flaky ?? 0);
+  const headline = !executed && skipped ? 'NOT RUN' : s.status.toUpperCase();
   const lines = [
-    `## ${s.status.toUpperCase()} — ${s.client}/${s.env} (${Math.round(s.durationMs / 1000)}s)`,
+    `## ${headline} — ${s.client}/${s.env} (${Math.round(s.durationMs / 1000)}s)`,
     `passed ${passed} · failed ${failed} · flaky ${flaky} · skipped ${skipped}`,
   ];
+  if (s.notRun?.length) lines.push('', 'Not run:', ...s.notRun.map((n) => `- ${n.count} × ${n.reason}`));
   if (s.requirements.length) {
     const failing = s.requirements.filter((r) => r.status === 'failed').map((r) => r.id);
+    const untested = s.requirements.filter((r) => r.status === 'not tested').map((r) => r.id);
     lines.push(
       '',
-      `Requirements: ${s.requirements.length} covered — failing: ${failing.length ? failing.join(', ') : 'none'} (reports/traceability.md)`,
+      `Requirements: ${s.requirements.length} covered — failing: ${failing.length ? failing.join(', ') : 'none'}` +
+        `${untested.length ? ` · not tested in this run: ${untested.join(', ')}` : ''} (reports/traceability.md)`,
     );
   }
   const layerNames = Object.keys(s.layers).sort((a, b) => a.localeCompare(b, 'en'));
