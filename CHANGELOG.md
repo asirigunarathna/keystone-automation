@@ -10,6 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- Releases publish themselves (#638): a tagged release's GitHub Release carries its CHANGELOG section as notes and keystone-qe built for every AI-DLC harness (Claude, Codex, Copilot, Cursor, Kiro, Kiro IDE, opencode) from the plugin the real-AI-DLC proof has just passed (`KS_BUNDLES=1 npm run aidlc:proof`); teams install a bundle through their host.
 - `npx keystone aidlc remove [--harness <h>]` (#638): the undo of init — switches keystone-qe off in AI-DLC (its contributions are stripped; re-enabling restores them) and deletes the plugin; the team's Testing Posture stays. `npx keystone qe-check <id>` (#635): the neutral name of the same QA/QE checks for lifecycle frameworks other than AI-DLC; `aidlc-sensor` stays.
 
 - Local runners (#633): `serve` checks the Docker-in-Docker engine before every job (it had stopped and every container step failed), and the runner image is tagged by its Containerfile's content so a change is built, with superseded images pruned.
