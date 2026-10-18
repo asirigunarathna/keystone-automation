@@ -181,3 +181,31 @@ test('a Bruno collection is one suite run from its folder, its JSON results impo
     '(cd suites/bruno/legacy/api/owners && bru run --reporter-json "$OLDPWD/reports/ported/bruno-legacy-owners.json"); s=$?; keystone import bruno reports/ported/bruno-legacy-owners.json --name bruno-legacy-owners; exit $s',
   );
 });
+
+test("a SuperTest suite runs under the team's own test runner and reports JUnit (#639)", async () => {
+  const { findSuites, portPlan } = await lib();
+  const pkg = (runner: string) => `{ "devDependencies": { "supertest": "^7.1.0", "${runner}": "^3.0.0" } }`;
+  const contents: Record<string, string> = {
+    'orders-api/package.json': pkg('vitest'),
+    'users-api/package.json': pkg('jest'),
+    'cart-api/package.json': pkg('mocha'),
+    'web/package.json': '{ "dependencies": { "react": "^19.0.0" } }',
+  };
+  const suites = findSuites('legacy', Object.keys(contents), (f) => contents[f] ?? '');
+  expect(suites.map((s) => [s.runner, s.entry, s.meta])).toEqual([
+    ['supertest', 'orders-api/package.json', { runner: 'vitest' }],
+    ['supertest', 'users-api/package.json', { runner: 'jest' }],
+    ['supertest', 'cart-api/package.json', { runner: 'mocha' }],
+  ]);
+  const ports = portPlan(suites);
+  expect(ports.map((p) => p.name)).toEqual([
+    'supertest-legacy-orders-api',
+    'supertest-legacy-users-api',
+    'supertest-legacy-cart-api',
+  ]);
+  expect(ports[0]!.script).toBe(
+    '(cd suites/supertest/legacy/orders-api && ([ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund) && npx vitest run --reporter=default --reporter=junit --outputFile.junit="$OLDPWD/reports/ported/supertest-legacy-orders-api.xml"); s=$?; keystone import junit reports/ported/supertest-legacy-orders-api.xml --name supertest-legacy-orders-api; exit $s',
+  );
+  expect(ports[1]!.script).toContain('JEST_JUNIT_OUTPUT_FILE=');
+  expect(ports[2]!.script).toContain('--reporter mocha-junit-reporter');
+});

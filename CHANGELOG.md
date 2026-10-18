@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Added
 
+- SuperTest suites run (#639): `keystone adopt` finds a project whose package.json uses SuperTest, ports it, installs its own dependencies when missing and runs it under the team's test runner (Vitest, Jest or Mocha, read from package.json) with a JUnit reporter; results are imported with failures' expected and actual, and the suite's exit code kept.
 - Bruno collections run (#639): `keystone adopt` finds a Bruno collection (a folder with `bruno.json`), ports it with all its `.bru` files and runs it with `bru run` from inside the collection; its JSON results (Bruno CLI 4.x) are imported with each assertion as a step, failures with expected and actual, and the suite's own exit code kept.
 
 ### Added
