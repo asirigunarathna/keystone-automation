@@ -21,7 +21,7 @@ There is no `dev` or `stage`: the demo is one environment, and each release is o
 2. **Refresh:** `npm run ks -- delivery refresh --client ai-dlc-demo --version <x.y.z> --remote asirigunarathna/keystone-ai-dlc-demo`. It:
    - tags every branch (`archive/v<previous>` for `main`, `archive/v<previous>/<branch>` for the rest) and verifies each tag against the remote before anything is removed; a mismatch stops it with nothing removed;
    - closes open pull requests with a comment naming their tag, and deletes every branch but `main`;
-   - purges the repository's Actions caches;
+   - purges the repository's Actions caches, and sets `KEYSTONE_RUNNER` (local by default) before the install pull request exists, so its first CI run lands on this Mac's runners;
    - checks out Keystone at tag `v<keystone>` into a temporary worktree, installs it with an empty npm cache, and runs **that release's** generator on the recorded profile into a fresh clone, on `install/v<x.y.z>`, with the release's runtime and lockfile;
    - opens the install pull request to `main`.
 3. **Review and merge** the install pull request; its CI is the first run of the release.

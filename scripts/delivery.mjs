@@ -6,7 +6,7 @@
  *   npm run ks -- delivery release --client <c> --version <x.y.z> --notes "<what changed>" [--no-tag]
  *   npm run ks -- delivery build   --client <c> --version <x.y.z> --repo <dir>
  *   npm run ks -- delivery list
- *   npm run ks -- delivery refresh --client <c> --version <x.y.z> --remote <owner/repo> [--checkout <dir>]
+ *   npm run ks -- delivery refresh --client <c> --version <x.y.z> --remote <owner/repo> [--runner local|hosted] [--checkout <dir>]
  *   npm run ks -- delivery refresh --client <c> --version <x.y.z> --remote <owner/repo> --finish [--checkout <dir>]
  *
  * refresh (#663, docs/demo-releases.md): before a release is tested on a client demo, every branch of
@@ -265,6 +265,9 @@ if (sub === 'list') {
   const caches = api(`repos/${remote}/actions/caches?per_page=100`)?.actions_caches ?? [];
   for (const c of caches) gh('api', '-X', 'DELETE', `repos/${remote}/actions/caches/${c.id}`);
   console.log(`purged ${caches.length} Actions cache(s)`);
+  // The install's first CI run must land on this Mac's runners, so the variable is set before the
+  // pull request exists (--runner hosted keeps GitHub's runners).
+  gh('variable', 'set', 'KEYSTONE_RUNNER', '--repo', remote, '--body', opt('runner') ?? 'local');
   // 4. Install from zero: Keystone at the release's tag, its own generator, an empty npm cache.
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keystone-refresh-'));
   const ks = path.join(tmp, 'keystone');
