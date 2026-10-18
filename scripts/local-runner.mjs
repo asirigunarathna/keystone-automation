@@ -151,13 +151,17 @@ function repoName() {
 }
 
 function up() {
-  const repo = repoName();
+  const repo = canonical(opt('repo') ?? repoName());
   if (gh('api', `repos/${repo}`, '-q', '.private') !== 'true')
     fail(`${repo} is public: self-hosted runners serve private repositories only (GitHub guidance).`);
   const jobs = Number(opt('jobs', 1));
   ensureImage(opt('image', IMAGE));
   const labels = opt('labels', 'keystone');
+  const hostNetwork = argv.includes('--host-network');
   for (let i = 1; i <= jobs; i++) {
+    // Like serve: jobs that start containers get the Docker-in-Docker engine, checked before each job;
+    // without it they found no Docker at all (an `up` runner failed the AI-DLC proof, 2026-10-18).
+    if (!hostNetwork) startEngine();
     const token = gh('api', '-X', 'POST', `repos/${repo}/actions/runners/registration-token`, '-q', '.token');
     const name = `${PREFIX}${os.hostname().split('.')[0]}-${Date.now()}`;
     console.log(`runner ${name}: waiting for one job (${i}/${jobs}) on labels self-hosted,${labels}`);
@@ -168,7 +172,8 @@ function up() {
         name,
         labels,
         image: opt('image'),
-        hostNetwork: argv.includes('--host-network'),
+        hostNetwork,
+        ...(hostNetwork ? {} : { engine: ENGINE }),
       }),
       {
         stdio: 'inherit',
