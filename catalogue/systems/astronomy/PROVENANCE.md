@@ -1,6 +1,6 @@
 # Astronomy Shop (OpenTelemetry Demo 3.1.0)
 
-Vendored configuration of the [OpenTelemetry Demo](https://github.com/open-telemetry/opentelemetry-demo) at tag **3.1.0** (Apache-2.0, see `LICENSE`): the compose files, `.env`, and the collector, flagd, PostgreSQL, Jaeger, Grafana and Prometheus configuration. The services run from the published images `ghcr.io/open-telemetry/demo:3.1.0-*`.
+Vendored configuration of the [OpenTelemetry Demo](https://github.com/open-telemetry/opentelemetry-demo) at tag **3.1.0** (Apache-2.0, see `LICENSE`): the compose files, the upstream `.env` (kept as `upstream.env`: repositories ignore `.env`, which is how acme lost it), and the collector, flagd, PostgreSQL, Jaeger, Grafana and Prometheus configuration. The services run from the published images `ghcr.io/open-telemetry/demo:3.1.0-*`.
 
 Why it is in the catalogue (#608): polyglot microservices behind one web frontend and HTTP/gRPC APIs, Kafka and PostgreSQL with accounting and fraud detection, an AI shopping assistant, flagd feature flags that inject real failures, and OpenTelemetry traces in Jaeger.
 

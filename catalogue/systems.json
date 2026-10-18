@@ -85,7 +85,7 @@
       "bundle": {
         "dir": "astronomy",
         "compose": ["compose.yaml", "compose.observability.yaml", "keystone.override.yaml"],
-        "env": [".env", "keystone.env"]
+        "env": ["upstream.env", "keystone.env"]
       },
       "probes": {
         "astronomy-shop": "http://localhost:8090/",

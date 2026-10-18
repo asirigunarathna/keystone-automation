@@ -97,10 +97,13 @@ test.describe('systems under test from the profile (#664)', () => {
     const compose = ['compose.yaml', 'compose.observability.yaml', 'keystone.override.yaml'].map((f) =>
       path.join(dir, f),
     );
-    const upstream = bundleImages(compose, readEnv([path.join(dir, '.env')]));
+    const upstream = bundleImages(compose, readEnv([path.join(dir, 'upstream.env')]));
     expect(upstream).toContain('ghcr.io/open-telemetry/demo:latest-frontend');
     expect(upstream.filter((i: string) => !pinned(i)).length).toBeGreaterThan(10);
-    const layered = bundleImages(compose, readEnv([path.join(dir, '.env'), path.join(dir, 'keystone.env')]));
+    const layered = bundleImages(
+      compose,
+      readEnv([path.join(dir, 'upstream.env'), path.join(dir, 'keystone.env')]),
+    );
     expect(layered).toContain('ghcr.io/open-telemetry/demo:3.1.0-frontend');
     expect(layered.filter((i: string) => !pinned(i))).toEqual([]);
     const doc = sutCompose(
@@ -115,10 +118,24 @@ test.describe('systems under test from the profile (#664)', () => {
           'astronomy/compose.observability.yaml',
           'astronomy/keystone.override.yaml',
         ],
-        env_file: ['astronomy/.env', 'astronomy/keystone.env'],
+        env_file: ['astronomy/upstream.env', 'astronomy/keystone.env'],
         project_directory: 'astronomy',
       },
     ]);
     expect(doc.bundles).toEqual(['astronomy']);
+  });
+
+  test('no file a bundle references is git-ignored: an ignored .env vanished from CI once (I-049)', async () => {
+    const { loadSystems } = await load();
+    for (const e of loadSystems(PROJECT_ROOT).filter((x: { bundle?: unknown }) => x.bundle)) {
+      const files = [...e.bundle.compose, ...e.bundle.env].map(
+        (f: string) => `catalogue/systems/${e.bundle.dir}/${f}`,
+      );
+      for (const f of files) {
+        expect(fs.existsSync(path.join(PROJECT_ROOT, f)), f).toBe(true);
+        const ignored = spawnSync('git', ['check-ignore', '-q', f], { cwd: PROJECT_ROOT });
+        expect(ignored.status, `${f} is ignored by git and would not be committed`).not.toBe(0);
+      }
+    }
   });
 });
