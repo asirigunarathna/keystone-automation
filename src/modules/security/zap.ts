@@ -89,12 +89,20 @@ export async function zapBaseline(o: {
     await run(cli, ['volume', 'rm', '-f', name]).catch(() => undefined);
   }
   const report = `${o.outDir}/zap.json`;
-  const doc = JSON.parse(fs.readFileSync(report, 'utf8')) as {
-    site: {
-      alerts: { pluginid: string; alert: string; riskcode: string; count: string; solution: string }[];
-    }[];
+  return {
+    alerts: zapAlerts(JSON.parse(fs.readFileSync(report, 'utf8'))),
+    report,
+    html: `${o.outDir}/zap.html`,
   };
-  const alerts = doc.site.flatMap((s) =>
+}
+
+/** ZAP's traditional JSON report (baseline or the proxy's API) as alerts by plugin. */
+export function zapAlerts(doc: {
+  site?: {
+    alerts: { pluginid: string; alert: string; riskcode: string; count: string; solution: string }[];
+  }[];
+}): ZapAlert[] {
+  return (doc.site ?? []).flatMap((s) =>
     s.alerts.map((a) => ({
       plugin: a.pluginid,
       name: a.alert,
@@ -103,5 +111,4 @@ export async function zapBaseline(o: {
       solution: a.solution.replace(/<[^<>]{1,500}>/g, '').trim(),
     })),
   );
-  return { alerts, report, html: `${o.outDir}/zap.html` };
 }
