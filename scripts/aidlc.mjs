@@ -19,7 +19,7 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { nodeBin } from './lib/bin.mjs';
+import { bunBin, nodeBin } from './lib/bin.mjs';
 import {
   performance,
   primaryDeliverable,
@@ -111,7 +111,7 @@ if (argv[0] === 'init') {
       );
     } else {
       const bun = (args, extra = {}) =>
-        spawnSync('bun', args, { cwd: root, encoding: 'utf8', env: { ...env, ...extra } });
+        spawnSync(bunBin(), args, { cwd: root, encoding: 'utf8', env: { ...env, ...extra } });
       const build = bun([path.join(tools, 'aidlc-plugin-build.ts'), target, harness, built]);
       if (build.status !== 0) throw new Error(`aidlc: plugin build failed\n${build.stdout}${build.stderr}`);
       const compose = bun([path.join(built, 'hooks/compose.ts')], { AIDLC_PLUGIN_ROOT: built });
@@ -141,7 +141,7 @@ if (argv[0] === 'remove') {
     const engine = path.join(root, HARNESS_DIR[harness], 'tools/aidlc.ts');
     const env = { ...process.env, AIDLC_PROJECT_DIR: root, AIDLC_HARNESS_DIR: HARNESS_DIR[harness] };
     const bun = (args) =>
-      spawnSync('bun', [engine, 'engine', 'plugin', ...args], { cwd: root, encoding: 'utf8', env });
+      spawnSync(bunBin(), [engine, 'engine', 'plugin', ...args], { cwd: root, encoding: 'utf8', env });
     if (!existsSync(engine)) console.log(`aidlc: no AI-DLC ${harness} install here; nothing to switch off`);
     else {
       const others = bun(['list'])

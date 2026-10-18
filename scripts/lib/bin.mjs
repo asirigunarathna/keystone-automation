@@ -5,6 +5,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import os from 'node:os';
 import path from 'node:path';
 import { projectRoot } from './project.mjs';
 
@@ -58,6 +59,17 @@ export function npmCli() {
   ].find((f) => f?.endsWith('npm-cli.js') && existsSync(f));
   if (!found) throw new Error('npm is not installed beside Node');
   return found;
+}
+
+/**
+ * Absolute path of Bun (AI-DLC's hooks and tools run on it): the running binary when Keystone itself
+ * runs on Bun, else Bun's own install directory, else the fixed system directories. Never PATH.
+ */
+export function bunBin(env = process.env, execPath = process.execPath) {
+  if (path.basename(execPath).startsWith('bun')) return execPath;
+  const home = env.BUN_INSTALL ?? path.join(os.homedir(), '.bun');
+  const own = path.join(home, 'bin', process.platform === 'win32' ? 'bun.exe' : 'bun');
+  return existsSync(own) ? own : tool('bun');
 }
 
 /** Arguments to run a package CLI on this Node: spawnSync(nodeBin, packageArgs('prettier', 'prettier', ['--write', f])). */
