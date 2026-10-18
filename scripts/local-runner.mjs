@@ -4,6 +4,7 @@
  *
  *   npm run runner -- up [--repo <owner/name>] [--jobs <n>] [--labels keystone] [--image <ref>] [--host-network]
  *   npm run runner -- serve [--repo <owner/name>]... [--labels keystone]
+ *   npm run runner -- status [--repo <owner/name>]...   online runners and queued runs; exit 1 if runs wait unserved
  *   npm run runner -- down [--repo <owner/name>]
  *
  * up: registers one ephemeral runner in a fresh container, which takes exactly one job and is
@@ -243,12 +244,36 @@ function down() {
   );
 }
 
+/**
+ * Whether this machine is serving each repository: online runners, busy ones and queued jobs. Exits 1
+ * when a repository has queued jobs and no online runner — jobs then wait forever, unnoticed (a serve
+ * that had stopped left PR checks queued for 25 minutes, 2026-10-18).
+ */
+function status() {
+  const repos = argv.includes('--repo') ? argv.filter((_, i) => argv[i - 1] === '--repo') : [repoName()];
+  let stuck = 0;
+  for (const repo of repos) {
+    const runners = (JSON.parse(gh('api', `repos/${repo}/actions/runners`, '-q', '.runners')) ?? []).filter(
+      (r) => r.name.startsWith(PREFIX),
+    );
+    const online = runners.filter((r) => r.status === 'online');
+    const queued =
+      Number(gh('api', `repos/${repo}/actions/runs?status=queued&per_page=1`, '-q', '.total_count')) || 0;
+    if (queued && !online.length) stuck++;
+    console.log(
+      `${repo}: ${online.length} online (${online.filter((r) => r.busy).length} busy), ${runners.length - online.length} offline, ${queued} queued run(s)${queued && !online.length ? ' — NOT SERVED: npm run runner -- serve' : ''}`,
+    );
+  }
+  process.exit(stuck ? 1 : 0);
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  if (command === 'up') up();
+  if (command === 'status') status();
+  else if (command === 'up') up();
   else if (command === 'serve') await serve();
   else if (command === 'down') down();
   else
     fail(
-      'Usage: npm run runner -- up [--repo <owner/name>] [--jobs <n>] [--labels keystone] [--host-network] | serve [--repo <owner/name>]... | down',
+      'Usage: npm run runner -- up [--repo <owner/name>] [--jobs <n>] [--labels keystone] [--host-network] | serve [--repo <owner/name>]... | status [--repo <owner/name>]... | down',
     );
 }

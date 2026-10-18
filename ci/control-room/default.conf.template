@@ -1,0 +1,66 @@
+# Keystone control room front door (#640): one address and one login for every pane, so the browser
+# embeds them all (same origin, one protection space) and never sees the workbench's self-signed
+# certificate. The login is checked against a hashed file; the front door signs in to the workbench
+# itself with ${WORKBENCH_AUTH} from its environment (nginx's entrypoint substitutes it at start).
+map $http_upgrade $connection_upgrade {
+  default upgrade;
+  '' close;
+}
+
+server {
+  listen 8080;
+  # Docker's resolver: a pane that is not running yet answers 502 instead of stopping nginx.
+  resolver 127.0.0.11 valid=10s;
+  auth_basic "Keystone control room";
+  auth_basic_user_file /etc/nginx/htpasswd;
+  proxy_http_version 1.1;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection $connection_upgrade;
+  proxy_read_timeout 1d;
+  proxy_buffering off;
+
+  location / {
+    root /usr/share/nginx/html;
+  }
+
+  location /workbench/ {
+    set $workbench https://keystone-workbench:6901;
+    rewrite ^/workbench/(.*)$ /$1 break;
+    proxy_pass $workbench;
+    proxy_ssl_verify off;
+    proxy_set_header Host $host;
+    proxy_set_header Authorization "Basic ${WORKBENCH_AUTH}";
+    # A location that sets any header drops the server-level ones, so the upgrade is restated here.
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+  }
+
+  # KasmVNC's client opens its connection at /websockify on the page's host, whatever path it was
+  # served under, so that path goes to the workbench too.
+  location = /websockify {
+    set $workbench_ws https://keystone-workbench:6901;
+    proxy_pass $workbench_ws;
+    proxy_ssl_verify off;
+    proxy_set_header Host $host;
+    proxy_set_header Authorization "Basic ${WORKBENCH_AUTH}";
+    # A location that sets any header drops the server-level ones, so the upgrade is restated here.
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+  }
+
+
+  # The client AI-DLC dashboard reads the client repository's AI-DLC state and Keystone's results.
+  # Only these paths are served (never .env files, sources or history); folders list as JSON.
+  location ~ ^/client/(aidlc/(active-space|spaces/.*\.(md|json)|spaces/.*/)|reports/(summary|requirements|manual-plan|assessment)\.json|reports/(completion|gate)\.md|defects\.json)$ {
+    root /;
+    autoindex on;
+    autoindex_format json;
+  }
+  location /client/ { return 404; }
+  location ~ ^/agents/(scorecard/scorecard\.json|issues/log\.jsonl|agents/[a-z]+/profile\.json)$ { root /; }
+  location /agents/ { return 404; }
+
+  # The test viewer's noVNC pages and their websocket (path=<screen>/websockify in the pane URL).
+  location /browser/ { set $browser http://viewer:6081; rewrite ^/browser/(.*)$ /$1 break; proxy_pass $browser; }
+  location /mobile/ { set $mobile http://viewer:6082; rewrite ^/mobile/(.*)$ /$1 break; proxy_pass $mobile; }
+}

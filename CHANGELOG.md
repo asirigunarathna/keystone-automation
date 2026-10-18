@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Keystone workbench (#640): `npm run workbench -- up` opens a browser desktop over KasmVNC (`kasmweb/vs-code:1.18.0` pinned by digest) at https://localhost:6901 with VS Code, opencode 1.18.34 on the host's Ollama, AI-DLC 2.11.0 and, optionally, the Claude Code extension; Node and Bun pinned by checksum; the local repository mounted in; localhost only; password generated into the macOS Keychain.
+- Keystone control room (#640): `npm run control-room -- up` serves one browser tab (http://localhost:6900) and one login (the workbench's Keychain password; nginx gets a hashed copy). nginx is the front door for every pane on a path — the workbench desktop (KasmVNC, websockets included), Qwen Code's live events, the instructions each agent was given, Ollama's loaded models and Keystone's activity — so nothing else is published. Panes come from `ci/control-room/panes.json`, all the same size, arranged to fit the window; a pane's title takes it full screen.
+
 ### Fixed
 
 - Placeholder environments (#638): a test aimed at a reserved example address (RFC 2606/6761: `example.com`, `.test`, `.invalid` …) is reported not run with its reason — the environment, the host and the way out — instead of failing as unreachable; `KEYSTONE_REQUIRE_ENV=1` makes it an error for CI. The run summary lists every not-run reason, says NOT RUN when nothing executed instead of PASSED, and names the requirements the run did not test.

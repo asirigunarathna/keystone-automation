@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Client Snapshot</title>
+    <style>
+      /* A client's state on one screen (#640): a checklist of coverage, plan and status read from the
+         client repository's own Keystone reports and AI-DLC state, each line with its date. Nothing is
+         computed that the reports do not say; a stale or missing report is shown as such. */
+      :root {
+        --bg: #0f1412;
+        --pane: #141b18;
+        --ink: #dfe9e4;
+        --muted: #8fa39b;
+        --line: #26312d;
+        --ok: #6fd39a;
+        --warn: #f2c14e;
+        --bad: #f08a80;
+        --none: #56655f;
+        --run: #6ec6e8;
+        --f-ui: system-ui, sans-serif;
+        --f-mono: ui-monospace, Menlo, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 13px/1.45 var(--f-ui);
+        padding: 12px 14px 18px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        margin-bottom: 12px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .chip {
+        font: 700 11px/1 var(--f-mono);
+        letter-spacing: 0.06em;
+        padding: 5px 8px;
+        border-radius: 4px;
+        border: 1px solid currentColor;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 14px;
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+      h2 {
+        font: 600 11px/1.4 var(--f-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
+      .card {
+        background: var(--pane);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 14px;
+        min-width: 0;
+      }
+      .check {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .check li {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 11em) minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: baseline;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .check li:last-child {
+        border-bottom: 0;
+      }
+      .mark {
+        font: 700 13px/1 var(--f-mono);
+        text-align: center;
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .warn {
+        color: var(--warn);
+      }
+      .bad {
+        color: var(--bad);
+      }
+      .none {
+        color: var(--none);
+      }
+      .what {
+        font-weight: 600;
+      }
+      .ev {
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ev b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .date {
+        font: 11px/1 var(--f-mono);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .date.stale {
+        color: var(--warn);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font: 12px/1.3 var(--f-mono);
+      }
+      th,
+      td {
+        padding: 4px 6px;
+        text-align: center;
+        border-bottom: 1px solid var(--line);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      td.c0 {
+        color: var(--bad);
+      }
+      td.cp {
+        color: var(--warn);
+      }
+      td.cf {
+        color: var(--ok);
+      }
+      .bar {
+        height: 8px;
+        border-radius: 4px;
+        background: var(--line);
+        overflow: hidden;
+        flex: 1;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--ok);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 3px 0;
+        font-size: 12px;
+      }
+      .row .k {
+        min-width: 7.5em;
+      }
+      .row .v {
+        margin-left: auto;
+        font-family: var(--f-mono);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .big {
+        font: 700 26px/1 var(--f-mono);
+      }
+      .tasks td,
+      .tasks th {
+        text-align: left;
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"><p class="muted">Reading keystone-acme…</p></main>
+    <script>
+      const app = document.getElementById('app');
+      const esc = (s) =>
+        String(s ?? '').replace(
+          /[&<>"]/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+        );
+      const DAY = 864e5;
+
+      // Every file comes with the date the report was written (its own "at", else Last-Modified).
+      async function load(url, kind) {
+        try {
+          const r = await fetch(url, { cache: 'no-store' });
+          if (!r.ok) return null;
+          const body = kind === 'json' ? await r.json() : await r.text();
+          const at = (kind === 'json' && (body.at || body.today)) || r.headers.get('last-modified');
+          return { body, at: at ? new Date(at) : null };
+        } catch {
+          return null;
+        }
+      }
+      const C = (p, k = 'json') => load(`/client/${p}`, k);
+      const A = (p, k = 'json') => load(`/agents/${p}`, k);
+
+      // AI-DLC state: aidlc-state.md stage checkboxes ([x] done, [-] running, [?] gate, [R] revising).
+      async function aidlc() {
+        const space = ((await C('aidlc/active-space', 'text'))?.body ?? 'default').trim() || 'default';
+        const list = (await C(`aidlc/spaces/${space}/intents/`))?.body ?? [];
+        const out = [];
+        for (const d of list.filter((e) => e.type === 'directory')) {
+          const md = await C(`aidlc/spaces/${space}/intents/${d.name}/aidlc-state.md`, 'text');
+          if (!md) continue;
+          const stages = [...md.body.matchAll(/^- \[(.)\] ([\w-]+)(?: — (\w+))?/gm)].filter(
+            (m) => m[3] !== 'SKIP',
+          );
+          const project = (md.body.match(/- \*\*Project\*\*: ?(.*)/) ?? [])[1] ?? d.name;
+          out.push({
+            name: project,
+            done: stages.filter((m) => m[1] === 'x').length,
+            total: stages.length,
+            gates: stages.filter((m) => m[1] === '?').map((m) => m[2]),
+            current: stages.find((m) => ['-', '?', 'R'].includes(m[1]))?.[2],
+            at: md.at,
+          });
+        }
+        return out;
+      }
+
+      function checklist(d) {
+        const items = [];
+        const add = (state, what, evidence, at) => items.push({ state, what, evidence, at });
+        const req = d.requirements?.body;
+        if (req) {
+          const r = req.byRequirement,
+            c = req.byCriterion;
+          const total = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+          add(
+            r.Failing ? 'bad' : r.Missing ? 'warn' : 'ok',
+            'Requirements verified',
+            `<b>${r.Verified} of ${total(r)}</b> · ${r.Failing} failing · ${r.Missing} without a test`,
+            d.requirements.at,
+          );
+          add(
+            c.Failing ? 'bad' : c.Missing ? 'warn' : 'ok',
+            'Acceptance criteria',
+            `<b>${c.Verified} of ${total(c)}</b> verified · ${c.Failing} failing · ${c.Missing} without a test`,
+            d.requirements.at,
+          );
+        } else add('none', 'Requirements verified', 'no requirements report yet', null);
+        const plan = d.plan?.body;
+        if (plan) {
+          const v = plan.verdicts ?? {};
+          const todo = Object.entries(v)
+            .filter(([k]) => k !== 'automated')
+            .reduce((a, [, n]) => a + n, 0);
+          add(
+            todo ? 'warn' : 'ok',
+            `Test plan · ${plan.sprint ?? ''}`,
+            `<b>${v.automated ?? 0}</b> criteria automated · <b>${todo}</b> still to automate · ${plan.stories.length} stories`,
+            d.plan.at,
+          );
+        } else add('none', 'Test plan', 'no plan yet', null);
+        const comp = d.completion?.body?.match(/(\d{1,6}) of (\d{1,6}) cases finished/);
+        if (comp)
+          add(
+            +comp[1] === +comp[2] ? 'ok' : +comp[1] === 0 ? 'bad' : 'warn',
+            'Test pack completion',
+            `<b>${comp[1]} of ${comp[2]}</b> scaffolded cases finished`,
+            d.completion.at,
+          );
+        const dim = (n) => d.assessment?.body?.dimensions?.find((x) => x.name === n);
+        for (const [n, label] of [
+          ['Coverage by type and level', 'Coverage by type & level'],
+          ['Testability', 'Testability'],
+          ['Stability', 'Stability'],
+        ]) {
+          const x = dim(n);
+          if (x)
+            add(
+              x.score == null ? 'none' : x.score >= x.target ? 'ok' : 'warn',
+              label,
+              `<b>${x.score ?? '—'}/5</b> (target ${x.target}) · ${esc(x.evidence)}`,
+              d.assessment.at,
+            );
+        }
+        const s = d.summary?.body;
+        if (s) {
+          const env = (s.failures ?? []).filter((f) => /^environment/.test(f.cause ?? ''));
+          add(
+            env.length ? 'bad' : 'ok',
+            `Environment · ${esc(s.env)}`,
+            env.length
+              ? `<b>unreachable</b>: ${env.length} of the shown failures are ${esc(env[0].cause)}`
+              : 'reachable in the last run',
+            d.summary.at,
+          );
+          const c = s.counts;
+          add(
+            c.failed ? 'bad' : 'ok',
+            'Last run',
+            `<b>${c.passed}</b> passed · <b>${c.failed}</b> failed · ${c.flaky} flaky · ${c.skipped} skipped · failures are findings, see the report`,
+            d.summary.at,
+          );
+          const perfBad = (s.perf ?? []).filter((p) => /errors (?!0\.00%)/.test(p));
+          if (s.perf?.length)
+            add(
+              perfBad.length ? 'bad' : 'ok',
+              'Performance',
+              `${s.perf.length} checks · <b>${perfBad.length}</b> with errors`,
+              d.summary.at,
+            );
+          add(
+            s.knownFailures?.length ? 'warn' : 'ok',
+            'Known failures',
+            `<b>${s.knownFailures?.length ?? 0}</b> failing tests linked to their bugs, expected to fail`,
+            d.summary.at,
+          );
+        } else add('none', 'Last run', 'no run recorded yet', null);
+        const defects = (d.defects?.body?.defects ?? []).filter(
+          (x) => !/closed|done|verified|rejected|resolved/i.test(x.state ?? ''),
+        );
+        const high = defects.filter((x) => /high|critical/i.test(x.severity ?? '')).length;
+        add(
+          high ? 'bad' : defects.length ? 'warn' : 'ok',
+          'Open defects',
+          `<b>${defects.length}</b> open · <b>${high}</b> high or critical`,
+          d.defects?.at,
+        );
+        const gate = d.gate?.body?.match(/^# Release gate: (\w+)/m)?.[1];
+        if (gate)
+          add(
+            gate === 'GO' ? 'ok' : gate === 'NO-GO' ? 'bad' : 'warn',
+            'Release gate',
+            `<b>${gate}</b>${gate === 'CONDITIONAL' ? ' · risks to accept in the release ticket' : ''}`,
+            d.gate.at,
+          );
+        const flow = d.aidlc[0];
+        add(
+          flow ? (flow.gates.length ? 'warn' : 'ok') : 'none',
+          'AI-DLC workflow',
+          flow
+            ? `<b>${Math.round((flow.done / flow.total) * 100)}%</b> · ${esc(flow.name)} · ${flow.gates.length ? `waiting for your approval: ${esc(flow.gates.join(', '))}` : `now: ${esc(flow.current ?? 'finished')}`}`
+            : 'not started · start it in the Workbench with /aidlc',
+          flow?.at,
+        );
+        return items;
+      }
+
+      const mark = { ok: '✓', warn: '!', bad: '✗', none: '·' };
+      const fmt = (at, newest) => {
+        if (!at) return '<span class="date">—</span>';
+        const stale = newest && newest - at > 3 * DAY;
+        return `<span class="date${stale ? ' stale' : ''}" title="${stale ? 'older than the newest report by more than 3 days' : ''}">${at.toISOString().slice(5, 10)}${stale ? ' stale' : ''}</span>`;
+      };
+
+      function coverage(md) {
+        const rows = (md ?? '').split('\n').filter((l) => /^\| /.test(l) && !/^\| -/.test(l));
+        if (rows.length < 2) return '<p class="muted">No completion matrix yet.</p>';
+        const cells = rows.map((r) =>
+          r
+            .split('|')
+            .slice(1, -1)
+            .map((c) => c.trim()),
+        );
+        const cls = (c) => {
+          const m = c.match(/(\d{1,6}) \/ (\d{1,6})/);
+          return !m ? '' : +m[1] === +m[2] ? 'cf' : +m[1] === 0 ? 'c0' : 'cp';
+        };
+        return `<table><tr>${cells[0].map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${cells
+          .slice(1)
+          .map((r) => `<tr>${r.map((c, i) => `<td class="${i ? cls(c) : ''}">${esc(c)}</td>`).join('')}</tr>`)
+          .join('')}</table>`;
+      }
+
+      function agents(a) {
+        const tasks = a.card?.body?.agents?.qwen?.tasks ?? [];
+        const counted = tasks.filter((t) => t.countsAgainst !== 'setup' && t.outcome !== 'awaiting review');
+        const good = (t) => /^(accepted|stopped well)/.test(t.outcome ?? '');
+        const pct = counted.length ? Math.round((counted.filter(good).length / counted.length) * 100) : null;
+        const issues = (a.issues?.body ?? '')
+          .split('\n')
+          .filter(Boolean)
+          .map((l) => JSON.parse(l));
+        const n = (st) => issues.filter((i) => i.status === st).length;
+        const parked = a.profile?.body?.status === 'parked' ? a.profile.body.parked : null;
+        return `<section class="card"><h2>Agents · Qwen · ${parked ? `parked ${esc(parked.date)}` : `rung ${esc(a.profile?.body?.rung ?? '?')}`}</h2>
+          ${parked ? `<p class="muted">${esc(parked.reason)}</p>` : ''}
+          <div class="row"><span class="big">${pct === null ? '—' : pct + '%'}</span><div class="bar"><i style="width:${pct ?? 0}%"></i></div>
+            <span class="v">productivity · ${counted.filter(good).length} of ${counted.length} counted</span></div>
+          <table class="tasks"><tr><th>Task</th><th>Outcome</th><th>Min</th><th>Steps</th><th>Counts</th></tr>${tasks
+            .slice(-5)
+            .reverse()
+            .map(
+              (t) =>
+                `<tr><td>${esc(t.card)}</td><td class="${good(t) ? 'ok' : t.outcome === 'awaiting review' ? '' : 'bad'}">${esc(t.outcome)}</td><td>${t.minutes ?? '—'}</td><td>${t.toolCalls ?? '—'}</td><td class="muted">${t.countsAgainst === 'setup' ? 'setup' : 'agent'}</td></tr>`,
+            )
+            .join('')}</table>
+          <div class="row" style="margin-top:8px"><span class="k">Issue log</span>
+            <span class="bad">${n('open')} open</span><span class="warn">${n('healed')} healed</span><span class="ok">${n('guarded')} guarded</span>
+            <span class="v">${issues.filter((i) => i.recurrenceOf).length} repeats caught</span></div></section>`;
+      }
+
+      async function render() {
+        const [
+          requirements,
+          plan,
+          completion,
+          assessment,
+          summary,
+          defects,
+          gate,
+          flows,
+          card,
+          issues,
+          profile,
+        ] = await Promise.all([
+          C('reports/requirements.json'),
+          C('reports/manual-plan.json'),
+          C('reports/completion.md', 'text'),
+          C('reports/assessment.json'),
+          C('reports/summary.json'),
+          C('defects.json'),
+          C('reports/gate.md', 'text'),
+          aidlc(),
+          A('scorecard/scorecard.json'),
+          A('issues/log.jsonl', 'text'),
+          A('agents/qwen/profile.json'),
+        ]);
+        const d = { requirements, plan, completion, assessment, summary, defects, gate, aidlc: flows };
+        const items = checklist(d);
+        const newest = new Date(Math.max(...items.map((i) => i.at?.getTime() ?? 0)));
+        const score = (k) => items.filter((i) => i.state === k).length;
+        const gateWord = gate?.body?.match(/^# Release gate: (\w+)/m)?.[1] ?? 'NO REPORT';
+        app.innerHTML = `
+          <header><h1>keystone-acme</h1>
+            <span class="chip ${gateWord === 'GO' ? 'ok' : gateWord === 'NO-GO' ? 'bad' : 'warn'}">RELEASE GATE · ${esc(gateWord)}</span>
+            <span class="ok">${score('ok')} ✓</span><span class="warn">${score('warn')} !</span><span class="bad">${score('bad')} ✗</span><span class="none">${score('none')} not yet</span>
+            <span class="muted" style="margin-left:auto">newest report ${newest.getTime() ? newest.toISOString().slice(0, 16).replace('T', ' ') : '—'}</span></header>
+          <div class="layout">
+            <section class="card"><h2>Checklist · coverage, plan and status</h2><ul class="check">${items
+              .map(
+                (i) =>
+                  `<li><span class="mark ${i.state}">${mark[i.state]}</span><span class="what">${esc(i.what)}</span><span class="ev">${i.evidence}</span>${fmt(i.at, newest)}</li>`,
+              )
+              .join('')}</ul></section>
+            <div>
+              <section class="card"><h2>Coverage map · finished / scaffolded cases ${fmt(completion?.at, newest)}</h2>${coverage(completion?.body)}</section>
+              ${agents({ card, issues, profile })}
+            </div>
+          </div>`;
+      }
+      render();
+      setInterval(render, 5000);
+    </script>
+  </body>
+</html>

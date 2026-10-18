@@ -1,0 +1,31 @@
+# Keystone control room (#640): one browser tab at http://localhost:6900. nginx is the only published
+# port and proxies every pane on a path; the workbench joins this network when it starts. Every
+# service is pinned and read-only: the panes watch, they cannot act.
+name: keystone-control-room
+services:
+  web:
+    image: nginxinc/nginx-unprivileged:1.31.5-alpine
+    ports: ['127.0.0.1:6900:8080']
+    volumes:
+      # The page files as one folder: a single-file mount keeps the old file after an editor replaces it.
+      - ./site:/usr/share/nginx/html:ro
+      - ${KEYSTONE_LOGS:?set by npm run control-room}:/usr/share/nginx/html/feeds:ro
+      # The client repository, read-only; the front door serves only an allowlist of its files.
+      - ${KEYSTONE_CLIENT_REPO:?set by npm run control-room}:/client:ro
+      # keystone-agents, read-only: only its scorecard and issue log are served.
+      - ${KEYSTONE_AGENTS_REPO:?set by npm run control-room}:/agents:ro
+      - ./default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${KEYSTONE_HTPASSWD:?set by npm run control-room}:/etc/nginx/htpasswd:ro
+    environment:
+      WORKBENCH_AUTH: ${WORKBENCH_AUTH:?set by npm run control-room}
+      NGINX_ENVSUBST_FILTER: WORKBENCH_AUTH
+    restart: unless-stopped
+  # Live test viewer: screen 1 (browser) and screen 2 (mobile) over noVNC; tests on the host connect
+  # to the Playwright servers on loopback ports 3001 and 3002 (npm run control-room -- test).
+  viewer:
+    build: { context: ., dockerfile: viewer.Containerfile }
+    image: keystone/control-room-viewer:1.63.0
+    ports: ['127.0.0.1:3001:3001', '127.0.0.1:3002:3002']
+    shm_size: 1g
+    init: true
+    restart: unless-stopped

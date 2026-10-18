@@ -1,0 +1,35 @@
+[
+  {
+    "id": "browser",
+    "title": "Browser · tests running live",
+    "url": "/viewer.html?screen=browser",
+    "note": "desktop web projects"
+  },
+  {
+    "id": "workbench",
+    "title": "Workbench · VS Code · Claude Code · opencode · AI-DLC",
+    "url": "/workbench/?resize=remote",
+    "note": "the control room's one login covers it",
+    "span": 2
+  },
+  {
+    "id": "mobile",
+    "title": "Mobile · phone tests running live",
+    "url": "/viewer.html?screen=mobile",
+    "note": "the device shows below the picture",
+    "rows": 2
+  },
+  {
+    "id": "client",
+    "title": "keystone-acme · coverage, plan and status",
+    "url": "/client.html",
+    "note": "checklist · AI-DLC · agents",
+    "span": 2
+  },
+  {
+    "id": "conversation",
+    "title": "Conversation · every agent's actions, live",
+    "url": "/conversation.html",
+    "note": "Claude · Qwen · checks"
+  }
+]

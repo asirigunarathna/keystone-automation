@@ -1,0 +1,9 @@
+#!/bin/sh
+# Commits land on work branches only; dev, stage and main change through pull requests
+# (docs/branching.md). Guard for keystone-agents learning 2026-10-17 #6.
+branch=$(git symbolic-ref --short -q HEAD)
+case "$branch" in
+  dev|stage|main)
+    echo "pre-commit: refusing a commit on $branch; create a branch (<kind>/<card>-<slug>) and commit there" >&2
+    exit 1 ;;
+esac

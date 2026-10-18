@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent Conversation</title>
+    <style>
+      /* Layout: one chronological timeline of every agent's turns; newest at the bottom, followed live. */
+      :root {
+        --bg: #0f1412;
+        --ink: #dfe9e4;
+        --muted: #8fa39b;
+        --line: #26312d;
+        --claude: #d9a066;
+        --qwen: #6ec6e8;
+        --check-pass: #6fd39a;
+        --check-fail: #f08a80;
+        --f-ui: system-ui, sans-serif;
+        --f-mono: ui-monospace, Menlo, monospace;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font: 13px/1.45 var(--f-ui);
+      }
+      #log {
+        padding: 10px 12px 40px;
+        display: grid;
+        gap: 6px;
+      }
+      .turn {
+        display: grid;
+        grid-template-columns: 64px 74px minmax(0, 1fr);
+        gap: 8px;
+        align-items: start;
+      }
+      .t {
+        color: var(--muted);
+        font: 11px/1.6 var(--f-mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .who {
+        font: 600 11px/1.6 var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .claude .who {
+        color: var(--claude);
+      }
+      .qwen .who {
+        color: var(--qwen);
+      }
+      .check.PASS .who {
+        color: var(--check-pass);
+      }
+      .check.FAIL .who {
+        color: var(--check-fail);
+      }
+      .body {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .instruction .body {
+        border-left: 3px solid var(--claude);
+        padding-left: 8px;
+      }
+      .review .body {
+        border-left: 3px solid var(--claude);
+        padding-left: 8px;
+      }
+      .check .body {
+        border-left: 3px solid currentColor;
+        padding-left: 8px;
+      }
+      .check.PASS .body {
+        color: var(--check-pass);
+      }
+      .check.FAIL .body {
+        color: var(--check-fail);
+      }
+      .thinking .body {
+        color: var(--muted);
+        font-style: italic;
+      }
+      .tool .body,
+      .result .body {
+        font: 12px/1.45 var(--f-mono);
+      }
+      .result .body {
+        color: var(--muted);
+      }
+      .kind {
+        color: var(--muted);
+        font-size: 11px;
+        margin-right: 4px;
+      }
+      #empty {
+        color: var(--muted);
+        padding: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="log">
+      <p id="empty">
+        No agent has been given work yet. Every instruction, thought, tool call, result and check appears here
+        as it happens.
+      </p>
+    </div>
+    <script>
+      const log = document.getElementById('log');
+      const icon = {
+        instruction: '📋',
+        thinking: '💭',
+        tool: '🔧',
+        result: '↳',
+        message: '💬',
+        done: '■',
+        start: '▶',
+        review: '🔎',
+      };
+      let seen = 0;
+      const atBottom = () => innerHeight + scrollY >= document.body.scrollHeight - 40;
+      const render = (e) => {
+        const row = document.createElement('div');
+        row.className = `turn ${e.agent} ${e.kind}`;
+        const text =
+          e.kind === 'thinking' || e.kind === 'result'
+            ? e.text.length > 600
+              ? e.text.slice(0, 600) + ' …'
+              : e.text
+            : e.text;
+        row.innerHTML =
+          '<span class="t"></span><span class="who"></span><span class="body"><span class="kind"></span></span>';
+        row.querySelector('.t').textContent = new Date(e.t).toTimeString().slice(0, 8);
+        row.querySelector('.who').textContent = e.agent;
+        row.querySelector('.kind').textContent = icon[e.kind] ?? e.kind;
+        row.querySelector('.body').append(text);
+        return row;
+      };
+      async function poll() {
+        try {
+          const res = await fetch('feeds/agents.jsonl', { cache: 'no-store' });
+          if (res.ok) {
+            const lines = (await res.text()).split('\n').filter(Boolean);
+            if (lines.length < seen) {
+              log.textContent = '';
+              seen = 0;
+            }
+            if (lines.length > seen) {
+              document.getElementById('empty')?.remove();
+              const follow = atBottom();
+              for (const l of lines.slice(seen)) {
+                try {
+                  log.append(render(JSON.parse(l)));
+                } catch {}
+              }
+              seen = lines.length;
+              if (follow) scrollTo(0, document.body.scrollHeight);
+            }
+          }
+        } catch {}
+        setTimeout(poll, 2000);
+      }
+      poll();
+    </script>
+  </body>
+</html>
