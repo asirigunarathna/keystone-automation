@@ -8,11 +8,14 @@ on:
   workflow_dispatch:
     inputs:
       runner: { description: 'hosted or local', default: hosted }
+# Least privilege: nothing is writable by default; each job names the one write it needs.
 permissions:
   contents: read
-  packages: write
 jobs:
   publish:
+    permissions:
+      contents: read
+      packages: write
     runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v5
@@ -25,3 +28,34 @@ jobs:
       - run: npm publish
         working-directory: dist/runtime
         env: { NODE_AUTH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+
+  # The GitHub Release (#638): notes from this version's CHANGELOG section, and keystone-qe built for
+  # every AI-DLC harness from the plugin the real-AI-DLC proof has just passed. Only this job writes.
+  release:
+    runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Version matches the tag
+        run: test "v$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME}"
+      - name: Prove keystone-qe and build its bundles
+        run: npm run -s aidlc:proof
+        env: { KS_BUNDLES: '1' }
+      - name: Release notes from the CHANGELOG
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## \\["v"\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md | sed -e '/./,$!d' > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for $v"; exit 1; }
+      - name: Publish the release
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+            gh release upload "$GITHUB_REF_NAME" reports/aidlc-bundles/*.tar.gz --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Keystone ${GITHUB_REF_NAME#v}" --notes-file notes.md reports/aidlc-bundles/*.tar.gz
+          fi
