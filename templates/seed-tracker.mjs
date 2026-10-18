@@ -6,14 +6,24 @@
 // The tracker token for Keystone's gitea-issues adapter goes to the macOS Keychain item
 // {{CLIENT}}-forge-tracker, or to the CI environment (masked); never to a file.
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+
+// Tools from the fixed system directories, never PATH (a planted binary earlier on PATH cannot run).
+const tool = (name) => {
+  const dir = ['/usr/bin', '/bin', '/usr/local/bin', '/opt/homebrew/bin'].find((d) =>
+    existsSync(`${d}/${name}`),
+  );
+  if (!dir)
+    throw new Error(`${name} is not installed in /usr/bin, /bin, /usr/local/bin or /opt/homebrew/bin`);
+  return `${dir}/${name}`;
+};
 
 const API = 'http://localhost:3300/api/v1';
 const ORG = '{{CLIENT}}';
 const ADMIN = 'keystone-admin';
 const gitea = (...args) =>
   execFileSync(
-    'docker',
+    tool('docker'),
     ['compose', '-f', 'compose/sut.yaml', 'exec', '-T', '-u', 'git', 'forge', 'gitea', ...args],
     {
       encoding: 'utf8',
@@ -91,7 +101,7 @@ if (process.env.GITHUB_ENV) {
   appendFileSync(process.env.GITHUB_ENV, `GITEA_TOKEN=${tracker}\n`);
 } else if (process.platform === 'darwin') {
   // Through security's own prompt on stdin, so the token never appears in a process list.
-  execFileSync('security', ['-i'], {
+  execFileSync(tool('security'), ['-i'], {
     input: `add-generic-password -U -s ${ORG}-forge-tracker -a ${ADMIN} -w ${tracker}\n`,
   });
 } else console.log('Set GITEA_TOKEN in this shell from a fresh token: the seed does not write it to a file.');
