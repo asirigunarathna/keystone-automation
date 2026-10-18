@@ -197,8 +197,20 @@ function runOnce(repo, labels) {
   });
 }
 
+/**
+ * A repository's current name: GitHub's API follows a rename, runner registration does not, so a
+ * runner registered under an old name is refused with 404 (acme-test-automation → keystone-acme).
+ */
+function canonical(repo) {
+  const full = gh('api', `repos/${repo}`, '-q', '.full_name');
+  if (full && full !== repo) console.log(`runner: ${repo} is now ${full}; using ${full}`);
+  return full || repo;
+}
+
 async function serve() {
-  const repos = argv.includes('--repo') ? argv.filter((_, i) => argv[i - 1] === '--repo') : [repoName()];
+  const repos = (
+    argv.includes('--repo') ? argv.filter((_, i) => argv[i - 1] === '--repo') : [repoName()]
+  ).map(canonical);
   for (const repo of repos)
     if (gh('api', `repos/${repo}`, '-q', '.private') !== 'true')
       fail(`${repo} is public: self-hosted runners serve private repositories only (GitHub guidance).`);
@@ -250,18 +262,25 @@ function down() {
  * that had stopped left PR checks queued for 25 minutes, 2026-10-18).
  */
 function status() {
-  const repos = argv.includes('--repo') ? argv.filter((_, i) => argv[i - 1] === '--repo') : [repoName()];
+  const repos = (
+    argv.includes('--repo') ? argv.filter((_, i) => argv[i - 1] === '--repo') : [repoName()]
+  ).map(canonical);
   let stuck = 0;
+  // Ephemeral runners leave a normal gap between one job's runner and the next: while this machine's
+  // serve loop runs for a repository, none online is "between jobs", not unserved (I-035).
+  const serveArgs = spawnSync(tool('pgrep'), ['-fl', 'local-runner.mjs serve'], { encoding: 'utf8' }).stdout;
   for (const repo of repos) {
+    const served = serveArgs.split('\n').some((l) => l.includes(repo) || l.includes(repo.split('/')[1]));
     const runners = (JSON.parse(gh('api', `repos/${repo}/actions/runners`, '-q', '.runners')) ?? []).filter(
       (r) => r.name.startsWith(PREFIX),
     );
     const online = runners.filter((r) => r.status === 'online');
     const queued =
       Number(gh('api', `repos/${repo}/actions/runs?status=queued&per_page=1`, '-q', '.total_count')) || 0;
-    if (queued && !online.length) stuck++;
+    const unserved = queued > 0 && !online.length && !served;
+    if (unserved) stuck++;
     console.log(
-      `${repo}: ${online.length} online (${online.filter((r) => r.busy).length} busy), ${runners.length - online.length} offline, ${queued} queued run(s)${queued && !online.length ? ' — NOT SERVED: npm run runner -- serve' : ''}`,
+      `${repo}: ${online.length} online (${online.filter((r) => r.busy).length} busy), ${runners.length - online.length} offline, ${queued} queued run(s)${unserved ? ' — NOT SERVED: npm run runner -- serve' : !online.length && served ? ' — serve running, between jobs' : ''}`,
     );
   }
   process.exit(stuck ? 1 : 0);
