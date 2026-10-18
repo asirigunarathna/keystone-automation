@@ -179,18 +179,15 @@ async function write() {
 const [command = 'once', every = '120'] = process.argv.slice(2);
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (command === 'loop') {
-    // Runs until control-room down (SIGTERM) or Ctrl-C; a snapshot in progress finishes first.
-    let running = true;
-    let wake = () => {};
-    for (const signal of ['SIGTERM', 'SIGINT'])
-      process.on(signal, () => {
-        running = false;
-        wake();
-      });
-    for (let n = 0; running; n++) {
+    // One pass now, then one every interval, until control-room down (SIGTERM) or Ctrl-C; a pass in
+    // progress finishes first, then nothing more is scheduled and the process ends.
+    let stopped = false;
+    let timer;
+    let n = 0;
+    const pass = async () => {
       await write().catch((e) => console.error(`ops feed: ${e.message}`));
       // The board pane's feed every 15th pass (30 min): one item-list call on the shared quota.
-      if (n % 15 === 0)
+      if (n++ % 15 === 0)
         spawnSync(
           process.execPath,
           [path.join(import.meta.dirname, 'board.mjs'), 'feed', path.join(LOGS, 'board.json')],
@@ -198,14 +195,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
             stdio: 'ignore',
           },
         );
-      await new Promise((r) => {
-        const t = setTimeout(r, Math.max(60, Number(every)) * 1000);
-        wake = () => {
-          clearTimeout(t);
-          r();
-        };
+      if (!stopped) timer = setTimeout(pass, Math.max(60, Number(every)) * 1000);
+    };
+    for (const signal of ['SIGTERM', 'SIGINT'])
+      process.on(signal, () => {
+        stopped = true;
+        clearTimeout(timer);
       });
-    }
+    await pass();
   } else {
     const s = await write();
     console.log(
