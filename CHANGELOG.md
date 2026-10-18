@@ -6,11 +6,17 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- keystone-qe on the AI-DLC 2.11.0 release (#638): the plugin used two unreleased AI-DLC features (a contribution to a core agent, a stage `ars` key) and `keystone aidlc init --harness` composed through `engine plugin sync`, which 2.11 keeps for host-installed plugins, so install failed on the released AI-DLC. The agent guidance moves into the code-generation and build-and-test contributions, `init` builds with the project's own harness tools and runs the built plugin's compose hook, and the proof pins the release instead of an unreleased commit.
+
+### Added
+
+- `npx keystone aidlc remove [--harness <h>]` (#638): the undo of init — switches keystone-qe off in AI-DLC (its contributions are stripped; re-enabling restores them) and deletes the plugin; the team's Testing Posture stays. `npx keystone qe-check <id>` (#635): the neutral name of the same QA/QE checks for lifecycle frameworks other than AI-DLC; `aidlc-sensor` stays.
+
 - Local runners (#633): `serve` checks the Docker-in-Docker engine before every job (it had stopped and every container step failed), and the runner image is tagged by its Containerfile's content so a change is built, with superseded images pruned.
 
 ### Added
 
-- `npm run aidlc:proof` and the `aidlc-proof` workflow (#635): keystone-qe is proven against the real AI-DLC at a pinned commit in a container (validates, composes idempotently on Claude Code, Cursor and opencode, the test-first route compiles, every check fires with findings, an absent Keystone reports unavailable, doctor passes); 12 assertions, exit 1 on the first that fails.
+- `npm run aidlc:proof` and the `aidlc-proof` workflow (#635): keystone-qe is proven against the released AI-DLC clients install (v2.11.0) in a container (validates, composes idempotently on Claude Code, Cursor and opencode, `keystone aidlc init` builds and composes, the test-first route compiles, every check fires with findings, an absent Keystone reports unavailable, doctor passes, `keystone aidlc remove` switches it off and deletes it); 16 assertions, exit 1 on the first that fails.
 
 ### Fixed
 
