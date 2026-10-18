@@ -89,15 +89,11 @@ export function password() {
   );
   if (find.status === 0) return find.stdout.trim();
   const pw = randomBytes(18).toString('base64url');
-  const add = spawnSync('security', [
-    'add-generic-password',
-    '-s',
-    KEYCHAIN,
-    '-a',
-    os.userInfo().username,
-    '-w',
-    pw,
-  ]);
+  // Through security's interactive mode on stdin: an argument would show the password to every local
+  // process (ps); stdin does not. The base64url alphabet needs no quoting.
+  const add = spawnSync('security', ['-i'], {
+    input: `add-generic-password -s ${KEYCHAIN} -a ${os.userInfo().username} -w ${pw}\n`,
+  });
   if (add.status !== 0) fail('could not store the password in the Keychain');
   return pw;
 }
