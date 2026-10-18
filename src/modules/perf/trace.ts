@@ -77,7 +77,9 @@ export async function linkTraces(
       id,
       found: Boolean(trace?.spans?.length),
       spans: trace?.spans?.length ?? 0,
-      services: [...new Set(Object.values(trace?.processes ?? {}).map((p) => p.serviceName ?? '?'))].sort(),
+      services: [...new Set(Object.values(trace?.processes ?? {}).map((p) => p.serviceName ?? '?'))].sort(
+        (a, b) => a.localeCompare(b),
+      ),
       url: `${base}/trace/${id}`,
     });
   }
