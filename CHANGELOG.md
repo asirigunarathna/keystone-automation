@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com), versioning: SemVer.
 
 ### Fixed
 
+- Placeholder environments (#638): a test aimed at a reserved example address (RFC 2606/6761: `example.com`, `.test`, `.invalid` …) is reported not run with its reason — the environment, the host and the way out — instead of failing as unreachable; `KEYSTONE_REQUIRE_ENV=1` makes it an error for CI. The run summary lists every not-run reason, says NOT RUN when nothing executed instead of PASSED, and names the requirements the run did not test.
 - Local runners (#633): `serve` checks the Docker-in-Docker engine before every job (it had stopped and every container step failed), and the runner image is tagged by its Containerfile's content so a change is built, with superseded images pruned.
 
 ### Added
