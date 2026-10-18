@@ -1,0 +1,96 @@
+{
+  "systems": [
+    {
+      "id": "juice-shop",
+      "name": "OWASP Juice Shop",
+      "description": "A modern web shop (Angular, Node.js) full of real defects and vulnerabilities: a web journey and security target.",
+      "kinds": ["web", "api"],
+      "licence": "MIT",
+      "upstream": "https://github.com/juice-shop/juice-shop",
+      "services": {
+        "shop": {
+          "image": "bkimminich/juice-shop:v20.2.0",
+          "ports": ["3000:3000"],
+          "mem_limit": "384m"
+        }
+      },
+      "probes": {
+        "shop": "http://localhost:3000/rest/products/search?q="
+      }
+    },
+    {
+      "id": "petstore",
+      "name": "Swagger Petstore 3",
+      "description": "An OpenAPI 3 reference API (pets, store orders, users) with real contract defects: an API and contract target.",
+      "kinds": ["api"],
+      "licence": "Apache-2.0",
+      "upstream": "https://github.com/swagger-api/swagger-petstore",
+      "services": {
+        "petstore": {
+          "image": "swaggerapi/petstore3:1.0.28",
+          "platform": "linux/amd64",
+          "ports": ["8080:8080"],
+          "mem_limit": "384m"
+        }
+      },
+      "probes": {
+        "petstore": "http://localhost:8080/api/v3/openapi.json"
+      }
+    },
+    {
+      "id": "gitea",
+      "name": "Gitea with Mailpit",
+      "description": "A self-hosted forge (web, REST API, account emails) that doubles as the client's issue tracker; SQLite, so a disposable local stack needs no database password.",
+      "kinds": ["web", "api"],
+      "licence": "MIT",
+      "upstream": "https://github.com/go-gitea/gitea",
+      "services": {
+        "forge-mail": {
+          "image": "axllent/mailpit:v1.29.6",
+          "ports": ["8025:8025"],
+          "mem_limit": "64m"
+        },
+        "forge": {
+          "image": "gitea/gitea:1.24.6",
+          "depends_on": ["forge-mail"],
+          "environment": {
+            "GITEA__database__DB_TYPE": "sqlite3",
+            "GITEA__security__INSTALL_LOCK": "true",
+            "GITEA__server__ROOT_URL": "http://localhost:3300/",
+            "GITEA__server__HTTP_PORT": "3300",
+            "GITEA__service__REGISTER_EMAIL_CONFIRM": "true",
+            "GITEA__service__ENABLE_CAPTCHA": "false",
+            "GITEA__mailer__ENABLED": "true",
+            "GITEA__mailer__PROTOCOL": "smtp",
+            "GITEA__mailer__SMTP_ADDR": "forge-mail",
+            "GITEA__mailer__SMTP_PORT": "1025",
+            "GITEA__mailer__FROM": "forge@example.test"
+          },
+          "ports": ["3300:3300"],
+          "mem_limit": "512m"
+        }
+      },
+      "probes": {
+        "forge": "http://localhost:3300/api/v1/version",
+        "forge-mail": "http://localhost:8025/api/v1/info"
+      }
+    },
+    {
+      "id": "astronomy",
+      "name": "Astronomy Shop (OpenTelemetry Demo 3.1.0)",
+      "description": "Polyglot microservices behind one web shop and HTTP/gRPC APIs, Kafka and PostgreSQL, flagd failure flags and OpenTelemetry traces in Jaeger: a modern distributed product to test end to end.",
+      "kinds": ["web", "api"],
+      "licence": "Apache-2.0",
+      "upstream": "https://github.com/open-telemetry/opentelemetry-demo/tree/3.1.0",
+      "bundle": {
+        "dir": "astronomy",
+        "compose": ["compose.yaml", "compose.observability.yaml", "keystone.override.yaml"],
+        "env": ["upstream.env", "keystone.env"]
+      },
+      "probes": {
+        "astronomy-shop": "http://localhost:8090/",
+        "astronomy-api": "http://localhost:8090/api/products"
+      }
+    }
+  ]
+}

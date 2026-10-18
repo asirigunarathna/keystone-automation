@@ -1,0 +1,7 @@
+# Keystone's collector layer (#608, #664), loaded last: the collector gets no container socket, so the
+# metrics pipeline runs without the docker_stats receiver. Everything else is upstream.
+service:
+  pipelines:
+    metrics:
+      receivers:
+        [http_check/frontend-proxy, host_metrics, nginx, otlp, redis, postgresql, prometheus/ad, span_metrics]

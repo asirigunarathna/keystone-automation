@@ -67,6 +67,8 @@ export const profileSchema = z.strictObject({
         /** Base URL per environment. */
         urls: z.record(kebab, z.url()).default({}),
         openapi: z.string().optional(),
+        /** The catalogue entry that runs it locally (catalogue/systems.json, #664); none: reached elsewhere. */
+        runs: kebab.optional(),
       }),
     )
     .min(1),

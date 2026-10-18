@@ -12,7 +12,8 @@
         "dev": "https://dev.shop.example.com/",
         "qa": "https://qa.shop.example.com/",
         "stage": "https://stage.shop.example.com/"
-      }
+      },
+      "runs": "juice-shop"
     },
     {
       "name": "forge-orders-api",
@@ -23,14 +24,16 @@
         "qa": "https://qa.api.example.com/",
         "stage": "https://stage.api.example.com/"
       },
-      "openapi": "http://localhost:8080/api/v3/openapi.json"
+      "openapi": "http://localhost:8080/api/v3/openapi.json",
+      "runs": "petstore"
     },
     {
       "name": "forge-web",
       "kind": "web",
       "urls": {
         "local": "http://localhost:3300/"
-      }
+      },
+      "runs": "gitea"
     },
     {
       "name": "forge-api",
@@ -38,7 +41,8 @@
       "urls": {
         "local": "http://localhost:3300/api/v1/"
       },
-      "openapi": "http://localhost:3300/swagger.v1.json"
+      "openapi": "http://localhost:3300/swagger.v1.json",
+      "runs": "gitea"
     },
     {
       "name": "forge-mobile",
@@ -50,14 +54,16 @@
       "kind": "web",
       "urls": {
         "local": "http://localhost:8090/"
-      }
+      },
+      "runs": "astronomy"
     },
     {
       "name": "astronomy-api",
       "kind": "api",
       "urls": {
         "local": "http://localhost:8090/api/"
-      }
+      },
+      "runs": "astronomy"
     }
   ],
   "domains": [

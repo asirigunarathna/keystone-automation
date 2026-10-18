@@ -1,0 +1,13 @@
+# Keystone's changes to the Astronomy Shop (#608, #664); upstream files stay as released.
+services:
+  # Upstream 3.1.0 checks this service with nc, and the 3.1.0 image has neither nc nor bash, so it never
+  # turns healthy and holds the frontend back. The image runs Python: the same port check in Python.
+  recommendation:
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import socket; socket.create_connection(('localhost', ${RECOMMENDATION_PORT}), 2)",
+        ]

@@ -19,13 +19,14 @@
  * strategy, and --strict exits 1 when a must rule's data is missing.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { z } from 'zod';
 import { nodeBin, npmCli } from './lib/bin.mjs';
 import { planGaps, planSchema } from './lib/plan.mjs';
 import { profileSchema, SECRET_KEYS } from './lib/profile.mjs';
+import { loadSystems, sutCompose, toYaml, unrun } from './lib/systems.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 /**
@@ -947,6 +948,15 @@ function decisions(p, facts, rules) {
 
 const created = [];
 
+// Systems under test (#664): from the profile's `runs` and the pinned catalogue; checked before any
+// file is written, so an unknown entry or a floating tag leaves nothing half-generated.
+let sut = null;
+try {
+  sut = sutCompose(p, loadSystems(root), root);
+} catch (e) {
+  fail(e.message);
+}
+
 mkdirSync(clientDir, { recursive: true });
 writeFileSync(path.join(clientDir, 'profile.json'), `${JSON.stringify(p, null, 2)}\n`);
 const modules = [
@@ -1120,6 +1130,26 @@ if (repoDir) {
         `package-lock.json not created (${(lock.stderr || '').trim().split('\n').at(-1)}); run npm install and commit it before the first CI run`,
       );
   }
+}
+
+// Regenerated like keystone.json: the systems and their versions are Keystone's, chosen by the profile.
+if (sut) {
+  const file = path.join(clientDir, 'compose/sut.yaml');
+  mkdirSync(path.dirname(file), { recursive: true });
+  // Vendored bundles go beside it, replaced whole: their versions are the catalogue's.
+  for (const dir of sut.bundles) {
+    rmSync(path.join(clientDir, 'compose', dir), { recursive: true, force: true });
+    cpSync(path.join(root, 'catalogue/systems', dir), path.join(clientDir, 'compose', dir), {
+      recursive: true,
+    });
+  }
+  writeFileSync(
+    file,
+    `# Systems under test, generated from profile.json and catalogue/systems.json (#664): npx keystone sut up.\n# Versions are pinned there; change the profile's \`runs\`, not this file.${
+      unrun(p).length ? `\n# Not run here (reached at their URLs): ${unrun(p).join(', ')}.` : ''
+    }${toYaml(sut)}\n`,
+  );
+  if (!created.includes(file)) created.push(file);
 }
 
 console.log(
