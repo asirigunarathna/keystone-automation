@@ -48,9 +48,19 @@ server {
     proxy_set_header Connection $connection_upgrade;
   }
 
-  # ttyd panes run with a base path equal to their location, so the URI passes through unchanged.
-  location /ollama/ { set $ollama http://ollama:7681; proxy_pass $ollama; }
-  location /qwen/ { set $qwen http://qwen:7681; proxy_pass $qwen; }
-  location /instructions/ { set $instructions http://instructions:7681; proxy_pass $instructions; }
-  location /keystone/ { set $keystone http://keystone:7681; proxy_pass $keystone; }
+
+  # The client AI-DLC dashboard reads the client repository's AI-DLC state and Keystone's results.
+  # Only these paths are served (never .env files, sources or history); folders list as JSON.
+  location ~ ^/client/(aidlc/(active-space|spaces/.*\.(md|json)|spaces/.*/)|reports/(summary|requirements|manual-plan|assessment)\.json|reports/(completion|gate)\.md|defects\.json)$ {
+    root /;
+    autoindex on;
+    autoindex_format json;
+  }
+  location /client/ { return 404; }
+  location ~ ^/agents/(scorecard/scorecard\.json|issues/log\.jsonl|agents/[a-z]+/profile\.json)$ { root /; }
+  location /agents/ { return 404; }
+
+  # The test viewer's noVNC pages and their websocket (path=<screen>/websockify in the pane URL).
+  location /browser/ { set $browser http://viewer:6081; rewrite ^/browser/(.*)$ /$1 break; proxy_pass $browser; }
+  location /mobile/ { set $mobile http://viewer:6082; rewrite ^/mobile/(.*)$ /$1 break; proxy_pass $mobile; }
 }

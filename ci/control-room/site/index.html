@@ -142,8 +142,8 @@
       fetch('panes.json', { cache: 'no-store' })
         .then((r) => r.json())
         .then((panes) => {
-          // Every pane keeps the size it has when all panes share the window; a pane with "span": 2
-          // (the workbench) takes four of those slots, and the page scrolls to the rest (owner, 2026-10-18).
+          // Every pane keeps the size it has when all panes share the window; the workbench ("span": 2)
+          // takes four slots, the mobile viewer ("rows": 2) two stacked, and the page scrolls (owner, 2026-10-18).
           const arrange = () => {
             const n = panes.length;
             const width = grid.clientWidth;
@@ -159,10 +159,11 @@
             const rowHeight = Math.max(220, Math.floor((height - 12) / Math.ceil(n / best) - 6));
             grid.style.gridTemplateColumns = `repeat(${best}, minmax(0, 1fr))`;
             grid.style.gridAutoRows = `${rowHeight}px`;
-            grid.querySelectorAll('section[data-span]').forEach((s) => {
-              const k = Math.min(Number(s.dataset.span), best);
+            // "span": n takes n columns and n rows; "rows": n takes one column and n rows.
+            grid.querySelectorAll('section[data-span], section[data-rows]').forEach((s) => {
+              const k = Math.min(Number(s.dataset.span ?? 1), best);
               s.style.gridColumn = `span ${k}`;
-              s.style.gridRow = `span ${k}`;
+              s.style.gridRow = `span ${s.dataset.rows ?? k}`;
             });
           };
           panes.forEach((p, i) => {
@@ -181,6 +182,7 @@
               }),
             );
             if (p.span) section.dataset.span = p.span;
+            if (p.rows) section.dataset.rows = p.rows;
             grid.append(section);
           });
           arrange();

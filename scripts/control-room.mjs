@@ -3,8 +3,9 @@
  * Keystone's activity, each pane live and read-only. Everything runs in pinned containers bound to
  * this machine; the feeds are log files under ~/.keystone/logs, mounted read-only.
  *
- *   npm run control-room -- up      start and open http://localhost:6900
+ *   npm run control-room -- up [--client <repo>]   start and open http://localhost:6900
  *   npm run control-room -- down
+ *   npm run control-room -- test [playwright args]   browser tests live in the Browser and Mobile panes
  *   npm run control-room -- log <keystone|qwen|instructions> <line...>   append a line to a feed
  *   npm run control-room -- say <agent> <kind> <text...>                 a turn in the Conversation pane
  */
@@ -15,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { projectRoot as root } from './lib/project.mjs';
 import { password } from './workbench.mjs';
+import { acquire, release } from './lanes.mjs';
 
 export const LOGS = path.join(os.homedir(), '.keystone/logs');
 const COMPOSE = path.join(root, 'ci/control-room/compose.yaml');
@@ -46,12 +48,20 @@ const compose = (...args) =>
     env: {
       ...process.env,
       KEYSTONE_LOGS: LOGS,
+      // keystone-agents: the scorecard and issue log behind the agents card.
+      KEYSTONE_AGENTS_REPO: path.resolve(root, '../keystone-agents'),
+      // The client whose AI-DLC progress the dashboard shows (--client <path>, default keystone-acme).
+      KEYSTONE_CLIENT_REPO: path.resolve(
+        argv.includes('--client') ? argv[argv.indexOf('--client') + 1] : path.join(root, '../keystone-acme'),
+      ),
       ...(args[0] === 'up' ? credentials() : { KEYSTONE_HTPASSWD: '/dev/null', WORKBENCH_AUTH: 'unused' }),
     },
   });
 
 if (command === 'up') {
   if (compose('up', '-d', '--build').status !== 0) process.exit(1);
+  // nginx builds its routes from the template only at start; an unchanged service is not recreated.
+  compose('restart', 'web');
   // A workbench that is already running joins the front door's network.
   spawnSync(cli, ['network', 'connect', 'keystone-control-room_default', 'keystone-workbench'], {
     stdio: 'ignore',
@@ -62,6 +72,76 @@ if (command === 'up') {
   if (process.platform === 'darwin') spawnSync('open', ['http://localhost:6900']);
 } else if (command === 'down') {
   compose('down');
+} else if (command === 'test') {
+  // Browser tests headed in the viewer: desktop projects on screen 1 (Browser pane), phone projects on
+  // screen 2 (Mobile pane). The test code runs here; localhost targets reach the browsers through the
+  // connection (exposed loopback). Extra arguments pass to Playwright, e.g. a spec or --grep.
+  // --project takes exact names here (a wildcard selected every project), so they come from the config.
+  const listed = spawnSync('npx', ['playwright', 'test', '--list', '--reporter=json'], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const names = JSON.parse(listed.stdout).config.projects.map((p) => p.name);
+  const pick = (prefix) =>
+    names.filter((n) => n.startsWith(prefix) && !n.endsWith('-isolated')).map((n) => `--project=${n}`);
+  const say = (text) =>
+    appendFileSync(
+      path.join(LOGS, 'agents.jsonl'),
+      `${JSON.stringify({ t: new Date().toISOString(), agent: 'claude', kind: 'action', text })}\n`,
+    );
+  // What each screen shows, for its pane's label (site/viewer.html reads feeds/viewer.json).
+  const { devices } = await import('@playwright/test');
+  const slug = (d) =>
+    d
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  const label = (project) => {
+    const device = Object.keys(devices).find((d) => `mobile-${slug(d)}` === project);
+    const d = device
+      ? devices[device]
+      : { defaultBrowserType: project.replace(/^web-/, ''), viewport: { width: 1280, height: 720 } };
+    const engine =
+      { chromium: 'Chromium', webkit: 'WebKit', firefox: 'Firefox' }[d.defaultBrowserType] ??
+      d.defaultBrowserType;
+    return `${device ?? 'Desktop'} · ${engine} · ${d.viewport.width}×${d.viewport.height}`;
+  };
+  const showing = {};
+  const publish = () => writeFileSync(path.join(LOGS, 'viewer.json'), JSON.stringify(showing));
+  let failed = false;
+  // Both screens run browsers, so the whole run holds the browser lane: no emulator or simulator
+  // runs beside it (scripts/lanes.mjs).
+  await acquire('browser', process.pid, 'control-room test (viewer)');
+  // One project at a time, so each pane always names the one device it is showing.
+  for (const [screen, port, projects] of [
+    ['browser', 3001, pick('web-')],
+    ['mobile', 3002, pick('mobile-')],
+  ])
+    for (const project of projects) {
+      const name = project.slice('--project='.length);
+      showing[screen] = { device: label(name), project: name, since: new Date().toISOString() };
+      publish();
+      say(`${screen} pane: ${showing[screen].device} (${name}) running headed in the viewer`);
+      const r = spawnSync('npx', ['playwright', 'test', project, '--headed', '--workers=1', ...argv], {
+        cwd: root,
+        stdio: 'inherit',
+        env: {
+          ...process.env,
+          PW_TEST_CONNECT_WS_ENDPOINT: `ws://127.0.0.1:${port}/`,
+          PW_TEST_CONNECT_EXPOSE_NETWORK: '<loopback>',
+        },
+      });
+      // A failing test is a finding, not a fault of the run: the report gives expected and actual.
+      say(
+        `${screen} pane: ${name} ${r.status === 0 ? 'all passed' : 'finished with failing tests: each is a finding with expected and actual in the report'}`,
+      );
+      failed ||= r.status !== 0;
+      delete showing[screen];
+      publish();
+    }
+  release('browser');
+  process.exit(failed ? 1 : 0);
 } else if (command === 'say' && argv.length >= 3) {
   // One turn in the Conversation pane: npm run control-room -- say <agent> <kind> <text...>
   appendFileSync(

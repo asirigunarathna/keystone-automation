@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Test viewer</title>
+    <style>
+      /* One viewer screen (#640): the live picture only, scaled to the pane, with a label naming the
+         device it shows (from feeds/viewer.json, written by npm run control-room -- test). */
+      :root {
+        --bg: #0f1412;
+        --ink: #dfe9e4;
+        --muted: #8fa39b;
+        --run: #6ec6e8;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          12px/1.4 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      body {
+        display: grid;
+        grid-template-rows: 1fr auto;
+      }
+      #screen {
+        min-height: 0;
+        overflow: hidden;
+      }
+      footer {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 4px 8px;
+        border-top: 1px solid #26312d;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      footer b {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--muted);
+        flex: none;
+      }
+      footer.live b {
+        background: var(--run);
+      }
+      footer .what {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      footer .muted {
+        color: var(--muted);
+        margin-left: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="screen"></div>
+    <footer id="label">
+      <b></b><span class="what">idle · waiting for a test</span><span class="muted"></span>
+    </footer>
+    <script type="module">
+      const screen = new URLSearchParams(location.search).get('screen') === 'mobile' ? 'mobile' : 'browser';
+      const { default: RFB } = await import(`/${screen}/core/rfb.js`);
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      let rfb;
+      const connect = () => {
+        rfb = new RFB(document.getElementById('screen'), `${proto}://${location.host}/${screen}/websockify`);
+        rfb.viewOnly = true;
+        rfb.scaleViewport = true;
+        rfb.addEventListener('disconnect', () => setTimeout(connect, 2000));
+      };
+      connect();
+      const label = document.getElementById('label');
+      const tick = async () => {
+        try {
+          const r = await fetch('/feeds/viewer.json', { cache: 'no-store' });
+          const s = r.ok ? ((await r.json())[screen] ?? null) : null;
+          label.classList.toggle('live', !!s);
+          label.querySelector('.what').textContent = s ? `${s.device}` : 'idle · waiting for a test';
+          label.querySelector('.muted').textContent = s
+            ? `${s.project} · since ${new Date(s.since).toLocaleTimeString()}`
+            : '';
+        } catch {
+          /* the label stays as it was */
+        }
+      };
+      tick();
+      setInterval(tick, 1500);
+    </script>
+  </body>
+</html>
