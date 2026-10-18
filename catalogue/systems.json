@@ -14,7 +14,9 @@
           "mem_limit": "384m"
         }
       },
-      "probes": { "shop": "http://localhost:3000/rest/products/search?q=" }
+      "probes": {
+        "shop": "http://localhost:3000/rest/products/search?q="
+      }
     },
     {
       "id": "petstore",
@@ -31,7 +33,9 @@
           "mem_limit": "384m"
         }
       },
-      "probes": { "petstore": "http://localhost:8080/api/v3/openapi.json" }
+      "probes": {
+        "petstore": "http://localhost:8080/api/v3/openapi.json"
+      }
     },
     {
       "id": "gitea",
@@ -69,6 +73,23 @@
       "probes": {
         "forge": "http://localhost:3300/api/v1/version",
         "forge-mail": "http://localhost:8025/api/v1/info"
+      }
+    },
+    {
+      "id": "astronomy",
+      "name": "Astronomy Shop (OpenTelemetry Demo 3.1.0)",
+      "description": "Polyglot microservices behind one web shop and HTTP/gRPC APIs, Kafka and PostgreSQL, flagd failure flags and OpenTelemetry traces in Jaeger: a modern distributed product to test end to end.",
+      "kinds": ["web", "api"],
+      "licence": "Apache-2.0",
+      "upstream": "https://github.com/open-telemetry/opentelemetry-demo/tree/3.1.0",
+      "bundle": {
+        "dir": "astronomy",
+        "compose": ["compose.yaml", "compose.observability.yaml", "keystone.override.yaml"],
+        "env": [".env", "keystone.env"]
+      },
+      "probes": {
+        "astronomy-shop": "http://localhost:8090/",
+        "astronomy-api": "http://localhost:8090/api/products"
       }
     }
   ]

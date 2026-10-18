@@ -16,7 +16,7 @@ test.describe('systems under test from the profile (#664)', () => {
   test('every catalogue image is pinned; latest or no tag is not', async () => {
     const { loadSystems, pinned } = await load();
     for (const e of loadSystems(PROJECT_ROOT))
-      for (const [name, svc] of Object.entries(e.services as Record<string, { image: string }>))
+      for (const [name, svc] of Object.entries((e.services ?? {}) as Record<string, { image: string }>))
         expect(pinned(svc.image), `${e.id}/${name}`).toBe(true);
     expect([pinned('nginx'), pinned('nginx:latest'), pinned('reg:5000/app'), pinned('app:1.2.3')]).toEqual([
       false,
@@ -25,6 +25,12 @@ test.describe('systems under test from the profile (#664)', () => {
       true,
     ]);
     expect(pinned(`app@sha256:${'a'.repeat(64)}`)).toBe(true);
+    // Suffixed tags float too, and an unset version leaves an empty one.
+    expect([pinned('demo:latest-ad'), pinned('demo:-ad'), pinned('demo:3.1.0-ad')]).toEqual([
+      false,
+      false,
+      true,
+    ]);
   });
 
   test('two systems on one entry run it once; unknown entries and floating tags stop generation', async () => {
@@ -83,5 +89,36 @@ test.describe('systems under test from the profile (#664)', () => {
     expect(parsed.services.forge.environment.GITEA__database__DB_TYPE).toBe('sqlite3');
     expect(parsed.services.forge.depends_on).toHaveProperty('forge-mail');
     expect(parsed.services.shop.image).toBe('bkimminich/juice-shop:v20.2.0');
+  });
+
+  test('the Astronomy Shop bundle is pinned only with the Keystone layer: upstream 3.1.0 alone floats (I-037)', async () => {
+    const { bundleImages, readEnv, pinned, sutCompose, loadSystems } = await load();
+    const dir = path.join(PROJECT_ROOT, 'catalogue/systems/astronomy');
+    const compose = ['compose.yaml', 'compose.observability.yaml', 'keystone.override.yaml'].map((f) =>
+      path.join(dir, f),
+    );
+    const upstream = bundleImages(compose, readEnv([path.join(dir, '.env')]));
+    expect(upstream).toContain('ghcr.io/open-telemetry/demo:latest-frontend');
+    expect(upstream.filter((i: string) => !pinned(i)).length).toBeGreaterThan(10);
+    const layered = bundleImages(compose, readEnv([path.join(dir, '.env'), path.join(dir, 'keystone.env')]));
+    expect(layered).toContain('ghcr.io/open-telemetry/demo:3.1.0-frontend');
+    expect(layered.filter((i: string) => !pinned(i))).toEqual([]);
+    const doc = sutCompose(
+      profile([{ name: 'shop', kind: 'web', runs: 'astronomy' }]),
+      loadSystems(PROJECT_ROOT),
+      PROJECT_ROOT,
+    );
+    expect(doc.include).toEqual([
+      {
+        path: [
+          'astronomy/compose.yaml',
+          'astronomy/compose.observability.yaml',
+          'astronomy/keystone.override.yaml',
+        ],
+        env_file: ['astronomy/.env', 'astronomy/keystone.env'],
+        project_directory: 'astronomy',
+      },
+    ]);
+    expect(doc.bundles).toEqual(['astronomy']);
   });
 });

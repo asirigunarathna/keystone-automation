@@ -54,14 +54,16 @@
       "kind": "web",
       "urls": {
         "local": "http://localhost:8090/"
-      }
+      },
+      "runs": "astronomy"
     },
     {
       "name": "astronomy-api",
       "kind": "api",
       "urls": {
         "local": "http://localhost:8090/api/"
-      }
+      },
+      "runs": "astronomy"
     }
   ],
   "domains": [

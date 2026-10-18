@@ -19,7 +19,7 @@
  * strategy, and --strict exits 1 when a must rule's data is missing.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { z } from 'zod';
@@ -952,7 +952,7 @@ const created = [];
 // file is written, so an unknown entry or a floating tag leaves nothing half-generated.
 let sut = null;
 try {
-  sut = sutCompose(p, loadSystems(root));
+  sut = sutCompose(p, loadSystems(root), root);
 } catch (e) {
   fail(e.message);
 }
@@ -1136,6 +1136,13 @@ if (repoDir) {
 if (sut) {
   const file = path.join(clientDir, 'compose/sut.yaml');
   mkdirSync(path.dirname(file), { recursive: true });
+  // Vendored bundles go beside it, replaced whole: their versions are the catalogue's.
+  for (const dir of sut.bundles) {
+    rmSync(path.join(clientDir, 'compose', dir), { recursive: true, force: true });
+    cpSync(path.join(root, 'catalogue/systems', dir), path.join(clientDir, 'compose', dir), {
+      recursive: true,
+    });
+  }
   writeFileSync(
     file,
     `# Systems under test, generated from profile.json and catalogue/systems.json (#664): npx keystone sut up.\n# Versions are pinned there; change the profile's \`runs\`, not this file.${
