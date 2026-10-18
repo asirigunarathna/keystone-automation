@@ -44,4 +44,14 @@ AIDLC_PROJECT_DIR="$P" bun .claude/tools/aidlc-utility.ts doctor --verbose --pro
 ks remove --harness claude 2>&1 | grep -q "switched off in the claude harness" && ok "keystone aidlc remove switches it off" || fail "keystone aidlc remove"
 bun .claude/tools/aidlc.ts engine graph scope keystone-qe-tdd 2>&1 | grep -q keystone-qe-test-design && fail "route gone after remove" || ok "route gone after remove"
 [ ! -e aidlc-plugins/keystone-qe ] && ok "plugin deleted" || fail "plugin deleted"
+# Release bundles (#638): with KS_BUNDLES=1, the plugin just proven is built for every harness and packed
+# for the GitHub Release; teams install them through their host (AI-DLC: harness-engineering, "Distribution").
+if [ "${KS_BUNDLES:-}" = 1 ]; then
+  mkdir -p /out
+  for h in claude codex copilot cursor kiro kiro-ide opencode; do
+    bun "$T/aidlc-plugin-build.ts" "$W/keystone-qe" "$h" "$W/bundles/$h" 2>&1 | grep -q "Plugin build: COMPLETE" || fail "bundle for $h"
+    tar -czf "/out/keystone-qe-${KS_VERSION:-dev}-$h.tar.gz" -C "$W/bundles/$h" . || fail "pack $h"
+  done
+  ok "bundles built for 7 harnesses"
+fi
 echo "keystone-qe proven against AI-DLC $AIDLC_REF"
