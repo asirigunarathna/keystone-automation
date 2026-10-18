@@ -500,7 +500,15 @@
       }
       for (const id of ['milestone', 'q', 'hideDone', 'onlyProposed', 'onlyPending'])
         $(id).addEventListener('input', () => {
-          if (id === 'milestone') remember('milestone', $(id).value);
+          if (id === 'milestone') {
+            remember('milestone', $(id).value);
+            // A milestone picked in the Milestones view opens its cards; "All milestones" goes back to
+            // the panels (the selection was ignored there before).
+            return setView($(id).value === '*' ? 'milestones' : 'cards');
+          }
+          // Searching or filtering cards from the panels shows the matching cards.
+          if (view === 'milestones' && ['q', 'onlyProposed', 'onlyPending'].includes(id))
+            return setView('cards');
           render();
         });
       load();
