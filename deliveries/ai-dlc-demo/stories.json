@@ -1,0 +1,109 @@
+{
+  "status": "approved by the owner on 2026-10-18 (AI-DLC Inception for keystone-ai-dlc-demo, Keystone #670)",
+  "stories": [
+    {
+      "id": "DEMO-CHK-1",
+      "domain": "checkout",
+      "title": "Pay for the basket with a saved card",
+      "criteria": [
+        "A signed-in customer with a saved card completes checkout and sees an order confirmation with the order id",
+        "The basket is empty after a confirmed order",
+        "An expired saved card is refused before payment and the basket is kept"
+      ]
+    },
+    {
+      "id": "DEMO-ORD-1",
+      "domain": "checkout",
+      "title": "Place an order through the orders API",
+      "criteria": [
+        "An order for a positive quantity of an existing pet is accepted and returned with its id",
+        "An order for zero or a negative quantity is refused with a 400",
+        "An order status outside placed, approved and delivered is refused with a 400",
+        "Two orders written at the same moment are both stored, without a 500"
+      ]
+    },
+    {
+      "id": "DEMO-ORD-2",
+      "domain": "catalogue",
+      "title": "Read the store inventory",
+      "criteria": [
+        "The inventory returns a count per status as JSON",
+        "An order without a status never makes the inventory fail"
+      ]
+    },
+    {
+      "id": "DEMO-CAT-1",
+      "domain": "catalogue",
+      "title": "Search and filter products",
+      "criteria": [
+        "A search for part of a product name lists every matching product",
+        "A search that matches nothing says so and offers no stale results",
+        "Search input is treated as text, never as a query (no injection)"
+      ]
+    },
+    {
+      "id": "DEMO-ACC-1",
+      "domain": "accounts",
+      "title": "Update the customer profile",
+      "criteria": [
+        "A customer changes their username and sees it after signing in again",
+        "A username with markup is stored and shown as text"
+      ]
+    },
+    {
+      "id": "DEMO-FRG-1",
+      "domain": "forge-accounts",
+      "title": "Register and confirm by email",
+      "criteria": [
+        "A new user receives a confirmation email and can sign in only after confirming",
+        "An address already registered is refused for a second account",
+        "The sign-up page meets WCAG 2.2 AA contrast and ARIA rules"
+      ]
+    },
+    {
+      "id": "DEMO-FRG-2",
+      "domain": "forge-repositories",
+      "title": "Create and rename a repository",
+      "criteria": [
+        "A created repository is private and owned by its creator",
+        "A repository renamed keeps its issues",
+        "A second repository with the same name is refused and the first is untouched"
+      ]
+    },
+    {
+      "id": "DEMO-FRG-3",
+      "domain": "forge-platform",
+      "title": "Read server settings",
+      "criteria": ["The API reports the server version and the API settings to any signed-in user"]
+    },
+    {
+      "id": "DEMO-AST-1",
+      "domain": "astro-storefront",
+      "title": "Browse the catalogue and open a product",
+      "criteria": [
+        "The storefront lists every product with its name, picture and price",
+        "A product page shows its description and recommendations",
+        "Prices follow the currency the shopper picks"
+      ]
+    },
+    {
+      "id": "DEMO-AST-2",
+      "domain": "astro-checkout",
+      "title": "Place an order",
+      "criteria": [
+        "A shopper with items in the cart places an order and sees a confirmation with every product by name",
+        "The confirmation states shipping cost and total in the chosen currency",
+        "The order is traced end to end: one trace from the frontend through checkout, payment and shipping"
+      ]
+    },
+    {
+      "id": "DEMO-AST-3",
+      "domain": "astro-checkout",
+      "title": "Pay when the payment provider declines",
+      "criteria": [
+        "With the paymentFailure flag on, checkout shows a clear failure and charges nothing",
+        "The cart is kept so the shopper can retry once the provider recovers"
+      ]
+    }
+  ]
+}

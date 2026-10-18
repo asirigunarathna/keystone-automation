@@ -40,6 +40,10 @@ jobs:
       # the file, TEST_ENV points at environments that already run.
       - if: hashFiles('compose/sut.yaml') != ''
         run: npm run -s sut:up
+      # The local forge's approved stories (#670): the requirement ledger reads them; the step exports the
+      # tracker token (masked) for the rest of the job.
+      - if: hashFiles('compose/seed.mjs') != ''
+        run: npm run -s sut:seed
       # Test design (DES-001, DES-010, STR-007): reported on every run; binding once the team sets the
       # repository variable KEYSTONE_DESIGN_STRICT=true (a fresh delivery has scaffolds only, #419).
       # After sut up: listing tests loads API specs from the running systems (#445).

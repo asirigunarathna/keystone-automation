@@ -152,6 +152,7 @@ if (sub === 'list') {
     release.runtime,
     // The delivered package-lock.json; --no-lock skips the registry (offline rebuilds, tests).
     ...(argv.includes('--no-lock') ? [] : ['--lock']),
+    ...(existsSync(path.join(dir, 'stories.json')) ? ['--stories', path.join(dir, 'stories.json')] : []),
   ]);
   if (res.status !== 0) die(res.stderr);
   // The client licence (ADR 0016) is Keystone's to issue: the recorded one always replaces the repo's.
@@ -315,6 +316,11 @@ if (sub === 'list') {
         '--runtime',
         release.runtime,
         '--lock',
+        // The client's approved stories (#670), when recorded and the release's generator takes them.
+        ...(existsSync(path.join(dir, 'stories.json')) &&
+        readFileSync(path.join(ks, 'scripts/generate-client.mjs'), 'utf8').includes("opt('stories')")
+          ? ['--stories', path.join(dir, 'stories.json')]
+          : []),
       ],
       {
         cwd: ks,

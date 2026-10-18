@@ -27,6 +27,7 @@ import { nodeBin, npmCli } from './lib/bin.mjs';
 import { planGaps, planSchema } from './lib/plan.mjs';
 import { profileSchema, SECRET_KEYS } from './lib/profile.mjs';
 import { loadSystems, sutCompose, toYaml, unrun } from './lib/systems.mjs';
+import { checkStories } from './lib/stories.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 /**
@@ -382,7 +383,14 @@ function adapterConfig(p) {
   const notifier = NOTIFIERS[p.constraints.notifications];
   const tracker = TRACKERS[p.constraints.tracker];
   if (!provider.example && !tm && !notifier && !tracker) return `{ ${entries.join(', ')} }`;
-  if (tracker)
+  if (localTracker(p))
+    // The forge the local systems run is the tracker (#670): stories seeded by npm run sut:seed; the
+    // token from the macOS Keychain on a Mac, from the environment in CI.
+    entries.push(
+      `// Stories and defects in the local forge (compose/seed.mjs seeds it after sut:up).\n      'gitea-issues': { options: { url: 'http://localhost:3300', repo: '${p.client}/qa' } }`,
+      `'macos-keychain': {\n        enabled: process.platform === 'darwin' && !process.env.CI,\n        options: { map: { GITEA_TOKEN: '${p.client}-forge-tracker' } },\n      }`,
+    );
+  else if (tracker)
     entries.push(
       `// Tickets read and defects filed in ${tracker.title}; secrets ${tracker.secrets}, then enable.\n      '${p.constraints.tracker}': { enabled: false, options: ${tracker.options} }`,
     );
@@ -410,6 +418,10 @@ const DEVICE_CLOUDS = {
 
 /** Native apps run through Appium when the client has a mobile system and wants native coverage. */
 const wantsNative = (p) => p.wants.includes('mobile') && p.systems.some((s) => s.kind === 'mobile');
+
+/** The tracker is the forge this client's local systems run (#670). */
+const localTracker = (p) =>
+  p.constraints.tracker === 'gitea-issues' && p.systems.some((s) => s.runs === 'gitea');
 
 /** The mobile module's options: emulation, cloud browsers and native apps, as the profile asks. */
 function mobileConfig(p, web) {
@@ -951,8 +963,12 @@ const created = [];
 // Systems under test (#664): from the profile's `runs` and the pinned catalogue; checked before any
 // file is written, so an unknown entry or a floating tag leaves nothing half-generated.
 let sut = null;
+let stories = null;
 try {
   sut = sutCompose(p, loadSystems(root), root);
+  // Approved stories (#670), recorded beside the profile and installed with every release.
+  if (opt('stories'))
+    stories = checkStories(JSON.parse(readFileSync(path.resolve(opt('stories')), 'utf8')), p);
 } catch (e) {
   fail(e.message);
 }
@@ -1150,6 +1166,26 @@ if (sut) {
     }${toYaml(sut)}\n`,
   );
   if (!created.includes(file)) created.push(file);
+}
+if (stories) {
+  const file = path.join(clientDir, 'requirements/stories.json');
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(stories, null, 2)}\n`);
+  if (!created.includes(file)) created.push(file);
+}
+if (sut && localTracker(p)) {
+  const file = path.join(clientDir, 'compose/seed.mjs');
+  writeFileSync(
+    file,
+    readFileSync(path.join(root, 'templates/seed-tracker.mjs'), 'utf8').replaceAll('{{CLIENT}}', p.client),
+  );
+  if (!created.includes(file)) created.push(file);
+  const pkgFile = path.join(clientDir, 'package.json');
+  if (existsSync(pkgFile)) {
+    const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
+    pkg.scripts = { ...pkg.scripts, 'sut:seed': 'node compose/seed.mjs' };
+    writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
+  }
 }
 
 console.log(

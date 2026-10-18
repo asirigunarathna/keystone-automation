@@ -52,7 +52,7 @@ export default tseslint.config(
     ),
   },
   {
-    files: ['scripts/**/*.mjs', 'templates/cli/*.mjs', 'templates/lint/*.mjs'],
+    files: ['scripts/**/*.mjs', 'templates/cli/*.mjs', 'templates/lint/*.mjs', 'templates/seed-tracker.mjs'],
     rules: { 'no-restricted-imports': ['error', { patterns: [MODEL_SDKS] }] },
     languageOptions: {
       globals: {
