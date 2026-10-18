@@ -34,9 +34,6 @@ scopes:
   - feature
   - mvp
   - classic
-ars:
-  targets: [ve, r]
-  cost: 3
 inputs: <record>/inception/requirements-analysis/requirements.md and, when produced, the user stories and contract summary
 outputs: keystone-qe-test-plan.md, keystone-qe-acceptance-tests.md (under this stage's record dir, engine-resolved), and failing tests in the project's Keystone framework
 ---

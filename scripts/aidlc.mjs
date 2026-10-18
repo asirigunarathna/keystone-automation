@@ -8,13 +8,18 @@
  *       codex, cursor, opencode, copilot) and the aidlc command installed, build it for that harness
  *       and compose it into the project; --posture tdd records test-driven development as the
  *       team's Testing Posture (only where the team has not affirmed one)
- *   npx keystone aidlc-sensor <id> --output-path <file>    one sensor's verdict as JSON (AI-DLC contract)
+ *   npx keystone aidlc remove [--harness <h>] [--dir aidlc-plugins]
+ *       the undo of init: with --harness switch keystone-qe off in AI-DLC (its contributions are
+ *       stripped), then delete the plugin;
+ *       the team's Testing Posture in team.md is the team's record and stays
+ *   npx keystone qe-check <id> --output-path <file>    one QA/QE check's verdict as JSON, for any
+ *       lifecycle framework (AI-DLC and others, #635); aidlc-sensor <id> is the same for AI-DLC
  *       ids: testability, traceability, test-design, release-gate, performance
  */
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { nodeBin } from './lib/bin.mjs';
+import { bunBin, nodeBin } from './lib/bin.mjs';
 import {
   performance,
   primaryDeliverable,
@@ -94,23 +99,23 @@ if (argv[0] === 'init') {
   if (harness && !HARNESS_DIR[harness])
     throw new Error(`aidlc: unknown harness "${harness}" (${Object.keys(HARNESS_DIR).join(', ')})`);
   if (harness) {
-    const aidlc = (args, env = {}) =>
-      spawnSync('aidlc', args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...env } });
+    // AI-DLC 2.11 composes a plugin that has no host store by building it with the project's own
+    // harness tools and running the built plugin's compose hook (docs: harness-engineering, "Kiro
+    // (no store)"); engine plugin sync composes only host-installed plugins.
     const built = path.join(target, 'dist', harness);
-    if (aidlc(['--version']).error) {
-      console.log(`aidlc: the aidlc command is not installed; install AI-DLC (github.com/awslabs/aidlc-workflows),
-run aidlc config --harness ${harness}, then this command again, or build and compose by hand:
-  aidlc plugin build ${rel} ${harness}
-  AIDLC_PLUGIN_ROOT=${path.relative(root, built)} AIDLC_HARNESS_DIR=${HARNESS_DIR[harness]} aidlc engine plugin sync`);
+    const tools = path.join(root, HARNESS_DIR[harness], 'tools');
+    const env = { ...process.env, AIDLC_PROJECT_DIR: root, AIDLC_HARNESS_DIR: HARNESS_DIR[harness] };
+    if (!existsSync(path.join(tools, 'aidlc-plugin-build.ts'))) {
+      console.log(
+        `aidlc: no AI-DLC ${harness} install here (${path.relative(root, tools)}); run aidlc config --harness ${harness}, then this command again`,
+      );
     } else {
-      const build = aidlc(['plugin', 'build', target, harness, built]);
+      const bun = (args, extra = {}) =>
+        spawnSync(bunBin(), args, { cwd: root, encoding: 'utf8', env: { ...env, ...extra } });
+      const build = bun([path.join(tools, 'aidlc-plugin-build.ts'), target, harness, built]);
       if (build.status !== 0) throw new Error(`aidlc: plugin build failed\n${build.stdout}${build.stderr}`);
-      const sync = aidlc(['engine', 'plugin', 'sync'], {
-        AIDLC_PLUGIN_ROOT: built,
-        AIDLC_PROJECT_DIR: root,
-        AIDLC_HARNESS_DIR: HARNESS_DIR[harness],
-      });
-      if (sync.status !== 0) throw new Error(`aidlc: compose failed\n${sync.stdout}${sync.stderr}`);
+      const compose = bun([path.join(built, 'hooks/compose.ts')], { AIDLC_PLUGIN_ROOT: built });
+      if (compose.status !== 0) throw new Error(`aidlc: compose failed\n${compose.stdout}${compose.stderr}`);
       console.log(
         `aidlc: keystone-qe built for ${harness} and composed; run /aidlc --doctor, then /aidlc keystone-qe-tdd <what to build>`,
       );
@@ -121,6 +126,44 @@ run aidlc config --harness ${harness}, then this command again, or build and com
     );
   }
   if (opt('posture') === 'tdd') console.log(`aidlc: ${setPosture()}`);
+  process.exit(0);
+}
+
+if (argv[0] === 'remove') {
+  const target = path.join(root, opt('dir') ?? 'aidlc-plugins', 'keystone-qe');
+  const rel = path.relative(root, target);
+  const harness = opt('harness');
+  if (harness && !HARNESS_DIR[harness])
+    throw new Error(`aidlc: unknown harness "${harness}" (${Object.keys(HARNESS_DIR).join(', ')})`);
+  if (harness) {
+    // AI-DLC 2.11 switches a plugin off by selection: its merged contributions are stripped, and
+    // re-enabling restores them. Every other plugin stays enabled.
+    const engine = path.join(root, HARNESS_DIR[harness], 'tools/aidlc.ts');
+    const env = { ...process.env, AIDLC_PROJECT_DIR: root, AIDLC_HARNESS_DIR: HARNESS_DIR[harness] };
+    const bun = (args) =>
+      spawnSync(bunBin(), [engine, 'engine', 'plugin', ...args], { cwd: root, encoding: 'utf8', env });
+    if (!existsSync(engine)) console.log(`aidlc: no AI-DLC ${harness} install here; nothing to switch off`);
+    else {
+      const others = bun(['list'])
+        .stdout.split('\n')
+        .slice(1)
+        .map((l) => l.split(/\s+/)[0])
+        .filter((n) => n && n !== 'keystone-qe');
+      const select = bun(['select', ['aidlc', ...others].join(',')]);
+      if (select.status !== 0)
+        throw new Error(`aidlc: switching keystone-qe off failed\n${select.stdout}${select.stderr}`);
+      console.log(
+        `aidlc: keystone-qe switched off in the ${harness} harness (enabled: ${['aidlc', ...others].join(', ')})`,
+      );
+    }
+  }
+  // Switched off first, then its bytes go: the engine strips what it merged while the plugin is there.
+  if (!existsSync(target)) console.log(`aidlc: no keystone-qe at ${rel}; nothing to delete`);
+  else {
+    rmSync(target, { recursive: true, force: true });
+    console.log(`aidlc: keystone-qe deleted from ${rel}`);
+  }
+  console.log("aidlc: the team's Testing Posture in team.md is the team's record and was left as it is");
   process.exit(0);
 }
 
