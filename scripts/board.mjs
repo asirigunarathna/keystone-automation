@@ -8,6 +8,7 @@
  *                         [--context "…"] [--done "…"]
  *   npm run board -- status <issue> "In Progress"
  *   npm run roadmap            # writes docs/roadmap.md locally (git-ignored) from the live board
+ *   npm run board -- decisions     # the owner's Decision field and one-word comments (Go!) to act on
  *   npm run board -- feed [file]   # the board as JSON for the control room (default ~/.keystone/logs/board.json)
  *
  * Hierarchy (docs/work-policy.md): workstream (epic) → card → tech task (--tech, with --parent
@@ -27,6 +28,7 @@ import {
   gh,
   option,
   boardFeed,
+  ownerDecisions,
   renderRoadmap,
   root,
   setField,
@@ -125,10 +127,13 @@ else if (command === 'status') {
 } else if (command === 'roadmap') {
   writeFileSync(path.join(root, 'docs/roadmap.md'), renderRoadmap());
   console.log('docs/roadmap.md updated from the board');
+} else if (command === 'decisions') {
+  for (const d of ownerDecisions())
+    console.log(`#${d.number} ${d.decision.padEnd(6)} (${d.from}) ${d.title}`);
 } else if (command === 'feed') {
   const file = rest[0] ?? path.join(os.homedir(), '.keystone/logs/board.json');
   mkdirSync(path.dirname(file), { recursive: true });
   const feed = boardFeed();
   writeFileSync(file, JSON.stringify(feed));
   console.log(`board feed: ${feed.cards.length} cards → ${file}`);
-} else fail('Commands: card, status, roadmap, feed');
+} else fail('Commands: card, status, roadmap, decisions, feed');

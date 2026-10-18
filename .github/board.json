@@ -44,6 +44,16 @@
         "L": "817d0097",
         "XL": "db339eb2"
       }
+    },
+    "decision": {
+      "id": "PVTSSF_lAHOFDdZoM4BmHVCzhmIaZ8",
+      "options": {
+        "Go": "7657afcb",
+        "Review": "0a01eec4",
+        "Rework": "5415dae0",
+        "Hold": "cdd238e9",
+        "Cancel": "e9f75307"
+      }
     }
   }
 }

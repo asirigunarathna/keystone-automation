@@ -150,6 +150,20 @@
         border-radius: 3px;
         padding: 0 4px;
       }
+      .chip.d-go {
+        color: var(--ok);
+        border-color: var(--ok);
+      }
+      .chip.d-cancel,
+      .chip.d-rework {
+        color: var(--bad);
+        border-color: var(--bad);
+      }
+      .chip.d-review,
+      .chip.d-hold {
+        color: var(--warn);
+        border-color: var(--warn);
+      }
       .chip.prop {
         color: var(--prop);
         border-color: var(--prop);
@@ -239,7 +253,7 @@
                 const prop = c.labels.includes('proposed');
                 return `<a class="card${prop ? ' proposed' : ''}" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.summary || c.title)}">
                   <span class="num">#${c.number}</span> <span class="title">${esc(c.title)}</span>
-                  <span class="chips">${prop ? '<span class="chip prop">proposed</span>' : ''}${c.priority ? `<span class="chip ${c.priority.toLowerCase()}">${esc(c.priority)}</span>` : ''}${type.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}${ms === '*' ? `<span class="chip">${esc(c.milestone.split(' · ')[0])}</span>` : ''}</span></a>`;
+                  <span class="chips">${c.decision ? `<span class="chip d-${c.decision.toLowerCase()}">owner: ${esc(c.decision)}</span>` : ''}${prop ? '<span class="chip prop">proposed</span>' : ''}${c.priority ? `<span class="chip ${c.priority.toLowerCase()}">${esc(c.priority)}</span>` : ''}${type.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}${ms === '*' ? `<span class="chip">${esc(c.milestone.split(' · ')[0])}</span>` : ''}</span></a>`;
               })
               .join('');
             return `<section class="col s-${s.toLowerCase().replace(/\s+/g, '-')}"><h2><span>${esc(s)}</span><span>${list.length}</span></h2><div class="list">${items || '<p class="empty">none</p>'}</div></section>`;

@@ -34,3 +34,35 @@ test('a new card gets its delivery row once, before "Done when" (#205)', () => {
   expect(once).toContain(`${row}\n\n**Done when:**`);
   expect(twice).toBe(once);
 });
+
+test('owner decisions: a one-word comment is read as a decision, and scripts cannot set the field (#640)', () => {
+  const said = [
+    'Go!',
+    'go',
+    ' Cancel.',
+    'Review',
+    'rework',
+    'HOLD',
+    'Go ahead and also add X',
+    'Not go',
+    'Looks good',
+    '',
+  ];
+  expect(board<(string | null)[]>(`${JSON.stringify(said)}.map(b.commentDecision)`)).toEqual([
+    'Go',
+    'Go',
+    'Cancel',
+    'Review',
+    'Rework',
+    'Hold',
+    null,
+    null,
+    null,
+    null,
+  ]);
+  expect(
+    board<string>(
+      `(() => { try { b.setField('PVTI_x', 'decision', 'Go'); return 'written'; } catch (e) { return e.message; } })()`,
+    ),
+  ).toMatch(/owner's call/);
+});

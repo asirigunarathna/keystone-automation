@@ -107,7 +107,12 @@ export function cardItem(number) {
   };
 }
 
+/** Fields only the owner sets, on GitHub; scripts read them and never write them. */
+export const OWNER_FIELDS = new Set(['decision']);
+
 export function setField(itemId, field, value) {
+  if (OWNER_FIELDS.has(field))
+    throw new Error(`${field} is the owner's call: set it on the board, not from a script`);
   const args = [
     'project',
     'item-edit',
@@ -240,8 +245,55 @@ export function boardFeed() {
       track: i.track ?? null,
       priority: i.priority ?? null,
       size: i.size ?? null,
+      decision: i.decision ?? null,
     }));
   return { at: new Date().toISOString(), statuses: STATUSES, cards };
+}
+
+/** A "Go!" style comment from the owner, read as a decision (Go, Review, Rework, Hold, Cancel). */
+export const commentDecision = (body) =>
+  /^\s*(go|review|rework|hold|cancel)\b[\s!.]*$/i
+    .exec(body.split('\n')[0])?.[1]
+    .toLowerCase()
+    .replace(/^./, (c) => c.toUpperCase()) ?? null;
+
+/**
+ * The owner's decisions waiting for action: the Decision field on every card, and on proposed cards
+ * a one-word comment by the owner ("Go!"). The latest wins; agents act on these and never set them.
+ */
+export function ownerDecisions(items = listItems()) {
+  const out = new Map();
+  for (const i of items)
+    if (i.decision && i.content?.type === 'Issue')
+      out.set(i.content.number, {
+        number: i.content.number,
+        title: i.content.title,
+        decision: i.decision,
+        from: 'field',
+      });
+  const proposed = JSON.parse(
+    gh(
+      'api',
+      `repos/${board.repo}/issues?labels=proposed&state=open&per_page=100`,
+      '--jq',
+      '[.[] | select(.comments > 0) | {number, title}]',
+    ),
+  );
+  for (const p of proposed) {
+    const said = JSON.parse(
+      gh(
+        'api',
+        `repos/${board.repo}/issues/${p.number}/comments?per_page=100`,
+        '--jq',
+        `[.[] | select(.user.login == "${board.owner}") | .body]`,
+      ),
+    )
+      .map(commentDecision)
+      .filter(Boolean)
+      .at(-1);
+    if (said && !out.has(p.number)) out.set(p.number, { ...p, decision: said, from: 'comment' });
+  }
+  return [...out.values()].sort((a, b) => a.number - b.number);
 }
 
 /** Bird's-eye roadmap as Markdown: Now, then each milestone in order, Backlog last. */
