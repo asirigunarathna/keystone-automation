@@ -3,10 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { FrameworkError } from '@core';
+import { K6_TRACE_HELPER, linkTraces, traceIdsFrom, usesTrace, type TraceLink } from './trace';
 
 const run = promisify(execFile);
 
 export interface K6Run {
+  /** Jaeger's UI base: traces from scripts that use /keystone/trace.js are looked up there (#639). */
+  jaeger?: string;
   script: string;
   baseUrl: string;
   vus: number;
@@ -82,14 +85,24 @@ const hasLocalK6 = async () =>
  * (CONTAINER_CLI, default docker; ADR 0010). The container reaches services on the host through
  * host.docker.internal, so localhost base URLs keep working.
  */
-export async function runK6(r: K6Run): Promise<{ summary: K6Summary; executor: string; file: string }> {
+export async function runK6(
+  r: K6Run,
+): Promise<{ summary: K6Summary; executor: string; file: string; traceIds: string[]; traces: TraceLink[] }> {
   fs.mkdirSync(r.outDir, { recursive: true });
   const local = await hasLocalK6();
   const summaryFile = path.join(r.outDir, 'k6-summary.json');
   // A browser script declares its own scenarios (load users beside a browser user); k6's --vus and
   // --duration would replace them, so the profile reaches it as VUS and DURATION instead (#639).
   // Read only to detect the browser import: an unreadable script fails later, in k6, with its own error.
-  const browser = fs.existsSync(r.script) && usesBrowser(fs.readFileSync(r.script, 'utf8'));
+  const text = fs.existsSync(r.script) ? fs.readFileSync(r.script, 'utf8') : '';
+  const browser = usesBrowser(text);
+  // Trace context (#639): the helper is written beside the results and mounted read-only.
+  const traced = usesTrace(text);
+  const helperDir = path.join(r.outDir, 'keystone-k6');
+  if (traced) {
+    fs.mkdirSync(helperDir, { recursive: true });
+    fs.writeFileSync(path.join(helperDir, 'trace.js'), K6_TRACE_HELPER);
+  }
   const common = [
     '--quiet',
     ...(browser ? [] : ['--vus', String(r.vus), '--duration', r.duration]),
@@ -104,6 +117,11 @@ export async function runK6(r: K6Run): Promise<{ summary: K6Summary; executor: s
     ].flatMap((v) => ['-e', v]);
   let cmd: string;
   let args: string[];
+  if (local && traced)
+    throw new FrameworkError(
+      'A script using /keystone/trace.js runs in the k6 container: unset the local k6 binary or use the image',
+      'PERF_K6_FAILED',
+    );
   if (local) {
     cmd = 'k6';
     args = ['run', ...common, '--summary-export', summaryFile, ...vars((u) => u), r.script];
@@ -119,6 +137,7 @@ export async function runK6(r: K6Run): Promise<{ summary: K6Summary; executor: s
       `${path.dirname(r.script)}:/scripts:ro`,
       '-v',
       `${r.outDir}:/out`,
+      ...(traced ? ['-v', `${helperDir}:/keystone:ro`] : []),
       r.image,
       'run',
       ...common,
@@ -129,10 +148,13 @@ export async function runK6(r: K6Run): Promise<{ summary: K6Summary; executor: s
     ];
   }
   let thresholdsFailed = false;
+  let output: string;
   try {
-    await run(cmd, args, { maxBuffer: 10 * 1024 * 1024 });
+    const out = await run(cmd, args, { maxBuffer: 10 * 1024 * 1024 });
+    output = `${out.stdout}\n${out.stderr}`;
   } catch (error) {
-    const e = error as { code?: number | string; stderr?: string };
+    const e = error as { code?: number | string; stderr?: string; stdout?: string };
+    output = `${e.stdout ?? ''}\n${e.stderr ?? ''}`;
     // 99: thresholds crossed (a result, not a crash). ENOENT: no k6 and no container runtime.
     if (e.code === 99) thresholdsFailed = true;
     else if (e.code === 'ENOENT')
@@ -151,9 +173,13 @@ export async function runK6(r: K6Run): Promise<{ summary: K6Summary; executor: s
       );
   }
   if (!fs.existsSync(summaryFile)) throw new FrameworkError('k6 wrote no summary', 'PERF_K6_FAILED');
+  const ids = traced ? traceIdsFrom(output) : [];
+  const traces: TraceLink[] = ids.length && r.jaeger ? await linkTraces(ids, r.jaeger) : [];
   return {
     executor: local ? 'local k6' : `${cmd} ${r.image}`,
     file: summaryFile,
+    traceIds: ids,
+    traces,
     summary: parseK6Summary(JSON.parse(fs.readFileSync(summaryFile, 'utf8')), thresholdsFailed),
   };
 }

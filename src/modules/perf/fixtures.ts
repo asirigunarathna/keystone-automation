@@ -77,6 +77,7 @@ export const test = base.extend<PerfFixtures>({
           summary,
           executor,
           file: summaryFile,
+          traces,
         } = await runLoad({
           tool: chosen,
           script: file,
@@ -85,8 +86,17 @@ export const test = base.extend<PerfFixtures>({
           outDir: testInfo.outputPath(chosen),
           image: chosen === 'k6' ? k6Image : undefined,
           webUrl: config.web?.baseUrl,
+          jaeger: options.jaeger,
         });
         await testInfo.attach(`${chosen}-results`, { path: summaryFile });
+        // Requests under load, opened in their distributed traces (#639).
+        for (const t of traces ?? [])
+          testInfo.annotations.push({
+            type: t.found ? 'trace' : 'trace-missing',
+            description: t.found
+              ? `${t.url} · ${t.spans} spans · ${t.services.join(', ')}`
+              : `${t.id} not in Jaeger`,
+          });
 
         const limits = { ...options.budgets, ...budgets };
         const checks: [string, number, string, { min?: number; max?: number }][] = [

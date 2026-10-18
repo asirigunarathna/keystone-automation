@@ -31,6 +31,8 @@ export const perfOptionsSchema = z.object({
   version: z.string().optional(),
   /** Pinned k6 image used when no local k6 binary is installed (ADR 0012). */
   image: z.string().default('grafana/k6:2.3.0'),
+  /** Jaeger's UI base, where traces from scripts using /keystone/trace.js are looked up (#639). */
+  jaeger: z.string().url().optional(),
   /** Pinned k6 image with Chromium, for scripts that import k6/browser (#639). */
   browserImage: z.string().default('grafana/k6:2.3.0-with-browser'),
   /** PERF_PROFILE picks one; smoke is the default so gates stay cheap. */
