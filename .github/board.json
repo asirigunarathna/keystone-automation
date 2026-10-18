@@ -44,6 +44,17 @@
         "L": "817d0097",
         "XL": "db339eb2"
       }
+    },
+    "decision": {
+      "id": "PVTSSF_lAHOFDdZoM4BmHVCzhmIaZ8",
+      "options": {
+        "Pending": "91e70757",
+        "Go": "4e6a57fc",
+        "Review": "df7aa363",
+        "Rework": "b5e043d8",
+        "Hold": "59290c65",
+        "Cancel": "b8e9b7a1"
+      }
     }
   }
 }

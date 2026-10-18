@@ -107,7 +107,20 @@ export function cardItem(number) {
   };
 }
 
+/** Fields only the owner sets, on GitHub; scripts read them and never write them. */
+export const OWNER_FIELDS = new Map([['decision', new Set(['Pending'])]]);
+
+/**
+ * Scripts may only ask on owner fields: Decision "Pending" means the card awaits the owner's
+ * sign-off; Go, Review, Rework, Hold and Cancel are the owner's answers.
+ */
+export function guardOwnerField(field, value) {
+  if (OWNER_FIELDS.has(field) && !OWNER_FIELDS.get(field).has(value))
+    throw new Error(`${field} ${value} is the owner's call: set it on the board, not from a script`);
+}
+
 export function setField(itemId, field, value) {
+  guardOwnerField(field, value);
   const args = [
     'project',
     'item-edit',
@@ -220,6 +233,89 @@ export function listItems() {
       'json',
     ),
   ).items;
+}
+
+/**
+ * The board as data for the control room (#640): every issue card with its status, milestone, labels,
+ * summary and link. Read-only; one item-list call, so callers refresh it sparingly (shared API quota).
+ */
+export function boardFeed() {
+  const cards = listItems()
+    .filter((i) => i.content?.type === 'Issue')
+    .map((i) => ({
+      number: i.content.number,
+      title: i.content.title,
+      summary: i.summary ?? i.content.body?.match(/\*\*Summary:\*\* (.*)/)?.[1] ?? '',
+      status: i.status ?? 'Not Started',
+      milestone: i.milestone?.title ?? 'No milestone',
+      labels: i.labels ?? [],
+      url: i.content.url,
+      track: i.track ?? null,
+      priority: i.priority ?? null,
+      size: i.size ?? null,
+      decision: i.decision ?? null,
+    }));
+  return { at: new Date().toISOString(), statuses: STATUSES, cards };
+}
+
+/** A "Go!" style comment from the owner, read as a decision (Go, Review, Rework, Hold, Cancel). */
+export const commentDecision = (body) =>
+  /^\s*(go|review|rework|hold|cancel)\b[\s!.]*$/i
+    .exec(body.split('\n')[0])?.[1]
+    .toLowerCase()
+    .replace(/^./, (c) => c.toUpperCase()) ?? null;
+
+/**
+ * The owner's decisions waiting for action: the Decision field on every card, and on proposed cards
+ * a one-word comment by the owner ("Go!"). The latest wins; agents act on these and never set them.
+ */
+export function ownerDecisions(items = listItems()) {
+  const out = new Map();
+  for (const i of items)
+    if (i.decision && i.decision !== 'Pending' && i.content?.type === 'Issue')
+      out.set(i.content.number, {
+        number: i.content.number,
+        title: i.content.title,
+        decision: i.decision,
+        from: 'field',
+      });
+  const proposed = JSON.parse(
+    gh(
+      'api',
+      `repos/${board.repo}/issues?labels=proposed&state=open&per_page=100`,
+      '--jq',
+      '[.[] | select(.comments > 0) | {number, title}]',
+    ),
+  );
+  for (const p of proposed) {
+    const said = JSON.parse(
+      gh(
+        'api',
+        `repos/${board.repo}/issues/${p.number}/comments?per_page=100`,
+        '--jq',
+        `[.[] | select(.user.login == "${board.owner}") | .body]`,
+      ),
+    )
+      .map(commentDecision)
+      .filter(Boolean)
+      .at(-1);
+    if (said && !out.has(p.number)) out.set(p.number, { ...p, decision: said, from: 'comment' });
+  }
+  return [...out.values()].sort((a, b) => a.number - b.number);
+}
+
+/**
+ * Asks the owner to sign off every card in review: Decision becomes Pending unless the owner has
+ * already answered. Returns the cards marked.
+ */
+export function markPending(items = listItems()) {
+  const marked = [];
+  for (const i of items)
+    if (i.content?.type === 'Issue' && i.status === 'In Review' && !i.decision) {
+      setField(i.id, 'decision', 'Pending');
+      marked.push({ number: i.content.number, title: i.content.title });
+    }
+  return marked;
 }
 
 /** Bird's-eye roadmap as Markdown: Now, then each milestone in order, Backlog last. */

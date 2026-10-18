@@ -31,5 +31,12 @@
     "title": "Conversation · every agent's actions, live",
     "url": "/conversation.html",
     "note": "Claude · Qwen · checks"
+  },
+  {
+    "id": "board",
+    "title": "Keystone board · cards by status",
+    "url": "/board.html",
+    "note": "read-only · click a card to open it on GitHub",
+    "span": 2
   }
 ]

@@ -8,6 +8,9 @@
  *                         [--context "…"] [--done "…"]
  *   npm run board -- status <issue> "In Progress"
  *   npm run roadmap            # writes docs/roadmap.md locally (git-ignored) from the live board
+ *   npm run board -- pending       # every card in review awaits the owner's sign-off (Decision: Pending)
+ *   npm run board -- decisions     # the owner's Decision field and one-word comments (Go!) to act on
+ *   npm run board -- feed [file]   # the board as JSON for the control room (default ~/.keystone/logs/board.json)
  *
  * Hierarchy (docs/work-policy.md): workstream (epic) → card → tech task (--tech, with --parent
  * set to the card). Every card has a parent workstream.
@@ -15,7 +18,8 @@
  * Status changes after creation are automatic (.github/workflows/board-sync.yml); use `status`
  * only for moves no event expresses, such as Hold.
  */
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {
   attachChild,
@@ -24,6 +28,9 @@ import {
   cardItem,
   gh,
   option,
+  boardFeed,
+  markPending,
+  ownerDecisions,
   renderRoadmap,
   root,
   setField,
@@ -122,4 +129,17 @@ else if (command === 'status') {
 } else if (command === 'roadmap') {
   writeFileSync(path.join(root, 'docs/roadmap.md'), renderRoadmap());
   console.log('docs/roadmap.md updated from the board');
-} else fail('Commands: card, status, roadmap');
+} else if (command === 'pending') {
+  const marked = markPending();
+  for (const c of marked) console.log(`#${c.number} Pending · ${c.title}`);
+  console.log(`${marked.length} card(s) in review now await the owner's sign-off`);
+} else if (command === 'decisions') {
+  for (const d of ownerDecisions())
+    console.log(`#${d.number} ${d.decision.padEnd(6)} (${d.from}) ${d.title}`);
+} else if (command === 'feed') {
+  const file = rest[0] ?? path.join(os.homedir(), '.keystone/logs/board.json');
+  mkdirSync(path.dirname(file), { recursive: true });
+  const feed = boardFeed();
+  writeFileSync(file, JSON.stringify(feed));
+  console.log(`board feed: ${feed.cards.length} cards → ${file}`);
+} else fail('Commands: card, status, roadmap, pending, decisions, feed');
