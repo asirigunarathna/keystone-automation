@@ -154,3 +154,30 @@ test('only what is missing is installed; system toolchains are commands for the 
     ['xcode', false, 'install Xcode from the App Store, then sudo xcodebuild -runFirstLaunch'],
   ]);
 });
+
+test('a Bruno collection is one suite run from its folder, its JSON results imported (#639)', async () => {
+  const { findSuites, portPlan } = await lib();
+  const files = [
+    'api/owners/bruno.json',
+    'api/owners/get-owner.bru',
+    'api/owners/environments/dev.bru',
+    'README.md',
+  ];
+  const suites = findSuites('legacy', files, () => '');
+  expect(suites.map((s) => [s.runner, s.entry, s.files])).toEqual([
+    [
+      'bruno',
+      'api/owners/bruno.json',
+      ['api/owners/bruno.json', 'api/owners/get-owner.bru', 'api/owners/environments/dev.bru'],
+    ],
+  ]);
+  const [port] = portPlan(suites);
+  expect(port).toMatchObject({
+    name: 'bruno-legacy-owners',
+    to: 'suites/bruno/legacy',
+    results: 'imported as bruno',
+  });
+  expect(port!.script).toBe(
+    '(cd suites/bruno/legacy/api/owners && bru run --reporter-json "$OLDPWD/reports/ported/bruno-legacy-owners.json"); s=$?; keystone import bruno reports/ported/bruno-legacy-owners.json --name bruno-legacy-owners; exit $s',
+  );
+});

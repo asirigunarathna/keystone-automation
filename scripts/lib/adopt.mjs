@@ -72,6 +72,17 @@ const RUNNERS = {
     results: 'junit',
     install: { what: 'newman', kind: 'npm', package: 'newman' },
   },
+  // A Bruno collection is a folder with bruno.json; bru runs from inside it (#639).
+  bruno: {
+    tool: 'Bruno',
+    find: (files) => files.filter((f) => /(^|\/)bruno\.json$/.test(f)),
+    run: (dir, f, out) => {
+      const collection = `${dir}/${f.includes('/') ? f.slice(0, f.lastIndexOf('/')) : '.'}`;
+      return `(cd ${collection} && bru run --reporter-json "$OLDPWD/${out}.json")`;
+    },
+    results: 'bruno',
+    install: { what: '@usebruno/cli', kind: 'npm', package: '@usebruno/cli' },
+  },
   cypress: {
     tool: 'Cypress',
     find: (files) => {
@@ -151,14 +162,21 @@ export function findSuites(repo, files, read) {
   return Object.entries(RUNNERS).flatMap(([runner, r]) => {
     const found = r.find(files, read);
     if (!found.length) return [];
-    // A Cypress project is one suite; collections, scripts and plans are one suite each.
+    // A Cypress project is one suite; collections, scripts and plans are one suite each; a Bruno
+    // collection carries every file of its folder.
     const entries = runner === 'cypress' ? [r.entry(found)] : found;
+    const folder = (f) => (f.includes('/') ? f.slice(0, f.lastIndexOf('/') + 1) : '');
     return entries.map((entry) => ({
       runner,
       tool: r.tool,
       repo,
       entry,
-      files: runner === 'cypress' ? found : [entry],
+      files:
+        runner === 'cypress'
+          ? found
+          : runner === 'bruno'
+            ? files.filter((f) => f.startsWith(folder(entry)) && /\.(bru|json)$/.test(f))
+            : [entry],
     }));
   });
 }
@@ -182,7 +200,15 @@ export function portPlan(suites) {
       .split('/')
       .pop()
       .replace(/\.(postman_collection\.json|[^.]+)$/, '');
-    let name = slug(s.runner === 'cypress' ? `${s.runner}-${s.repo}` : `${s.runner}-${s.repo}-${leaf}`);
+    // A Bruno collection is named after its folder, not its bruno.json.
+    const folderName = s.entry.includes('/') ? s.entry.split('/').at(-2) : s.repo;
+    let name = slug(
+      s.runner === 'cypress'
+        ? `${s.runner}-${s.repo}`
+        : s.runner === 'bruno'
+          ? `${s.runner}-${s.repo}-${folderName}`
+          : `${s.runner}-${s.repo}-${leaf}`,
+    );
     for (let i = 2; names.has(name); i++) name = `${name}-${i}`;
     names.add(name);
     const dir = `suites/${s.runner}/${slug(s.repo)}`;
@@ -192,7 +218,7 @@ export function portPlan(suites) {
     const native = r.native?.(s.entry) ?? false;
     const importStep =
       !native && r.results
-        ? `keystone import ${r.results} ${s.runner === 'cypress' ? `${out}-*.xml` : `${out}.${r.results === 'k6' ? 'json' : 'xml'}`} --name ${name}`
+        ? `keystone import ${r.results} ${s.runner === 'cypress' ? `${out}-*.xml` : `${out}.${r.results === 'k6' || r.results === 'bruno' ? 'json' : 'xml'}`} --name ${name}`
         : null;
     return {
       name,
