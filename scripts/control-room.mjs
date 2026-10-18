@@ -9,7 +9,7 @@
  *   npm run control-room -- log <keystone|qwen|instructions> <line...>   append a line to a feed
  *   npm run control-room -- say <agent> <kind> <text...>                 a turn in the Conversation pane
  */
-import { appendFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { Buffer } from 'node:buffer';
 import os from 'node:os';
@@ -20,6 +20,20 @@ import { acquire, release } from './lanes.mjs';
 import { nodeBin, packageArgs, tool } from './lib/bin.mjs';
 
 export const LOGS = path.join(os.homedir(), '.keystone/logs');
+/**
+ * The main checkout, also from a worktree (git's common directory is the main checkout's .git):
+ * sibling repositories such as the client resolve next to it, never next to a worktree (I-041).
+ */
+const MAIN_CHECKOUT = path.dirname(
+  path.resolve(
+    root,
+    spawnSync(tool('git'), ['-C', root, 'rev-parse', '--git-common-dir'], {
+      encoding: 'utf8',
+    }).stdout.trim() || '.git',
+  ),
+);
+/** The pages the front door serves: a copy of ci/control-room/site, refreshed by every up (I-040). */
+export const SITE = path.join(os.homedir(), '.keystone/control-room/site');
 const COMPOSE = path.join(root, 'ci/control-room/compose.yaml');
 // Commands by absolute path, never through PATH (scripts/lib/bin.mjs).
 const cli = tool(process.env.KEYSTONE_CONTAINER_CLI ?? 'docker');
@@ -50,17 +64,23 @@ const compose = (...args) =>
     env: {
       ...process.env,
       KEYSTONE_LOGS: LOGS,
-      // keystone-agents: the scorecard and issue log behind the agents card.
-      KEYSTONE_AGENTS_REPO: path.resolve(root, '../keystone-agents'),
+      KEYSTONE_SITE: SITE,
       // The client whose AI-DLC progress the dashboard shows (--client <path>, default keystone-acme).
       KEYSTONE_CLIENT_REPO: path.resolve(
-        argv.includes('--client') ? argv[argv.indexOf('--client') + 1] : path.join(root, '../keystone-acme'),
+        argv.includes('--client')
+          ? argv[argv.indexOf('--client') + 1]
+          : path.join(MAIN_CHECKOUT, '../keystone-acme'),
       ),
       ...(args[0] === 'up' ? credentials() : { KEYSTONE_HTPASSWD: '/dev/null', WORKBENCH_AUTH: 'unused' }),
     },
   });
 
 if (command === 'up') {
+  // The pages are served from a copy, so switching branches in the repository never breaks the room.
+  rmSync(SITE, { recursive: true, force: true });
+  cpSync(path.join(root, 'ci/control-room/site'), SITE, { recursive: true });
+  mkdirSync(path.join(SITE, 'feeds'), { recursive: true });
+  if (compose('up', '-d', '--build', '--force-recreate', 'web').status !== 0) process.exit(1);
   if (compose('up', '-d', '--build').status !== 0) process.exit(1);
   // nginx builds its routes from the template only at start; an unchanged service is not recreated.
   compose('restart', 'web');

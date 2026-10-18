@@ -8,12 +8,12 @@ services:
     ports: ['127.0.0.1:6900:8080']
     volumes:
       # The page files as one folder: a single-file mount keeps the old file after an editor replaces it.
-      - ./site:/usr/share/nginx/html:ro
+      # A copy made by npm run control-room -- up, never the working tree: git work there recreates
+      # folders and a running container would keep the deleted one (I-040).
+      - ${KEYSTONE_SITE:?set by npm run control-room}:/usr/share/nginx/html:ro
       - ${KEYSTONE_LOGS:?set by npm run control-room}:/usr/share/nginx/html/feeds:ro
       # The client repository, read-only; the front door serves only an allowlist of its files.
       - ${KEYSTONE_CLIENT_REPO:?set by npm run control-room}:/client:ro
-      # keystone-agents, read-only: only its scorecard and issue log are served.
-      - ${KEYSTONE_AGENTS_REPO:?set by npm run control-room}:/agents:ro
       - ./default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ${KEYSTONE_HTPASSWD:?set by npm run control-room}:/etc/nginx/htpasswd:ro
     environment:
