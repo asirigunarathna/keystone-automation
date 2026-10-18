@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Client Snapshot</title>
     <style>
-      /* A client's state on one screen (#640): a checklist of coverage, plan and status read from the
-         client repository's own Keystone reports and AI-DLC state, each line with its date. Nothing is
-         computed that the reports do not say; a stale or missing report is shown as such. */
+      /* A client's state at a glance (#640): tiles, a checklist, the coverage map, the run trend and
+         an integrity panel, read from the client repository's own Keystone reports. Nothing is
+         computed that the reports do not say; stale, missing or contradictory reports are shown. */
       :root {
         --bg: #0f1412;
         --pane: #141b18;
@@ -18,7 +18,6 @@
         --warn: #f2c14e;
         --bad: #f08a80;
         --none: #56655f;
-        --run: #6ec6e8;
         --f-ui: system-ui, sans-serif;
         --f-mono: ui-monospace, Menlo, monospace;
       }
@@ -29,74 +28,29 @@
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font: 13px/1.45 var(--f-ui);
-        padding: 12px 14px 18px;
+        font: 12px/1.4 var(--f-ui);
+        padding: 10px 12px 14px;
       }
       header {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px 14px;
-        margin-bottom: 12px;
+        gap: 6px 12px;
+        margin-bottom: 8px;
       }
       header h1 {
         margin: 0;
-        font-size: 18px;
+        font-size: 16px;
       }
       .chip {
-        font: 700 11px/1 var(--f-mono);
+        font: 700 10px/1 var(--f-mono);
         letter-spacing: 0.06em;
-        padding: 5px 8px;
+        padding: 4px 7px;
         border-radius: 4px;
         border: 1px solid currentColor;
       }
       .muted {
         color: var(--muted);
-      }
-      .layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-        gap: 14px;
-      }
-      @media (max-width: 900px) {
-        .layout {
-          grid-template-columns: 1fr;
-        }
-      }
-      h2 {
-        font: 600 11px/1.4 var(--f-mono);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--muted);
-        margin: 0 0 8px;
-      }
-      .card {
-        background: var(--pane);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 10px 12px;
-        margin-bottom: 14px;
-        min-width: 0;
-      }
-      .check {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-      .check li {
-        display: grid;
-        grid-template-columns: 20px minmax(0, 11em) minmax(0, 1fr) auto;
-        gap: 10px;
-        align-items: baseline;
-        padding: 6px 0;
-        border-bottom: 1px solid var(--line);
-      }
-      .check li:last-child {
-        border-bottom: 0;
-      }
-      .mark {
-        font: 700 13px/1 var(--f-mono);
-        text-align: center;
       }
       .ok {
         color: var(--ok);
@@ -110,11 +64,98 @@
       .none {
         color: var(--none);
       }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .tile {
+        background: var(--pane);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--none);
+        border-radius: 6px;
+        padding: 6px 8px;
+        min-width: 0;
+      }
+      .tile.ok {
+        border-left-color: var(--ok);
+      }
+      .tile.warn {
+        border-left-color: var(--warn);
+      }
+      .tile.bad {
+        border-left-color: var(--bad);
+      }
+      .tile b {
+        display: block;
+        font: 700 18px/1.1 var(--f-mono);
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .tile span {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 8px;
+      }
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: var(--pane);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 7px 9px;
+        margin-bottom: 8px;
+        min-width: 0;
+      }
+      h2 {
+        font: 600 10px/1.4 var(--f-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 5px;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .check li {
+        display: grid;
+        grid-template-columns: 14px minmax(0, 9.5em) minmax(0, 1fr) 3.4em;
+        gap: 6px;
+        align-items: baseline;
+        padding: 2px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .check li:last-child,
+      .integrity li:last-child {
+        border-bottom: 0;
+      }
+      .mark {
+        font: 700 11px/1 var(--f-mono);
+        text-align: center;
+      }
       .what {
         font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .ev {
         color: var(--muted);
+        white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
@@ -123,9 +164,9 @@
         font-weight: 600;
       }
       .date {
-        font: 11px/1 var(--f-mono);
+        font: 10px/1 var(--f-mono);
         color: var(--muted);
-        white-space: nowrap;
+        text-align: right;
       }
       .date.stale {
         color: var(--warn);
@@ -133,11 +174,11 @@
       table {
         width: 100%;
         border-collapse: collapse;
-        font: 12px/1.3 var(--f-mono);
+        font: 11px/1.25 var(--f-mono);
       }
       th,
       td {
-        padding: 4px 6px;
+        padding: 2px 4px;
         text-align: center;
         border-bottom: 1px solid var(--line);
       }
@@ -158,41 +199,32 @@
       td.cf {
         color: var(--ok);
       }
-      .bar {
-        height: 8px;
-        border-radius: 4px;
-        background: var(--line);
-        overflow: hidden;
-        flex: 1;
+      .trend {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 34px;
+        margin: 2px 0 3px;
       }
-      .bar i {
-        display: block;
-        height: 100%;
+      .trend i {
+        flex: 1;
+        min-width: 3px;
+        border-radius: 1px;
         background: var(--ok);
       }
-      .row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 3px 0;
-        font-size: 12px;
+      .trend i.f {
+        background: var(--bad);
       }
-      .row .k {
-        min-width: 7.5em;
+      .trend i.n {
+        background: var(--none);
+        height: 4px !important;
       }
-      .row .v {
-        margin-left: auto;
-        font-family: var(--f-mono);
-        color: var(--muted);
-        white-space: nowrap;
-      }
-      .big {
-        font: 700 26px/1 var(--f-mono);
-      }
-      .tasks td,
-      .tasks th {
-        text-align: left;
-        font-size: 11px;
+      .integrity li {
+        display: grid;
+        grid-template-columns: 14px 1fr;
+        gap: 6px;
+        padding: 2px 0;
+        border-bottom: 1px solid var(--line);
       }
     </style>
   </head>
@@ -206,9 +238,11 @@
           (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
         );
       const DAY = 864e5;
+      const mark = { ok: '✓', warn: '!', bad: '✗', none: '·' };
+      const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
-      // Every file comes with the date the report was written (its own "at", else Last-Modified).
-      async function load(url, kind) {
+      // Every report comes with the date it was written (its own "at", else Last-Modified).
+      async function load(url, kind = 'json') {
         try {
           const r = await fetch(url, { cache: 'no-store' });
           if (!r.ok) return null;
@@ -219,159 +253,274 @@
           return null;
         }
       }
-      const C = (p, k = 'json') => load(`/client/${p}`, k);
-      const A = (p, k = 'json') => load(`/agents/${p}`, k);
+      const C = (p, k) => load(`/client/${p}`, k);
 
-      // AI-DLC state: aidlc-state.md stage checkboxes ([x] done, [-] running, [?] gate, [R] revising).
       async function aidlc() {
         const space = ((await C('aidlc/active-space', 'text'))?.body ?? 'default').trim() || 'default';
         const list = (await C(`aidlc/spaces/${space}/intents/`))?.body ?? [];
-        const out = [];
         for (const d of list.filter((e) => e.type === 'directory')) {
           const md = await C(`aidlc/spaces/${space}/intents/${d.name}/aidlc-state.md`, 'text');
           if (!md) continue;
           const stages = [...md.body.matchAll(/^- \[(.)\] ([\w-]+)(?: — (\w+))?/gm)].filter(
             (m) => m[3] !== 'SKIP',
           );
-          const project = (md.body.match(/- \*\*Project\*\*: ?(.*)/) ?? [])[1] ?? d.name;
-          out.push({
-            name: project,
+          return {
             done: stages.filter((m) => m[1] === 'x').length,
             total: stages.length,
             gates: stages.filter((m) => m[1] === '?').map((m) => m[2]),
             current: stages.find((m) => ['-', '?', 'R'].includes(m[1]))?.[2],
             at: md.at,
-          });
+          };
+        }
+        return null;
+      }
+
+      function facts(d) {
+        const f = {};
+        const r = d.requirements?.body;
+        if (r) {
+          const t = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+          f.req = {
+            v: r.byRequirement.Verified,
+            of: t(r.byRequirement),
+            failing: r.byRequirement.Failing,
+            missing: r.byRequirement.Missing,
+          };
+          f.ac = {
+            v: r.byCriterion.Verified,
+            of: t(r.byCriterion),
+            failing: r.byCriterion.Failing,
+            missing: r.byCriterion.Missing,
+          };
+          f.reqEnv = r.run;
+        }
+        const plan = d.plan?.body;
+        if (plan) {
+          const v = plan.verdicts ?? {};
+          const all = Object.values(v).reduce((a, b) => a + b, 0);
+          f.plan = {
+            automated: v.automated ?? 0,
+            of: all,
+            sprint: plan.sprint,
+            stories: plan.stories.length,
+          };
+        }
+        const comp = d.completion?.body?.match(/(\d{1,6}) of (\d{1,6}) cases finished/);
+        if (comp) f.pack = { done: +comp[1], of: +comp[2] };
+        const s = d.summary?.body;
+        if (s) {
+          const c = s.counts;
+          f.run = { ...c, executed: c.passed + c.failed + c.flaky, env: s.env, status: s.status };
+          f.envDown = (s.failures ?? []).filter((x) => /^environment/.test(x.cause ?? '')).length;
+          f.perf = {
+            checks: (s.perf ?? []).length,
+            bad: (s.perf ?? []).filter((p) => /errors (?!0\.00%)/.test(p)).length,
+          };
+          f.known = (s.knownFailures ?? []).length;
+          f.notRun = s.notRun ?? [];
+        }
+        const open = (d.defects?.body?.defects ?? []).filter(
+          (x) => !/closed|done|verified|rejected|resolved/i.test(x.state ?? ''),
+        );
+        f.defects = {
+          open: open.length,
+          high: open.filter((x) => /high|critical/i.test(x.severity ?? '')).length,
+        };
+        f.gate = d.gate?.body?.match(/^# Release gate: ([\w-]+)/m)?.[1];
+        const g = d.gate?.body?.match(/(\d+) passed · (\d+) failed · (\d+) flaky · (\d+) skipped/);
+        if (g) f.gateCounts = { passed: +g[1], failed: +g[2], flaky: +g[3], skipped: +g[4] };
+        const dim = (n) => d.assessment?.body?.dimensions?.find((x) => x.name === n);
+        f.dims = ['Coverage by type and level', 'Testability', 'Stability'].map(dim).filter(Boolean);
+        f.history = (d.history?.body ?? '')
+          .split('\n')
+          .filter(Boolean)
+          .map((l) => JSON.parse(l));
+        f.flow = d.aidlc;
+        return f;
+      }
+
+      const tile = (state, value, label) =>
+        `<div class="tile ${state}" title="${esc(label)}"><b>${value}</b><span>${esc(label)}</span></div>`;
+
+      function tiles(f) {
+        const t = [];
+        t.push(
+          f.req
+            ? tile(
+                f.req.failing ? 'bad' : f.req.missing ? 'warn' : 'ok',
+                `${f.req.v}/${f.req.of}`,
+                'requirements verified',
+              )
+            : tile('none', '—', 'requirements'),
+        );
+        t.push(
+          f.ac
+            ? tile(
+                f.ac.failing ? 'bad' : f.ac.missing ? 'warn' : 'ok',
+                `${f.ac.v}/${f.ac.of}`,
+                'criteria verified',
+              )
+            : tile('none', '—', 'criteria'),
+        );
+        t.push(
+          f.plan
+            ? tile(
+                f.plan.automated < f.plan.of ? 'warn' : 'ok',
+                `${pct(f.plan.automated, f.plan.of)}%`,
+                `plan automated · ${f.plan.sprint ?? ''}`,
+              )
+            : tile('none', '—', 'plan'),
+        );
+        t.push(
+          f.pack
+            ? tile(
+                f.pack.done === f.pack.of ? 'ok' : f.pack.done ? 'warn' : 'bad',
+                `${f.pack.done}/${f.pack.of}`,
+                'pack cases finished',
+              )
+            : tile('none', '—', 'pack'),
+        );
+        t.push(
+          f.run
+            ? f.run.executed
+              ? tile(
+                  f.run.failed ? 'bad' : 'ok',
+                  `${pct(f.run.passed, f.run.executed)}%`,
+                  `last run passed · ${f.run.failed} failed`,
+                )
+              : tile('warn', 'NOT RUN', `last run · ${f.run.skipped} not run`)
+            : tile('none', '—', 'last run'),
+        );
+        t.push(
+          tile(
+            f.defects.high ? 'bad' : f.defects.open ? 'warn' : 'ok',
+            `${f.defects.open}`,
+            `open defects · ${f.defects.high} high`,
+          ),
+        );
+        t.push(
+          f.perf?.checks
+            ? tile(
+                f.perf.bad ? 'bad' : 'ok',
+                `${f.perf.checks - f.perf.bad}/${f.perf.checks}`,
+                'perf checks clean',
+              )
+            : tile('none', '—', 'performance'),
+        );
+        t.push(
+          f.flow
+            ? tile(
+                f.flow.gates.length ? 'warn' : 'ok',
+                `${pct(f.flow.done, f.flow.total)}%`,
+                f.flow.gates.length ? 'AI-DLC · gate waiting' : 'AI-DLC progress',
+              )
+            : tile('none', '—', 'AI-DLC not started'),
+        );
+        return t.join('');
+      }
+
+      function checklist(f, d) {
+        const items = [];
+        const add = (state, what, ev, at) => items.push({ state, what, ev, at });
+        if (f.run)
+          add(
+            f.envDown ? 'bad' : 'ok',
+            `Environment · ${f.run.env}`,
+            f.envDown ? `<b>unreachable</b> · ${f.envDown} failures are environment` : 'reachable',
+            d.summary.at,
+          );
+        for (const n of f.notRun ?? [])
+          add(
+            'warn',
+            'Not run',
+            `<b>${n.count}</b> · ${esc(n.reason.replace(/^Not run: /, ''))}`,
+            d.summary.at,
+          );
+        if (f.known !== undefined)
+          add(
+            f.known ? 'warn' : 'ok',
+            'Known failures',
+            `<b>${f.known}</b> linked to their bugs, expected to fail`,
+            d.summary.at,
+          );
+        for (const x of f.dims)
+          add(
+            x.score == null ? 'none' : x.score >= x.target ? 'ok' : 'warn',
+            x.name.replace(' by type and level', ''),
+            `<b>${x.score ?? '—'}/5</b> · ${esc(x.evidence)}`,
+            d.assessment.at,
+          );
+        if (f.gate)
+          add(
+            f.gate === 'GO' ? 'ok' : f.gate === 'NO-GO' ? 'bad' : 'warn',
+            'Release gate',
+            `<b>${esc(f.gate)}</b>`,
+            d.gate.at,
+          );
+        if (f.flow?.gates.length)
+          add('warn', 'AI-DLC gate', `waiting for your approval: ${esc(f.flow.gates.join(', '))}`, f.flow.at);
+        return items;
+      }
+
+      // Integrity: whether the reports agree with each other and with what really ran.
+      function integrity(f, d, newest) {
+        const out = [];
+        if (f.gateCounts && f.run) {
+          const same = ['passed', 'failed', 'flaky', 'skipped'].every((k) => f.gateCounts[k] === f.run[k]);
+          out.push(
+            same
+              ? ['ok', 'Release gate and last run report the same results']
+              : [
+                  'bad',
+                  `Release gate counts (${f.gateCounts.passed} passed, ${f.gateCounts.failed} failed) are not the last run's (${f.run.passed} passed, ${f.run.failed} failed): the gate reflects an older run`,
+                ],
+          );
+        }
+        const empty = f.history.filter(
+          (h) => h.status === 'passed' && h.counts.passed + h.counts.failed + h.counts.flaky === 0,
+        ).length;
+        if (f.history.length)
+          out.push(
+            empty
+              ? ['warn', `${empty} of ${f.history.length} recorded runs say "passed" with nothing executed`]
+              : ['ok', 'Every recorded "passed" run executed tests'],
+          );
+        if (f.reqEnv)
+          out.push(
+            f.reqEnv.envOk
+              ? ['ok', `Requirement verdicts come from a run in ${esc(f.reqEnv.requiredEnv)}`]
+              : [
+                  'bad',
+                  `Requirement verdicts come from ${esc(f.reqEnv.env)}, not ${esc(f.reqEnv.requiredEnv)}`,
+                ],
+          );
+        const dates = Object.values(d)
+          .map((x) => x?.at?.getTime())
+          .filter(Boolean);
+        if (dates.length) {
+          const spread = Math.round((Math.max(...dates) - Math.min(...dates)) / DAY);
+          out.push(
+            spread > 3
+              ? ['warn', `Reports span ${spread} days: the oldest are stale (marked)`]
+              : ['ok', `Reports within ${spread} day(s) of each other`],
+          );
         }
         return out;
       }
 
-      function checklist(d) {
-        const items = [];
-        const add = (state, what, evidence, at) => items.push({ state, what, evidence, at });
-        const req = d.requirements?.body;
-        if (req) {
-          const r = req.byRequirement,
-            c = req.byCriterion;
-          const total = (o) => Object.values(o).reduce((a, b) => a + b, 0);
-          add(
-            r.Failing ? 'bad' : r.Missing ? 'warn' : 'ok',
-            'Requirements verified',
-            `<b>${r.Verified} of ${total(r)}</b> · ${r.Failing} failing · ${r.Missing} without a test`,
-            d.requirements.at,
-          );
-          add(
-            c.Failing ? 'bad' : c.Missing ? 'warn' : 'ok',
-            'Acceptance criteria',
-            `<b>${c.Verified} of ${total(c)}</b> verified · ${c.Failing} failing · ${c.Missing} without a test`,
-            d.requirements.at,
-          );
-        } else add('none', 'Requirements verified', 'no requirements report yet', null);
-        const plan = d.plan?.body;
-        if (plan) {
-          const v = plan.verdicts ?? {};
-          const todo = Object.entries(v)
-            .filter(([k]) => k !== 'automated')
-            .reduce((a, [, n]) => a + n, 0);
-          add(
-            todo ? 'warn' : 'ok',
-            `Test plan · ${plan.sprint ?? ''}`,
-            `<b>${v.automated ?? 0}</b> criteria automated · <b>${todo}</b> still to automate · ${plan.stories.length} stories`,
-            d.plan.at,
-          );
-        } else add('none', 'Test plan', 'no plan yet', null);
-        const comp = d.completion?.body?.match(/(\d{1,6}) of (\d{1,6}) cases finished/);
-        if (comp)
-          add(
-            +comp[1] === +comp[2] ? 'ok' : +comp[1] === 0 ? 'bad' : 'warn',
-            'Test pack completion',
-            `<b>${comp[1]} of ${comp[2]}</b> scaffolded cases finished`,
-            d.completion.at,
-          );
-        const dim = (n) => d.assessment?.body?.dimensions?.find((x) => x.name === n);
-        for (const [n, label] of [
-          ['Coverage by type and level', 'Coverage by type & level'],
-          ['Testability', 'Testability'],
-          ['Stability', 'Stability'],
-        ]) {
-          const x = dim(n);
-          if (x)
-            add(
-              x.score == null ? 'none' : x.score >= x.target ? 'ok' : 'warn',
-              label,
-              `<b>${x.score ?? '—'}/5</b> (target ${x.target}) · ${esc(x.evidence)}`,
-              d.assessment.at,
-            );
-        }
-        const s = d.summary?.body;
-        if (s) {
-          const env = (s.failures ?? []).filter((f) => /^environment/.test(f.cause ?? ''));
-          add(
-            env.length ? 'bad' : 'ok',
-            `Environment · ${esc(s.env)}`,
-            env.length
-              ? `<b>unreachable</b>: ${env.length} of the shown failures are ${esc(env[0].cause)}`
-              : 'reachable in the last run',
-            d.summary.at,
-          );
-          const c = s.counts;
-          add(
-            c.failed ? 'bad' : 'ok',
-            'Last run',
-            `<b>${c.passed}</b> passed · <b>${c.failed}</b> failed · ${c.flaky} flaky · ${c.skipped} skipped · failures are findings, see the report`,
-            d.summary.at,
-          );
-          const perfBad = (s.perf ?? []).filter((p) => /errors (?!0\.00%)/.test(p));
-          if (s.perf?.length)
-            add(
-              perfBad.length ? 'bad' : 'ok',
-              'Performance',
-              `${s.perf.length} checks · <b>${perfBad.length}</b> with errors`,
-              d.summary.at,
-            );
-          add(
-            s.knownFailures?.length ? 'warn' : 'ok',
-            'Known failures',
-            `<b>${s.knownFailures?.length ?? 0}</b> failing tests linked to their bugs, expected to fail`,
-            d.summary.at,
-          );
-        } else add('none', 'Last run', 'no run recorded yet', null);
-        const defects = (d.defects?.body?.defects ?? []).filter(
-          (x) => !/closed|done|verified|rejected|resolved/i.test(x.state ?? ''),
-        );
-        const high = defects.filter((x) => /high|critical/i.test(x.severity ?? '')).length;
-        add(
-          high ? 'bad' : defects.length ? 'warn' : 'ok',
-          'Open defects',
-          `<b>${defects.length}</b> open · <b>${high}</b> high or critical`,
-          d.defects?.at,
-        );
-        const gate = d.gate?.body?.match(/^# Release gate: (\w+)/m)?.[1];
-        if (gate)
-          add(
-            gate === 'GO' ? 'ok' : gate === 'NO-GO' ? 'bad' : 'warn',
-            'Release gate',
-            `<b>${gate}</b>${gate === 'CONDITIONAL' ? ' · risks to accept in the release ticket' : ''}`,
-            d.gate.at,
-          );
-        const flow = d.aidlc[0];
-        add(
-          flow ? (flow.gates.length ? 'warn' : 'ok') : 'none',
-          'AI-DLC workflow',
-          flow
-            ? `<b>${Math.round((flow.done / flow.total) * 100)}%</b> · ${esc(flow.name)} · ${flow.gates.length ? `waiting for your approval: ${esc(flow.gates.join(', '))}` : `now: ${esc(flow.current ?? 'finished')}`}`
-            : 'not started · start it in the Workbench with /aidlc',
-          flow?.at,
-        );
-        return items;
+      function trend(history) {
+        const last = history.slice(-30);
+        if (!last.length) return '<p class="muted">No runs recorded.</p>';
+        const bars = last
+          .map((h) => {
+            const ran = h.counts.passed + h.counts.failed + h.counts.flaky;
+            if (!ran) return `<i class="n" title="${esc(h.at.slice(0, 16))}: nothing executed"></i>`;
+            const p = pct(h.counts.passed + h.counts.flaky, ran);
+            return `<i class="${h.counts.failed ? 'f' : ''}" style="height:${Math.max(8, p)}%" title="${esc(h.at.slice(0, 16))}: ${h.counts.passed} passed · ${h.counts.failed} failed"></i>`;
+          })
+          .join('');
+        return `<div class="trend">${bars}</div><div class="muted">${last.length} runs · ${esc(last[0].at.slice(5, 10))} → ${esc(last.at(-1).at.slice(5, 10))} · grey: nothing executed</div>`;
       }
-
-      const mark = { ok: '✓', warn: '!', bad: '✗', none: '·' };
-      const fmt = (at, newest) => {
-        if (!at) return '<span class="date">—</span>';
-        const stale = newest && newest - at > 3 * DAY;
-        return `<span class="date${stale ? ' stale' : ''}" title="${stale ? 'older than the newest report by more than 3 days' : ''}">${at.toISOString().slice(5, 10)}${stale ? ' stale' : ''}</span>`;
-      };
 
       function coverage(md) {
         const rows = (md ?? '').split('\n').filter((l) => /^\| /.test(l) && !/^\| -/.test(l));
@@ -392,80 +541,51 @@
           .join('')}</table>`;
       }
 
-      function agents(a) {
-        const tasks = a.card?.body?.agents?.qwen?.tasks ?? [];
-        const counted = tasks.filter((t) => t.countsAgainst !== 'setup' && t.outcome !== 'awaiting review');
-        const good = (t) => /^(accepted|stopped well)/.test(t.outcome ?? '');
-        const pct = counted.length ? Math.round((counted.filter(good).length / counted.length) * 100) : null;
-        const issues = (a.issues?.body ?? '')
-          .split('\n')
-          .filter(Boolean)
-          .map((l) => JSON.parse(l));
-        const n = (st) => issues.filter((i) => i.status === st).length;
-        const parked = a.profile?.body?.status === 'parked' ? a.profile.body.parked : null;
-        return `<section class="card"><h2>Agents · Qwen · ${parked ? `parked ${esc(parked.date)}` : `rung ${esc(a.profile?.body?.rung ?? '?')}`}</h2>
-          ${parked ? `<p class="muted">${esc(parked.reason)}</p>` : ''}
-          <div class="row"><span class="big">${pct === null ? '—' : pct + '%'}</span><div class="bar"><i style="width:${pct ?? 0}%"></i></div>
-            <span class="v">productivity · ${counted.filter(good).length} of ${counted.length} counted</span></div>
-          <table class="tasks"><tr><th>Task</th><th>Outcome</th><th>Min</th><th>Steps</th><th>Counts</th></tr>${tasks
-            .slice(-5)
-            .reverse()
-            .map(
-              (t) =>
-                `<tr><td>${esc(t.card)}</td><td class="${good(t) ? 'ok' : t.outcome === 'awaiting review' ? '' : 'bad'}">${esc(t.outcome)}</td><td>${t.minutes ?? '—'}</td><td>${t.toolCalls ?? '—'}</td><td class="muted">${t.countsAgainst === 'setup' ? 'setup' : 'agent'}</td></tr>`,
-            )
-            .join('')}</table>
-          <div class="row" style="margin-top:8px"><span class="k">Issue log</span>
-            <span class="bad">${n('open')} open</span><span class="warn">${n('healed')} healed</span><span class="ok">${n('guarded')} guarded</span>
-            <span class="v">${issues.filter((i) => i.recurrenceOf).length} repeats caught</span></div></section>`;
-      }
+      const fmt = (at, newest) => {
+        if (!at) return '<span class="date">—</span>';
+        const stale = newest - at > 3 * DAY;
+        return `<span class="date${stale ? ' stale' : ''}" title="${at.toISOString().slice(0, 16)}">${at.toISOString().slice(5, 10)}</span>`;
+      };
 
       async function render() {
-        const [
-          requirements,
-          plan,
-          completion,
-          assessment,
-          summary,
-          defects,
-          gate,
-          flows,
-          card,
-          issues,
-          profile,
-        ] = await Promise.all([
-          C('reports/requirements.json'),
-          C('reports/manual-plan.json'),
-          C('reports/completion.md', 'text'),
-          C('reports/assessment.json'),
-          C('reports/summary.json'),
-          C('defects.json'),
-          C('reports/gate.md', 'text'),
-          aidlc(),
-          A('scorecard/scorecard.json'),
-          A('issues/log.jsonl', 'text'),
-          A('agents/qwen/profile.json'),
-        ]);
-        const d = { requirements, plan, completion, assessment, summary, defects, gate, aidlc: flows };
-        const items = checklist(d);
-        const newest = new Date(Math.max(...items.map((i) => i.at?.getTime() ?? 0)));
-        const score = (k) => items.filter((i) => i.state === k).length;
-        const gateWord = gate?.body?.match(/^# Release gate: (\w+)/m)?.[1] ?? 'NO REPORT';
+        const [requirements, plan, completion, assessment, summary, defects, gate, history, flow] =
+          await Promise.all([
+            C('reports/requirements.json'),
+            C('reports/manual-plan.json'),
+            C('reports/completion.md', 'text'),
+            C('reports/assessment.json'),
+            C('reports/summary.json'),
+            C('defects.json'),
+            C('reports/gate.md', 'text'),
+            C('reports/history.jsonl', 'text'),
+            aidlc(),
+          ]);
+        const d = { requirements, plan, completion, assessment, summary, defects, gate, history };
+        const f = facts({ ...d, aidlc: flow });
+        const newest = Math.max(...Object.values(d).map((x) => x?.at?.getTime() ?? 0));
+        const items = checklist(f, d);
+        const checks = integrity(f, d, newest);
         app.innerHTML = `
           <header><h1>keystone-acme</h1>
-            <span class="chip ${gateWord === 'GO' ? 'ok' : gateWord === 'NO-GO' ? 'bad' : 'warn'}">RELEASE GATE · ${esc(gateWord)}</span>
-            <span class="ok">${score('ok')} ✓</span><span class="warn">${score('warn')} !</span><span class="bad">${score('bad')} ✗</span><span class="none">${score('none')} not yet</span>
-            <span class="muted" style="margin-left:auto">newest report ${newest.getTime() ? newest.toISOString().slice(0, 16).replace('T', ' ') : '—'}</span></header>
-          <div class="layout">
-            <section class="card"><h2>Checklist · coverage, plan and status</h2><ul class="check">${items
-              .map(
-                (i) =>
-                  `<li><span class="mark ${i.state}">${mark[i.state]}</span><span class="what">${esc(i.what)}</span><span class="ev">${i.evidence}</span>${fmt(i.at, newest)}</li>`,
-              )
-              .join('')}</ul></section>
+            <span class="chip ${f.gate === 'GO' ? 'ok' : f.gate === 'NO-GO' ? 'bad' : f.gate ? 'warn' : 'none'}">GATE · ${esc(f.gate ?? 'NO REPORT')}</span>
+            <span class="chip ${checks.some((c) => c[0] === 'bad') ? 'bad' : checks.some((c) => c[0] === 'warn') ? 'warn' : 'ok'}">INTEGRITY · ${checks.filter((c) => c[0] === 'ok').length}/${checks.length}</span>
+            <span class="muted" style="margin-left:auto">newest report ${newest ? new Date(newest).toISOString().slice(0, 16).replace('T', ' ') : '—'}</span></header>
+          <section class="tiles">${tiles(f)}</section>
+          <div class="grid">
             <div>
-              <section class="card"><h2>Coverage map · finished / scaffolded cases ${fmt(completion?.at, newest)}</h2>${coverage(completion?.body)}</section>
-              ${agents({ card, issues, profile })}
+              <section class="card"><h2>Status</h2><ul class="check">${items
+                .map(
+                  (i) =>
+                    `<li><span class="mark ${i.state}">${mark[i.state]}</span><span class="what">${esc(i.what)}</span><span class="ev" title="${esc(i.ev.replace(/<[^>]+>/g, ''))}">${i.ev}</span>${fmt(i.at, newest)}</li>`,
+                )
+                .join('')}</ul></section>
+              <section class="card"><h2>Integrity · do the reports agree?</h2><ul class="integrity">${checks
+                .map(([s, t]) => `<li><span class="mark ${s}">${mark[s]}</span><span>${t}</span></li>`)
+                .join('')}</ul></section>
+            </div>
+            <div>
+              <section class="card"><h2>Coverage map · finished / scaffolded ${fmt(completion?.at, newest)}</h2>${coverage(completion?.body)}</section>
+              <section class="card"><h2>Run trend · pass rate per run</h2>${trend(f.history)}</section>
             </div>
           </div>`;
       }
