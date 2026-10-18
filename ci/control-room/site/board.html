@@ -234,6 +234,12 @@
         background: var(--run);
         border-color: var(--run);
       }
+      .m.done {
+        opacity: 0.7;
+      }
+      .m.done h2 {
+        color: var(--ok);
+      }
       main.ms.one {
         grid-template-columns: minmax(0, 900px);
       }
@@ -386,17 +392,28 @@
         const picked = $('milestone').value;
         const titles = [...new Set(feed.cards.map((c) => c.milestone))]
           .sort((a, b) => order(a) - order(b))
-          .filter((t) => picked === '*' || t === picked);
+          .filter((t) => picked === '*' || t === picked)
+          .sort((a, b) => {
+            const fin = (t) => feed.cards.filter((c) => c.milestone === t).every((c) => c.status === 'Done');
+            return Number(fin(a)) - Number(fin(b));
+          });
         const one = titles.length === 1 && picked !== '*';
         const hideDone = $('hideDone').checked;
         $('board').className = 'ms';
-        $('counts').textContent = `${titles.length} milestones · ${feed.cards.length} cards`;
+        const finished = titles.filter((t) =>
+          feed.cards.filter((c) => c.milestone === t).every((c) => c.status === 'Done'),
+        );
+        $('counts').textContent = one
+          ? `${titles[0]} · ${feed.cards.filter((c) => c.milestone === titles[0]).length} cards`
+          : `${titles.length} milestones (${titles.length - finished.length} open · ${finished.length} done) · ${feed.cards.length} cards`;
         $('board').innerHTML = titles
           .map((t) => {
             const cs = feed.cards.filter((c) => c.milestone === t);
             const n = (s) => cs.filter((c) => c.status === s).length;
             const done = n('Done');
-            if (hideDone && done === cs.length && !one) return '';
+            // A finished milestone stays visible, compact: "All milestones" means all of them (owner).
+            if (done === cs.length && !one)
+              return `<section class="m done" tabindex="0" data-ms="${esc(t)}"><h2><span>✓ ${esc(t)}</span><span class="due">${cs.length} cards done</span></h2></section>`;
             const m = known[t] ?? { description: '', due: null };
             const open = cs.filter((c) => c.status !== 'Done');
             const pending = cs.filter((c) => c.decision === 'Pending');
