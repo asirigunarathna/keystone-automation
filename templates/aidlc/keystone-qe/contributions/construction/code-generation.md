@@ -16,6 +16,8 @@ fragments:
 
 ## fragment: after-step:4
 
+**Keystone is this project's test engine (keystone-qe, mandatory):** tests are written in the project's Keystone framework (`domains/<domain>/tests/`, flows over page objects, factories for data), tagged `@req:<id>` and `@ac:<id>/AC-<n>`, and run with the team's Keystone commands (`npx keystone run`, `requirements`, `design`, `gate`). Do not create a parallel test harness, runner or report.
+
 ### Keystone QA/QE: Tests that trace
 
 Generate tests in the client's Keystone framework layout (`domains/<domain>/tests/<web|api>`, flows
