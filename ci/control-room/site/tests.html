@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keystone Test Runs</title>
+    <style>
+      /* Test runs (#665): every run as it happens. Local runs from feeds/runs (src/runner/live-reporter),
+         CI runs from feeds/ops.json. The selected run shows progress, the test running now, each
+         result by project, and failures with expected and actual and a replay of the browser video. */
+      :root {
+        --bg: #0f1412;
+        --pane: #141b18;
+        --card: #19221e;
+        --ink: #dfe9e4;
+        --muted: #8fa39b;
+        --line: #26312d;
+        --ok: #6fd39a;
+        --warn: #f2c14e;
+        --bad: #f08a80;
+        --run: #6ec6e8;
+        --local: #8fd0b0;
+        --cloud: #c8a2f0;
+        --f-ui: system-ui, sans-serif;
+        --f-mono: ui-monospace, Menlo, monospace;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font: 12px/1.35 var(--f-ui);
+        display: grid;
+        grid-template-columns: minmax(220px, 30%) 1fr;
+      }
+      @media (max-width: 640px) {
+        body {
+          grid-template-columns: 1fr;
+          grid-template-rows: 40% 60%;
+        }
+      }
+      aside {
+        border-right: 1px solid var(--line);
+        overflow-y: auto;
+        min-height: 0;
+      }
+      main {
+        overflow-y: auto;
+        min-height: 0;
+        padding: 8px 12px;
+      }
+      h2 {
+        font: 600 10.5px/1.4 var(--f-mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 8px 8px 4px;
+      }
+      .run {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: none;
+        color: var(--ink);
+        border: 0;
+        border-top: 1px solid var(--line);
+        padding: 5px 8px;
+        cursor: pointer;
+        font: inherit;
+      }
+      .run:hover,
+      .run:focus-visible {
+        background: var(--card);
+      }
+      .run[aria-current='true'] {
+        background: var(--card);
+        box-shadow: inset 3px 0 var(--run);
+      }
+      .run .meta {
+        font: 10.5px var(--f-mono);
+        color: var(--muted);
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .bad {
+        color: var(--bad);
+      }
+      .warn {
+        color: var(--warn);
+      }
+      .live {
+        color: var(--run);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .tag {
+        font: 600 9.5px/1.3 var(--f-mono);
+        border: 1px solid currentColor;
+        border-radius: 3px;
+        padding: 0 4px;
+      }
+      .tag.local {
+        color: var(--local);
+      }
+      .tag.cloud {
+        color: var(--cloud);
+      }
+      .head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 12px;
+      }
+      .head h1 {
+        font-size: 15px;
+        margin: 0;
+      }
+      .bar {
+        display: flex;
+        height: 10px;
+        border-radius: 5px;
+        overflow: hidden;
+        background: var(--line);
+        margin: 8px 0 4px;
+      }
+      .bar i {
+        display: block;
+      }
+      .now {
+        margin: 6px 0;
+        padding: 6px 8px;
+        border: 1px solid var(--run);
+        border-radius: 5px;
+        color: var(--run);
+      }
+      .now::before {
+        content: '● ';
+        animation: pulse 1.2s infinite;
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.2;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .now::before {
+          animation: none;
+        }
+      }
+      .fail {
+        border: 1px solid var(--bad);
+        border-left-width: 3px;
+        border-radius: 5px;
+        padding: 6px 8px;
+        margin: 6px 0;
+        background: var(--card);
+      }
+      .fail .t {
+        font-weight: 600;
+      }
+      .ea {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 8px;
+        font: 11px var(--f-mono);
+        margin-top: 4px;
+      }
+      .ea b {
+        color: var(--muted);
+        font-weight: 600;
+      }
+      video {
+        width: 100%;
+        max-height: 260px;
+        margin-top: 6px;
+        border-radius: 4px;
+        background: #000;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 6px;
+      }
+      td {
+        padding: 2px 4px;
+        border-top: 1px solid #1d2622;
+        vertical-align: top;
+      }
+      td.s {
+        width: 1%;
+        white-space: nowrap;
+        font: 600 10.5px var(--f-mono);
+      }
+      td.d {
+        width: 1%;
+        white-space: nowrap;
+        text-align: right;
+        font: 10.5px var(--f-mono);
+        color: var(--muted);
+      }
+      .empty {
+        color: var(--muted);
+        padding: 8px;
+      }
+      a {
+        color: var(--run);
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h2>On this Mac</h2>
+      <div id="local"><p class="empty">reading…</p></div>
+      <h2>CI</h2>
+      <div id="ci"></div>
+    </aside>
+    <main id="detail"><p class="empty">Pick a run. A run that starts shows here by itself.</p></main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s ?? '').replace(
+          /[&<>"]/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+        );
+      const ago = (t) => {
+        const s = (Date.now() - new Date(t).getTime()) / 1000;
+        return s < 90
+          ? `${Math.round(s)}s ago`
+          : s < 5400
+            ? `${Math.round(s / 60)}m ago`
+            : s < 172800
+              ? `${Math.round(s / 3600)}h ago`
+              : `${Math.round(s / 86400)}d ago`;
+      };
+      const secs = (ms) => (ms >= 60000 ? `${(ms / 60000).toFixed(1)}m` : `${(ms / 1000).toFixed(1)}s`);
+      const word = (s) =>
+        s === 'running'
+          ? '<span class="live">running</span>'
+          : s === 'passed'
+            ? '<span class="ok">passed</span>'
+            : s === 'failed' || s === 'timedout' || s === 'interrupted'
+              ? `<span class="bad">${esc(s)}</span>`
+              : `<span class="muted">${esc(s)}</span>`;
+      let selected = null;
+      let follow = true;
+
+      async function json(url) {
+        const r = await fetch(url, { cache: 'no-store' });
+        if (!r.ok) throw new Error(`${url} ${r.status}`);
+        return r.json();
+      }
+
+      async function lists() {
+        let runs = [];
+        try {
+          runs = await json('feeds/runs/index.json');
+        } catch {
+          /* no local run yet */
+        }
+        const active = runs.find((r) => r.status === 'running');
+        if (follow && active) selected = { kind: 'local', id: active.id };
+        if (!selected && runs[0]) selected = { kind: 'local', id: runs[0].id };
+        $('local').innerHTML =
+          runs
+            .map((r) => {
+              const failed = r.failed ? ` · <span class="bad">${r.failed} failed</span>` : '';
+              return `<button class="run" data-id="${esc(r.id)}" aria-current="${selected?.id === r.id}">${word(r.status)} ${esc((r.projects ?? []).join(', '))} <span class="meta">${r.done}/${r.total}${failed} · ${ago(r.updated)}</span></button>`;
+            })
+            .join('') ||
+          '<p class="empty">No local run yet. <code>npm run control-room -- test</code> runs the browser and phone suites where you can watch them.</p>';
+        for (const b of $('local').querySelectorAll('.run'))
+          b.addEventListener('click', () => {
+            selected = { kind: 'local', id: b.dataset.id };
+            follow = false;
+            tick();
+          });
+        let ops = null;
+        try {
+          ops = await json('feeds/ops.json');
+        } catch {
+          /* operations feed not up */
+        }
+        const ci = (ops?.ci ?? [])
+          .flatMap((c) => (c.runs ?? []).map((r) => ({ ...r, repo: c.repo.split('/')[1] })))
+          .slice(0, 16);
+        $('ci').innerHTML =
+          ci
+            .map(
+              (r) =>
+                `<a class="run" href="${esc(r.url)}" target="_blank" rel="noopener" style="text-decoration:none"><span class="tag ${r.where === 'cloud' ? 'cloud' : 'local'}">${r.where === 'cloud' ? 'CLOUD' : 'LOCAL'}</span> ${esc(r.workflow)} ${word(r.status === 'completed' ? (r.conclusion === 'success' ? 'passed' : r.conclusion) : 'running')}<br /><span class="meta">${esc(r.repo)} · ${esc(r.branch)} · ${r.started ? ago(r.started) : ''}</span></a>`,
+            )
+            .join('') || '<p class="empty">No CI feed (npm run control-room -- up starts it).</p>';
+        return Boolean(active);
+      }
+
+      async function detail() {
+        if (selected?.kind !== 'local') return;
+        let text = '';
+        try {
+          const r = await fetch(`feeds/runs/${encodeURIComponent(selected.id)}.jsonl`, { cache: 'no-store' });
+          text = r.ok ? await r.text() : '';
+        } catch {
+          /* removed by retention */
+        }
+        const events = text
+          .split('\n')
+          .filter(Boolean)
+          .map((l) => JSON.parse(l));
+        const begin = events.find((e) => e.event === 'begin');
+        if (!begin) {
+          $('detail').innerHTML = '<p class="empty">This run is no longer kept (the last 20 are).</p>';
+          return;
+        }
+        const end = events.find((e) => e.event === 'end');
+        const results = events.filter((e) => e.event === 'result');
+        const started = events.filter((e) => e.event === 'test');
+        const finished = new Set(results.map((r) => `${r.project}|${r.title}`));
+        const now = !end && started.filter((t) => !finished.has(`${t.project}|${t.title}`)).at(-1);
+        const n = (s) => results.filter((r) => r.status === s).length;
+        const colour = {
+          passed: 'var(--ok)',
+          failed: 'var(--bad)',
+          flaky: 'var(--warn)',
+          skipped: 'var(--muted)',
+        };
+        const bar = ['passed', 'flaky', 'failed', 'skipped']
+          .map(
+            (s) =>
+              `<i style="width:${(n(s) / Math.max(1, begin.total)) * 100}%;background:${colour[s]}" title="${s} ${n(s)}"></i>`,
+          )
+          .join('');
+        const fails = results.filter((r) => r.status === 'failed');
+        const projects = [...new Set(results.map((r) => r.project))];
+        $('detail').innerHTML = `
+          <div class="head"><h1>${end ? word(end.status) : word('running')} ${esc(begin.client ?? 'keystone')}${begin.env ? ` · ${esc(begin.env)}` : ''}</h1>
+            <span class="muted">${esc(begin.projects.join(', '))}${begin.watched ? ' · <b class="live">watched in the viewer</b>' : ''} · started ${ago(begin.t)}${end ? ` · took ${secs(end.durationMs)}` : ''}</span></div>
+          <div class="bar">${bar}</div>
+          <div class="muted">${results.length} of ${begin.total} · <span class="ok">${n('passed')} passed</span> · <span class="bad">${n('failed')} failed</span> · <span class="warn">${n('flaky')} flaky</span> · ${n('skipped')} skipped</div>
+          ${now ? `<div class="now">now: ${esc(now.title)} <span class="muted">[${esc(now.project)}]</span></div>` : ''}
+          ${fails
+            .map(
+              (
+                f,
+              ) => `<div class="fail"><div class="t">${esc(f.title)} <span class="muted">[${esc(f.project)}]</span></div>
+              <div class="muted">${esc(f.file)}</div>
+              <div>${esc(f.message)}</div>
+              ${f.expected || f.actual ? `<div class="ea"><b>expected</b><span>${esc(f.expected ?? '—')}</span><b>actual</b><span class="bad">${esc(f.actual ?? '—')}</span></div>` : ''}
+              ${f.video ? `<video controls preload="metadata" src="feeds/runs/${esc(f.video)}"></video>` : ''}</div>`,
+            )
+            .join('')}
+          ${projects
+            .map(
+              (p) =>
+                `<h2>${esc(p)}</h2><table>${results
+                  .filter((r) => r.project === p)
+                  .map(
+                    (r) =>
+                      `<tr><td class="s">${word(r.status)}</td><td>${esc(r.title)}</td><td class="d">${secs(r.durationMs)}</td></tr>`,
+                  )
+                  .join('')}</table>`,
+            )
+            .join('')}`;
+        for (const b of $('local').querySelectorAll('.run'))
+          b.setAttribute('aria-current', String(b.dataset.id === selected.id));
+      }
+
+      let timer = 0;
+      async function tick() {
+        clearTimeout(timer);
+        const active = await lists();
+        await detail();
+        // Every 2 s while a run is going, otherwise every 15 s.
+        timer = setTimeout(tick, active ? 2000 : 15000);
+      }
+      tick();
+    </script>
+  </body>
+</html>

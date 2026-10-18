@@ -325,11 +325,19 @@ export function defineKeystoneConfig(overrides: PlaywrightTestConfig = {}): Play
       // Results model → adapters enabled in client config (json-results, CI, notifiers, agents).
       [path.join(__dirname, 'playwright-reporter')],
       [path.join(__dirname, '..', 'adapters', 'reporters', 'agent-summary')],
+      // Each local run, live, for the control room's Test runs pane (#665); never in CI.
+      [path.join(__dirname, 'live-reporter')],
     ],
     use: {
       trace: capture[lean.artifacts],
       screenshot: lean.artifacts === 'off' ? 'off' : lean.artifacts === 'always' ? 'on' : 'only-on-failure',
-      video: lean.video ? 'retain-on-failure' : 'off',
+      // Watch mode (control-room test, #665): slow enough to follow in the viewer, and a failed
+      // test keeps its video for the Test runs pane's replay. launchOptions reach the viewer's
+      // browser server; connectOptions has no slowMo.
+      video: lean.video || process.env.KEYSTONE_WATCH ? 'retain-on-failure' : 'off',
+      ...(process.env.KEYSTONE_WATCH
+        ? { launchOptions: { slowMo: Number(process.env.KEYSTONE_WATCH) || 400 } }
+        : {}),
     },
     metadata: { client: config.client, env: config.env, trigger: run?.trigger, target: run?.target },
     projects: isolate(

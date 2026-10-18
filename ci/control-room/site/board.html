@@ -234,6 +234,26 @@
         background: var(--run);
         border-color: var(--run);
       }
+      .m.done {
+        opacity: 0.7;
+      }
+      .m.done h2 {
+        color: var(--ok);
+      }
+      main.ms.one {
+        grid-template-columns: minmax(0, 900px);
+      }
+      main.ms.one .m li {
+        white-space: normal;
+      }
+      .open-cards {
+        background: var(--pane);
+        color: var(--run);
+        border: 1px solid var(--run);
+        border-radius: 4px;
+        padding: 3px 10px;
+        cursor: pointer;
+      }
       main.ms {
         grid-auto-flow: row;
         grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
@@ -368,16 +388,32 @@
           'Not Started': 'var(--line)',
         };
         const known = Object.fromEntries((feed.milestones ?? []).map((m) => [m.title, m]));
-        const titles = [...new Set(feed.cards.map((c) => c.milestone))].sort((a, b) => order(a) - order(b));
+        // The milestone picker filters the panels; one milestone shows expanded, with every card (owner).
+        const picked = $('milestone').value;
+        const titles = [...new Set(feed.cards.map((c) => c.milestone))]
+          .sort((a, b) => order(a) - order(b))
+          .filter((t) => picked === '*' || t === picked)
+          .sort((a, b) => {
+            const fin = (t) => feed.cards.filter((c) => c.milestone === t).every((c) => c.status === 'Done');
+            return Number(fin(a)) - Number(fin(b));
+          });
+        const one = titles.length === 1 && picked !== '*';
         const hideDone = $('hideDone').checked;
         $('board').className = 'ms';
-        $('counts').textContent = `${titles.length} milestones · ${feed.cards.length} cards`;
+        const finished = titles.filter((t) =>
+          feed.cards.filter((c) => c.milestone === t).every((c) => c.status === 'Done'),
+        );
+        $('counts').textContent = one
+          ? `${titles[0]} · ${feed.cards.filter((c) => c.milestone === titles[0]).length} cards`
+          : `${titles.length} milestones (${titles.length - finished.length} open · ${finished.length} done) · ${feed.cards.length} cards`;
         $('board').innerHTML = titles
           .map((t) => {
             const cs = feed.cards.filter((c) => c.milestone === t);
             const n = (s) => cs.filter((c) => c.status === s).length;
             const done = n('Done');
-            if (hideDone && done === cs.length) return '';
+            // A finished milestone stays visible, compact: "All milestones" means all of them (owner).
+            if (done === cs.length && !one)
+              return `<section class="m done" tabindex="0" data-ms="${esc(t)}"><h2><span>✓ ${esc(t)}</span><span class="due">${cs.length} cards done</span></h2></section>`;
             const m = known[t] ?? { description: '', due: null };
             const open = cs.filter((c) => c.status !== 'Done');
             const pending = cs.filter((c) => c.decision === 'Pending');
@@ -386,7 +422,7 @@
             const flight = cs.filter((c) => c.status === 'In Progress' || c.status === 'In Review');
             const release = cs.find((c) => c.labels.includes('type:release'));
             const late = m.due && new Date(m.due).getTime() < now && open.length;
-            const li = (list, max = 4) =>
+            const li = (list, max = one ? Infinity : 4) =>
               list.length
                 ? `<ul>${list
                     .slice(0, max)
@@ -411,14 +447,30 @@
               ${hold.length ? `<div><span class="k bad">on hold ${hold.length}</span>${li(hold)}</div>` : ''}
               ${p0.length ? `<div><span class="k bad">open P0 ${p0.length}</span>${li(p0, 3)}</div>` : ''}
               ${flight.length ? `<div><span class="k run">in flight ${flight.length}</span>${li(flight)}</div>` : ''}
+              ${
+                one
+                  ? feed.statuses
+                      .filter((s) => s !== 'In Progress' && s !== 'In Review' && !(s === 'Done' && hideDone))
+                      .map((s) => {
+                        const list = cs.filter((c) => c.status === s);
+                        return list.length
+                          ? `<div><span class="k">${esc(s)} ${list.length}</span>${li(list)}</div>`
+                          : '';
+                      })
+                      .join('') + '<div><button class="open-cards">Open as cards</button></div>'
+                  : ''
+              }
             </section>`;
           })
           .join('');
+        $('board').classList.toggle('one', one);
         for (const s of document.querySelectorAll('.m'))
-          s.addEventListener('click', () => {
+          s.addEventListener('click', (e) => {
+            if (e.target.closest('.open-cards')) return setView('cards');
+            if (one) return;
             $('milestone').value = s.dataset.ms;
             remember('milestone', s.dataset.ms);
-            setView('cards');
+            renderMilestones();
           });
       }
       function setView(v) {
@@ -502,9 +554,8 @@
         $(id).addEventListener('input', () => {
           if (id === 'milestone') {
             remember('milestone', $(id).value);
-            // A milestone picked in the Milestones view opens its cards; "All milestones" goes back to
-            // the panels (the selection was ignored there before).
-            return setView($(id).value === '*' ? 'milestones' : 'cards');
+            // Both views follow the picker: the Milestones view filters its panels (owner, 2026-10-18).
+            return render();
           }
           // Searching or filtering cards from the panels shows the matching cards.
           if (view === 'milestones' && ['q', 'onlyProposed', 'onlyPending'].includes(id))
