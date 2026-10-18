@@ -1,6 +1,6 @@
 export { perfModule } from './module';
 export { test, type PerfFixtures, type PerfRunOptions } from './fixtures';
-export { runK6, type K6Summary } from './k6';
+export { parseK6Summary, runK6, usesBrowser, type K6Summary, type WebVitals } from './k6';
 export {
   LOAD_IMAGES,
   LOAD_SCRIPTS,

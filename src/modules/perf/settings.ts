@@ -9,6 +9,10 @@ export const perfBudgetsSchema = z.object({
   errorRate: z.number().min(0).max(1).optional(),
   /** Requests per second the system must sustain. */
   minRps: z.number().positive().optional(),
+  /** Core Web Vitals at p75 for browser scenarios (#639): LCP and INP in ms, CLS unitless. */
+  lcp: z.number().positive().optional(),
+  inp: z.number().positive().optional(),
+  cls: z.number().min(0).optional(),
 });
 export type PerfBudgets = z.infer<typeof perfBudgetsSchema>;
 
@@ -27,12 +31,15 @@ export const perfOptionsSchema = z.object({
   version: z.string().optional(),
   /** Pinned k6 image used when no local k6 binary is installed (ADR 0012). */
   image: z.string().default('grafana/k6:2.3.0'),
+  /** Pinned k6 image with Chromium, for scripts that import k6/browser (#639). */
+  browserImage: z.string().default('grafana/k6:2.3.0-with-browser'),
   /** PERF_PROFILE picks one; smoke is the default so gates stay cheap. */
   profiles: z.record(z.string(), profileSchema).default({
     smoke: { vus: 2, duration: '10s', warmup: '5s' },
     load: { vus: 20, duration: '2m', warmup: '15s' },
   }),
-  budgets: perfBudgetsSchema.default({ p95: 800, errorRate: 0.01 }),
+  // Web Vitals defaults are Google's "good" thresholds (web.dev/articles/vitals).
+  budgets: perfBudgetsSchema.default({ p95: 800, errorRate: 0.01, lcp: 2500, inp: 200, cls: 0.1 }),
 });
 export type PerfOptions = z.output<typeof perfOptionsSchema>;
 

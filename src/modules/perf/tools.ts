@@ -44,6 +44,8 @@ export interface LoadRun {
   outDir: string;
   /** k6's image from the module options; the other tools use LOAD_IMAGES unless overridden. */
   image?: string;
+  /** The web address, for k6 browser scenarios (WEB_URL in the script, #639). */
+  webUrl?: string;
 }
 
 const seconds = (d: string): number => {
