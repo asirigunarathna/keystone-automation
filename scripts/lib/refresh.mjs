@@ -5,8 +5,8 @@
  *   install/v<x.y.z>     the fresh install of a release, the whole tree replaced; merged into main
  *   feat/<card>-<slug>   work during the release (tests built through the AI-DLC, fixes)
  *   v<x.y.z>             tag: the install merged, the start of the release's demo
- *   archive/v<x.y.z>     tag: main's final state when the next release replaces it
- *   archive/v<x.y.z>/<b> tag: any other branch's final state; the branch is then deleted
+ *   archive/v<x.y.z>/<b> tag: each branch's final state when the next release replaces it (main as
+ *                        archive/v<x.y.z>/main); every branch but main is then deleted
  */
 const SEMVER = /^v(\d+)\.(\d+)\.(\d+)$/;
 
@@ -22,9 +22,10 @@ export function previousRelease(tags) {
 }
 
 /**
- * The archive tag for every branch: main (the default branch) becomes archive/v<prev>, any other
- * branch archive/v<prev>/<branch with slashes as dashes>. Before the first release the label is
- * initial-<date>, so a repository with history is never replaced unarchived.
+ * The archive tag for every branch, main included: archive/v<prev>/<branch with slashes as dashes>.
+ * One level for all of them, because a git ref cannot be both a name and a folder (archive/v1 and
+ * archive/v1/feat-x cannot coexist). Before the first release the label is initial-<date>, so a
+ * repository with history is never replaced unarchived. Only the default branch is kept.
  */
 export function archiveTags(
   prev,
@@ -35,7 +36,7 @@ export function archiveTags(
   const label = prev ? `v${prev}` : `initial-${today}`;
   return branches.map((b) => ({
     branch: b,
-    tag: b === defaultBranch ? `archive/${label}` : `archive/${label}/${b.replace(/\//g, '-')}`,
+    tag: `archive/${label}/${b.replace(/\//g, '-')}`,
     remove: b !== defaultBranch,
   }));
 }

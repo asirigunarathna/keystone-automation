@@ -4,22 +4,21 @@
 
 ## Branching
 
-| Ref                             | What it is                                                               | Lifetime                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `main`                          | The demo of the current Keystone release                                 | Changed by pull request only                                             |
-| `install/v<x.y.z>`              | The fresh install of a release: the whole tree replaced                  | Merged into `main` with a merge commit, then deleted at the next refresh |
-| `feat/<card>-<slug>`            | Work during the release: tests built through the AI-DLC, fixes, evidence | Squash-merged into `main`                                                |
-| tag `v<x.y.z>`                  | The install merged: the start of the release's demo                      | Permanent                                                                |
-| tag `archive/v<x.y.z>`          | `main`'s final state, when the next release replaces it                  | Permanent                                                                |
-| tag `archive/v<x.y.z>/<branch>` | Any other branch's final state; the branch is then deleted               | Permanent                                                                |
+| Ref                             | What it is                                                                                                                               | Lifetime                                                                 |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `main`                          | The demo of the current Keystone release                                                                                                 | Changed by pull request only                                             |
+| `install/v<x.y.z>`              | The fresh install of a release: the whole tree replaced                                                                                  | Merged into `main` with a merge commit, then deleted at the next refresh |
+| `feat/<card>-<slug>`            | Work during the release: tests built through the AI-DLC, fixes, evidence                                                                 | Squash-merged into `main`                                                |
+| tag `v<x.y.z>`                  | The install merged: the start of the release's demo                                                                                      | Permanent                                                                |
+| tag `archive/v<x.y.z>/<branch>` | Each branch's final state when the next release replaces it (`main` as `archive/v<x.y.z>/main`); every branch but `main` is then deleted | Permanent                                                                |
 
-There is no `dev` or `stage`: the demo is one environment, and each release is one line of history from `v<x.y.z>` to `archive/v<x.y.z>`. A GitHub release per `v<x.y.z>` carries the delivery notes. Defects found by a release stay open across refreshes; the next release's suite links to them when it hits them again.
+There is no `dev` or `stage`: the demo is one environment, and each release is one line of history from `v<x.y.z>` to `archive/v<x.y.z>/main`; all archive tags sit at one level because a git ref cannot be both a name and a folder. A GitHub release per `v<x.y.z>` carries the delivery notes. Defects found by a release stay open across refreshes; the next release's suite links to them when it hits them again.
 
 ## The refresh, per release
 
 1. **Record the delivery** in the Keystone repo: `npm run ks -- delivery release --client ai-dlc-demo --version <x.y.z> --notes "…"`. The demo's delivery version is the Keystone version it shows.
 2. **Refresh:** `npm run ks -- delivery refresh --client ai-dlc-demo --version <x.y.z> --remote asirigunarathna/keystone-ai-dlc-demo`. It:
-   - tags every branch (`archive/v<previous>` for `main`, `archive/v<previous>/<branch>` for the rest) and verifies each tag against the remote before anything is removed; a mismatch stops it with nothing removed;
+   - tags every branch as `archive/v<previous>/<branch>` (`main` included) and verifies each tag against the remote before anything is removed; a mismatch stops it with nothing removed;
    - closes open pull requests with a comment naming their tag, and deletes every branch but `main`;
    - purges the repository's Actions caches, and sets `KEYSTONE_RUNNER` (local by default) before the install pull request exists, so its first CI run lands on this Mac's runners;
    - checks out Keystone at tag `v<keystone>` into a temporary worktree, installs it with an empty npm cache, and runs **that release's** generator on the recorded profile into a fresh clone, on `install/v<x.y.z>`, with the release's runtime and lockfile;
