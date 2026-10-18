@@ -13,6 +13,11 @@ const load = async () =>
     packageBin: (pkg: string, bin?: string) => string;
     packageArgs: (pkg: string, bin: string, args: string[]) => string[];
     bunBin: (env?: Record<string, string | undefined>, execPath?: string) => string;
+    npmCli: (
+      env?: Record<string, string | undefined>,
+      execPath?: string,
+      exists?: (f: string) => boolean,
+    ) => string;
   };
 
 test('package CLIs resolve inside node_modules and run on the current Node', async () => {
@@ -46,4 +51,19 @@ test("Bun resolves to the running Bun or Bun's own install, never through PATH",
   } finally {
     fs.rmSync(fake, { recursive: true, force: true });
   }
+});
+
+test('npm is found beside Node, from npm run, or in the system prefix where Homebrew puts it (#663)', async () => {
+  const { npmCli } = await load();
+  const cellar = '/opt/homebrew/Cellar/node/23.3.0/bin/node';
+  const brew = '/opt/homebrew/lib/node_modules/npm/bin/npm-cli.js';
+  // Started outside npm run with Homebrew's real node path: npm lives in the prefix, not the Cellar.
+  expect(npmCli({}, cellar, (f) => f === brew)).toBe(brew);
+  // npm run's own path wins.
+  expect(npmCli({ npm_execpath: '/x/npm-cli.js' }, cellar, () => true)).toBe('/x/npm-cli.js');
+  // An nvm-style install keeps npm beside node.
+  expect(npmCli({}, '/n/bin/node', (f) => f === '/n/lib/node_modules/npm/bin/npm-cli.js')).toBe(
+    '/n/lib/node_modules/npm/bin/npm-cli.js',
+  );
+  expect(() => npmCli({}, cellar, () => false)).toThrow('npm is not installed beside Node');
 });

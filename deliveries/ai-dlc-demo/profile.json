@@ -1,0 +1,351 @@
+{
+  "client": "ai-dlc-demo",
+  "summary": "the AI-DLC demo client's product portfolio, acme-forge: forge-shop-web (customer web shop) and forge-orders-api (order API with an OpenAPI spec), where payments are business critical and personal data is processed; and Forge, the AI-DLC demo client's code-hosting service on Gitea: forge-web, forge-api (Swagger 2.0) and forge-mobile, with accounts confirmed by email and repositories in PostgreSQL.",
+  "facts": ["performance-critical", "personal-data", "accessibility-required"],
+  "environments": ["local", "dev", "qa", "stage"],
+  "systems": [
+    {
+      "name": "forge-shop-web",
+      "kind": "web",
+      "urls": {
+        "local": "http://localhost:3000/",
+        "dev": "https://dev.shop.example.com/",
+        "qa": "https://qa.shop.example.com/",
+        "stage": "https://stage.shop.example.com/"
+      }
+    },
+    {
+      "name": "forge-orders-api",
+      "kind": "api",
+      "urls": {
+        "local": "http://localhost:8080/api/v3/",
+        "dev": "https://dev.api.example.com/",
+        "qa": "https://qa.api.example.com/",
+        "stage": "https://stage.api.example.com/"
+      },
+      "openapi": "http://localhost:8080/api/v3/openapi.json"
+    },
+    {
+      "name": "forge-web",
+      "kind": "web",
+      "urls": {
+        "local": "http://localhost:3300/"
+      }
+    },
+    {
+      "name": "forge-api",
+      "kind": "api",
+      "urls": {
+        "local": "http://localhost:3300/api/v1/"
+      },
+      "openapi": "http://localhost:3300/swagger.v1.json"
+    },
+    {
+      "name": "forge-mobile",
+      "kind": "mobile",
+      "urls": {}
+    },
+    {
+      "name": "astronomy-web",
+      "kind": "web",
+      "urls": {
+        "local": "http://localhost:8090/"
+      }
+    },
+    {
+      "name": "astronomy-api",
+      "kind": "api",
+      "urls": {
+        "local": "http://localhost:8090/api/"
+      }
+    }
+  ],
+  "domains": [
+    {
+      "name": "checkout",
+      "risk": "high",
+      "systems": ["forge-shop-web", "forge-orders-api"],
+      "journeys": ["Pay with a saved card"]
+    },
+    {
+      "name": "catalogue",
+      "risk": "medium",
+      "systems": ["forge-shop-web", "forge-orders-api"],
+      "journeys": ["Search and filter products"]
+    },
+    {
+      "name": "accounts",
+      "risk": "low",
+      "systems": ["forge-shop-web"],
+      "journeys": ["Update profile"]
+    },
+    {
+      "name": "forge-accounts",
+      "risk": "high",
+      "systems": ["forge-web"],
+      "journeys": ["Register and confirm by email"]
+    },
+    {
+      "name": "forge-repositories",
+      "risk": "high",
+      "systems": ["forge-web", "forge-api"],
+      "journeys": ["Create a repository"]
+    },
+    {
+      "name": "forge-platform",
+      "risk": "low",
+      "systems": ["forge-api"],
+      "journeys": ["Read server settings"]
+    },
+    {
+      "name": "astro-storefront",
+      "risk": "medium",
+      "systems": ["astronomy-web", "astronomy-api"],
+      "journeys": ["Browse the catalogue", "Open a product"]
+    },
+    {
+      "name": "astro-checkout",
+      "risk": "high",
+      "systems": ["astronomy-web", "astronomy-api"],
+      "journeys": ["Place an order", "Pay when the payment provider declines"]
+    }
+  ],
+  "wants": [
+    "web-functional",
+    "api-functional",
+    "api-layers",
+    "performance",
+    "render",
+    "accessibility",
+    "security",
+    "compatibility",
+    "email",
+    "data",
+    "mobile"
+  ],
+  "constraints": {
+    "existingTools": ["jmeter"],
+    "tools": {
+      "performance": "k6"
+    },
+    "tracker": "gitea-issues",
+    "ci": "github-actions",
+    "aiEnabled": false,
+    "deviceCloud": "none",
+    "notifications": "none",
+    "testManagement": "none",
+    "secrets": "env"
+  },
+  "cadence": "daily",
+  "plan": {
+    "lifecycle": "scrum",
+    "operatingModel": "embedded",
+    "approaches": [
+      {
+        "name": "risk-based",
+        "why": "Checkout carries the revenue and payment risk, so it gets the deepest testing."
+      },
+      {
+        "name": "requirements-based",
+        "why": "Every story carries acceptance examples traced with @req tags."
+      },
+      {
+        "name": "exploratory",
+        "why": "Chartered sessions each sprint on new checkout and account flows."
+      }
+    ],
+    "risks": [
+      {
+        "id": "payment-failure",
+        "domain": "checkout",
+        "risk": "Orders are charged but not confirmed, or confirmed without payment.",
+        "likelihood": 3,
+        "impact": 5,
+        "owner": "Head of e-commerce",
+        "mitigation": "Decision-table cases on payment outcomes at API level; e2e journey on every merge."
+      },
+      {
+        "id": "slow-checkout",
+        "domain": "checkout",
+        "risk": "Checkout slows under sale-day load and customers abandon.",
+        "likelihood": 3,
+        "impact": 4,
+        "owner": "Platform lead",
+        "mitigation": "Load model from last sale day; p95 budgets checked before release."
+      },
+      {
+        "id": "price-errors",
+        "domain": "catalogue",
+        "risk": "Prices or stock shown differ from the back office.",
+        "likelihood": 2,
+        "impact": 4,
+        "owner": "Catalogue product owner",
+        "mitigation": "Contract tests on the pricing API and boundary cases on discounts."
+      },
+      {
+        "id": "forge-locked-out",
+        "domain": "forge-accounts",
+        "risk": "Engineers cannot activate or sign in to their accounts after a change.",
+        "likelihood": 3,
+        "impact": 5,
+        "owner": "Head of engineering platform",
+        "mitigation": "State-transition journey through registration and email activation on every change; error-guessing on reused addresses."
+      },
+      {
+        "id": "forge-repo-loss",
+        "domain": "forge-repositories",
+        "risk": "A repository is created with the wrong visibility or owner, or disappears.",
+        "likelihood": 2,
+        "impact": 5,
+        "owner": "Head of engineering platform",
+        "mitigation": "API journey checks the stored row in PostgreSQL; contract layers on repository search."
+      },
+      {
+        "id": "forge-excludes-users",
+        "domain": "forge-accounts",
+        "risk": "Engineers who rely on assistive technology cannot sign up or use Forge's account pages.",
+        "likelihood": 3,
+        "impact": 4,
+        "owner": "Head of engineering platform",
+        "mitigation": "Accessibility lens on every account journey; WCAG 2.2 AA checks as cases with the defects registered."
+      },
+      {
+        "id": "forge-integrations-break",
+        "domain": "forge-platform",
+        "risk": "Tools integrating with Forge's API break because error responses differ from its published contract.",
+        "likelihood": 3,
+        "impact": 3,
+        "owner": "Head of engineering platform",
+        "mitigation": "Error-contract cases per endpoint family against the published spec; API layers L0–L2 on every merge."
+      },
+      {
+        "id": "astro-lost-orders",
+        "domain": "astro-checkout",
+        "risk": "An order is charged but lost, or a failing dependency surfaces to the shopper as the wrong error.",
+        "likelihood": 3,
+        "impact": 5,
+        "owner": "Head of e-commerce",
+        "mitigation": "Web and API orders on every merge; payment and catalogue failures injected with flags; each order traced end to end."
+      },
+      {
+        "id": "astro-wrong-prices",
+        "domain": "astro-storefront",
+        "risk": "The catalogue shows a product without a valid price or picture, so it cannot be sold.",
+        "likelihood": 2,
+        "impact": 4,
+        "owner": "Catalogue product owner",
+        "mitigation": "Catalogue contract checked on every product through the API; browsing journey on every merge."
+      }
+    ],
+    "entryCriteria": [
+      "Build deployed to the test environment and smoke passing",
+      "Test data factories seeded for the run"
+    ],
+    "exitCriteria": [
+      {
+        "kpi": "requirement-coverage",
+        "target": "100% of must requirements passing"
+      },
+      {
+        "kpi": "open-defects-by-severity",
+        "target": "no critical or high without an accepted risk"
+      },
+      {
+        "kpi": "perf-budget-compliance",
+        "target": "100% of checkout journeys"
+      }
+    ],
+    "characteristics": {
+      "functional-suitability": {
+        "scope": "in",
+        "target": "All must requirements verified at their risk depth"
+      },
+      "performance-efficiency": {
+        "scope": "in",
+        "target": "Checkout p95 under 2 s at sale-day load"
+      },
+      "compatibility": {
+        "scope": "in",
+        "target": "Browsers and devices covering 95% of sessions"
+      },
+      "interaction-capability": {
+        "scope": "in",
+        "target": "WCAG 2.2 AA on every journey"
+      },
+      "reliability": {
+        "scope": "in",
+        "target": "Payment provider outage degrades gracefully"
+      },
+      "security": {
+        "scope": "in",
+        "target": "No high or critical findings; OWASP Top 10 covered"
+      },
+      "maintainability": {
+        "scope": "out",
+        "reason": "Owned by the client engineering teams through their code review."
+      },
+      "flexibility": {
+        "scope": "out",
+        "reason": "Single cloud deployment; no installation or porting in scope."
+      },
+      "safety": {
+        "scope": "out",
+        "reason": "No safety-related functions."
+      }
+    },
+    "platforms": [
+      {
+        "name": "Chrome",
+        "share": 62
+      },
+      {
+        "name": "Safari iOS",
+        "share": 24
+      },
+      {
+        "name": "Edge",
+        "share": 8
+      },
+      {
+        "name": "Firefox",
+        "share": 4
+      }
+    ],
+    "roles": {
+      "strategy": "QA lead",
+      "triage": "Product owner with QA lead",
+      "acceptance": ["Head of e-commerce", "Operations manager"]
+    },
+    "kpis": [
+      {
+        "id": "escaped-defects",
+        "target": "no critical per release",
+        "owner": "QA lead"
+      },
+      {
+        "id": "requirement-coverage",
+        "target": "100% of must requirements",
+        "owner": "QA lead"
+      },
+      {
+        "id": "defect-detection-percentage",
+        "target": "90% or better",
+        "owner": "QA lead"
+      },
+      {
+        "id": "flaky-rate",
+        "target": "2% or less",
+        "owner": "Test automation lead"
+      },
+      {
+        "id": "change-failure-rate",
+        "target": "trending down per quarter",
+        "owner": "Engineering manager"
+      }
+    ],
+    "estimation": {
+      "methods": ["team estimate per story", "throughput forecast from the last six sprints"],
+      "assumptions": "Stable team of six, two-week sprints, test environment available daily."
+    }
+  }
+}

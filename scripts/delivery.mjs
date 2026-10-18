@@ -6,6 +6,16 @@
  *   npm run ks -- delivery release --client <c> --version <x.y.z> --notes "<what changed>" [--no-tag]
  *   npm run ks -- delivery build   --client <c> --version <x.y.z> --repo <dir>
  *   npm run ks -- delivery list
+ *   npm run ks -- delivery refresh --client <c> --version <x.y.z> --remote <owner/repo> [--checkout <dir>]
+ *   npm run ks -- delivery refresh --client <c> --version <x.y.z> --remote <owner/repo> --finish [--checkout <dir>]
+ *
+ * refresh (#663, docs/demo-releases.md): before a release is tested on a client demo, every branch of
+ * the demo repository is archived as a tag (verified against the remote before anything is removed),
+ * open pull requests are closed with a link to their tag, other branches are deleted, the Actions
+ * caches are purged, and the release is installed from zero: Keystone at tag v<keystone> generates the
+ * client from its recorded profile into a fresh clone, on install/v<x.y.z>, as a pull request to main.
+ * --finish, after that pull request is merged, tags v<x.y.z>, publishes the release and replaces the
+ * local checkout with a fresh clone (the old one is kept beside it, renamed).
  */
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -13,13 +23,17 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  mkdtempSync,
+  renameSync,
   readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { nodeBin, tool } from './lib/bin.mjs';
+import { nodeBin, npmCli, tool } from './lib/bin.mjs';
+import { archiveTags, installBranch, previousRelease, releaseTag } from './lib/refresh.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const [sub, ...argv] = process.argv.slice(2);
@@ -150,4 +164,170 @@ if (sub === 'list') {
   console.log(
     `built ${client} v${version} into ${repo}${now === release.decisions ? ' (decisions match the record)' : ' — decisions differ from the record: rules or packs changed since this delivery'}`,
   );
-} else die('Usage: npm run ks -- delivery init | release | build | list');
+} else if (sub === 'refresh') {
+  const [version, remote] = [opt('version'), opt('remote')];
+  if (!client || !version || !remote)
+    die(
+      'Usage: npm run ks -- delivery refresh --client <c> --version <x.y.z> --remote <owner/repo> [--finish] [--checkout <dir>]',
+    );
+  const record = JSON.parse(readFileSync(recordFile, 'utf8'));
+  const release = record.releases.find((r) => r.version === version);
+  if (!release) die(`No delivery v${version} for ${client}: run delivery release first`);
+  // stderr is captured: an expected refusal (an archive tag that already exists) is verified, not shown.
+  const gh = (...a) =>
+    execFileSync(tool('gh'), a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const api = (url, ...a) => JSON.parse(gh('api', url, ...a) || 'null');
+  const git = (cwd, ...a) => execFileSync(tool('git'), a, { cwd, encoding: 'utf8' }).trim();
+  const checkout = opt('checkout') && path.resolve(opt('checkout'));
+  const freshCheckout = (label) => {
+    if (!checkout) return;
+    // Zero cache locally too: a fresh clone; the previous checkout is kept beside it, renamed.
+    if (existsSync(checkout)) renameSync(checkout, `${checkout}.archived-${label}-${Date.now()}`);
+    gh('repo', 'clone', remote, checkout, '--', '--quiet');
+    console.log(`fresh checkout: ${checkout}`);
+  };
+
+  if (argv.includes('--finish')) {
+    const merged = api(
+      `repos/${remote}/pulls?state=closed&head=${remote.split('/')[0]}:${installBranch(version)}`,
+    ).find((p) => p.merged_at);
+    if (!merged) die(`${installBranch(version)} is not merged into main yet`);
+    const main = api(`repos/${remote}/branches/main`).commit.sha;
+    gh(
+      'api',
+      '-X',
+      'POST',
+      `repos/${remote}/git/refs`,
+      '-f',
+      `ref=refs/tags/${releaseTag(version)}`,
+      '-f',
+      `sha=${main}`,
+    );
+    gh(
+      'release',
+      'create',
+      releaseTag(version),
+      '--repo',
+      remote,
+      '--title',
+      `${client} on Keystone ${release.keystone}`,
+      '--notes',
+      `Installed from zero from the recorded profile (pull request #${merged.number}).\n\n${release.notes}`,
+    );
+    console.log(`tagged ${releaseTag(version)} at ${main.slice(0, 7)} and published the release`);
+    freshCheckout(`pre-v${version}`);
+    process.exit(0);
+  }
+
+  // 1. Archive: every branch as a tag, verified before anything is removed.
+  const prev = previousRelease(api(`repos/${remote}/tags?per_page=100`).map((t) => t.name));
+  const branches = api(`repos/${remote}/branches?per_page=100`).map((b) => ({
+    name: b.name,
+    sha: b.commit.sha,
+  }));
+  const plan = archiveTags(
+    prev,
+    branches.map((b) => b.name),
+  );
+  for (const p of plan) {
+    const sha = branches.find((b) => b.name === p.branch).sha;
+    try {
+      gh('api', '-X', 'POST', `repos/${remote}/git/refs`, '-f', `ref=refs/tags/${p.tag}`, '-f', `sha=${sha}`);
+    } catch {
+      /* already archived by an earlier, interrupted refresh: verified below */
+    }
+    const got = api(`repos/${remote}/git/ref/tags/${p.tag}`).object.sha;
+    if (got !== sha)
+      die(
+        `archive tag ${p.tag} points at ${got.slice(0, 7)}, branch ${p.branch} at ${sha.slice(0, 7)}: stopped, nothing removed`,
+      );
+    console.log(`archived ${p.branch} → ${p.tag} (${sha.slice(0, 7)})`);
+  }
+  // 2. Retire: open pull requests closed with their tag; branches other than main deleted.
+  for (const pr of api(`repos/${remote}/pulls?state=open&per_page=100`)) {
+    const tag = plan.find((p) => p.branch === pr.head.ref)?.tag ?? plan.find((p) => !p.remove).tag;
+    gh(
+      'api',
+      '-X',
+      'POST',
+      `repos/${remote}/issues/${pr.number}/comments`,
+      '-f',
+      `body=Closed by the release refresh to v${version}: the demo is installed again from zero. This branch is preserved as tag \`${tag}\`.`,
+    );
+    gh('api', '-X', 'PATCH', `repos/${remote}/pulls/${pr.number}`, '-f', 'state=closed');
+    console.log(`closed #${pr.number} → ${tag}`);
+  }
+  for (const p of plan.filter((x) => x.remove)) {
+    gh('api', '-X', 'DELETE', `repos/${remote}/git/refs/heads/${p.branch}`);
+    console.log(`deleted branch ${p.branch} (kept as ${p.tag})`);
+  }
+  // 3. Zero cache: the repository's Actions caches.
+  const caches = api(`repos/${remote}/actions/caches?per_page=100`)?.actions_caches ?? [];
+  for (const c of caches) gh('api', '-X', 'DELETE', `repos/${remote}/actions/caches/${c.id}`);
+  console.log(`purged ${caches.length} Actions cache(s)`);
+  // 4. Install from zero: Keystone at the release's tag, its own generator, an empty npm cache.
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keystone-refresh-'));
+  const ks = path.join(tmp, 'keystone');
+  git(root, 'worktree', 'add', '--detach', '--quiet', ks, `v${release.keystone}`);
+  try {
+    // An empty npm cache, and npm named for older releases whose generator looks only beside Node.
+    const env = { ...process.env, npm_config_cache: path.join(tmp, 'npm-cache'), npm_execpath: npmCli() };
+    const ci = spawnSync(tool('npm'), ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], {
+      cwd: ks,
+      env,
+      encoding: 'utf8',
+    });
+    if (ci.status !== 0) die(`npm ci for Keystone v${release.keystone} failed:\n${ci.stderr}`);
+    const repo = path.join(tmp, 'repo');
+    gh('repo', 'clone', remote, repo, '--', '--quiet');
+    git(repo, 'switch', '--quiet', '-c', installBranch(version));
+    if (git(repo, 'ls-files')) git(repo, 'rm', '-rq', '.');
+    const profile = path.join(dir, 'profile.json');
+    const res = spawnSync(
+      nodeBin,
+      [
+        path.join(ks, 'scripts/generate-client.mjs'),
+        '--profile',
+        profile,
+        '--repo',
+        repo,
+        '--runtime',
+        release.runtime,
+        '--lock',
+      ],
+      {
+        cwd: ks,
+        env,
+        encoding: 'utf8',
+      },
+    );
+    if (res.status !== 0) die(`generation with Keystone v${release.keystone} failed:\n${res.stderr}`);
+    const licence = path.join(dir, 'keystone.licence');
+    if (existsSync(licence)) copyFileSync(licence, path.join(repo, 'keystone.licence'));
+    writeFileSync(
+      path.join(repo, 'RELEASE.md'),
+      `# ${client} on Keystone ${release.keystone}\n\nInstalled from zero on ${new Date().toISOString().slice(0, 10)} from the recorded profile (delivery v${version}, runtime \`${release.runtime}\`). ${prev ? `The previous demo is tag \`archive/v${prev}\`.` : 'First release of this demo.'}\n\nBranching: \`main\` is this release's demo; work happens on \`feat/<card>-<slug>\` by pull request; the next release replaces the tree from \`install/v<x.y.z>\` after \`main\` is tagged \`archive/v${version}\`. Tags \`v<x.y.z>\` mark each install.\n\n${release.notes}\n`,
+    );
+    git(repo, 'add', '-A');
+    git(repo, 'commit', '-q', '-m', `feat: install ${client} on Keystone ${release.keystone} from zero`);
+    git(repo, 'push', '-q', '-u', 'origin', installBranch(version));
+    const url = gh(
+      'pr',
+      'create',
+      '--repo',
+      remote,
+      '--base',
+      'main',
+      '--head',
+      installBranch(version),
+      '--title',
+      `Install ${client} on Keystone ${release.keystone} from zero (v${version})`,
+      '--body',
+      `Release refresh (Keystone #663). ${prev ? `Previous demo archived as \`archive/v${prev}\`` : 'First release'}; branches archived and removed; ${caches.length} Actions cache(s) purged; generated by Keystone v${release.keystone} from the recorded profile with an empty npm cache.\n\nAfter merge: \`npm run ks -- delivery refresh --client ${client} --version ${version} --remote ${remote} --finish\`.`,
+    );
+    console.log(`install pull request: ${url}`);
+  } finally {
+    git(root, 'worktree', 'remove', '--force', ks);
+    rmSync(tmp, { recursive: true, force: true });
+  }
+} else die('Usage: npm run ks -- delivery init | release | build | list | refresh');

@@ -79,11 +79,11 @@ const compose = (...args) =>
       KEYSTONE_LOGS: LOGS,
       KEYSTONE_SITE: SITE,
       KEYSTONE_NTFY: NTFY_CACHE,
-      // The client whose AI-DLC progress the dashboard shows (--client <path>, default keystone-acme).
+      // The client whose AI-DLC progress the dashboard shows (--client <path>, default keystone-ai-dlc-demo, the one client demo: docs/demo-releases.md).
       KEYSTONE_CLIENT_REPO: path.resolve(
         argv.includes('--client')
           ? argv[argv.indexOf('--client') + 1]
-          : path.join(MAIN_CHECKOUT, '../keystone-acme'),
+          : path.join(MAIN_CHECKOUT, '../keystone-ai-dlc-demo'),
       ),
       ...(args[0] === 'up' ? credentials() : { KEYSTONE_HTPASSWD: '/dev/null', WORKBENCH_AUTH: 'unused' }),
     },

@@ -18,7 +18,7 @@ import { held, freeGB } from './lanes.mjs';
 import { tool } from './lib/bin.mjs';
 
 const LOGS = path.join(os.homedir(), '.keystone/logs');
-const REPOS = ['asirigunarathna/keystone-automation', 'asirigunarathna/keystone-acme'];
+const REPOS = ['asirigunarathna/keystone-automation', 'asirigunarathna/keystone-ai-dlc-demo'];
 const NTFY = 'http://127.0.0.1:6902/keystone';
 const OLLAMA = 'http://127.0.0.1:11434';
 
