@@ -131,8 +131,9 @@ else if (command === 'status') {
   console.log('docs/roadmap.md updated from the board');
 } else if (command === 'pending') {
   const marked = markPending();
-  for (const c of marked) console.log(`#${c.number} Pending · ${c.title}`);
-  console.log(`${marked.length} card(s) in review now await the owner's sign-off`);
+  for (const c of marked)
+    console.log(`#${c.number} ${c.cleared ? 'answered, Pending cleared' : 'Pending'} · ${c.title}`);
+  console.log(`${marked.filter((c) => !c.cleared).length} card(s) in review now await the owner's sign-off`);
 } else if (command === 'decisions') {
   for (const d of ownerDecisions())
     console.log(`#${d.number} ${d.decision.padEnd(6)} (${d.from}) ${d.title}`);

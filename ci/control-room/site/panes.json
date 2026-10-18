@@ -3,13 +3,7 @@
     "id": "browser",
     "title": "Browser · tests running live",
     "url": "/viewer.html?screen=browser",
-    "note": "desktop web projects"
-  },
-  {
-    "id": "workbench",
-    "title": "Workbench · VS Code · Claude Code · opencode · AI-DLC",
-    "url": "/workbench/?resize=remote",
-    "note": "the control room's one login covers it",
+    "note": "desktop web projects · every browser test shows here",
     "span": 2
   },
   {
@@ -20,23 +14,31 @@
     "rows": 2
   },
   {
-    "id": "client",
-    "title": "keystone-acme · coverage, plan and status",
-    "url": "/client.html",
-    "note": "checklist · AI-DLC · agents",
+    "id": "ops",
+    "title": "Operations · CI/CD, stack, alerts, conversation",
+    "url": "/ops.html",
+    "note": "local vs cloud · refreshed every 2 min",
+    "rows": 2
+  },
+  {
+    "id": "workbench",
+    "title": "Workbench · VS Code · Claude Code · opencode · AI-DLC",
+    "url": "/workbench/?resize=remote",
+    "note": "the control room's one login covers it",
     "span": 2
   },
   {
-    "id": "conversation",
-    "title": "Conversation · every agent's actions, live",
-    "url": "/conversation.html",
-    "note": "Claude · Qwen · checks"
+    "id": "client",
+    "title": "keystone-acme · coverage, plan and status",
+    "url": "/client.html",
+    "note": "checklist · AI-DLC · integrity",
+    "span": 2
   },
   {
     "id": "board",
     "title": "Keystone board · cards by status",
     "url": "/board.html",
-    "note": "read-only · click a card to open it on GitHub",
+    "note": "read-only · your Decision field · click a card to open it on GitHub",
     "span": 2
   }
 ]

@@ -240,7 +240,8 @@ export function listItems() {
  * summary and link. Read-only; one item-list call, so callers refresh it sparingly (shared API quota).
  */
 export function boardFeed() {
-  const cards = listItems()
+  const items = listItems();
+  const cards = items
     .filter((i) => i.content?.type === 'Issue')
     .map((i) => ({
       number: i.content.number,
@@ -255,7 +256,22 @@ export function boardFeed() {
       size: i.size ?? null,
       decision: i.decision ?? null,
     }));
-  return { at: new Date().toISOString(), statuses: STATUSES, cards };
+  // Each milestone's exit criteria and due date, for the pane's milestone summary.
+  const milestones = Object.values(
+    Object.fromEntries(
+      items
+        .filter((i) => i.milestone?.title)
+        .map((i) => [
+          i.milestone.title,
+          {
+            title: i.milestone.title,
+            description: i.milestone.description ?? '',
+            due: i.milestone.dueOn ?? null,
+          },
+        ]),
+    ),
+  );
+  return { at: new Date().toISOString(), statuses: STATUSES, milestones, cards };
 }
 
 /** A "Go!" style comment from the owner, read as a decision (Go, Review, Rework, Hold, Cancel). */
@@ -310,6 +326,22 @@ export function ownerDecisions(items = listItems()) {
  */
 export function markPending(items = listItems()) {
   const marked = [];
+  // The owner answered by moving the card on (with comments): the request is withdrawn.
+  for (const i of items)
+    if (i.content?.type === 'Issue' && i.decision === 'Pending' && i.status !== 'In Review') {
+      gh(
+        'project',
+        'item-edit',
+        '--id',
+        i.id,
+        '--project-id',
+        board.projectId,
+        '--field-id',
+        board.fields.decision.id,
+        '--clear',
+      );
+      marked.push({ number: i.content.number, title: i.content.title, cleared: true });
+    }
   for (const i of items)
     if (i.content?.type === 'Issue' && i.status === 'In Review' && !i.decision) {
       setField(i.id, 'decision', 'Pending');

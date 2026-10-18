@@ -182,6 +182,15 @@
         color: var(--warn);
         border-color: var(--warn);
       }
+      .k.warn {
+        color: var(--warn);
+      }
+      .k.bad {
+        color: var(--bad);
+      }
+      .k.run {
+        color: var(--run);
+      }
       .chip.prop {
         color: var(--prop);
         border-color: var(--prop);
@@ -206,6 +215,99 @@
       .s-done h2 {
         color: var(--ok);
       }
+      .views button {
+        background: var(--pane);
+        color: var(--muted);
+        border: 1px solid var(--line);
+        font: 600 11px var(--f-ui);
+        padding: 3px 10px;
+        cursor: pointer;
+      }
+      .views button:first-child {
+        border-radius: 4px 0 0 4px;
+      }
+      .views button:last-child {
+        border-radius: 0 4px 4px 0;
+      }
+      .views button[aria-selected='true'] {
+        color: var(--bg);
+        background: var(--run);
+        border-color: var(--run);
+      }
+      main.ms {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        grid-auto-columns: unset;
+        overflow-y: auto;
+        align-content: start;
+      }
+      .m {
+        background: var(--pane);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px 10px;
+        cursor: pointer;
+        display: grid;
+        gap: 4px;
+        align-content: start;
+      }
+      .m:hover,
+      .m:focus-visible {
+        border-color: var(--run);
+      }
+      .m.attn {
+        border-left: 3px solid var(--warn);
+      }
+      .m h2 {
+        margin: 0;
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .m .due {
+        font: 11px var(--f-mono);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .m .due.late {
+        color: var(--bad);
+      }
+      .m .exit {
+        color: var(--muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .prog {
+        display: flex;
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        background: var(--line);
+      }
+      .prog i {
+        display: block;
+      }
+      .tally {
+        font: 11px var(--f-mono);
+        color: var(--muted);
+      }
+      .m ul {
+        margin: 0;
+        padding-left: 16px;
+      }
+      .m li {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .m .k {
+        font: 600 10.5px var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
       .empty {
         color: var(--muted);
         padding: 6px;
@@ -215,6 +317,9 @@
   <body>
     <header>
       <h1>Keystone board</h1>
+      <span class="views" role="tablist">
+        <button id="v-milestones" role="tab">Milestones</button><button id="v-cards" role="tab">Cards</button>
+      </span>
       <select id="milestone" aria-label="Milestone"></select>
       <input id="q" type="search" placeholder="search # or words" aria-label="Search cards" />
       <label><input id="hideDone" type="checkbox" checked /> hide Done</label>
@@ -249,8 +354,89 @@
         }
       };
 
+      // Milestones (owner, 2026-10-18): one review panel per milestone — progress, counts, the release
+      // card, what awaits the owner, what is on hold, open P0s and what is in flight; a click opens its cards.
+      let view = recall('view') ?? 'milestones';
+      const order = (t) => (t === 'Backlog' ? 999 : Number(t.match(/^M(\d+)/)?.[1] ?? 998));
+      function renderMilestones() {
+        const now = Date.now();
+        const colour = {
+          Done: 'var(--ok)',
+          'In Review': 'var(--warn)',
+          'In Progress': 'var(--run)',
+          Hold: 'var(--bad)',
+          'Not Started': 'var(--line)',
+        };
+        const known = Object.fromEntries((feed.milestones ?? []).map((m) => [m.title, m]));
+        const titles = [...new Set(feed.cards.map((c) => c.milestone))].sort((a, b) => order(a) - order(b));
+        const hideDone = $('hideDone').checked;
+        $('board').className = 'ms';
+        $('counts').textContent = `${titles.length} milestones · ${feed.cards.length} cards`;
+        $('board').innerHTML = titles
+          .map((t) => {
+            const cs = feed.cards.filter((c) => c.milestone === t);
+            const n = (s) => cs.filter((c) => c.status === s).length;
+            const done = n('Done');
+            if (hideDone && done === cs.length) return '';
+            const m = known[t] ?? { description: '', due: null };
+            const open = cs.filter((c) => c.status !== 'Done');
+            const pending = cs.filter((c) => c.decision === 'Pending');
+            const hold = cs.filter((c) => c.status === 'Hold');
+            const p0 = open.filter((c) => c.priority === 'P0');
+            const flight = cs.filter((c) => c.status === 'In Progress' || c.status === 'In Review');
+            const release = cs.find((c) => c.labels.includes('type:release'));
+            const late = m.due && new Date(m.due).getTime() < now && open.length;
+            const li = (list, max = 4) =>
+              list.length
+                ? `<ul>${list
+                    .slice(0, max)
+                    .map((c) => `<li title="${esc(c.title)}">#${c.number} ${esc(c.title)}</li>`)
+                    .join(
+                      '',
+                    )}${list.length > max ? `<li class="tally">…and ${list.length - max} more</li>` : ''}</ul>`
+                : '';
+            const bar = feed.statuses
+              .map(
+                (s) =>
+                  `<i style="width:${(n(s) / cs.length) * 100}%;background:${colour[s]}" title="${esc(s)} ${n(s)}"></i>`,
+              )
+              .join('');
+            return `<section class="m${pending.length || hold.length || late ? ' attn' : ''}" tabindex="0" data-ms="${esc(t)}">
+              <h2><span>${esc(t)}</span><span class="due${late ? ' late' : ''}">${m.due ? `${late ? 'overdue · ' : 'due '}${new Date(m.due).toLocaleDateString()}` : ''}</span></h2>
+              <div class="exit" title="${esc(m.description)}">${esc(m.description)}</div>
+              <div class="prog">${bar}</div>
+              <div class="tally">${Math.round((done / cs.length) * 100)}% done · ${feed.statuses.map((s) => `${s} ${n(s)}`).join(' · ')}</div>
+              ${release ? `<div><span class="k">release</span> #${release.number} ${esc(release.title)} <span class="tally">· ${esc(release.status)}</span></div>` : ''}
+              ${pending.length ? `<div><span class="k warn">awaiting your sign-off ${pending.length}</span>${li(pending)}</div>` : ''}
+              ${hold.length ? `<div><span class="k bad">on hold ${hold.length}</span>${li(hold)}</div>` : ''}
+              ${p0.length ? `<div><span class="k bad">open P0 ${p0.length}</span>${li(p0, 3)}</div>` : ''}
+              ${flight.length ? `<div><span class="k run">in flight ${flight.length}</span>${li(flight)}</div>` : ''}
+            </section>`;
+          })
+          .join('');
+        for (const s of document.querySelectorAll('.m'))
+          s.addEventListener('click', () => {
+            $('milestone').value = s.dataset.ms;
+            remember('milestone', s.dataset.ms);
+            setView('cards');
+          });
+      }
+      function setView(v) {
+        view = v;
+        remember('view', v);
+        $('v-milestones').setAttribute('aria-selected', String(v === 'milestones'));
+        $('v-cards').setAttribute('aria-selected', String(v === 'cards'));
+        render();
+      }
+      $('v-milestones').addEventListener('click', () => setView('milestones'));
+      $('v-cards').addEventListener('click', () => setView('cards'));
+
       function render() {
         if (!feed) return;
+        $('v-milestones').setAttribute('aria-selected', String(view === 'milestones'));
+        $('v-cards').setAttribute('aria-selected', String(view === 'cards'));
+        if (view === 'milestones') return renderMilestones();
+        $('board').className = '';
         const ms = $('milestone').value;
         const q = $('q').value.trim().toLowerCase();
         const cards = feed.cards.filter(
@@ -314,7 +500,15 @@
       }
       for (const id of ['milestone', 'q', 'hideDone', 'onlyProposed', 'onlyPending'])
         $(id).addEventListener('input', () => {
-          if (id === 'milestone') remember('milestone', $(id).value);
+          if (id === 'milestone') {
+            remember('milestone', $(id).value);
+            // A milestone picked in the Milestones view opens its cards; "All milestones" goes back to
+            // the panels (the selection was ignored there before).
+            return setView($(id).value === '*' ? 'milestones' : 'cards');
+          }
+          // Searching or filtering cards from the panels shows the matching cards.
+          if (view === 'milestones' && ['q', 'onlyProposed', 'onlyPending'].includes(id))
+            return setView('cards');
           render();
         });
       load();
