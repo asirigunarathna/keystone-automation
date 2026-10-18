@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { FrameworkError } from '@core';
+import type { TraceLink } from './trace';
 import { runK6, type K6Summary } from './k6';
 
 const run = promisify(execFile);
@@ -46,6 +47,8 @@ export interface LoadRun {
   image?: string;
   /** The web address, for k6 browser scenarios (WEB_URL in the script, #639). */
   webUrl?: string;
+  /** Jaeger's UI base, for k6 scripts that use /keystone/trace.js (#639). */
+  jaeger?: string;
 }
 
 const seconds = (d: string): number => {
@@ -263,7 +266,9 @@ const PARSE: Record<Exclude<LoadTool, 'k6'>, (text: string) => LoadSummary> = {
 };
 
 /** Runs one tool under the workload and returns its normalised summary. */
-export async function runLoad(r: LoadRun): Promise<{ summary: LoadSummary; executor: string; file: string }> {
+export async function runLoad(
+  r: LoadRun,
+): Promise<{ summary: LoadSummary; executor: string; file: string; traces?: TraceLink[] }> {
   if (r.tool === 'k6') return runK6({ ...r, image: r.image ?? 'grafana/k6:2.3.0' });
   fs.mkdirSync(r.outDir, { recursive: true });
   const cli = process.env.CONTAINER_CLI ?? 'docker';
