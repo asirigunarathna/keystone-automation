@@ -8,11 +8,14 @@ on:
   workflow_dispatch:
     inputs:
       runner: { description: 'hosted or local', default: hosted }
+# Least privilege: nothing is writable by default; each job names the one write it needs.
 permissions:
   contents: read
-  packages: write
 jobs:
   publish:
+    permissions:
+      contents: read
+      packages: write
     runs-on: ${{ (inputs.runner || vars.KEYSTONE_RUNNER) == 'local' && fromJSON('["self-hosted","keystone"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v5
