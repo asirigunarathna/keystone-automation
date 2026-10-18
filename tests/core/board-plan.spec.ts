@@ -35,7 +35,7 @@ test('a new card gets its delivery row once, before "Done when" (#205)', () => {
   expect(twice).toBe(once);
 });
 
-test('owner decisions: a one-word comment is read as a decision, and scripts cannot set the field (#640)', () => {
+test('owner decisions: a one-word comment is read as a decision, and scripts may only ask for sign-off (#640)', () => {
   const said = [
     'Go!',
     'go',
@@ -60,9 +60,12 @@ test('owner decisions: a one-word comment is read as a decision, and scripts can
     null,
     null,
   ]);
+  // Scripts may ask (Pending) but never answer for the owner; other fields are untouched.
+  const owner = "is the owner's call: set it on the board, not from a script";
   expect(
-    board<string>(
-      `(() => { try { b.setField('PVTI_x', 'decision', 'Go'); return 'written'; } catch (e) { return e.message; } })()`,
+    board<string[]>(
+      `['Pending', 'Go', 'Cancel'].map((v) => { try { b.guardOwnerField('decision', v); return 'allowed'; } catch (e) { return e.message; } })`,
     ),
-  ).toMatch(/owner's call/);
+  ).toEqual(['allowed', `decision Go ${owner}`, `decision Cancel ${owner}`]);
+  expect(board<null>(`b.guardOwnerField('status', 'Done') ?? null`)).toBeNull();
 });

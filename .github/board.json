@@ -48,11 +48,12 @@
     "decision": {
       "id": "PVTSSF_lAHOFDdZoM4BmHVCzhmIaZ8",
       "options": {
-        "Go": "7657afcb",
-        "Review": "0a01eec4",
-        "Rework": "5415dae0",
-        "Hold": "cdd238e9",
-        "Cancel": "e9f75307"
+        "Pending": "91e70757",
+        "Go": "4e6a57fc",
+        "Review": "df7aa363",
+        "Rework": "b5e043d8",
+        "Hold": "59290c65",
+        "Cancel": "b8e9b7a1"
       }
     }
   }

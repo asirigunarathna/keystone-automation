@@ -8,6 +8,7 @@
  *                         [--context "…"] [--done "…"]
  *   npm run board -- status <issue> "In Progress"
  *   npm run roadmap            # writes docs/roadmap.md locally (git-ignored) from the live board
+ *   npm run board -- pending       # every card in review awaits the owner's sign-off (Decision: Pending)
  *   npm run board -- decisions     # the owner's Decision field and one-word comments (Go!) to act on
  *   npm run board -- feed [file]   # the board as JSON for the control room (default ~/.keystone/logs/board.json)
  *
@@ -28,6 +29,7 @@ import {
   gh,
   option,
   boardFeed,
+  markPending,
   ownerDecisions,
   renderRoadmap,
   root,
@@ -127,6 +129,10 @@ else if (command === 'status') {
 } else if (command === 'roadmap') {
   writeFileSync(path.join(root, 'docs/roadmap.md'), renderRoadmap());
   console.log('docs/roadmap.md updated from the board');
+} else if (command === 'pending') {
+  const marked = markPending();
+  for (const c of marked) console.log(`#${c.number} Pending · ${c.title}`);
+  console.log(`${marked.length} card(s) in review now await the owner's sign-off`);
 } else if (command === 'decisions') {
   for (const d of ownerDecisions())
     console.log(`#${d.number} ${d.decision.padEnd(6)} (${d.from}) ${d.title}`);
@@ -136,4 +142,4 @@ else if (command === 'status') {
   const feed = boardFeed();
   writeFileSync(file, JSON.stringify(feed));
   console.log(`board feed: ${feed.cards.length} cards → ${file}`);
-} else fail('Commands: card, status, roadmap, decisions, feed');
+} else fail('Commands: card, status, roadmap, pending, decisions, feed');

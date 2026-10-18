@@ -108,11 +108,19 @@ export function cardItem(number) {
 }
 
 /** Fields only the owner sets, on GitHub; scripts read them and never write them. */
-export const OWNER_FIELDS = new Set(['decision']);
+export const OWNER_FIELDS = new Map([['decision', new Set(['Pending'])]]);
+
+/**
+ * Scripts may only ask on owner fields: Decision "Pending" means the card awaits the owner's
+ * sign-off; Go, Review, Rework, Hold and Cancel are the owner's answers.
+ */
+export function guardOwnerField(field, value) {
+  if (OWNER_FIELDS.has(field) && !OWNER_FIELDS.get(field).has(value))
+    throw new Error(`${field} ${value} is the owner's call: set it on the board, not from a script`);
+}
 
 export function setField(itemId, field, value) {
-  if (OWNER_FIELDS.has(field))
-    throw new Error(`${field} is the owner's call: set it on the board, not from a script`);
+  guardOwnerField(field, value);
   const args = [
     'project',
     'item-edit',
@@ -264,7 +272,7 @@ export const commentDecision = (body) =>
 export function ownerDecisions(items = listItems()) {
   const out = new Map();
   for (const i of items)
-    if (i.decision && i.content?.type === 'Issue')
+    if (i.decision && i.decision !== 'Pending' && i.content?.type === 'Issue')
       out.set(i.content.number, {
         number: i.content.number,
         title: i.content.title,
@@ -294,6 +302,20 @@ export function ownerDecisions(items = listItems()) {
     if (said && !out.has(p.number)) out.set(p.number, { ...p, decision: said, from: 'comment' });
   }
   return [...out.values()].sort((a, b) => a.number - b.number);
+}
+
+/**
+ * Asks the owner to sign off every card in review: Decision becomes Pending unless the owner has
+ * already answered. Returns the cards marked.
+ */
+export function markPending(items = listItems()) {
+  const marked = [];
+  for (const i of items)
+    if (i.content?.type === 'Issue' && i.status === 'In Review' && !i.decision) {
+      setField(i.id, 'decision', 'Pending');
+      marked.push({ number: i.content.number, title: i.content.title });
+    }
+  return marked;
 }
 
 /** Bird's-eye roadmap as Markdown: Now, then each milestone in order, Backlog last. */

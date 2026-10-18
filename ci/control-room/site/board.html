@@ -150,6 +150,24 @@
         border-radius: 3px;
         padding: 0 4px;
       }
+      .signoff b {
+        color: var(--bg);
+        background: var(--warn);
+        border-radius: 8px;
+        padding: 0 6px;
+        font: 600 10.5px var(--f-mono);
+      }
+      .signoff b:empty {
+        display: none;
+      }
+      a.card.pending {
+        border-color: var(--warn);
+      }
+      .chip.d-pending {
+        color: var(--bg);
+        background: var(--warn);
+        border-color: var(--warn);
+      }
       .chip.d-go {
         color: var(--ok);
         border-color: var(--ok);
@@ -201,6 +219,9 @@
       <input id="q" type="search" placeholder="search # or words" aria-label="Search cards" />
       <label><input id="hideDone" type="checkbox" checked /> hide Done</label>
       <label><input id="onlyProposed" type="checkbox" /> proposed only</label>
+      <label class="signoff"
+        ><input id="onlyPending" type="checkbox" /> awaiting my sign-off <b id="pendingCount"></b
+      ></label>
       <span class="counts" id="counts"></span>
       <span class="asof" id="asof"></span>
     </header>
@@ -236,9 +257,12 @@
           (c) =>
             (ms === '*' || c.milestone === ms) &&
             (!$('onlyProposed').checked || c.labels.includes('proposed')) &&
+            (!$('onlyPending').checked || c.decision === 'Pending') &&
             (!q || `#${c.number} ${c.title} ${c.summary}`.toLowerCase().includes(q)),
         );
         const statuses = feed.statuses.filter((s) => !(s === 'Done' && $('hideDone').checked));
+        const pending = feed.cards.filter((c) => c.decision === 'Pending').length;
+        $('pendingCount').textContent = pending ? String(pending) : '';
         $('counts').textContent = feed.statuses
           .map((s) => `${s} ${cards.filter((c) => c.status === s).length}`)
           .join(' · ');
@@ -251,9 +275,9 @@
               .map((c) => {
                 const type = c.labels.filter((l) => l.startsWith('type:')).map((l) => l.slice(5));
                 const prop = c.labels.includes('proposed');
-                return `<a class="card${prop ? ' proposed' : ''}" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.summary || c.title)}">
+                return `<a class="card${prop ? ' proposed' : ''}${c.decision === 'Pending' ? ' pending' : ''}" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.summary || c.title)}">
                   <span class="num">#${c.number}</span> <span class="title">${esc(c.title)}</span>
-                  <span class="chips">${c.decision ? `<span class="chip d-${c.decision.toLowerCase()}">owner: ${esc(c.decision)}</span>` : ''}${prop ? '<span class="chip prop">proposed</span>' : ''}${c.priority ? `<span class="chip ${c.priority.toLowerCase()}">${esc(c.priority)}</span>` : ''}${type.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}${ms === '*' ? `<span class="chip">${esc(c.milestone.split(' · ')[0])}</span>` : ''}</span></a>`;
+                  <span class="chips">${c.decision ? `<span class="chip d-${c.decision.toLowerCase()}">${c.decision === 'Pending' ? 'awaiting your sign-off' : `owner: ${esc(c.decision)}`}</span>` : ''}${prop ? '<span class="chip prop">proposed</span>' : ''}${c.priority ? `<span class="chip ${c.priority.toLowerCase()}">${esc(c.priority)}</span>` : ''}${type.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}${ms === '*' ? `<span class="chip">${esc(c.milestone.split(' · ')[0])}</span>` : ''}</span></a>`;
               })
               .join('');
             return `<section class="col s-${s.toLowerCase().replace(/\s+/g, '-')}"><h2><span>${esc(s)}</span><span>${list.length}</span></h2><div class="list">${items || '<p class="empty">none</p>'}</div></section>`;
@@ -288,7 +312,7 @@
         $('asof').classList.toggle('stale', age > 6 * 3600e3);
         render();
       }
-      for (const id of ['milestone', 'q', 'hideDone', 'onlyProposed'])
+      for (const id of ['milestone', 'q', 'hideDone', 'onlyProposed', 'onlyPending'])
         $(id).addEventListener('input', () => {
           if (id === 'milestone') remember('milestone', $(id).value);
           render();
