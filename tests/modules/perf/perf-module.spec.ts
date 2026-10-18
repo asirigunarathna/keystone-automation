@@ -6,7 +6,8 @@ test('perf module is experimental and defaults to cheap smoke load (#24, ADR 001
   const options = perfOptionsSchema.parse({});
   expect(options.image).toMatch(/^grafana\/k6:\d+\.\d+\.\d+$/); // pinned, never latest
   expect(options.profiles.smoke).toEqual({ vus: 2, duration: '10s', warmup: '5s' }); // unmeasured warm-up (#615)
-  expect(options.budgets).toEqual({ p95: 800, errorRate: 0.01 });
+  // Web Vitals budgets join the HTTP ones; they only judge browser scenarios (#639).
+  expect(options.budgets).toEqual({ p95: 800, errorRate: 0.01, lcp: 2500, inp: 200, cls: 0.1 });
   expect(() => perfOptionsSchema.parse({ profiles: { burst: { vus: 0, duration: '1m' } } })).toThrow();
 });
 

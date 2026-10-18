@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test as base } from '@playwright/test';
 import { attachMetric, clientRoot, FrameworkError, loadConfig, useModule } from '@core';
-import { type K6Summary } from './k6';
+import { type K6Summary, usesBrowser } from './k6';
 import { LOAD_SCRIPTS, LOAD_TOOLS, runLoad, type LoadTool } from './tools';
 import { perfModule } from './module';
 import { resolvePerfOptions, type PerfBudgets } from './settings';
@@ -47,6 +47,8 @@ export const test = base.extend<PerfFixtures>({
             `No perf script ${path.join(dir, script)} for any load tool`,
             'PERF_SCRIPT_MISSING',
           );
+        // A k6 script that drives a browser runs in the image with Chromium and reports Web Vitals (#639).
+        const k6Image = usesBrowser(fs.readFileSync(file, 'utf8')) ? options.browserImage : options.image;
         const shape = options.profiles[profile];
         if (!shape) throw new FrameworkError(`No perf profile "${profile}"`, 'PERF_PROFILE_UNKNOWN');
         const baseUrl = system ? config.systems?.[system]?.baseUrl : config.api?.baseUrl;
@@ -68,7 +70,8 @@ export const test = base.extend<PerfFixtures>({
             vus: 1,
             duration: shape.warmup,
             outDir: testInfo.outputPath(`${chosen}-warmup`),
-            image: chosen === 'k6' ? options.image : undefined,
+            image: chosen === 'k6' ? k6Image : undefined,
+            webUrl: config.web?.baseUrl,
           }).catch(() => undefined);
         const {
           summary,
@@ -80,7 +83,8 @@ export const test = base.extend<PerfFixtures>({
           baseUrl: withoutTrailingSlashes(baseUrl), // scripts join paths as `${BASE_URL}/path`
           ...shape,
           outDir: testInfo.outputPath(chosen),
-          image: chosen === 'k6' ? options.image : undefined,
+          image: chosen === 'k6' ? k6Image : undefined,
+          webUrl: config.web?.baseUrl,
         });
         await testInfo.attach(`${chosen}-results`, { path: summaryFile });
 
@@ -91,9 +95,20 @@ export const test = base.extend<PerfFixtures>({
           ['error-rate', summary.errorRate, 'ratio', { max: limits.errorRate }],
           ['rps', summary.rps, 'req/s', { min: limits.minRps }],
         ];
+        // Web Vitals at p75 from a browser scenario; an absent vital (no interaction, no INP) is not judged.
+        const vitals = summary.webVitals ?? {};
+        for (const [name, value, unit, max] of [
+          ['lcp', vitals.lcp, 'ms', limits.lcp],
+          ['inp', vitals.inp, 'ms', limits.inp],
+          ['cls', vitals.cls, 'score', limits.cls],
+        ] as const)
+          if (value !== undefined) checks.push([name, value, unit, { max }]);
         const over: string[] = [];
         for (const [name, raw, unit, budget] of checks) {
-          const value = unit === 'ratio' ? Math.round(raw * 10_000) / 10_000 : Math.round(raw * 10) / 10;
+          const value =
+            unit === 'ratio' || unit === 'score'
+              ? Math.round(raw * 10_000) / 10_000
+              : Math.round(raw * 10) / 10;
           const hasBudget = budget.max !== undefined || budget.min !== undefined;
           await attachMetric(testInfo, {
             name: `perf.${script}.${name}`,
@@ -108,7 +123,7 @@ export const test = base.extend<PerfFixtures>({
         }
         testInfo.annotations.push({
           type: 'perf',
-          description: `${script} · ${chosen} · ${profile} (${shape.vus} VUs, ${shape.duration}, ${executor}): p95 ${Math.round(summary.p95)} ms · p99 ${Math.round(summary.p99)} ms · errors ${(summary.errorRate * 100).toFixed(2)}% · ${summary.rps.toFixed(1)} req/s`,
+          description: `${script} · ${chosen} · ${profile} (${shape.vus} VUs, ${shape.duration}, ${executor}): p95 ${Math.round(summary.p95)} ms · p99 ${Math.round(summary.p99)} ms · errors ${(summary.errorRate * 100).toFixed(2)}% · ${summary.rps.toFixed(1)} req/s${summary.webVitals ? ` · Web Vitals p75: LCP ${Math.round(summary.webVitals.lcp ?? 0)} ms, INP ${summary.webVitals.inp === undefined ? 'not measured' : `${Math.round(summary.webVitals.inp)} ms`}, CLS ${(summary.webVitals.cls ?? 0).toFixed(3)}` : ''}`,
         });
         if (summary.thresholdsFailed) over.push('k6 thresholds in the script were crossed');
         if (over.length)
