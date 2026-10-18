@@ -222,6 +222,28 @@ export function listItems() {
   ).items;
 }
 
+/**
+ * The board as data for the control room (#640): every issue card with its status, milestone, labels,
+ * summary and link. Read-only; one item-list call, so callers refresh it sparingly (shared API quota).
+ */
+export function boardFeed() {
+  const cards = listItems()
+    .filter((i) => i.content?.type === 'Issue')
+    .map((i) => ({
+      number: i.content.number,
+      title: i.content.title,
+      summary: i.summary ?? i.content.body?.match(/\*\*Summary:\*\* (.*)/)?.[1] ?? '',
+      status: i.status ?? 'Not Started',
+      milestone: i.milestone?.title ?? 'No milestone',
+      labels: i.labels ?? [],
+      url: i.content.url,
+      track: i.track ?? null,
+      priority: i.priority ?? null,
+      size: i.size ?? null,
+    }));
+  return { at: new Date().toISOString(), statuses: STATUSES, cards };
+}
+
 /** Bird's-eye roadmap as Markdown: Now, then each milestone in order, Backlog last. */
 export function renderRoadmap() {
   const items = listItems();

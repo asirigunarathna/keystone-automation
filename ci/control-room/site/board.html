@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keystone Board</title>
+    <style>
+      /* The Keystone board in the control room (#640): the project's cards by status, read from
+         feeds/board.json (npm run board -- feed). Read-only; each card opens on GitHub. */
+      :root {
+        --bg: #0f1412;
+        --pane: #141b18;
+        --card: #19221e;
+        --ink: #dfe9e4;
+        --muted: #8fa39b;
+        --line: #26312d;
+        --run: #6ec6e8;
+        --ok: #6fd39a;
+        --warn: #f2c14e;
+        --bad: #f08a80;
+        --prop: #f0a35a;
+        --f-ui: system-ui, sans-serif;
+        --f-mono: ui-monospace, Menlo, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font: 12px/1.35 var(--f-ui);
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      header h1 {
+        font-size: 14px;
+        margin: 0;
+      }
+      select,
+      input {
+        background: var(--pane);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        font: 12px var(--f-ui);
+        padding: 3px 6px;
+      }
+      label {
+        color: var(--muted);
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .counts {
+        color: var(--muted);
+        font: 11px var(--f-mono);
+      }
+      .asof {
+        margin-left: auto;
+        color: var(--muted);
+        font: 11px var(--f-mono);
+      }
+      .asof.stale {
+        color: var(--warn);
+      }
+      main {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(180px, 1fr);
+        gap: 8px;
+        padding: 8px 10px;
+        overflow-x: auto;
+        min-height: 0;
+      }
+      .col {
+        background: var(--pane);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        min-height: 0;
+      }
+      .col h2 {
+        margin: 0;
+        padding: 6px 8px;
+        font: 600 11px/1.3 var(--f-mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+      }
+      .list {
+        overflow-y: auto;
+        padding: 6px;
+        display: grid;
+        gap: 5px;
+        align-content: start;
+      }
+      a.card {
+        display: block;
+        text-decoration: none;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--line);
+        border-radius: 5px;
+        padding: 5px 7px;
+      }
+      a.card:hover,
+      a.card:focus-visible {
+        border-color: var(--run);
+      }
+      a.card.proposed {
+        border-left-color: var(--prop);
+      }
+      .num {
+        font: 600 10px var(--f-mono);
+        color: var(--muted);
+      }
+      .title {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        margin-top: 3px;
+      }
+      .chip {
+        font: 10px/1.3 var(--f-mono);
+        color: var(--muted);
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        padding: 0 4px;
+      }
+      .chip.prop {
+        color: var(--prop);
+        border-color: var(--prop);
+      }
+      .chip.p0 {
+        color: var(--bad);
+        border-color: var(--bad);
+      }
+      .chip.p1 {
+        color: var(--warn);
+        border-color: var(--warn);
+      }
+      .s-in-progress h2 {
+        color: var(--run);
+      }
+      .s-in-review h2 {
+        color: var(--warn);
+      }
+      .s-hold h2 {
+        color: var(--bad);
+      }
+      .s-done h2 {
+        color: var(--ok);
+      }
+      .empty {
+        color: var(--muted);
+        padding: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Keystone board</h1>
+      <select id="milestone" aria-label="Milestone"></select>
+      <input id="q" type="search" placeholder="search # or words" aria-label="Search cards" />
+      <label><input id="hideDone" type="checkbox" checked /> hide Done</label>
+      <label><input id="onlyProposed" type="checkbox" /> proposed only</label>
+      <span class="counts" id="counts"></span>
+      <span class="asof" id="asof"></span>
+    </header>
+    <main id="board"><p class="empty">Reading the board…</p></main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s ?? '').replace(
+          /[&<>"]/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+        );
+      let feed = null;
+      const remember = (k, v) => {
+        try {
+          localStorage.setItem(`board.${k}`, v);
+        } catch {
+          /* private window: the choice is not kept */
+        }
+      };
+      const recall = (k) => {
+        try {
+          return localStorage.getItem(`board.${k}`);
+        } catch {
+          return null;
+        }
+      };
+
+      function render() {
+        if (!feed) return;
+        const ms = $('milestone').value;
+        const q = $('q').value.trim().toLowerCase();
+        const cards = feed.cards.filter(
+          (c) =>
+            (ms === '*' || c.milestone === ms) &&
+            (!$('onlyProposed').checked || c.labels.includes('proposed')) &&
+            (!q || `#${c.number} ${c.title} ${c.summary}`.toLowerCase().includes(q)),
+        );
+        const statuses = feed.statuses.filter((s) => !(s === 'Done' && $('hideDone').checked));
+        $('counts').textContent = feed.statuses
+          .map((s) => `${s} ${cards.filter((c) => c.status === s).length}`)
+          .join(' · ');
+        $('board').innerHTML = statuses
+          .map((s) => {
+            const list = cards
+              .filter((c) => c.status === s)
+              .sort((a, b) => (a.priority ?? 'P9').localeCompare(b.priority ?? 'P9') || b.number - a.number);
+            const items = list
+              .map((c) => {
+                const type = c.labels.filter((l) => l.startsWith('type:')).map((l) => l.slice(5));
+                const prop = c.labels.includes('proposed');
+                return `<a class="card${prop ? ' proposed' : ''}" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.summary || c.title)}">
+                  <span class="num">#${c.number}</span> <span class="title">${esc(c.title)}</span>
+                  <span class="chips">${prop ? '<span class="chip prop">proposed</span>' : ''}${c.priority ? `<span class="chip ${c.priority.toLowerCase()}">${esc(c.priority)}</span>` : ''}${type.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}${ms === '*' ? `<span class="chip">${esc(c.milestone.split(' · ')[0])}</span>` : ''}</span></a>`;
+              })
+              .join('');
+            return `<section class="col s-${s.toLowerCase().replace(/\s+/g, '-')}"><h2><span>${esc(s)}</span><span>${list.length}</span></h2><div class="list">${items || '<p class="empty">none</p>'}</div></section>`;
+          })
+          .join('');
+      }
+
+      async function load() {
+        try {
+          const r = await fetch('/feeds/board.json', { cache: 'no-store' });
+          if (!r.ok) throw new Error(`board feed ${r.status}`);
+          feed = await r.json();
+        } catch (e) {
+          $('board').innerHTML =
+            `<p class="empty">No board feed yet: run npm run board -- feed (${esc(e.message)}).</p>`;
+          return;
+        }
+        const select = $('milestone');
+        const current = select.value || recall('milestone');
+        const milestones = [...new Set(feed.cards.map((c) => c.milestone))].sort((a, b) =>
+          a.localeCompare(b, 'en'),
+        );
+        select.innerHTML =
+          `<option value="*">All milestones</option>` +
+          milestones.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+        // The release in flight by default: the milestone of 0.10.0.
+        select.value = milestones.includes(current)
+          ? current
+          : (milestones.find((m) => m.includes('0.10.0')) ?? '*');
+        const age = Date.now() - new Date(feed.at).getTime();
+        $('asof').textContent = `as of ${new Date(feed.at).toLocaleString()}`;
+        $('asof').classList.toggle('stale', age > 6 * 3600e3);
+        render();
+      }
+      for (const id of ['milestone', 'q', 'hideDone', 'onlyProposed'])
+        $(id).addEventListener('input', () => {
+          if (id === 'milestone') remember('milestone', $(id).value);
+          render();
+        });
+      load();
+      setInterval(load, 60000);
+    </script>
+  </body>
+</html>

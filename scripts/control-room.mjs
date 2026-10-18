@@ -4,6 +4,7 @@
  * this machine; the feeds are log files under ~/.keystone/logs, mounted read-only.
  *
  *   npm run control-room -- up [--client <repo>]   start and open http://localhost:6900
+ *   npm run control-room -- board   refresh the board pane from the live board
  *   npm run control-room -- down
  *   npm run control-room -- test [playwright args]   browser tests live in the Browser and Mobile panes
  *   npm run control-room -- log <keystone|qwen|instructions> <line...>   append a line to a feed
@@ -75,7 +76,22 @@ const compose = (...args) =>
     },
   });
 
+/** Refreshes the board pane's feed through the owner's gh login on this machine (#640). */
+function board() {
+  const r = spawnSync(
+    nodeBin,
+    [path.join(root, 'scripts/board.mjs'), 'feed', path.join(LOGS, 'board.json')],
+    {
+      encoding: 'utf8',
+    },
+  );
+  console.log(
+    r.status === 0 ? r.stdout.trim() : `board feed not refreshed: ${r.stderr.trim().split('\n').pop()}`,
+  );
+}
+
 if (command === 'up') {
+  board();
   // The pages are served from a copy, so switching branches in the repository never breaks the room.
   rmSync(SITE, { recursive: true, force: true });
   cpSync(path.join(root, 'ci/control-room/site'), SITE, { recursive: true });
@@ -92,6 +108,9 @@ if (command === 'up') {
     'control room: http://localhost:6900  (user kasm_user or keystone; password: security find-generic-password -s keystone-workbench -w)',
   );
   if (process.platform === 'darwin') spawnSync(tool('open'), ['http://localhost:6900']);
+} else if (command === 'board') {
+  // The board feed on demand; up refreshes it too. One item-list call: refresh sparingly.
+  board();
 } else if (command === 'down') {
   compose('down');
 } else if (command === 'test') {
