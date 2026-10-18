@@ -270,3 +270,54 @@ test('npx keystone aidlc init installs the plugin; each sensor answers in the AI
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('npx keystone aidlc remove undoes init and leaves the team record; it is safe to repeat', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-aidlc-rm-'));
+  try {
+    fs.writeFileSync(path.join(root, 'client.config.ts'), '');
+    const cli = (...args: string[]) =>
+      spawnSync(process.execPath, [path.join(PROJECT_ROOT, 'scripts/aidlc.mjs'), ...args], {
+        encoding: 'utf8',
+        env: { ...process.env, KEYSTONE_ROOT: root },
+      });
+    const team = path.join(root, 'aidlc/spaces/default/memory/team.md');
+    fs.mkdirSync(path.dirname(team), { recursive: true });
+    fs.writeFileSync(team, '# Team\n\n## Testing Posture\n\n<!-- example -->\n');
+    expect(cli('init', '--posture', 'tdd').status).toBe(0);
+    const posture = fs.readFileSync(team, 'utf8');
+    const removed = cli('remove');
+    expect(removed.status).toBe(0);
+    expect(removed.stdout.split('\n').filter(Boolean)).toEqual([
+      'aidlc: keystone-qe deleted from aidlc-plugins/keystone-qe',
+      "aidlc: the team's Testing Posture in team.md is the team's record and was left as it is",
+    ]);
+    expect(fs.existsSync(path.join(root, 'aidlc-plugins/keystone-qe'))).toBe(false);
+    expect(fs.readFileSync(team, 'utf8')).toBe(posture);
+    expect(cli('remove').stdout).toContain('no keystone-qe at aidlc-plugins/keystone-qe; nothing to delete');
+    expect(cli('remove', '--harness', 'vscode').stderr).toContain('unknown harness "vscode"');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('qe-check is the neutral name of the same checks, for frameworks other than AI-DLC (#635)', () => {
+  const cliTable = fs.readFileSync(path.join(PROJECT_ROOT, 'templates/cli/keystone.mjs'), 'utf8');
+  expect(cliTable).toContain("'qe-check': ['aidlc.mjs',");
+  expect(cliTable).toContain("'aidlc-sensor': ['aidlc.mjs',");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-qecheck-'));
+  try {
+    fs.writeFileSync(path.join(root, 'client.config.ts'), '');
+    const doc = path.join(root, 'docs/requirements.md');
+    fs.mkdirSync(path.dirname(doc), { recursive: true });
+    fs.writeFileSync(doc, '## FR-1 Search\nAC-1: Results come back fast\n');
+    const check = spawnSync(
+      process.execPath,
+      [path.join(PROJECT_ROOT, 'scripts/aidlc.mjs'), 'testability', '--output-path', doc],
+      { encoding: 'utf8', env: { ...process.env, KEYSTONE_ROOT: root } },
+    );
+    const verdict = JSON.parse(check.stdout) as { pass: boolean; findings_count: number };
+    expect([verdict.pass, verdict.findings_count]).toEqual([false, 1]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
