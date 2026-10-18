@@ -50,13 +50,17 @@ export function packageBin(pkg, bin = pkg.split('/').pop()) {
 }
 
 /** npm's own CLI script for this Node: the npm running the script, else the one installed beside Node. */
-export function npmCli() {
-  const dir = path.dirname(process.execPath);
+export function npmCli(env = process.env, execPath = process.execPath, exists = existsSync) {
+  const dir = path.dirname(execPath);
+  // Beside Node first; then the fixed system prefixes, where Homebrew installs npm apart from the
+  // Cellar's node binary (a script started outside npm run has no npm_execpath). Never PATH.
   const found = [
-    process.env.npm_execpath,
+    env.npm_execpath,
     path.join(dir, '../lib/node_modules/npm/bin/npm-cli.js'),
     path.join(dir, 'node_modules/npm/bin/npm-cli.js'),
-  ].find((f) => f?.endsWith('npm-cli.js') && existsSync(f));
+    '/opt/homebrew/lib/node_modules/npm/bin/npm-cli.js',
+    '/usr/local/lib/node_modules/npm/bin/npm-cli.js',
+  ].find((f) => f?.endsWith('npm-cli.js') && exists(f));
   if (!found) throw new Error('npm is not installed beside Node');
   return found;
 }

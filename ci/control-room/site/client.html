@@ -229,7 +229,7 @@
     </style>
   </head>
   <body>
-    <main id="app"><p class="muted">Reading keystone-acme…</p></main>
+    <main id="app"><p class="muted">Reading keystone-ai-dlc-demo…</p></main>
     <script>
       const app = document.getElementById('app');
       const esc = (s) =>
@@ -566,7 +566,7 @@
         const items = checklist(f, d);
         const checks = integrity(f, d, newest);
         app.innerHTML = `
-          <header><h1>keystone-acme</h1>
+          <header><h1>keystone-ai-dlc-demo</h1>
             <span class="chip ${f.gate === 'GO' ? 'ok' : f.gate === 'NO-GO' ? 'bad' : f.gate ? 'warn' : 'none'}">GATE · ${esc(f.gate ?? 'NO REPORT')}</span>
             <span class="chip ${checks.some((c) => c[0] === 'bad') ? 'bad' : checks.some((c) => c[0] === 'warn') ? 'warn' : 'ok'}">INTEGRITY · ${checks.filter((c) => c[0] === 'ok').length}/${checks.length}</span>
             <span class="muted" style="margin-left:auto">newest report ${newest ? new Date(newest).toISOString().slice(0, 16).replace('T', ' ') : '—'}</span></header>

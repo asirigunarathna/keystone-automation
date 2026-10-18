@@ -1,0 +1,24 @@
+{
+  "client": "ai-dlc-demo",
+  "releases": [
+    {
+      "version": "0.9.3",
+      "date": "2026-10-18",
+      "keystone": "0.9.3",
+      "runtime": "npm:@asirigunarathna/keystone-runtime@^0.9.3",
+      "packs": [
+        "accessibility-lens",
+        "api-contract",
+        "api-functional",
+        "api-workflows",
+        "performance-smoke",
+        "render-lens",
+        "security-baseline",
+        "web-journeys"
+      ],
+      "decisions": "76591236c0b1",
+      "profile": "db4cd48351e9",
+      "notes": "Rehearsal of the per-release refresh on Keystone 0.9.3, the latest published runtime: the first install of keystone-ai-dlc-demo from zero. 0.10.0 replaces it from zero when cut."
+    }
+  ]
+}
