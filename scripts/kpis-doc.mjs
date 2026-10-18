@@ -56,6 +56,16 @@ for (const [family, name] of Object.entries(FAMILIES)) {
       `- **Better:** ${k.better}${k.target ? ` · **Starting target:** ${k.target}` : ''}`,
       `- **Data:** ${k.source} · **Keystone:** ${k.keystone.status} — ${k.keystone.ref}`,
       `- **Measures rules:** ${measuring(k.id).join(', ') || '—'}`,
+      ...(k.phase
+        ? [
+            `- **SDLC phase:** ${k.phase}${k.layer ? ` · **Layer:** ${k.layer}` : ''}${k.shift ? ` · **Shift:** ${k.shift}` : ''}`,
+          ]
+        : []),
+      ...(k.signal ? [`- **Bottleneck signal:** ${k.signal}`] : []),
+      ...(k.causes?.length ? [`- **Usual root causes:** ${k.causes.join('; ')}`] : []),
+      ...(k.matrix
+        ? [`- **Owner's matrix:** ${k.matrix.metric} — target ${k.matrix.target}; ${k.matrix.formula}`]
+        : []),
       `- **Sources:** ${k.sources.join('; ')}`,
       '',
     );

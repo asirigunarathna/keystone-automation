@@ -152,7 +152,8 @@
           "ref": "clients import @framework only"
         }
       ],
-      "sources": ["Keystone ADR 0001 — layered architecture"]
+      "sources": ["Keystone ADR 0001 — layered architecture"],
+      "measures": ["test-component-reuse"]
     },
     {
       "id": "AUT-009",

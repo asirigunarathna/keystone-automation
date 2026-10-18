@@ -47,5 +47,12 @@
     "url": "/board.html",
     "note": "read-only · your Decision field · click a card to open it on GitHub",
     "span": 2
+  },
+  {
+    "id": "quality",
+    "title": "Quality 360 · KPIs by SDLC phase, bottlenecks, root causes",
+    "url": "/quality.html",
+    "note": "360 · KPIs · charts & forecasts · root cause",
+    "span": 2
   }
 ]

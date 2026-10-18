@@ -63,7 +63,7 @@
         "OWASP Top 10",
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — security"
       ],
-      "measures": ["security-findings"]
+      "measures": ["security-findings", "dast-runtime-findings"]
     },
     {
       "id": "NFR-004",
@@ -97,7 +97,8 @@
       "sources": [
         "Release It! (Nygard)",
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — reliability"
-      ]
+      ],
+      "measures": ["chaos-resilience-pass-rate", "mean-time-between-failures"]
     },
     {
       "id": "NFR-006",
@@ -114,7 +115,8 @@
       "appliesWhen": {
         "any": ["regulated", "personal-data", "health-data", "payments"]
       },
-      "sources": ["GDPR", "HIPAA Security Rule", "PCI DSS v4.0", "GDPR Art. 25 and 32"]
+      "sources": ["GDPR", "HIPAA Security Rule", "PCI DSS v4.0", "GDPR Art. 25 and 32"],
+      "measures": ["nfr-privacy-regulatory-score"]
     },
     {
       "id": "NFR-007",
@@ -161,7 +163,7 @@
       "sources": [
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — performance efficiency"
       ],
-      "measures": ["perf-budget-compliance"]
+      "measures": ["perf-budget-compliance", "saturation-threshold"]
     },
     {
       "id": "NFR-009",
@@ -179,7 +181,7 @@
         }
       ],
       "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — reliability"],
-      "measures": ["failed-deployment-recovery-time"]
+      "measures": ["failed-deployment-recovery-time", "mean-time-to-isolate", "observability-coverage"]
     },
     {
       "id": "NFR-010",
@@ -264,7 +266,7 @@
         "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — quality gate 2, performance baseline",
         "Continuous Delivery (Humble, Farley) — capacity testing"
       ],
-      "measures": ["perf-budget-compliance"]
+      "measures": ["perf-budget-compliance", "benchmark-latency-stability"]
     }
   ]
 }

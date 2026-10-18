@@ -51,7 +51,7 @@ server {
 
   # The client AI-DLC dashboard reads the client repository's AI-DLC state and Keystone's results.
   # Only these paths are served (never .env files, sources or history); folders list as JSON.
-  location ~ ^/client/(aidlc/(active-space|spaces/.*\.(md|json)|spaces/.*/)|reports/(summary|requirements|manual-plan|assessment)\.json|reports/(completion|gate)\.md|reports/history\.jsonl|defects\.json)$ {
+  location ~ ^/client/(aidlc/(active-space|spaces/.*\.(md|json)|spaces/.*/)|reports/(summary|requirements|manual-plan|assessment|kpis)\.json|reports/(completion|gate)\.md|reports/history\.jsonl|defects\.json)$ {
     root /;
     autoindex on;
     autoindex_format json;

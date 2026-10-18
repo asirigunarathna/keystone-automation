@@ -13,7 +13,29 @@
         "status": "built",
         "ref": "npm run kpis (#391)"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics", "ISO/IEC 25023"]
+      "sources": [
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics",
+        "ISO/IEC 25023",
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"
+      ],
+      "phase": "operations",
+      "signal": "Defects reach users: the gates upstream let them through; look at which phase each escape should have been caught in.",
+      "causes": [
+        "regression scope missed the changed area",
+        "no test for the failing path or data",
+        "environment unlike production"
+      ],
+      "layer": "process",
+      "shift": "right",
+      "matrix": {
+        "metric": "Defect Leakage Rate",
+        "phase": "6. Production Ops",
+        "layer": "Process & Alignment",
+        "strategy": "Shift-Right",
+        "target": "< 5%",
+        "formula": "=(Bugs_Reported_By_Live_End_Users / (Total_QA_Pre_Release_Bugs + User_Bugs)) * 100",
+        "signal": "The Ultimate QA Escape: Internal pipelines fail to shield users from functional breakage."
+      }
     },
     {
       "id": "defect-density",
@@ -31,7 +53,10 @@
         "Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics",
         "Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles (defect clustering)",
         "ISO/IEC 25023"
-      ]
+      ],
+      "phase": "test",
+      "signal": "Defects cluster in a few modules: those modules carry the risk and need design attention, not more tests.",
+      "causes": ["complex or churning modules", "unclear requirements for the area", "missing unit tests"]
     },
     {
       "id": "open-defects-by-severity",
@@ -46,7 +71,10 @@
         "status": "built",
         "ref": "npm run kpis (#391)"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — exit criteria"]
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — exit criteria"],
+      "phase": "test",
+      "signal": "High-severity defects stay open: the release is at risk and the fix flow is the bottleneck.",
+      "causes": ["fix capacity below arrival rate", "defects lack reproduction", "priority not agreed"]
     },
     {
       "id": "a11y-violations",
@@ -61,7 +89,14 @@
         "status": "planned",
         "ref": "#28"
       },
-      "sources": ["WCAG 2.2", "Advanced Software Testing Vol. 1, Test Analyst (Black) — accessibility"]
+      "sources": ["WCAG 2.2", "Advanced Software Testing Vol. 1, Test Analyst (Black) — accessibility"],
+      "phase": "test",
+      "signal": "Accessibility violations grow: components are built without accessible patterns.",
+      "causes": [
+        "no accessible component library",
+        "checks not in the pipeline",
+        "designs without contrast and focus rules"
+      ]
     },
     {
       "id": "security-findings",
@@ -79,8 +114,27 @@
       "sources": [
         "OWASP Top 10",
         "PCI DSS v4.0 req. 6 and 11",
-        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — security"
-      ]
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — security",
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"
+      ],
+      "phase": "code",
+      "signal": "Security findings accumulate: insecure patterns enter the code faster than they are fixed.",
+      "causes": [
+        "no static analysis gate on commit",
+        "vulnerable dependencies not pinned or updated",
+        "secure coding practice not reviewed"
+      ],
+      "layer": "non-functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "SAST Security Vulnerability Index",
+        "phase": "2. Code & Local Dev",
+        "layer": "Non-Functional Requirements",
+        "strategy": "Shift-Left",
+        "target": "0 Blocker / High",
+        "formula": "Pre-commit source scanners searching for code injection paths, open secrets, or CVE flaws.",
+        "signal": "Security Merge Block: PR workflows freeze until security injection vectors are fixed."
+      }
     },
     {
       "id": "perf-budget-compliance",
@@ -98,7 +152,10 @@
       "sources": [
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — performance efficiency",
         "Google Web Vitals"
-      ]
+      ],
+      "phase": "test",
+      "signal": "Budgets are breached: a change made a journey slower; compare with the baseline to find the commit.",
+      "causes": ["unbounded queries or N+1 calls", "missing cache or index", "heavier assets"]
     },
     {
       "id": "requirement-coverage",
@@ -115,8 +172,27 @@
       },
       "sources": [
         "Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring",
-        "ISO/IEC/IEEE 29119-3"
-      ]
+        "ISO/IEC/IEEE 29119-3",
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"
+      ],
+      "phase": "requirements",
+      "signal": "Requirements without tests: the gap between what was asked and what is checked; orphans in either direction.",
+      "causes": [
+        "acceptance criteria not testable",
+        "tests written without requirement ids",
+        "late scope changes"
+      ],
+      "layer": "functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Requirement Test Code Traceability Matrix / Coverage",
+        "phase": "1. Requirements & Design",
+        "layer": "Functional & Test Design",
+        "strategy": "Shift-Left",
+        "target": "100%",
+        "formula": "=(Requirements_Mapped_To_Active_Test_Scripts / Total_Functional_Requirements) * 100",
+        "signal": "Testing Blindspot: Critical capabilities exist in the UI without assertions inside code."
+      }
     },
     {
       "id": "risk-coverage",
@@ -134,6 +210,13 @@
       "sources": [
         "Advanced Software Testing Vol. 2, Test Manager (Black) — risk-based testing",
         "Advanced Software Testing Vol. 1, Test Analyst (Black) — risk-based testing"
+      ],
+      "phase": "requirements",
+      "signal": "High risks without tests: testing effort is not where the business risk is.",
+      "causes": [
+        "risks not scored or owned",
+        "plan built from features, not risks",
+        "risk register not re-assessed"
       ]
     },
     {
@@ -148,7 +231,10 @@
         "status": "built",
         "ref": "npm run kpis (#396)"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control"]
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control"],
+      "phase": "test",
+      "signal": "Execution falls behind plan: the test phase is the bottleneck; look at blocked cases and environments.",
+      "causes": ["environment or data blocked", "defects blocking execution", "underestimated effort"]
     },
     {
       "id": "automation-coverage",
@@ -163,8 +249,27 @@
         "ref": "engagement reports the regression cases in scope, manual ones included"
       },
       "sources": [
-        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation"
-      ]
+        "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation",
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"
+      ],
+      "phase": "integration",
+      "signal": "Manual effort stays high on stable, repeated paths: automation is not where the return is.",
+      "causes": [
+        "automation backlog not prioritised by return",
+        "unstable UI blocking automation",
+        "skills or framework gaps"
+      ],
+      "layer": "functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Automated vs. Manual E2E Coverage Ratio",
+        "phase": "3. Integration & CI",
+        "layer": "Functional Validation",
+        "strategy": "Shift-Left",
+        "target": "> 70% Automated",
+        "formula": "=(Automated_E2E_Test_Scenarios / Total_E2E_Test_Scenarios_Manual_Plus_Auto) * 100",
+        "signal": "Scaling Bottleneck: The engineering org relies on slow, manual regression sweeps."
+      }
     },
     {
       "id": "changed-code-coverage",
@@ -182,7 +287,10 @@
       "sources": [
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing",
         "Software Testing Foundations (Spillner, Linz, Schaefer) — white-box techniques"
-      ]
+      ],
+      "phase": "code",
+      "signal": "Changed lines ship untested: new code is the riskiest code.",
+      "causes": ["tests not part of the change", "untestable design", "coverage gate missing"]
     },
     {
       "id": "platform-coverage",
@@ -197,7 +305,10 @@
         "status": "built",
         "ref": "npm run kpis (#396)"
       },
-      "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability"]
+      "sources": ["Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — portability"],
+      "phase": "test",
+      "signal": "Supported platforms go untested: users on those devices or browsers find the defects.",
+      "causes": ["platform matrix not declared", "device lab cost", "no sampling strategy"]
     },
     {
       "id": "defect-detection-percentage",
@@ -212,7 +323,24 @@
         "status": "built",
         "ref": "npm run kpis (#391)"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics"]
+      "sources": [
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics",
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"
+      ],
+      "phase": "test",
+      "signal": "Low DDP: the test phase finds too few of the defects; escapes to later phases cost more.",
+      "causes": ["weak test design techniques", "regression scope too narrow", "late test basis review"],
+      "layer": "functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Defect Detection Percentage (DDP) per Cycle",
+        "phase": "4. Staging & Release",
+        "layer": "Functional & Scenario Design",
+        "strategy": "Shift-Left",
+        "target": "> 85%",
+        "formula": "=(Bugs_Caught_In_Current_Testing_Phase / (Bugs_Caught_In_Phase + Bugs_Escaped_To_Production)) * 100",
+        "signal": "Capability Gap: Early-stage validation cycles are failing to catch basic functional defects."
+      }
     },
     {
       "id": "phase-containment",
@@ -226,7 +354,10 @@
         "status": "built",
         "ref": "npm run kpis (#391)"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management", "IEEE 1044"]
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management", "IEEE 1044"],
+      "phase": "test",
+      "signal": "Defects escape the phase that introduced them: that phase's reviews and tests are the root-cause location.",
+      "causes": ["no reviews of requirements or design", "unit tests thin", "phase recorded wrongly"]
     },
     {
       "id": "review-effectiveness",
@@ -240,7 +371,10 @@
         "status": "built",
         "ref": "npm run kpis (#391)"
       },
-      "sources": ["ISO/IEC 20246", "Software Testing Foundations (Spillner, Linz, Schaefer) — reviews"]
+      "sources": ["ISO/IEC 20246", "Software Testing Foundations (Spillner, Linz, Schaefer) — reviews"],
+      "phase": "code",
+      "signal": "Reviews find little: they are rubber stamps; defects surface later at higher cost.",
+      "causes": ["review checklists missing", "too much change per review", "no time allotted"]
     },
     {
       "id": "defect-rejection-rate",
@@ -255,7 +389,24 @@
         "status": "built",
         "ref": "npm run kpis (#391)"
       },
-      "sources": ["Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management"]
+      "sources": [
+        "Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management",
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"
+      ],
+      "phase": "test",
+      "signal": "Many defects rejected: reports lack reproduction or testers and developers disagree on expected behaviour.",
+      "causes": ["missing evidence or steps", "ambiguous requirements", "environment differences"],
+      "layer": "process",
+      "shift": "left",
+      "matrix": {
+        "metric": "Defect Rejection / Remark-to-Submission Ratio",
+        "phase": "4. Staging & Release",
+        "layer": "Process & Quality Noise",
+        "strategy": "Shift-Left",
+        "target": "< 5%",
+        "formula": "=(Bugs_Marked_As_Not_A_Bug_Or_Duplicate / Total_Bugs_Submitted_By_QA) * 100",
+        "signal": "Communication Breakdown: QA submits junk tickets due to inaccurate database/spec environments."
+      }
     },
     {
       "id": "mutation-score",
@@ -269,7 +420,10 @@
         "status": "built",
         "ref": "npm run kpis --mutation, Stryker report (#396)"
       },
-      "sources": ["Jia and Harman, mutation testing survey (2011)"]
+      "sources": ["Jia and Harman, mutation testing survey (2011)"],
+      "phase": "code",
+      "signal": "Mutants survive: tests execute code without checking its outcome (hollow tests).",
+      "causes": ["assertions on steps, not outcomes", "missing boundary assertions", "over-mocked units"]
     },
     {
       "id": "defect-find-fix-trend",
@@ -284,7 +438,10 @@
         "status": "built",
         "ref": "npm run kpis (#391)"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control"]
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring and control"],
+      "phase": "test",
+      "signal": "Arrivals outpace fixes: the backlog grows and the release date is at risk.",
+      "causes": ["fix capacity", "late defect discovery", "regressions from fixes"]
     },
     {
       "id": "defect-age",
@@ -298,7 +455,24 @@
         "status": "built",
         "ref": "npm run kpis (#391)"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics"]
+      "sources": [
+        "Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics",
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"
+      ],
+      "phase": "test",
+      "signal": "Defects age past their SLA: triage or fix flow is the bottleneck.",
+      "causes": ["no triage cadence", "unclear ownership", "defects blocked on environments or decisions"],
+      "layer": "process",
+      "shift": "left",
+      "matrix": {
+        "metric": "Open Defect Ageing SLA",
+        "phase": "4. Staging & Release",
+        "layer": "Process & Quality Noise",
+        "strategy": "Shift-Left",
+        "target": "< 48 Hours",
+        "formula": "=Current_Date_Time - Bug_Creation_Date_Time",
+        "signal": "Process Bottleneck: Blocker tickets remain stagnant, trapping code inside Staging."
+      }
     },
     {
       "id": "defect-reopen-rate",
@@ -313,7 +487,10 @@
         "status": "built",
         "ref": "npm run kpis (#391)"
       },
-      "sources": ["Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management"]
+      "sources": ["Advanced Software Testing Vol. 1, Test Analyst (Black) — defect management"],
+      "phase": "test",
+      "signal": "Fixed defects come back: fixes are not confirmed or guarded by a regression test.",
+      "causes": ["fix addresses the symptom", "no confirmation test", "regression test not added"]
     },
     {
       "id": "failure-cause-mix",
@@ -328,7 +505,14 @@
         "status": "built",
         "ref": "npm run failures (#344)"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management"]
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect management"],
+      "phase": "integration",
+      "signal": "Failures are mostly environment, data or test faults rather than product bugs: the pipeline itself is the bottleneck.",
+      "causes": [
+        "shared or drifting environments",
+        "tests depend on each other or on data",
+        "brittle locators"
+      ]
     },
     {
       "id": "pass-rate",
@@ -342,7 +526,10 @@
         "status": "built",
         "ref": "npm run trends; npm run kpis (#391)"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring"]
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — test monitoring"],
+      "phase": "integration",
+      "signal": "Pass rate drops: the build is unstable; split product regressions from test and environment faults.",
+      "causes": ["product regressions", "flaky tests", "environment outages"]
     },
     {
       "id": "flaky-rate",
@@ -357,7 +544,24 @@
         "status": "built",
         "ref": "npm run trends, npm run gate --max-flaky-rate; npm run kpis (#391)"
       },
-      "sources": ["Google Testing Blog, flaky tests"]
+      "sources": [
+        "Google Testing Blog, flaky tests",
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"
+      ],
+      "phase": "integration",
+      "signal": "Flaky tests rise: trust in the suite falls and real failures are ignored.",
+      "causes": ["time-based waits", "shared state between tests", "uncontrolled dependencies"],
+      "layer": "functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Flaky Test Index",
+        "phase": "3. Integration & CI",
+        "layer": "Functional Validation",
+        "strategy": "Shift-Left",
+        "target": "< 2%",
+        "formula": "=(Automated_Tests_Fluctuating_Status_Without_Code_Changes / Total_Test_Suite_Size) * 100",
+        "signal": "Trust Failure: Brittle automation paths cause developers to actively ignore pipeline alerts."
+      }
     },
     {
       "id": "feedback-time",
@@ -372,7 +576,29 @@
         "status": "built",
         "ref": "npm run trends (run duration); npm run kpis (#391)"
       },
-      "sources": ["Continuous Delivery (Humble, Farley)", "DORA, Accelerate State of DevOps"]
+      "sources": [
+        "Continuous Delivery (Humble, Farley)",
+        "DORA, Accelerate State of DevOps",
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"
+      ],
+      "phase": "integration",
+      "signal": "Feedback is slow: developers batch changes and defects are found late.",
+      "causes": [
+        "suite not parallelised or selected by impact",
+        "slow environments",
+        "heavy end-to-end layer"
+      ],
+      "layer": "process",
+      "shift": "left",
+      "matrix": {
+        "metric": "CI Pipeline Execution Velocity",
+        "phase": "3. Integration & CI",
+        "layer": "Process & Infrastructure",
+        "strategy": "Shift-Left",
+        "target": "< 15 Mins",
+        "formula": "=Timestamp_Of_Pipeline_Completion - Timestamp_Of_Code_Commit",
+        "signal": "Velocity Bottleneck: Sluggish integration engines create review backlogs."
+      }
     },
     {
       "id": "quarantine-age",
@@ -387,7 +613,10 @@
         "status": "built",
         "ref": "npm run kpis, git history (#396)"
       },
-      "sources": ["Keystone AGENTS.md quarantine rule"]
+      "sources": ["Keystone AGENTS.md quarantine rule"],
+      "phase": "integration",
+      "signal": "Quarantined tests stay quarantined: coverage silently erodes.",
+      "causes": ["no owner for quarantined tests", "root cause not investigated", "quarantine used as a bin"]
     },
     {
       "id": "test-maintenance-ratio",
@@ -403,6 +632,13 @@
       },
       "sources": [
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — test automation"
+      ],
+      "phase": "code",
+      "signal": "Most test changes are fixes to existing tests: the suite is brittle, not growing.",
+      "causes": [
+        "locators duplicated across tests",
+        "tests coupled to UI structure",
+        "no layered architecture"
       ]
     },
     {
@@ -417,7 +653,10 @@
         "status": "built",
         "ref": "npm run deploy + npm run kpis (#396)"
       },
-      "sources": ["DORA, Accelerate State of DevOps"]
+      "sources": ["DORA, Accelerate State of DevOps"],
+      "phase": "release",
+      "signal": "Deployments are rare: batches are large and risky; the pipeline or approval process is the bottleneck.",
+      "causes": ["manual approvals", "long-running test stages", "release trains"]
     },
     {
       "id": "lead-time-for-changes",
@@ -431,7 +670,10 @@
         "status": "built",
         "ref": "npm run deploy + npm run kpis (#396)"
       },
-      "sources": ["DORA, Accelerate State of DevOps"]
+      "sources": ["DORA, Accelerate State of DevOps"],
+      "phase": "release",
+      "signal": "Changes wait long to reach production: find the slowest stage between commit and deploy.",
+      "causes": ["review queues", "slow CI", "manual release steps"]
     },
     {
       "id": "change-failure-rate",
@@ -445,7 +687,10 @@
         "status": "built",
         "ref": "npm run deploy + npm run kpis (#396)"
       },
-      "sources": ["DORA, Accelerate State of DevOps"]
+      "sources": ["DORA, Accelerate State of DevOps"],
+      "phase": "release",
+      "signal": "Deployments fail often: regression scope or environments do not reflect the change.",
+      "causes": ["impact analysis missing", "config or data drift", "insufficient canary or smoke"]
     },
     {
       "id": "failed-deployment-recovery-time",
@@ -459,7 +704,24 @@
         "status": "built",
         "ref": "npm run deploy + npm run kpis (#396)"
       },
-      "sources": ["DORA, Accelerate State of DevOps"]
+      "sources": [
+        "DORA, Accelerate State of DevOps",
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"
+      ],
+      "phase": "operations",
+      "signal": "Recovery is slow: detection, isolation or rollback is the bottleneck.",
+      "causes": ["no automated rollback", "poor observability", "runbooks missing"],
+      "layer": "non-functional",
+      "shift": "right",
+      "matrix": {
+        "metric": "Mean Time to Resolution (MTTR)",
+        "phase": "6. Production Ops",
+        "layer": "Non-Functional Requirements",
+        "strategy": "Shift-Right",
+        "target": "< 30 Mins",
+        "formula": "=Timestamp_Of_Successful_Hotfix_Deployment - Timestamp_Of_Alert_Trigger",
+        "signal": "Availability Loss: Long system mean recovery times lead directly to transactional user churn."
+      }
     },
     {
       "id": "deployment-rework-rate",
@@ -473,7 +735,10 @@
         "status": "built",
         "ref": "npm run deploy + npm run kpis (#396)"
       },
-      "sources": ["DORA, Accelerate State of DevOps"]
+      "sources": ["DORA, Accelerate State of DevOps"],
+      "phase": "release",
+      "signal": "Unplanned fix deployments follow releases: defects escaped the release gate.",
+      "causes": ["release gate too narrow", "environments unlike production", "late testing"]
     },
     {
       "id": "slo-attainment",
@@ -488,7 +753,10 @@
         "status": "built",
         "ref": "npm run kpis, @monitor runs (#396)"
       },
-      "sources": ["Google SRE, service level objectives"]
+      "sources": ["Google SRE, service level objectives"],
+      "phase": "operations",
+      "signal": "SLOs missed: users feel the quality gap; look at which journey burns the budget.",
+      "causes": ["capacity", "dependency failures", "regressions in latency or errors"]
     },
     {
       "id": "mean-time-to-detect",
@@ -502,7 +770,10 @@
         "status": "built",
         "ref": "npm run kpis, @monitor runs (#396)"
       },
-      "sources": ["Google SRE, monitoring"]
+      "sources": ["Google SRE, monitoring"],
+      "phase": "operations",
+      "signal": "Problems are found late: monitoring or synthetic checks do not cover the failing path.",
+      "causes": ["alert gaps", "no synthetic journeys", "noisy alerts ignored"]
     },
     {
       "id": "customer-reported-defects",
@@ -516,7 +787,10 @@
         "status": "built",
         "ref": "npm run kpis, defects.json reportedBy (#396)"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics"]
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — defect metrics"],
+      "phase": "operations",
+      "signal": "Customers find defects first: acceptance does not reflect real use.",
+      "causes": ["acceptance without users", "missing exploratory testing", "real data shapes untested"]
     },
     {
       "id": "cost-of-quality",
@@ -531,7 +805,10 @@
         "status": "reported",
         "ref": "engagement reports prevention, appraisal and failure costs"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — business value of testing"]
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — business value of testing"],
+      "phase": "governance",
+      "signal": "Failure costs dominate prevention: money is spent on rework instead of prevention.",
+      "causes": ["late defect discovery", "no prevention investment", "manual repetition"]
     },
     {
       "id": "test-effort-variance",
@@ -546,7 +823,10 @@
         "status": "built",
         "ref": "npm run kpis, plan estimation actuals (#396)"
       },
-      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — estimation"]
+      "sources": ["Advanced Software Testing Vol. 2, Test Manager (Black) — estimation"],
+      "phase": "governance",
+      "signal": "Estimates miss: the plan is not calibrated; risk to dates and scope.",
+      "causes": ["no historical calibration", "scope changes", "environment delays"]
     },
     {
       "id": "ci-compute-usage",
@@ -561,7 +841,996 @@
         "status": "built",
         "ref": "usage budgets in the run summary (#350)"
       },
-      "sources": ["Keystone docs/sustainability.md"]
+      "sources": ["Keystone docs/sustainability.md"],
+      "phase": "governance",
+      "signal": "Compute grows faster than value: suites run more than they need to.",
+      "causes": ["no impact-based selection", "duplicated runs", "no artefact pruning"]
+    },
+    {
+      "id": "requirement-ac-met-rate",
+      "family": "coverage",
+      "name": "Requirement vs. AC Met Rate",
+      "question": "Do delivered features meet their acceptance criteria?",
+      "formula": "=(User_Stories_With_Fully_Passed_AC / Total_User_Stories_In_Release) * 100",
+      "better": "higher",
+      "target": "100% at Sprint Lock",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"],
+      "phase": "requirements",
+      "signal": "Requirements Bottleneck: Features fail downstream due to misaligned business intent.",
+      "causes": ["acceptance criteria not testable", "criteria not automated", "scope drift"],
+      "layer": "business",
+      "shift": "left",
+      "matrix": {
+        "metric": "Requirement vs. AC Met Rate",
+        "phase": "1. Requirements & Design",
+        "layer": "Business & Process Alignment",
+        "strategy": "Shift-Left",
+        "target": "100% at Sprint Lock",
+        "formula": "=(User_Stories_With_Fully_Passed_AC / Total_User_Stories_In_Release) * 100",
+        "signal": "Requirements Bottleneck: Features fail downstream due to misaligned business intent."
+      }
+    },
+    {
+      "id": "requirements-ambiguity-ratio",
+      "family": "effectiveness",
+      "name": "Requirements Ambiguity Ratio",
+      "question": "How much of the test basis is too vague to test?",
+      "formula": "=(User_Stories_With_Greater_Than_3_Dev_QA_Comments / Total_Stories) * 100",
+      "better": "lower",
+      "target": "< 10%",
+      "source": "engagement",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"],
+      "phase": "requirements",
+      "signal": "Process Friction: Story requirements are half-baked; devs must design on the fly.",
+      "causes": ["vague words and missing examples", "no review before build", "no testability check"],
+      "layer": "business",
+      "shift": "left",
+      "matrix": {
+        "metric": "Requirements Ambiguity Ratio",
+        "phase": "1. Requirements & Design",
+        "layer": "Business & Process Alignment",
+        "strategy": "Shift-Left",
+        "target": "< 10%",
+        "formula": "=(User_Stories_With_Greater_Than_3_Dev_QA_Comments / Total_Stories) * 100",
+        "signal": "Process Friction: Story requirements are half-baked; devs must design on the fly."
+      }
+    },
+    {
+      "id": "three-amigos-signoff-rate",
+      "family": "effectiveness",
+      "name": "Amigos Alignment Sign-off Rate",
+      "question": "Do business, development and test agree on each story before it is built?",
+      "formula": "=(Stories_With_Three_Amigos_Approval / Total_Stories_In_Sprint) * 100",
+      "better": "higher",
+      "target": "100%",
+      "source": "engagement",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "Agile Alliance glossary — Three Amigos (Dinwiddie)"
+      ],
+      "phase": "requirements",
+      "signal": "Governance Gap: Skipping cross-functional alignment breaks downstream validation profiles.",
+      "causes": ["sessions skipped under time pressure", "roles missing", "no definition of ready"],
+      "layer": "business",
+      "shift": "left",
+      "matrix": {
+        "metric": "Amigos Alignment Sign-off Rate",
+        "phase": "1. Requirements & Design",
+        "layer": "Business & Process Alignment",
+        "strategy": "Shift-Left",
+        "target": "100%",
+        "formula": "=(Stories_With_Three_Amigos_Approval / Total_Stories_In_Sprint) * 100",
+        "signal": "Governance Gap: Skipping cross-functional alignment breaks downstream validation profiles."
+      }
+    },
+    {
+      "id": "bdd-compliance-index",
+      "family": "coverage",
+      "name": "BDD Compliance Index",
+      "question": "Are stories specified by executable examples?",
+      "formula": "=(User_Stories_With_Gherkin_Given_When_Then / Total_Stories) * 100",
+      "better": "higher",
+      "target": "> 90%",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "Smart & Molak, BDD in Action, 2nd ed."
+      ],
+      "phase": "requirements",
+      "signal": "Automation Friction: Backlogs cannot be directly transformed into test frameworks.",
+      "causes": [
+        "examples written after the code",
+        "scenarios not run in the pipeline",
+        "imperative, UI-level steps"
+      ],
+      "layer": "functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "BDD Compliance Index",
+        "phase": "1. Requirements & Design",
+        "layer": "Functional & Test Design",
+        "strategy": "Shift-Left",
+        "target": "> 90%",
+        "formula": "=(User_Stories_With_Gherkin_Given_When_Then / Total_Stories) * 100",
+        "signal": "Automation Friction: Backlogs cannot be directly transformed into test frameworks."
+      }
+    },
+    {
+      "id": "nfr-privacy-regulatory-score",
+      "family": "product",
+      "name": "NFR Privacy & Regulatory Score",
+      "question": "Are the privacy and regulatory requirements defined and verified?",
+      "formula": "Threat modeling checklists verified against global security frameworks (GDPR, HIPAA).",
+      "better": "higher",
+      "target": "100% Pass",
+      "source": "profile",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)", "ISO/IEC 25010 — security"],
+      "phase": "requirements",
+      "signal": "Compliance Bottleneck: Architecture stalls delay engineering sprint lifecycles.",
+      "causes": [
+        "regulations not mapped to requirements",
+        "no data classification",
+        "checks only before release"
+      ],
+      "layer": "non-functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "NFR Privacy & Regulatory Score",
+        "phase": "1. Requirements & Design",
+        "layer": "Non-Functional Requirements",
+        "strategy": "Shift-Left",
+        "target": "100% Pass",
+        "formula": "Threat modeling checklists verified against global security frameworks (GDPR, HIPAA).",
+        "signal": "Compliance Bottleneck: Architecture stalls delay engineering sprint lifecycles."
+      }
+    },
+    {
+      "id": "pr-test-cycle-efficiency",
+      "family": "delivery",
+      "name": "PRs vs. Test Cycles Efficiency",
+      "question": "How many test cycles does a pull request need before it merges?",
+      "formula": "=Total_PRs_Merged / Total_Triggered_CI_Test_Runs",
+      "better": "lower",
+      "target": "1 Ratio",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"],
+      "phase": "code",
+      "signal": "Process Friction: Devs overload CI queues by forcing multiple raw code pushes per single PR.",
+      "causes": ["large pull requests", "slow or flaky checks", "tests written after review"],
+      "layer": "process",
+      "shift": "left",
+      "matrix": {
+        "metric": "PRs vs. Test Cycles Efficiency",
+        "phase": "2. Code & Local Dev",
+        "layer": "Process & Velocity",
+        "strategy": "Shift-Left",
+        "target": "1 Ratio",
+        "formula": "=Total_PRs_Merged / Total_Triggered_CI_Test_Runs",
+        "signal": "Process Friction: Devs overload CI queues by forcing multiple raw code pushes per single PR."
+      }
+    },
+    {
+      "id": "defect-rework-velocity",
+      "family": "defects",
+      "name": "Defect-to-Rework Velocity Ratio",
+      "question": "How much development effort goes into reworking defects instead of new work?",
+      "formula": "=(Time_Spent_On_Bug_Fixes / Total_Development_Time_In_Sprint) * 100",
+      "better": "lower",
+      "target": "< 15%",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"],
+      "phase": "code",
+      "signal": "Code Quality Bottleneck: Devs write buggy first-drafts to hit aggressive sprint targets.",
+      "causes": ["defects found late", "rework without root cause", "unclear requirements"],
+      "layer": "process",
+      "shift": "left",
+      "matrix": {
+        "metric": "Defect-to-Rework Velocity Ratio",
+        "phase": "2. Code & Local Dev",
+        "layer": "Process & Velocity",
+        "strategy": "Shift-Left",
+        "target": "< 15%",
+        "formula": "=(Time_Spent_On_Bug_Fixes / Total_Development_Time_In_Sprint) * 100",
+        "signal": "Code Quality Bottleneck: Devs write buggy first-drafts to hit aggressive sprint targets."
+      }
+    },
+    {
+      "id": "code-coverage",
+      "family": "coverage",
+      "name": "Unit & Integration Code Coverage",
+      "question": "How much of the code do unit and integration tests execute?",
+      "formula": "=(Lines_Of_Code_Executed_By_Unit_Tests / Total_Lines_Of_Executable_Code) * 100",
+      "better": "higher",
+      "target": ">= 80%",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "ISTQB CTFL — white-box coverage"
+      ],
+      "phase": "code",
+      "signal": "Technical Debt Drop: Complex algorithmic shifts move to active codebases unverified.",
+      "causes": ["untestable design", "tests not part of the change", "coverage not reported"],
+      "layer": "functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Unit & Integration Code Coverage",
+        "phase": "2. Code & Local Dev",
+        "layer": "Functional Validation",
+        "strategy": "Shift-Left",
+        "target": ">= 80%",
+        "formula": "=(Lines_Of_Code_Executed_By_Unit_Tests / Total_Lines_Of_Executable_Code) * 100",
+        "signal": "Technical Debt Drop: Complex algorithmic shifts move to active codebases unverified."
+      }
+    },
+    {
+      "id": "complexity-ceiling",
+      "family": "product",
+      "name": "Cognitive & Cyclomatic Complexity Ceiling",
+      "question": "Is code complexity kept below the ceiling that makes it testable?",
+      "formula": "Code analyzer metrics flagging deeply nested execution branches or unmaintainable logical files.",
+      "better": "lower",
+      "target": "Static Baseline",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "McCabe, A Complexity Measure, IEEE TSE 1976",
+        "Campbell, Cognitive Complexity, SonarSource 2018"
+      ],
+      "phase": "code",
+      "signal": "Maintenance Block: Source layouts are too tangled to support robust automated assertions.",
+      "causes": ["no static analysis gate", "large functions", "branching logic grows unchecked"],
+      "layer": "functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Cognitive & Cyclomatic Complexity Ceiling",
+        "phase": "2. Code & Local Dev",
+        "layer": "Functional Validation",
+        "strategy": "Shift-Left",
+        "target": "Static Baseline",
+        "formula": "Code analyzer metrics flagging deeply nested execution branches or unmaintainable logical files.",
+        "signal": "Maintenance Block: Source layouts are too tangled to support robust automated assertions."
+      }
+    },
+    {
+      "id": "build-failure-attribution",
+      "family": "automation",
+      "name": "Build Failure Attribution Ratio",
+      "question": "Which share of failed builds is caused by the product, the tests or the infrastructure?",
+      "formula": "=Total_Pipeline_Failures_Due_To_Infra / Total_Pipeline_Failures_Due_To_Actual_Bugs",
+      "better": "target",
+      "target": "Focus on Bugs",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"],
+      "phase": "integration",
+      "signal": "Infrastructure Failure: Pipeline alerts cry wolf due to unstable runner environments.",
+      "causes": ["infrastructure faults dominate", "test faults dominate", "failures not classified"],
+      "layer": "process",
+      "shift": "left",
+      "matrix": {
+        "metric": "Build Failure Attribution Ratio",
+        "phase": "3. Integration & CI",
+        "layer": "Process & Infrastructure",
+        "strategy": "Shift-Left",
+        "target": "Focus on Bugs",
+        "formula": "=Total_Pipeline_Failures_Due_To_Infra / Total_Pipeline_Failures_Due_To_Actual_Bugs",
+        "signal": "Infrastructure Failure: Pipeline alerts cry wolf due to unstable runner environments."
+      }
+    },
+    {
+      "id": "api-contract-breakage-rate",
+      "family": "product",
+      "name": "API Contract Breakage Rate",
+      "question": "How often does a change break a published API contract?",
+      "formula": "Count of cross-component or frontend/backend integration pipeline builds crashing per sprint.",
+      "better": "lower",
+      "target": "0%",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "Pact — consumer-driven contract testing"
+      ],
+      "phase": "integration",
+      "signal": "Architectural Bottleneck: Breaking microservice contracts lack explicit schema registry blocks.",
+      "causes": [
+        "no consumer-driven contract tests",
+        "schema changes without versioning",
+        "contracts not from the spec"
+      ],
+      "layer": "non-functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "API Contract Breakage Rate",
+        "phase": "3. Integration & CI",
+        "layer": "Non-Functional Requirements",
+        "strategy": "Shift-Left",
+        "target": "0%",
+        "formula": "Count of cross-component or frontend/backend integration pipeline builds crashing per sprint.",
+        "signal": "Architectural Bottleneck: Breaking microservice contracts lack explicit schema registry blocks."
+      }
+    },
+    {
+      "id": "benchmark-latency-stability",
+      "family": "product",
+      "name": "Micro-Benchmark Latency Stability",
+      "question": "Do hot paths keep their latency from build to build?",
+      "formula": "=(Current_Component_API_Latency - Historical_Baseline_API_Latency) / Historical_Baseline_API_Latency",
+      "better": "lower",
+      "target": "< 5% Variance",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"],
+      "phase": "integration",
+      "signal": "Performance Drift: Sub-optimal database queries or heavy memory spikes introduced at the PR level.",
+      "causes": ["regression in a hot path", "noisy benchmark environment", "no baseline"],
+      "layer": "non-functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Micro-Benchmark Latency Stability",
+        "phase": "3. Integration & CI",
+        "layer": "Non-Functional Requirements",
+        "strategy": "Shift-Left",
+        "target": "< 5% Variance",
+        "formula": "=(Current_Component_API_Latency - Historical_Baseline_API_Latency) / Historical_Baseline_API_Latency",
+        "signal": "Performance Drift: Sub-optimal database queries or heavy memory spikes introduced at the PR level."
+      }
+    },
+    {
+      "id": "defects-per-test-case",
+      "family": "effectiveness",
+      "name": "Defects vs. Test Cases Ratio",
+      "question": "How many defects does each test case find?",
+      "formula": "=Total_Discovered_Bugs / Total_Executed_Test_Cases",
+      "better": "target",
+      "target": "< 1:10 Ratio",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"],
+      "phase": "test",
+      "signal": "Stability Alert: Bug counts approaching test volumes signal code infrastructure collapse.",
+      "causes": ["redundant cases", "weak techniques", "untested risky areas"],
+      "layer": "process",
+      "shift": "left",
+      "matrix": {
+        "metric": "Number of Defects < Number of Test Cases Ratio",
+        "phase": "4. Staging & Release",
+        "layer": "Process & Quality Noise",
+        "strategy": "Shift-Left",
+        "target": "< 1:10 Ratio",
+        "formula": "=Total_Discovered_Bugs / Total_Executed_Test_Cases",
+        "signal": "Stability Alert: Bug counts approaching test volumes signal code infrastructure collapse."
+      }
+    },
+    {
+      "id": "main-vs-alternative-paths",
+      "family": "coverage",
+      "name": "E2E Main vs. Alternative Paths Ratio",
+      "question": "Are alternative and negative paths tested, not only the happy path?",
+      "formula": "=(Alternative_And_Negative_Test_Scenarios / Total_Functional_Test_Scenarios) * 100",
+      "better": "target",
+      "target": "60% Main / 40% Alt",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"],
+      "phase": "test",
+      "signal": "Edge-Case Blindspot: Teams over-test happy paths while real user errors bypass gates.",
+      "causes": [
+        "happy-path bias",
+        "no negative or boundary design",
+        "end-to-end used for unit-level checks"
+      ],
+      "layer": "functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Number of E2E Main Paths vs. Alternative Paths Ratio",
+        "phase": "4. Staging & Release",
+        "layer": "Functional & Scenario Design",
+        "strategy": "Shift-Left",
+        "target": "60% Main / 40% Alt",
+        "formula": "=(Alternative_And_Negative_Test_Scenarios / Total_Functional_Test_Scenarios) * 100",
+        "signal": "Edge-Case Blindspot: Teams over-test happy paths while real user errors bypass gates."
+      }
+    },
+    {
+      "id": "permutation-data-coverage",
+      "family": "coverage",
+      "name": "Test Permutations vs. Data Combinations",
+      "question": "Are the important combinations of inputs and data covered without enumerating all?",
+      "formula": "=(Executed_Boundary_Data_Combinations / Theoretical_Path_Permutations_Planned) * 100",
+      "better": "higher",
+      "target": "> 95% Realized",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "Kuhn, Kacker & Lei, Introduction to Combinatorial Testing"
+      ],
+      "phase": "test",
+      "signal": "Data Gap: Logic parameters break when boundary values or real-world inputs enter fields.",
+      "causes": ["no combinatorial design", "data not parameterised", "combinations chosen ad hoc"],
+      "layer": "functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Test Permutations vs. Data Combinations Matrix",
+        "phase": "4. Staging & Release",
+        "layer": "Functional & Scenario Design",
+        "strategy": "Shift-Left",
+        "target": "> 95% Realized",
+        "formula": "=(Executed_Boundary_Data_Combinations / Theoretical_Path_Permutations_Planned) * 100",
+        "signal": "Data Gap: Logic parameters break when boundary values or real-world inputs enter fields."
+      }
+    },
+    {
+      "id": "test-component-reuse",
+      "family": "automation",
+      "name": "Reusable Components vs. Created Scenarios",
+      "question": "Are new scenarios built from reusable steps rather than copied code?",
+      "formula": "=Total_Unique_Test_Scenarios_Created / Total_Core_Modular_Reusable_Test_Steps",
+      "better": "higher",
+      "target": "> 3.0x Multiplier",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"],
+      "phase": "test",
+      "signal": "Automation Efficiency: Low reuse multipliers signal QA hardcoding duplicate validation scripts.",
+      "causes": ["no shared step or page library", "copy-paste test code", "unclear ownership of components"],
+      "layer": "functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Reusable Test Components vs. Created Scenarios Ratio",
+        "phase": "4. Staging & Release",
+        "layer": "Functional & Scenario Design",
+        "strategy": "Shift-Left",
+        "target": "> 3.0x Multiplier",
+        "formula": "=Total_Unique_Test_Scenarios_Created / Total_Core_Modular_Reusable_Test_Steps",
+        "signal": "Automation Efficiency: Low reuse multipliers signal QA hardcoding duplicate validation scripts."
+      }
+    },
+    {
+      "id": "saturation-threshold",
+      "family": "product",
+      "name": "Stress & Peak Saturation Threshold",
+      "question": "At what load does the system saturate, and is it above the expected peak?",
+      "formula": "JMeter / k6 scale check mapping max concurrent load thresholds before memory saturation crashes nodes.",
+      "better": "higher",
+      "target": "2x Capacity",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "Molyneaux, The Art of Application Performance Testing"
+      ],
+      "phase": "test",
+      "signal": "Scalability Failure: The application outgrows its execution bounds during sudden traffic events.",
+      "causes": ["capacity not modelled", "resource limits", "contention under load"],
+      "layer": "non-functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Stress & Peak Saturation Scalability Threshold",
+        "phase": "4. Staging & Release",
+        "layer": "Non-Functional Requirements",
+        "strategy": "Shift-Left",
+        "target": "2x Capacity",
+        "formula": "JMeter / k6 scale check mapping max concurrent load thresholds before memory saturation crashes nodes.",
+        "signal": "Scalability Failure: The application outgrows its execution bounds during sudden traffic events."
+      }
+    },
+    {
+      "id": "chaos-resilience-pass-rate",
+      "family": "operations",
+      "name": "Chaos Engineering Resilience Pass Rate",
+      "question": "Does the system keep its steady state when faults are injected?",
+      "formula": "Capability score of services gracefully degrading or caching components when an infrastructure dependency fails.",
+      "better": "higher",
+      "target": "100%",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "Principles of Chaos Engineering",
+        "Basiri et al., Chaos Engineering, IEEE Software 2016"
+      ],
+      "phase": "test",
+      "signal": "Cascading System Outage: A single minor third-party microservice downtime drops the entire workspace UI.",
+      "causes": ["missing timeouts and retries", "single points of failure", "untested fallbacks"],
+      "layer": "non-functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Chaos Engineering Resilience Pass Rate",
+        "phase": "4. Staging & Release",
+        "layer": "Non-Functional Requirements",
+        "strategy": "Shift-Left",
+        "target": "100%",
+        "formula": "Capability score of services gracefully degrading or caching components when an infrastructure dependency fails.",
+        "signal": "Cascading System Outage: A single minor third-party microservice downtime drops the entire workspace UI."
+      }
+    },
+    {
+      "id": "environment-drift",
+      "family": "automation",
+      "name": "Environment Drift Coefficient",
+      "question": "How far do test environments differ from production configuration?",
+      "formula": "Dynamic configuration audits comparing staging environmental values/DB schemas against Production.",
+      "better": "lower",
+      "target": "Zero Drift",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "Morris, Infrastructure as Code"
+      ],
+      "phase": "test",
+      "signal": "Staging Parity Mirage: Automated test blocks run clean in Staging but fail during actual production drops.",
+      "causes": ["manual configuration changes", "environments not declared as code", "version skew"],
+      "layer": "non-functional",
+      "shift": "left",
+      "matrix": {
+        "metric": "Environment Drift Coefficient",
+        "phase": "4. Staging & Release",
+        "layer": "Non-Functional Requirements",
+        "strategy": "Shift-Left",
+        "target": "Zero Drift",
+        "formula": "Dynamic configuration audits comparing staging environmental values/DB schemas against Production.",
+        "signal": "Staging Parity Mirage: Automated test blocks run clean in Staging but fail during actual production drops."
+      }
+    },
+    {
+      "id": "toggle-age",
+      "family": "delivery",
+      "name": "Configuration Toggle Age",
+      "question": "How long do feature toggles stay in the code after release?",
+      "formula": "=Current_Date - Feature_Flag_Creation_Date",
+      "better": "lower",
+      "target": "< 30 Days",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "Hodgson, Feature Toggles, martinfowler.com"
+      ],
+      "phase": "release",
+      "signal": "Technical Debt: Obsolete feature flags linger in code branches, elevating background logic weight.",
+      "causes": ["no toggle removal policy", "toggles used as permanent config", "no owner"],
+      "layer": "process",
+      "shift": "right",
+      "matrix": {
+        "metric": "Configuration Toggle Age Profiler",
+        "phase": "5. Continuous Deploy",
+        "layer": "Process & Blast Control",
+        "strategy": "Shift-Right",
+        "target": "< 30 Days",
+        "formula": "=Current_Date - Feature_Flag_Creation_Date",
+        "signal": "Technical Debt: Obsolete feature flags linger in code branches, elevating background logic weight."
+      }
+    },
+    {
+      "id": "canary-rollback-rate",
+      "family": "delivery",
+      "name": "Canary Automated Rollback Rate",
+      "question": "How many canary releases are rolled back automatically?",
+      "formula": "=(Aborted_Progressive_Deployments_Via_Log_Triggers / Total_Production_Deployments) * 100",
+      "better": "lower",
+      "target": "< 1%",
+      "source": "production",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "Google SRE Workbook — Canarying Releases"
+      ],
+      "phase": "release",
+      "signal": "Deployment Instability: Newly compiled system packages terminate user context upon cluster landing.",
+      "causes": [
+        "regressions that pre-production tests missed",
+        "noisy canary metrics",
+        "config differences"
+      ],
+      "layer": "functional",
+      "shift": "right",
+      "matrix": {
+        "metric": "Canary Automated Rollback Rate",
+        "phase": "5. Continuous Deploy",
+        "layer": "Functional Validation",
+        "strategy": "Shift-Right",
+        "target": "< 1%",
+        "formula": "=(Aborted_Progressive_Deployments_Via_Log_Triggers / Total_Production_Deployments) * 100",
+        "signal": "Deployment Instability: Newly compiled system packages terminate user context upon cluster landing."
+      }
+    },
+    {
+      "id": "dast-runtime-findings",
+      "family": "product",
+      "name": "DAST Container Runtime Cleanliness",
+      "question": "Does the running build pass dynamic security scanning?",
+      "formula": "Continuous vulnerability checks scanning production docker containers for active network vulnerabilities.",
+      "better": "lower",
+      "target": "0 Vulnerabilities",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)", "OWASP ZAP", "OWASP Top 10"],
+      "phase": "release",
+      "signal": "Infrastructure Security Breach: Active cloud clusters exhibit configuration exposures at runtime.",
+      "causes": ["vulnerable runtime configuration", "exposed endpoints", "unpatched base images"],
+      "layer": "non-functional",
+      "shift": "right",
+      "matrix": {
+        "metric": "DAST Container Runtime Cleanliness",
+        "phase": "5. Continuous Deploy",
+        "layer": "Non-Functional Requirements",
+        "strategy": "Shift-Right",
+        "target": "0 Vulnerabilities",
+        "formula": "Continuous vulnerability checks scanning production docker containers for active network vulnerabilities.",
+        "signal": "Infrastructure Security Breach: Active cloud clusters exhibit configuration exposures at runtime."
+      }
+    },
+    {
+      "id": "synthetic-vs-real-outage-gap",
+      "family": "operations",
+      "name": "Synthetic vs. Real-User Outage Gap",
+      "question": "Do synthetic checks catch outages before real users do?",
+      "formula": "=Timestamp_Of_Automated_Synthetic_Alert - Timestamp_Of_Real_User_Error_Spike",
+      "better": "lower",
+      "target": "0 Mins",
+      "source": "production",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"],
+      "phase": "operations",
+      "signal": "Monitoring Blindspot: Synthetic cron tasks process obsolete click configurations.",
+      "causes": ["synthetic journeys miss real paths", "checks too infrequent", "alerts not routed"],
+      "layer": "functional",
+      "shift": "right",
+      "matrix": {
+        "metric": "Synthetic vs. Real-User Outage Gap",
+        "phase": "6. Production Ops",
+        "layer": "Functional Validation",
+        "strategy": "Shift-Right",
+        "target": "0 Mins",
+        "formula": "=Timestamp_Of_Automated_Synthetic_Alert - Timestamp_Of_Real_User_Error_Spike",
+        "signal": "Monitoring Blindspot: Synthetic cron tasks process obsolete click configurations."
+      }
+    },
+    {
+      "id": "defect-recurrence",
+      "family": "defects",
+      "name": "Defect Re-incidence Index",
+      "question": "Do defects of the same root cause come back in production?",
+      "formula": "=(Production_Bugs_Reopened_With_Identical_Stacktrace / Total_Resolved_Bugs)",
+      "better": "lower",
+      "target": "0% Repeat",
+      "source": "defect-tracker",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)"],
+      "phase": "operations",
+      "signal": "Process Failure: Engineers roll out live production patches without extending regression checks.",
+      "causes": ["fixes without prevention", "no regression guard", "root cause not recorded"],
+      "layer": "functional",
+      "shift": "right",
+      "matrix": {
+        "metric": "Defect Re-incidence Index",
+        "phase": "6. Production Ops",
+        "layer": "Functional Validation",
+        "strategy": "Shift-Right",
+        "target": "0% Repeat",
+        "formula": "=(Production_Bugs_Reopened_With_Identical_Stacktrace / Total_Resolved_Bugs)",
+        "signal": "Process Failure: Engineers roll out live production patches without extending regression checks."
+      }
+    },
+    {
+      "id": "crash-free-sessions",
+      "family": "operations",
+      "name": "Crash-Free User Sessions Rate",
+      "question": "What share of user sessions end without a crash?",
+      "formula": "=((Total_Active_User_Sessions - Sessions_With_Fatal_Exceptions) / Total_Sessions) * 100",
+      "better": "higher",
+      "target": "> 99.9%",
+      "source": "production",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "Firebase Crashlytics — crash-free statistics"
+      ],
+      "phase": "operations",
+      "signal": "Live Production Emergency: Active accounts drop out due to unhandled core exceptions.",
+      "causes": ["unhandled errors on real devices", "memory pressure", "untested OS versions"],
+      "layer": "non-functional",
+      "shift": "right",
+      "matrix": {
+        "metric": "Crash-Free User Sessions Rate",
+        "phase": "6. Production Ops",
+        "layer": "Non-Functional Requirements",
+        "strategy": "Shift-Right",
+        "target": "> 99.9%",
+        "formula": "=((Total_Active_User_Sessions - Sessions_With_Fatal_Exceptions) / Total_Sessions) * 100",
+        "signal": "Live Production Emergency: Active accounts drop out due to unhandled core exceptions."
+      }
+    },
+    {
+      "id": "mean-time-to-isolate",
+      "family": "operations",
+      "name": "Mean Time to Isolate (MTTI)",
+      "question": "How long does it take to find the failing component once a problem is detected?",
+      "formula": "=Timestamp_Of_Root_Cause_Isolation - Timestamp_Of_Alert_Trigger",
+      "better": "lower",
+      "target": "< 5 Mins",
+      "source": "production",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Owner's E2E Ultimate Quality Diagnostic Matrix (2026-10-18)",
+        "Majors, Fong-Jones & Miranda, Observability Engineering"
+      ],
+      "phase": "operations",
+      "signal": "Observability Deficit: Distributed infrastructure traces are decoupled, stalling root analysis.",
+      "causes": ["missing tracing", "unclear ownership", "noisy dashboards"],
+      "layer": "non-functional",
+      "shift": "right",
+      "matrix": {
+        "metric": "Mean Time to Isolate (MTTI)",
+        "phase": "6. Production Ops",
+        "layer": "Non-Functional Requirements",
+        "strategy": "Shift-Right",
+        "target": "< 5 Mins",
+        "formula": "=Timestamp_Of_Root_Cause_Isolation - Timestamp_Of_Alert_Trigger",
+        "signal": "Observability Deficit: Distributed infrastructure traces are decoupled, stalling root analysis."
+      }
+    },
+    {
+      "id": "requirements-volatility",
+      "family": "effectiveness",
+      "name": "Requirements volatility",
+      "question": "How much of the agreed scope changes after work starts?",
+      "formula": "requirements added, changed or removed after sprint or phase start / requirements at start",
+      "better": "lower",
+      "target": "below 10% per iteration",
+      "source": "engagement",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["ISTQB CTAL-TM — requirements metrics", "Wiegers & Beatty, Software Requirements, 3rd ed."],
+      "phase": "requirements",
+      "signal": "Scope churns after work starts: planning and refinement are the bottleneck; rework and test rewrites follow.",
+      "causes": ["stories not ready", "stakeholders not aligned", "discovery done during delivery"]
+    },
+    {
+      "id": "test-impact-savings",
+      "family": "automation",
+      "name": "Test impact selection savings",
+      "question": "How much execution does impact-based selection save without missing failures?",
+      "formula": "1 − tests run by impact selection / full suite size, with missed failures counted separately",
+      "better": "higher",
+      "target": "above 50% saved, zero missed failures at gates",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Fowler, The Rise of Test Impact Analysis, martinfowler.com",
+        "Microsoft — Test Impact Analysis"
+      ],
+      "phase": "integration",
+      "signal": "Full suites run on every change: feedback is slow and compute is wasted; or selection misses failures and trust drops.",
+      "causes": ["no change-to-test map", "coverage data stale", "selection not validated at gates"]
+    },
+    {
+      "id": "test-data-readiness",
+      "family": "coverage",
+      "name": "Test data readiness",
+      "question": "Is the data each planned test needs available when the run starts?",
+      "formula": "planned cases with their data ready at run start / planned cases",
+      "better": "higher",
+      "target": "100% at gate runs",
+      "source": "run-history",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["ISTQB CTAL-TM — test data management"],
+      "phase": "test",
+      "signal": "Runs wait on data or fail on missing records: data provisioning is the bottleneck.",
+      "causes": ["shared mutable data", "manual data requests", "no factories or seeding"]
+    },
+    {
+      "id": "first-time-gate-pass-rate",
+      "family": "delivery",
+      "name": "First-time gate pass rate",
+      "question": "How often does a release candidate pass its quality gate at the first attempt?",
+      "formula": "candidates passing the gate on first run / candidates evaluated",
+      "better": "higher",
+      "target": "above 80%",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Accelerate (Forsgren, Humble & Kim) — continuous delivery capabilities"],
+      "phase": "release",
+      "signal": "Candidates fail the gate repeatedly: quality is being tested in late instead of built in.",
+      "causes": ["late testing", "unstable environments", "gate criteria not known upstream"]
+    },
+    {
+      "id": "error-budget-burn-rate",
+      "family": "operations",
+      "name": "Error budget burn rate",
+      "question": "How fast is the service consuming its error budget?",
+      "formula": "observed error rate / error rate the SLO allows, over the alert window",
+      "better": "lower",
+      "target": "below 1 over the SLO window; page above 14.4 over 1 h",
+      "source": "production",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Google SRE Workbook — Alerting on SLOs"],
+      "phase": "operations",
+      "signal": "Budget burns fast: reliability work must take priority over features until it recovers.",
+      "causes": ["recent risky releases", "dependency failures", "capacity limits"]
+    },
+    {
+      "id": "observability-coverage",
+      "family": "operations",
+      "name": "Observability coverage",
+      "question": "Do critical journeys emit the traces, metrics and logs needed to isolate a failure?",
+      "formula": "critical journeys with traces, metrics and structured logs end to end / critical journeys",
+      "better": "higher",
+      "target": "100% of critical journeys",
+      "source": "production",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["Majors, Fong-Jones & Miranda, Observability Engineering", "OpenTelemetry specification"],
+      "phase": "operations",
+      "signal": "Failures cannot be isolated: time to isolate and recover grows.",
+      "causes": ["services not instrumented", "trace context not propagated", "logs without correlation ids"]
+    },
+    {
+      "id": "mean-time-between-failures",
+      "family": "operations",
+      "name": "Mean time between failures",
+      "question": "How long does the service run between user-visible failures?",
+      "formula": "total operating time / number of user-visible failures",
+      "better": "higher",
+      "target": "trending up release over release",
+      "source": "production",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": ["IEEE Std 1633 — software reliability", "ITIL 4 — availability management"],
+      "phase": "operations",
+      "signal": "Failures come more often: reliability is regressing; look at recent changes and dependencies.",
+      "causes": ["regressions", "capacity", "fragile dependencies"]
+    },
+    {
+      "id": "ai-proposal-acceptance-rate",
+      "family": "effectiveness",
+      "name": "AI proposal acceptance rate",
+      "question": "How many AI-produced proposals (tests, fixes, analyses) do people accept after review?",
+      "formula": "AI proposals accepted unchanged or with minor edits / AI proposals reviewed",
+      "better": "higher",
+      "target": "tracked per agent and task type; investigate below 50%",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Keystone ADR 0011 — AI output is a proposal",
+        "DORA, Accelerate State of DevOps 2024 — AI adoption"
+      ],
+      "phase": "governance",
+      "signal": "Most AI proposals are rejected: the agent lacks context or its task is ill-defined; review cost exceeds value.",
+      "causes": ["missing context or skills", "task too broad", "wrong model for the task"]
+    },
+    {
+      "id": "agent-rework-rate",
+      "family": "effectiveness",
+      "name": "Agent rework rate",
+      "question": "How often does work done by an agent need rework after review or failing checks?",
+      "formula": "agent tasks reopened or redone / agent tasks completed",
+      "better": "lower",
+      "target": "below 20%",
+      "source": "ci",
+      "keystone": {
+        "status": "planned",
+        "ref": "#656 computes it; until then the engagement reports it"
+      },
+      "sources": [
+        "Keystone ADR 0011 — supervised agents",
+        "Forsgren et al., The SPACE of Developer Productivity, ACM Queue 2021"
+      ],
+      "phase": "governance",
+      "signal": "Agent work comes back: verification against evidence is missing or the agent repeats a known mistake.",
+      "causes": ["no adversarial verification", "issue log not consulted", "unclear acceptance criteria"]
     }
   ]
 }

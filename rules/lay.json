@@ -75,7 +75,8 @@
       "appliesWhen": {
         "any": ["microservices"]
       },
-      "sources": ["Pact"]
+      "sources": ["Pact"],
+      "measures": ["api-contract-breakage-rate"]
     },
     {
       "id": "LAY-005",
@@ -116,7 +117,7 @@
         "DO-178C",
         "ISO 26262-6"
       ],
-      "measures": ["changed-code-coverage"]
+      "measures": ["changed-code-coverage", "code-coverage"]
     },
     {
       "id": "LAY-007",
@@ -183,7 +184,7 @@
         "DORA, Accelerate State of DevOps",
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — static analysis"
       ],
-      "measures": ["feedback-time"]
+      "measures": ["feedback-time", "pr-test-cycle-efficiency"]
     },
     {
       "id": "LAY-010",
