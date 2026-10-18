@@ -15,6 +15,9 @@ while read -r _ local_sha _ _; do
 done
 [ -z "$changed" ] && exit 0
 
+# Git exports GIT_DIR, GIT_WORK_TREE and others to hooks; a test that runs git must never inherit them,
+# or its commands act on this repository (I-039: a test rewrote local branches from this hook).
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 echo "pre-push: format, lint, typecheck, affected tests" >&2
 npm run -s format:check && npm run -s lint && npm run -s typecheck \
   && node scripts/test-trigger.mjs pre-push --reporter=dot || {
