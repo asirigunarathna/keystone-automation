@@ -22,7 +22,7 @@ type Lib = {
     repo: string,
     files: string[],
     read: (f: string) => string,
-  ) => { runner: string; entry: string; files: string[] }[];
+  ) => { runner: string; entry: string; files: string[]; meta?: { runner: string } }[];
   portPlan: (suites: object[]) => Port[];
   installPlan: (input: object) => Install[];
 };
