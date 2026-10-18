@@ -15,6 +15,7 @@ import { appendFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFile
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { tool } from './lib/bin.mjs';
 
 export const DIR = path.join(os.homedir(), '.keystone/lanes');
 const LOGS = path.join(os.homedir(), '.keystone/logs');
@@ -64,7 +65,7 @@ export function blocker(lane, holding, freeGB) {
 /** Memory macOS can hand out now: free, inactive and purgeable pages (vm_stat). */
 export function freeGB() {
   if (process.platform !== 'darwin') return os.freemem() / 1e9;
-  const vm = spawnSync('vm_stat', { encoding: 'utf8' }).stdout;
+  const vm = spawnSync(tool('vm_stat'), { encoding: 'utf8' }).stdout;
   const page = Number(vm.match(/page size of (\d+)/)?.[1] ?? 16384);
   const pages = (k) => Number(vm.match(new RegExp(`${k}:\\s+(\\d+)`))?.[1] ?? 0);
   return ((pages('Pages free') + pages('Pages inactive') + pages('Pages purgeable')) * page) / 1e9;

@@ -280,7 +280,7 @@
             d.plan.at,
           );
         } else add('none', 'Test plan', 'no plan yet', null);
-        const comp = d.completion?.body?.match(/(\d+) of (\d+) cases finished/);
+        const comp = d.completion?.body?.match(/(\d{1,6}) of (\d{1,6}) cases finished/);
         if (comp)
           add(
             +comp[1] === +comp[2] ? 'ok' : +comp[1] === 0 ? 'bad' : 'warn',
@@ -383,7 +383,7 @@
             .map((c) => c.trim()),
         );
         const cls = (c) => {
-          const m = c.match(/(\d+) \/ (\d+)/);
+          const m = c.match(/(\d{1,6}) \/ (\d{1,6})/);
           return !m ? '' : +m[1] === +m[2] ? 'cf' : +m[1] === 0 ? 'c0' : 'cp';
         };
         return `<table><tr>${cells[0].map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${cells
@@ -395,7 +395,7 @@
       function agents(a) {
         const tasks = a.card?.body?.agents?.qwen?.tasks ?? [];
         const counted = tasks.filter((t) => t.countsAgainst !== 'setup' && t.outcome !== 'awaiting review');
-        const good = (t) => /^accepted|stopped well/.test(t.outcome ?? '');
+        const good = (t) => /^(accepted|stopped well)/.test(t.outcome ?? '');
         const pct = counted.length ? Math.round((counted.filter(good).length / counted.length) * 100) : null;
         const issues = (a.issues?.body ?? '')
           .split('\n')

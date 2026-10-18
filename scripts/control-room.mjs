@@ -17,10 +17,12 @@ import path from 'node:path';
 import { projectRoot as root } from './lib/project.mjs';
 import { password } from './workbench.mjs';
 import { acquire, release } from './lanes.mjs';
+import { nodeBin, packageArgs, tool } from './lib/bin.mjs';
 
 export const LOGS = path.join(os.homedir(), '.keystone/logs');
 const COMPOSE = path.join(root, 'ci/control-room/compose.yaml');
-const cli = process.env.KEYSTONE_CONTAINER_CLI ?? 'docker';
+// Commands by absolute path, never through PATH (scripts/lib/bin.mjs).
+const cli = tool(process.env.KEYSTONE_CONTAINER_CLI ?? 'docker');
 const [command, ...argv] = process.argv.slice(2);
 
 mkdirSync(LOGS, { recursive: true });
@@ -31,7 +33,7 @@ for (const f of ['qwen.log', 'keystone.log', 'instructions.log', 'agents.jsonl']
 // workbench with; no plain password is written to a file.
 function credentials() {
   const pw = password();
-  const hash = spawnSync('openssl', ['passwd', '-apr1', '-stdin'], {
+  const hash = spawnSync(tool('openssl'), ['passwd', '-apr1', '-stdin'], {
     input: pw,
     encoding: 'utf8',
   }).stdout.trim();
@@ -69,7 +71,7 @@ if (command === 'up') {
   console.log(
     'control room: http://localhost:6900  (user kasm_user or keystone; password: security find-generic-password -s keystone-workbench -w)',
   );
-  if (process.platform === 'darwin') spawnSync('open', ['http://localhost:6900']);
+  if (process.platform === 'darwin') spawnSync(tool('open'), ['http://localhost:6900']);
 } else if (command === 'down') {
   compose('down');
 } else if (command === 'test') {
@@ -77,11 +79,15 @@ if (command === 'up') {
   // screen 2 (Mobile pane). The test code runs here; localhost targets reach the browsers through the
   // connection (exposed loopback). Extra arguments pass to Playwright, e.g. a spec or --grep.
   // --project takes exact names here (a wildcard selected every project), so they come from the config.
-  const listed = spawnSync('npx', ['playwright', 'test', '--list', '--reporter=json'], {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  const listed = spawnSync(
+    nodeBin,
+    packageArgs('@playwright/test', 'playwright', ['test', '--list', '--reporter=json']),
+    {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
   const names = JSON.parse(listed.stdout).config.projects.map((p) => p.name);
   const pick = (prefix) =>
     names.filter((n) => n.startsWith(prefix) && !n.endsWith('-isolated')).map((n) => `--project=${n}`);
@@ -123,15 +129,19 @@ if (command === 'up') {
       showing[screen] = { device: label(name), project: name, since: new Date().toISOString() };
       publish();
       say(`${screen} pane: ${showing[screen].device} (${name}) running headed in the viewer`);
-      const r = spawnSync('npx', ['playwright', 'test', project, '--headed', '--workers=1', ...argv], {
-        cwd: root,
-        stdio: 'inherit',
-        env: {
-          ...process.env,
-          PW_TEST_CONNECT_WS_ENDPOINT: `ws://127.0.0.1:${port}/`,
-          PW_TEST_CONNECT_EXPOSE_NETWORK: '<loopback>',
+      const r = spawnSync(
+        nodeBin,
+        packageArgs('@playwright/test', 'playwright', ['test', project, '--headed', '--workers=1', ...argv]),
+        {
+          cwd: root,
+          stdio: 'inherit',
+          env: {
+            ...process.env,
+            PW_TEST_CONNECT_WS_ENDPOINT: `ws://127.0.0.1:${port}/`,
+            PW_TEST_CONNECT_EXPOSE_NETWORK: '<loopback>',
+          },
         },
-      });
+      );
       // A failing test is a finding, not a fault of the run: the report gives expected and actual.
       say(
         `${screen} pane: ${name} ${r.status === 0 ? 'all passed' : 'finished with failing tests: each is a finding with expected and actual in the report'}`,

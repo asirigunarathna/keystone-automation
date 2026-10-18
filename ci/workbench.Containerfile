@@ -22,14 +22,14 @@ RUN case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
              oc=x64; osum=0f22479647226d1d2dd99595d20082ee7bda3870b62dc6a90b41efc1a71d7e9a ;; \
       *) echo "unsupported architecture" >&2; exit 1 ;; \
     esac \
- && curl -fsSLo /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node}.tar.xz" \
+ && curl --proto '=https' --tlsv1.2 -fsSLo /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node}.tar.xz" \
  && echo "${nsum}  /tmp/node.tar.xz" | sha256sum -c - \
  && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
- && curl -fsSLo /tmp/bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-${bun}.zip" \
+ && curl --proto '=https' --tlsv1.2 -fsSLo /tmp/bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-${bun}.zip" \
  && echo "${bsum}  /tmp/bun.zip" | sha256sum -c - \
  && unzip -j -o /tmp/bun.zip '*/bun' -d /usr/local/bin \
  && chmod +x /usr/local/bin/bun \
- && curl -fsSLo /tmp/opencode.tar.gz "https://github.com/sst/opencode/releases/download/v${OPENCODE_VERSION}/opencode-linux-${oc}.tar.gz" \
+ && curl --proto '=https' --tlsv1.2 -fsSLo /tmp/opencode.tar.gz "https://github.com/sst/opencode/releases/download/v${OPENCODE_VERSION}/opencode-linux-${oc}.tar.gz" \
  && echo "${osum}  /tmp/opencode.tar.gz" | sha256sum -c - \
  && tar -xzf /tmp/opencode.tar.gz -C /usr/local/bin opencode \
  && chmod +x /usr/local/bin/opencode \
@@ -39,7 +39,7 @@ RUN case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
 RUN mkdir -p /opt/aidlc/bin && chown -R 1000:1000 /opt/aidlc
 USER 1000
 RUN export HOME=/tmp/aidlc-install && mkdir -p "$HOME" \
- && curl -fsSLo /tmp/aidlc-install.sh "https://github.com/awslabs/aidlc-workflows/releases/download/v${AIDLC_VERSION}/install.sh" \
+ && curl --proto '=https' --tlsv1.2 -fsSLo /tmp/aidlc-install.sh "https://github.com/awslabs/aidlc-workflows/releases/download/v${AIDLC_VERSION}/install.sh" \
  && AIDLC_INSTALL_ROOT=/opt/aidlc AIDLC_BIN_DIR=/opt/aidlc/bin sh /tmp/aidlc-install.sh --version "${AIDLC_VERSION}" --yes --quiet \
  && rm -rf /tmp/aidlc-install.sh "$HOME"
 USER root

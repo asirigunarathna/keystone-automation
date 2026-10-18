@@ -18,6 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { tool } from './lib/bin.mjs';
 import { projectRoot as root } from './lib/project.mjs';
 
 export const NAME = 'keystone-workbench';
@@ -70,7 +71,8 @@ export function workbenchArgs({ image, repo, agents, resources = { cpus: '2', me
   ];
 }
 
-const cli = process.env.KEYSTONE_CONTAINER_CLI ?? 'docker';
+// Commands by absolute path, never through PATH (scripts/lib/bin.mjs).
+const cli = tool(process.env.KEYSTONE_CONTAINER_CLI ?? 'docker');
 const run = (args, opts = {}) => spawnSync(cli, args, { encoding: 'utf8', ...opts });
 const fail = (msg) => {
   console.error(`workbench: ${msg}`);
@@ -81,7 +83,7 @@ const opt = (argv, n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) 
 /** The workbench password from the macOS Keychain, generated there on first use. */
 export function password() {
   const find = spawnSync(
-    'security',
+    tool('security'),
     ['find-generic-password', '-s', KEYCHAIN, '-a', os.userInfo().username, '-w'],
     {
       encoding: 'utf8',
@@ -91,7 +93,7 @@ export function password() {
   const pw = randomBytes(18).toString('base64url');
   // Through security's interactive mode on stdin: an argument would show the password to every local
   // process (ps); stdin does not. The base64url alphabet needs no quoting.
-  const add = spawnSync('security', ['-i'], {
+  const add = spawnSync(tool('security'), ['-i'], {
     input: `add-generic-password -s ${KEYCHAIN} -a ${os.userInfo().username} -w ${pw}\n`,
   });
   if (add.status !== 0) fail('could not store the password in the Keychain');
