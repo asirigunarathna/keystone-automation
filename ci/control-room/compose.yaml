@@ -29,3 +29,12 @@ services:
     shm_size: 1g
     init: true
     restart: unless-stopped
+  # Notifications (#640): Keystone's ntfy notifier posts here; the Notifications pane shows them.
+  # Its own loopback port: ntfy's web app lives at the root of its address, not under a path.
+  ntfy:
+    image: binwiederhier/ntfy:v2.28.0
+    command: [serve, --cache-file, /var/cache/ntfy/cache.db, --cache-duration, 168h]
+    ports: ['127.0.0.1:6902:80']
+    volumes:
+      - ${KEYSTONE_NTFY:?set by npm run control-room}:/var/cache/ntfy
+    restart: unless-stopped

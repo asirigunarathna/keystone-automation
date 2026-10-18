@@ -5,13 +5,23 @@
  *
  *   npm run control-room -- up [--client <repo>]   start and open http://localhost:6900
  *   npm run control-room -- board   refresh the board pane from the live board
+ *   npm run control-room -- notify  send a real Keystone notification to the Notifications pane
  *   npm run control-room -- down
  *   npm run control-room -- test [playwright args]   browser tests live in the Browser and Mobile panes
  *   npm run control-room -- log <keystone|qwen|instructions> <line...>   append a line to a feed
  *   npm run control-room -- say <agent> <kind> <text...>                 a turn in the Conversation pane
  */
-import { appendFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import {
+  appendFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
 import { Buffer } from 'node:buffer';
 import os from 'node:os';
 import path from 'node:path';
@@ -33,6 +43,8 @@ const MAIN_CHECKOUT = path.dirname(
     }).stdout.trim() || '.git',
   ),
 );
+/** The notification server's message cache (7 days), kept across restarts. */
+const NTFY_CACHE = path.join(os.homedir(), '.keystone/control-room/ntfy');
 /** The pages the front door serves: a copy of ci/control-room/site, refreshed by every up (I-040). */
 export const SITE = path.join(os.homedir(), '.keystone/control-room/site');
 const COMPOSE = path.join(root, 'ci/control-room/compose.yaml');
@@ -66,6 +78,7 @@ const compose = (...args) =>
       ...process.env,
       KEYSTONE_LOGS: LOGS,
       KEYSTONE_SITE: SITE,
+      KEYSTONE_NTFY: NTFY_CACHE,
       // The client whose AI-DLC progress the dashboard shows (--client <path>, default keystone-acme).
       KEYSTONE_CLIENT_REPO: path.resolve(
         argv.includes('--client')
@@ -90,12 +103,41 @@ function board() {
   );
 }
 
+/**
+ * The Operations pane's collector (scripts/ops-feed.mjs), one detached loop on the host: CI on this
+ * Mac versus the cloud, pull requests, the stack, the model, memory, lanes and alerts every 2 minutes,
+ * and the board every 30. It runs from the main checkout, so removing a worktree never stops it.
+ */
+const OPS_PID = path.join(LOGS, 'ops-feed.pid');
+function stopOps() {
+  try {
+    process.kill(Number(readFileSync(OPS_PID, 'utf8')));
+  } catch {
+    /* not running */
+  }
+  rmSync(OPS_PID, { force: true });
+}
+function startOps() {
+  stopOps();
+  const home = existsSync(path.join(MAIN_CHECKOUT, 'scripts/ops-feed.mjs')) ? MAIN_CHECKOUT : root;
+  const log = openSync(path.join(LOGS, 'ops-feed.log'), 'a');
+  const child = spawn(nodeBin, [path.join(home, 'scripts/ops-feed.mjs'), 'loop', '120'], {
+    cwd: home,
+    detached: true,
+    stdio: ['ignore', log, log],
+  });
+  child.unref();
+  writeFileSync(OPS_PID, String(child.pid));
+  console.log(`operations feed: every 2 min from ${home} (pid ${child.pid})`);
+}
+
 if (command === 'up') {
   board();
   // The pages are served from a copy, so switching branches in the repository never breaks the room.
   rmSync(SITE, { recursive: true, force: true });
   cpSync(path.join(root, 'ci/control-room/site'), SITE, { recursive: true });
   mkdirSync(path.join(SITE, 'feeds'), { recursive: true });
+  mkdirSync(NTFY_CACHE, { recursive: true });
   if (compose('up', '-d', '--build', '--force-recreate', 'web').status !== 0) process.exit(1);
   if (compose('up', '-d', '--build').status !== 0) process.exit(1);
   // nginx builds its routes from the template only at start; an unchanged service is not recreated.
@@ -107,11 +149,30 @@ if (command === 'up') {
   console.log(
     'control room: http://localhost:6900  (user kasm_user or keystone; password: security find-generic-password -s keystone-workbench -w)',
   );
+  startOps();
   if (process.platform === 'darwin') spawnSync(tool('open'), ['http://localhost:6900']);
 } else if (command === 'board') {
   // The board feed on demand; up refreshes it too. One item-list call: refresh sparingly.
   board();
+} else if (command === 'notify') {
+  // Proves the path end to end: Keystone's ntfy notifier posts a failed run to the control room's
+  // server and the message is read back from it (tests/live/ntfy.live.spec.ts).
+  const r = spawnSync(
+    nodeBin,
+    packageArgs('@playwright/test', 'playwright', [
+      'test',
+      'tests/live/ntfy.live.spec.ts',
+      '--project=framework',
+    ]),
+    {
+      cwd: root,
+      stdio: 'inherit',
+      env: { ...process.env, KEYSTONE_LIVE: '1', NTFY_SERVER: 'http://127.0.0.1:6902' },
+    },
+  );
+  process.exit(r.status ?? 1);
 } else if (command === 'down') {
+  stopOps();
   compose('down');
 } else if (command === 'test') {
   // Browser tests headed in the viewer: desktop projects on screen 1 (Browser pane), phone projects on

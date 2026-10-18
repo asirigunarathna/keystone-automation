@@ -142,21 +142,27 @@
       fetch('panes.json', { cache: 'no-store' })
         .then((r) => r.json())
         .then((panes) => {
-          // Every pane keeps the size it has when all panes share the window; the workbench ("span": 2)
-          // takes four slots, the mobile viewer ("rows": 2) two stacked, and the page scrolls (owner, 2026-10-18).
+          // Four columns, two rows to a screen (owner, 2026-10-18): the first screen is the Browser viewer
+          // in four slots with Mobile and Operations beside it; the workbench, the client dashboard and the
+          // board ("span": 2) follow four slots each, and the page scrolls. Narrow windows fall back to the
+          // best-fitting grid.
           const arrange = () => {
             const n = panes.length;
             const width = grid.clientWidth;
             const height = innerHeight - grid.getBoundingClientRect().top + scrollY;
             let best = 1;
             let score = Infinity;
-            for (let cols = 1; cols <= n; cols++) {
+            if (width >= 1100) [best, score] = [4, -Infinity];
+            for (let cols = 1; cols <= n && score !== -Infinity; cols++) {
               const rows = Math.ceil(n / cols);
               const cell = width / cols / (height / rows);
               const sc = Math.abs(Math.log(cell / (16 / 10))) + (cols * rows - n) * 0.35;
               if (sc < score) [best, score] = [cols, sc];
             }
-            const rowHeight = Math.max(220, Math.floor((height - 12) / Math.ceil(n / best) - 6));
+            const rowHeight = Math.max(
+              220,
+              Math.floor((height - 12) / (best === 4 ? 2 : Math.ceil(n / best)) - 6),
+            );
             grid.style.gridTemplateColumns = `repeat(${best}, minmax(0, 1fr))`;
             grid.style.gridAutoRows = `${rowHeight}px`;
             // "span": n takes n columns and n rows; "rows": n takes one column and n rows.
