@@ -65,7 +65,8 @@
       "sources": [
         "Keystone ADR 0011 — AI output is a proposal people approve",
         "NIST AI Risk Management Framework 1.0 — Manage"
-      ]
+      ],
+      "measures": ["ai-proposal-acceptance-rate"]
     },
     {
       "id": "AIG-004",
@@ -155,7 +156,7 @@
         "AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — adversarial review contract",
         "NIST AI Risk Management Framework 1.0 — Measure"
       ],
-      "measures": ["review-effectiveness"]
+      "measures": ["review-effectiveness", "agent-rework-rate"]
     },
     {
       "id": "AIG-008",

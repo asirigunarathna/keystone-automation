@@ -31,7 +31,8 @@
           "ref": "data factories (#43)"
         }
       ],
-      "sources": ["xUnit Test Patterns (Meszaros) — Fresh Fixture"]
+      "sources": ["xUnit Test Patterns (Meszaros) — Fresh Fixture"],
+      "measures": ["test-data-readiness"]
     },
     {
       "id": "DAT-003",
@@ -83,7 +84,8 @@
       "sources": [
         "Continuous Delivery (Humble, Farley) — managing environments",
         "Keystone ADR 0008 — systems under test"
-      ]
+      ],
+      "measures": ["environment-drift"]
     },
     {
       "id": "DAT-006",

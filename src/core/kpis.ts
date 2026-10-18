@@ -25,6 +25,18 @@ export const KPI_FAMILIES = {
 } as const;
 export type KpiFamily = keyof typeof KPI_FAMILIES;
 
+/** The SDLC phase a KPI watches (#656): where its bottleneck shows and where its gate belongs. */
+export const KPI_PHASES = {
+  requirements: '1. Requirements & Design',
+  code: '2. Code & Local Dev',
+  integration: '3. Integration & CI',
+  test: '4. Test & Staging',
+  release: '5. Release & Deploy',
+  operations: '6. Production & Ops',
+  governance: '7. Governance & Cost',
+} as const;
+export type KpiPhase = keyof typeof KPI_PHASES;
+
 /** Where the data comes from; Keystone computes only from deterministic sources. */
 export const KPI_SOURCES = [
   'run-history',
@@ -57,6 +69,27 @@ export const kpiSchema = z.strictObject({
     ref: z.string().min(2),
   }),
   sources: z.array(z.string()).min(1),
+  /** The SDLC phase it watches (#656). */
+  phase: z.enum(Object.keys(KPI_PHASES) as [KpiPhase]).optional(),
+  /** How a bad reading rings the bell: the bottleneck it reveals and where to look for the root cause. */
+  signal: z.string().min(10).optional(),
+  /** The usual root causes behind a bad reading, for the drill-down (#656). */
+  causes: z.array(z.string().min(3)).optional(),
+  /** The architectural layer it watches and whether it shifts testing left or right. */
+  layer: z.enum(['business', 'functional', 'non-functional', 'process']).optional(),
+  shift: z.enum(['left', 'right']).optional(),
+  /** The owner's diagnostic-matrix row it came from or absorbed, kept verbatim as provenance. */
+  matrix: z
+    .strictObject({
+      metric: z.string(),
+      phase: z.string(),
+      layer: z.string(),
+      strategy: z.string(),
+      target: z.string(),
+      formula: z.string(),
+      signal: z.string(),
+    })
+    .optional(),
 });
 export type Kpi = z.output<typeof kpiSchema>;
 

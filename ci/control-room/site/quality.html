@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quality 360</title>
+    <style>
+      /* Quality 360 (#656): every KPI by SDLC phase with its formula, target, value and bottleneck signal;
+         the phase that holds quality back; trends with projections; and a drill-down from a red KPI to
+         its likely root cause and the culprits in the evidence. Catalogue: data/kpis.json (copied from
+         catalogue/kpis.json on control-room up). Values: the client's reports through /client/. */
+      :root {
+        --bg: #0f1412;
+        --pane: #141b18;
+        --card: #19221e;
+        --ink: #dfe9e4;
+        --muted: #8fa39b;
+        --line: #26312d;
+        --ok: #6fd39a;
+        --warn: #f2c14e;
+        --bad: #f08a80;
+        --run: #6ec6e8;
+        --grey: #5d6b65;
+        --f-ui: system-ui, sans-serif;
+        --f-mono: ui-monospace, Menlo, monospace;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font: 12px/1.4 var(--f-ui);
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 12px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      header h1 {
+        margin: 0;
+        font-size: 14px;
+      }
+      [role='tablist'] button {
+        background: var(--pane);
+        color: var(--muted);
+        border: 1px solid var(--line);
+        padding: 4px 12px;
+        font: 600 11.5px var(--f-ui);
+        cursor: pointer;
+      }
+      [role='tablist'] button:first-child {
+        border-radius: 4px 0 0 4px;
+      }
+      [role='tablist'] button:last-child {
+        border-radius: 0 4px 4px 0;
+      }
+      [role='tablist'] button[aria-selected='true'] {
+        background: var(--run);
+        color: var(--bg);
+        border-color: var(--run);
+      }
+      .asof {
+        margin-left: auto;
+        color: var(--muted);
+        font: 11px var(--f-mono);
+      }
+      main {
+        overflow: auto;
+        padding: 10px 12px;
+        min-height: 0;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .bad {
+        color: var(--bad);
+      }
+      .warn {
+        color: var(--warn);
+      }
+      .phases {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      .phase {
+        background: var(--pane);
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--grey);
+        border-radius: 6px;
+        padding: 8px;
+        cursor: pointer;
+        text-align: left;
+        color: var(--ink);
+        font: inherit;
+      }
+      .phase:hover,
+      .phase:focus-visible,
+      .phase[aria-pressed='true'] {
+        border-color: var(--run);
+      }
+      .phase.bell {
+        box-shadow: 0 0 0 2px var(--bad);
+      }
+      .phase h3 {
+        margin: 0 0 4px;
+        font-size: 12px;
+      }
+      .score {
+        font: 700 22px var(--f-mono);
+      }
+      .phase .k {
+        font: 10.5px var(--f-mono);
+        color: var(--muted);
+      }
+      .bellnote {
+        margin: 10px 0;
+        padding: 8px 10px;
+        border: 1px solid var(--bad);
+        border-left-width: 4px;
+        border-radius: 6px;
+        background: var(--card);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 4px 6px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font: 600 10.5px var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        position: sticky;
+        top: 0;
+        background: var(--bg);
+      }
+      tr.kpi {
+        cursor: pointer;
+      }
+      tr.kpi:hover {
+        background: var(--card);
+      }
+      .dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--grey);
+        margin-right: 4px;
+      }
+      .dot.met {
+        background: var(--ok);
+      }
+      .dot.missed {
+        background: var(--bad);
+      }
+      .dot.nojudge {
+        background: var(--warn);
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      select,
+      input {
+        background: var(--pane);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 3px 6px;
+        font: 12px var(--f-ui);
+      }
+      .charts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 10px;
+      }
+      .chart {
+        background: var(--pane);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px;
+      }
+      .chart h3 {
+        margin: 0;
+        font-size: 12px;
+      }
+      .chart svg {
+        width: 100%;
+        height: 150px;
+        display: block;
+      }
+      .chart p {
+        margin: 4px 0 0;
+      }
+      .rc {
+        display: grid;
+        grid-template-columns: minmax(260px, 1fr) minmax(260px, 1.3fr);
+        gap: 12px;
+      }
+      @media (max-width: 760px) {
+        .rc {
+          grid-template-columns: 1fr;
+        }
+      }
+      .box {
+        background: var(--pane);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px 10px;
+        margin-bottom: 10px;
+      }
+      .box h3 {
+        margin: 0 0 6px;
+        font: 600 10.5px var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+      .box ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .why {
+        counter-reset: why;
+        list-style: none;
+        padding-left: 0;
+      }
+      .why li {
+        counter-increment: why;
+        margin: 3px 0;
+      }
+      .why li::before {
+        content: 'why ' counter(why) ' · ';
+        color: var(--muted);
+        font: 10.5px var(--f-mono);
+      }
+      .big {
+        font: 700 26px var(--f-mono);
+      }
+      .bars div {
+        display: grid;
+        grid-template-columns: 1fr 120px 28px;
+        gap: 6px;
+        align-items: center;
+        margin: 2px 0;
+      }
+      .bars i {
+        display: block;
+        height: 8px;
+        border-radius: 4px;
+        background: var(--bad);
+      }
+      code {
+        font: 11px var(--f-mono);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Quality 360</h1>
+      <div role="tablist" aria-label="Views">
+        <button role="tab" data-tab="glance">360</button><button role="tab" data-tab="kpis">KPIs</button
+        ><button role="tab" data-tab="charts">Charts &amp; forecasts</button
+        ><button role="tab" data-tab="rc">Root cause</button>
+      </div>
+      <span class="asof" id="asof"></span>
+    </header>
+    <main id="main"><p class="muted">Reading the catalogue and the client's evidence…</p></main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s ?? '').replace(
+          /[&<>"]/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+        );
+      const PHASES = {
+        requirements: '1. Requirements & Design',
+        code: '2. Code & Local Dev',
+        integration: '3. Integration & CI',
+        test: '4. Test & Staging',
+        release: '5. Release & Deploy',
+        operations: '6. Production & Ops',
+        governance: '7. Governance & Cost',
+      };
+      const S = { tab: 'glance', phase: null, kpi: null, filter: { phase: '*', status: '*', q: '' } };
+      const D = {
+        kpis: [],
+        rules: {},
+        values: {},
+        client: null,
+        today: null,
+        history: [],
+        summary: null,
+        defects: [],
+      };
+      const remember = (k, v) => {
+        try {
+          localStorage.setItem(`q360.${k}`, v);
+        } catch {
+          /* private window */
+        }
+      };
+      const recall = (k) => {
+        try {
+          return localStorage.getItem(`q360.${k}`);
+        } catch {
+          return null;
+        }
+      };
+
+      /**
+       * A verdict from the target as written: a number with its direction (below / above / at least /
+       * no ...), else the KPI's better direction. Targets without a number get no verdict rather than a
+       * guess; machine thresholds per phase arrive with the phase gates (#657).
+       */
+      function verdict(k) {
+        const v = D.values[k.id];
+        if (!v || typeof v.value !== 'number') return { state: 'unmeasured' };
+        const text = String(v.target ?? k.target ?? '').toLowerCase();
+        let n = text.match(/-?\d+(\.\d+)?/)?.[0];
+        if (n === undefined && /\b(no|zero|none)\b/.test(text)) n = '0';
+        if (n === undefined) return { state: 'nojudge', why: 'target has no number' };
+        const t = Number(n);
+        const lower =
+          /(below|under|less|at most|max|<|no |zero|none|within)/.test(text) ||
+          (k.better === 'lower' && !/(above|over|at least|min|>)/.test(text));
+        const higher = /(above|over|at least|min|>)/.test(text) || (k.better === 'higher' && !lower);
+        if (!lower && !higher) return { state: 'nojudge', why: 'target band' };
+        const met = lower ? v.value <= t : v.value >= t;
+        return { state: met ? 'met' : 'missed', target: t, dir: lower ? '≤' : '≥' };
+      }
+
+      function phaseStats() {
+        return Object.keys(PHASES).map((p) => {
+          const list = D.kpis.filter((k) => k.phase === p);
+          const vs = list.map((k) => ({ k, v: verdict(k) }));
+          const judged = vs.filter((x) => x.v.state === 'met' || x.v.state === 'missed');
+          const met = judged.filter((x) => x.v.state === 'met').length;
+          const measured = vs.filter((x) => x.v.state !== 'unmeasured').length;
+          return {
+            p,
+            total: list.length,
+            measured,
+            judged: judged.length,
+            met,
+            missed: judged.length - met,
+            health: judged.length ? Math.round((met / judged.length) * 100) : null,
+            reds: vs.filter((x) => x.v.state === 'missed').map((x) => x.k),
+          };
+        });
+      }
+
+      function bottleneck(stats) {
+        // The bell rings only where a KPI misses its target; a healthy phase is never the bottleneck.
+        const judged = stats.filter((s) => s.health !== null && s.missed > 0);
+        if (!judged.length) return null;
+        return judged.reduce((a, b) =>
+          b.health < a.health || (b.health === a.health && b.missed > a.missed) ? b : a,
+        );
+      }
+
+      const valueText = (k) => {
+        const v = D.values[k.id];
+        // Reported without a number (no data yet): a dash, with the detail beside it.
+        if (!v || typeof v.value !== 'number') return '—';
+        return `${v.value}${v.unit === '%' ? '%' : v.unit ? ` ${esc(v.unit)}` : ''}`;
+      };
+      const dot = (state) =>
+        `<span class="dot ${state === 'met' ? 'met' : state === 'missed' ? 'missed' : state === 'nojudge' ? 'nojudge' : ''}" title="${state}"></span>`;
+
+      function glance() {
+        const stats = phaseStats();
+        const b = bottleneck(stats);
+        const colour = (h) =>
+          h === null ? 'var(--grey)' : h >= 80 ? 'var(--ok)' : h >= 50 ? 'var(--warn)' : 'var(--bad)';
+        const blind = stats.filter((s) => s.measured === 0).map((s) => PHASES[s.p]);
+        let html = `<div class="phases">${stats
+          .map(
+            (
+              s,
+            ) => `<button class="phase${b && b.p === s.p ? ' bell' : ''}" data-phase="${s.p}" aria-pressed="${S.phase === s.p}" style="border-top-color:${colour(s.health)}">
+              <h3>${esc(PHASES[s.p])}</h3>
+              <div class="score" style="color:${colour(s.health)}">${s.health === null ? '—' : `${s.health}%`}</div>
+              <div class="k">${s.met} met · ${s.missed} missed · ${s.measured}/${s.total} measured</div></button>`,
+          )
+          .join('')}</div>`;
+        if (b && b.missed) {
+          const worst = b.reds[0];
+          html += `<div class="bellnote"><b class="bad">The bell rings in ${esc(PHASES[b.p])}</b> — ${b.missed} of ${b.judged} judged KPIs miss target. First: <a href="#" data-kpi="${esc(worst.id)}">${esc(worst.name)}</a> (${valueText(worst)}; target ${esc(D.values[worst.id]?.target ?? worst.target)}). ${esc(worst.signal ?? '')}</div>`;
+        }
+        if (blind.length)
+          html += `<p class="muted">Blind spots, nothing measured yet: ${blind.map(esc).join(' · ')}. A phase without data cannot ring the bell, which is itself a finding.</p>`;
+        const p = S.phase ?? b?.p ?? 'requirements';
+        const list = D.kpis.filter((k) => k.phase === p);
+        html += `<h3>${esc(PHASES[p])} — ${list.length} KPIs <span class="muted">(click a phase above; click a KPI for its root cause)</span></h3>${kpiTable(list, true)}`;
+        $('main').innerHTML = html;
+      }
+
+      function kpiTable(list, compact) {
+        return `<table><thead><tr><th></th><th>KPI</th><th>Value</th><th>Target</th>${compact ? '<th>Signal</th>' : '<th>Phase</th><th>Formula</th><th>Keystone</th>'}</tr></thead><tbody>${list
+          .map((k) => {
+            const v = verdict(k);
+            return `<tr class="kpi" data-kpi="${esc(k.id)}"><td>${dot(v.state)}</td><td><b>${esc(k.name)}</b>${k.matrix && k.matrix.metric !== k.name ? `<br /><span class="muted">${esc(k.matrix.metric)}</span>` : ''}</td><td>${valueText(k)}${D.values[k.id]?.detail ? `<br /><span class="muted">${esc(D.values[k.id].detail)}</span>` : ''}</td><td>${esc(D.values[k.id]?.target ?? k.target ?? '')}</td>${
+              compact
+                ? `<td class="muted">${esc(k.signal ?? '')}</td>`
+                : `<td>${esc(PHASES[k.phase] ?? '')}</td><td><code>${esc(k.formula)}</code></td><td>${esc(k.keystone.status)}</td>`
+            }</tr>`;
+          })
+          .join('')}</tbody></table>`;
+      }
+
+      function kpisTab() {
+        const f = S.filter;
+        const list = D.kpis.filter(
+          (k) =>
+            (f.phase === '*' || k.phase === f.phase) &&
+            (f.status === '*' || verdict(k).state === f.status) &&
+            (!f.q ||
+              `${k.name} ${k.id} ${k.question} ${k.formula} ${k.matrix?.metric ?? ''}`
+                .toLowerCase()
+                .includes(f.q)),
+        );
+        $('main').innerHTML = `<div class="filters">
+            <select id="fphase"><option value="*">All phases</option>${Object.entries(PHASES)
+              .map(([k, v]) => `<option value="${k}"${f.phase === k ? ' selected' : ''}>${esc(v)}</option>`)
+              .join('')}</select>
+            <select id="fstatus">${[
+              ['*', 'Any verdict'],
+              ['missed', 'Missed target'],
+              ['met', 'Met target'],
+              ['nojudge', 'Measured, no numeric target'],
+              ['unmeasured', 'Not measured yet'],
+            ]
+              .map(([k, v]) => `<option value="${k}"${f.status === k ? ' selected' : ''}>${v}</option>`)
+              .join('')}</select>
+            <input id="fq" type="search" placeholder="search KPIs" value="${esc(f.q)}" />
+            <span class="muted">${list.length} of ${D.kpis.length}</span></div>${kpiTable(list, false)}`;
+        $('fphase').onchange = (e) => ((S.filter.phase = e.target.value), kpisTab());
+        $('fstatus').onchange = (e) => ((S.filter.status = e.target.value), kpisTab());
+        $('fq').oninput = (e) => {
+          S.filter.q = e.target.value.toLowerCase();
+          clearTimeout(kpisTab.t);
+          kpisTab.t = setTimeout(() => {
+            kpisTab();
+            $('fq').focus();
+            $('fq').setSelectionRange(999, 999);
+          }, 250);
+        };
+      }
+
+      /** Least-squares line through (i, y); returns slope, intercept. */
+      function fit(ys) {
+        const n = ys.length;
+        const mx = (n - 1) / 2;
+        const my = ys.reduce((a, b) => a + b, 0) / n;
+        let sxy = 0;
+        let sxx = 0;
+        ys.forEach((y, i) => {
+          sxy += (i - mx) * (y - my);
+          sxx += (i - mx) ** 2;
+        });
+        const slope = sxx ? sxy / sxx : 0;
+        return { slope, intercept: my - slope * mx };
+      }
+
+      function chart(title, ys, opts = {}) {
+        if (ys.length < 3)
+          return `<div class="chart"><h3>${esc(title)}</h3><p class="muted">Needs at least 3 data points (${ys.length} so far).</p></div>`;
+        const ahead = opts.ahead ?? Math.max(3, Math.round(ys.length / 3));
+        const { slope, intercept } = fit(ys);
+        const proj = Array.from({ length: ahead }, (_, i) => intercept + slope * (ys.length + i));
+        const all = [...ys, ...proj, ...(opts.target !== undefined ? [opts.target] : [])];
+        const lo = Math.min(...all);
+        const hi = Math.max(...all);
+        const W = 400;
+        const H = 150;
+        const total = ys.length + ahead;
+        const x = (i) => 6 + (i / (total - 1)) * (W - 12);
+        const y = (v) => H - 14 - ((v - lo) / (hi - lo || 1)) * (H - 28);
+        const line = ys.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+        const pline = [ys.length - 1, ...proj.map((_, i) => ys.length + i)]
+          .map((i) => `${x(i).toFixed(1)},${y(i < ys.length ? ys[i] : proj[i - ys.length]).toFixed(1)}`)
+          .join(' ');
+        const last = ys.at(-1);
+        let note = `last ${opts.fmt ? opts.fmt(last) : last.toFixed(1)} · trend ${slope >= 0 ? '+' : ''}${opts.fmt ? opts.fmt(slope) : slope.toFixed(2)} per ${opts.per ?? 'run'}`;
+        if (opts.target !== undefined) {
+          const good = opts.better === 'lower' ? last <= opts.target : last >= opts.target;
+          const toward = opts.better === 'lower' ? slope < 0 : slope > 0;
+          const steps = slope ? Math.ceil((opts.target - last) / slope) : Infinity;
+          note += good
+            ? ` · <span class="ok">at target</span>`
+            : toward && Number.isFinite(steps) && steps > 0
+              ? ` · <span class="warn">reaches target in ~${steps} ${opts.per ?? 'run'}s at this rate</span>`
+              : ` · <span class="bad">moving away from target</span>`;
+        }
+        return `<div class="chart"><h3>${esc(title)}</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">
+          ${opts.target !== undefined ? `<line x1="0" x2="${W}" y1="${y(opts.target)}" y2="${y(opts.target)}" stroke="var(--ok)" stroke-dasharray="4 4" opacity=".6" /><text x="${W - 4}" y="${y(opts.target) - 3}" text-anchor="end" fill="var(--ok)" font-size="10">target</text>` : ''}
+          <polyline points="${line}" fill="none" stroke="var(--run)" stroke-width="2" />
+          <polyline points="${pline}" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4" />
+          <line x1="${x(ys.length - 1)}" x2="${x(ys.length - 1)}" y1="6" y2="${H - 10}" stroke="var(--line)" />
+          <text x="${x(ys.length - 1) + 3}" y="14" fill="var(--muted)" font-size="10">forecast →</text>
+        </svg><p class="muted">${note}</p></div>`;
+      }
+
+      function chartsTab() {
+        const runs = D.history.filter(
+          (r) => r.counts && r.counts.passed + r.counts.failed + (r.counts.flaky ?? 0) > 0,
+        );
+        const total = (r) => r.counts.passed + r.counts.failed + (r.counts.flaky ?? 0);
+        const pass = runs.map((r) => (100 * r.counts.passed) / total(r));
+        const flaky = runs.map((r) => (100 * (r.counts.flaky ?? 0)) / total(r));
+        const minutes = runs.map((r) => r.durationMs / 60000);
+        const days = [...new Set(D.defects.map((d) => d.opened).filter(Boolean))].sort();
+        const arrivals = days.map((d) => D.defects.filter((x) => x.opened && x.opened <= d).length);
+        const open = days.map(
+          (d) => D.defects.filter((x) => x.opened && x.opened <= d && !(x.closed && x.closed <= d)).length,
+        );
+        const pct = (v) => `${v.toFixed(1)}%`;
+        $('main').innerHTML =
+          `<p class="muted">Solid: history. Dashed: least-squares projection. ${runs.length} runs with executed tests, ${D.defects.length} defects. Forecasts are trends, not promises; each states the rate it assumes.</p>
+          <div class="charts">
+            ${chart('Pass rate per run', pass, { target: 95, better: 'higher', fmt: pct })}
+            ${chart('Flaky rate per run', flaky, { target: 2, better: 'lower', fmt: pct })}
+            ${chart('Run duration (minutes)', minutes, { target: 10, better: 'lower', fmt: (v) => `${v.toFixed(1)}m` })}
+            ${chart('Defect arrivals (cumulative)', arrivals, { per: 'day with defects' })}
+            ${chart('Open defects', open, { target: 0, better: 'lower', per: 'day with defects', fmt: (v) => v.toFixed(0) })}
+          </div>`;
+      }
+
+      function rcTab() {
+        const reds = D.kpis.filter((k) => verdict(k).state === 'missed');
+        const k = D.kpis.find((x) => x.id === S.kpi) ?? reds[0] ?? D.kpis[0];
+        S.kpi = k.id;
+        const v = verdict(k);
+        const val = D.values[k.id];
+        const rules = D.rules[k.id] ?? [];
+        const samePhaseReds = reds.filter((x) => x.phase === k.phase && x.id !== k.id);
+        // Culprits in the evidence: failures by cause and by spec, defects by severity and phase found.
+        const fails = D.summary?.failures ?? [];
+        const group = (list, key) =>
+          Object.entries(list.reduce((m, x) => ((m[key(x)] = (m[key(x)] ?? 0) + 1), m), {})).sort(
+            (a, b) => b[1] - a[1],
+          );
+        const bars = (rows) => {
+          const max = Math.max(1, ...rows.map((r) => r[1]));
+          return `<div class="bars">${rows
+            .slice(0, 6)
+            .map(
+              ([n, c]) =>
+                `<div><span>${esc(n)}</span><i style="width:${(c / max) * 100}%"></i><b>${c}</b></div>`,
+            )
+            .join('')}</div>`;
+        };
+        const evidence = [];
+        if (['automation', 'coverage'].includes(k.family) || ['integration', 'test'].includes(k.phase)) {
+          if (fails.length) {
+            evidence.push(
+              `<div class="box"><h3>Failures by classified cause (last run)</h3>${bars(group(fails, (f) => f.cause ?? 'unclassified'))}</div>`,
+            );
+            evidence.push(
+              `<div class="box"><h3>Culprit specs</h3>${bars(group(fails, (f) => String(f.location ?? '').split(':')[0] || 'unknown'))}</div>`,
+            );
+          }
+          const untested = D.summary?.requirements?.untested ?? D.summary?.requirements?.missing ?? [];
+          if (Array.isArray(untested) && untested.length)
+            evidence.push(
+              `<div class="box"><h3>Requirements without a passing test</h3><ul>${untested
+                .slice(0, 8)
+                .map((r) => `<li>${esc(typeof r === 'string' ? r : (r.id ?? JSON.stringify(r)))}</li>`)
+                .join('')}</ul></div>`,
+            );
+        }
+        if (['defects', 'product', 'effectiveness'].includes(k.family) || k.source === 'defect-tracker') {
+          if (D.defects.length) {
+            evidence.push(
+              `<div class="box"><h3>Defects by severity</h3>${bars(group(D.defects, (d) => d.severity ?? 'unset'))}</div>`,
+            );
+            evidence.push(
+              `<div class="box"><h3>Defects by phase found</h3>${bars(group(D.defects, (d) => d.foundIn ?? 'unrecorded'))}</div>`,
+            );
+            const oldest = D.defects
+              .filter((d) => d.state !== 'closed' && d.opened)
+              .sort((a, b) => a.opened.localeCompare(b.opened))
+              .slice(0, 5);
+            if (oldest.length)
+              evidence.push(
+                `<div class="box"><h3>Oldest open defects</h3><ul>${oldest.map((d) => `<li>${esc(d.id)} · ${esc(d.severity)} · since ${esc(d.opened)} — ${esc(d.title)}</li>`).join('')}</ul></div>`,
+              );
+          }
+        }
+        if (!evidence.length)
+          evidence.push(
+            `<div class="box"><h3>Evidence</h3><p class="muted">No local evidence for a ${esc(k.source)} KPI: ${k.source === 'production' ? 'it needs production telemetry' : k.source === 'ci' ? 'it needs CI history' : 'it needs the engagement figures'}. The signal and causes still guide the investigation.</p></div>`,
+          );
+        const opts = D.kpis
+          .slice()
+          .sort(
+            (a, b) =>
+              (verdict(a).state === 'missed' ? 0 : 1) - (verdict(b).state === 'missed' ? 0 : 1) ||
+              a.name.localeCompare(b.name),
+          )
+          .map(
+            (x) =>
+              `<option value="${esc(x.id)}"${x.id === k.id ? ' selected' : ''}>${verdict(x).state === 'missed' ? '● ' : ''}${esc(x.name)}</option>`,
+          )
+          .join('');
+        $('main').innerHTML =
+          `<div class="filters"><select id="rk" aria-label="KPI">${opts}</select><span class="muted">● missed target · ${reds.length} KPI(s) miss target</span></div>
+          <div class="rc"><div>
+            <div class="box"><h3>${esc(PHASES[k.phase] ?? '')} · ${esc(k.family)}</h3>
+              <div style="font-size:15px;font-weight:600">${esc(k.name)}</div>
+              <div class="muted">${esc(k.question)}</div>
+              <div class="big ${v.state === 'missed' ? 'bad' : v.state === 'met' ? 'ok' : 'muted'}">${valueText(k)}</div>
+              <div>target <b>${esc(val?.target ?? k.target ?? '—')}</b> · ${v.state === 'missed' ? '<span class="bad">missed</span>' : v.state === 'met' ? '<span class="ok">met</span>' : v.state === 'nojudge' ? `<span class="warn">no verdict (${esc(v.why)})</span>` : '<span class="muted">not measured yet</span>'}${val?.detail ? ` · ${esc(val.detail)}` : ''}</div>
+              <div class="muted">formula: <code>${esc(k.formula)}</code></div></div>
+            <div class="box"><h3>How it rings the bell</h3>${esc(k.signal ?? '—')}</div>
+            <div class="box"><h3>Root-cause analysis: ask why until it stops</h3><ol class="why">${(k.causes ?? []).map((c) => `<li>${esc(c)}?</li>`).join('')}<li class="muted">…then confirm the cause in the evidence on the right before acting; prevention goes on the card, not only the fix.</li></ol></div>
+            ${samePhaseReds.length ? `<div class="box"><h3>Also red in this phase</h3><ul>${samePhaseReds.map((x) => `<li><a href="#" data-kpi="${esc(x.id)}">${esc(x.name)}</a> ${valueText(x)}</li>`).join('')}</ul><p class="muted">Several reds in one phase usually share a cause.</p></div>` : ''}
+            <div class="box"><h3>Rules it measures</h3>${rules.length ? `<ul>${rules.map((r) => `<li><b>${esc(r.id)}</b> ${esc(r.title)}</li>`).join('')}</ul>` : '<span class="muted">—</span>'}</div>
+            ${k.matrix ? `<div class="box"><h3>Owner's diagnostic matrix</h3><b>${esc(k.matrix.metric)}</b> · ${esc(k.matrix.layer)} · ${esc(k.matrix.strategy)}<br />target ${esc(k.matrix.target)}<br /><code>${esc(k.matrix.formula)}</code></div>` : ''}
+          </div><div>${evidence.join('')}</div></div>`;
+        $('rk').onchange = (e) => {
+          S.kpi = e.target.value;
+          remember('kpi', S.kpi);
+          rcTab();
+        };
+      }
+
+      function render() {
+        for (const b of document.querySelectorAll('[role=tab]'))
+          b.setAttribute('aria-selected', String(b.dataset.tab === S.tab));
+        ({ glance, kpis: kpisTab, charts: chartsTab, rc: rcTab })[S.tab]();
+      }
+      document.addEventListener('click', (e) => {
+        const tab = e.target.closest('[role=tab]');
+        if (tab) {
+          S.tab = tab.dataset.tab;
+          remember('tab', S.tab);
+          return render();
+        }
+        const phase = e.target.closest('[data-phase]');
+        if (phase) {
+          S.phase = phase.dataset.phase;
+          return glance();
+        }
+        const kpi = e.target.closest('[data-kpi]');
+        if (kpi) {
+          e.preventDefault();
+          S.kpi = kpi.dataset.kpi;
+          S.tab = 'rc';
+          remember('kpi', S.kpi);
+          return render();
+        }
+      });
+
+      async function get(url, kind = 'json') {
+        try {
+          const r = await fetch(url, { cache: 'no-store' });
+          if (!r.ok) return null;
+          return kind === 'json' ? r.json() : r.text();
+        } catch {
+          return null;
+        }
+      }
+      (async () => {
+        const [cat, rules, values, history, summary, defects] = await Promise.all([
+          get('data/kpis.json'),
+          get('data/kpi-rules.json'),
+          get('/client/reports/kpis.json'),
+          get('/client/reports/history.jsonl', 'text'),
+          get('/client/reports/summary.json'),
+          get('/client/defects.json'),
+        ]);
+        if (!cat) {
+          $('main').innerHTML =
+            '<p class="bad">No KPI catalogue: npm run control-room -- up copies it into the room.</p>';
+          return;
+        }
+        D.kpis = cat.kpis;
+        D.rules = rules ?? {};
+        for (const v of values?.kpis ?? []) D.values[v.id] = v;
+        D.client = values?.client ?? null;
+        D.today = values?.today ?? null;
+        D.history = (history ?? '')
+          .split('\n')
+          .filter(Boolean)
+          .map((l) => {
+            try {
+              return JSON.parse(l);
+            } catch {
+              return null;
+            }
+          })
+          .filter(Boolean);
+        D.summary = summary;
+        D.defects = Array.isArray(defects) ? defects : (defects?.defects ?? []);
+        $('asof').textContent = D.client
+          ? `${D.client} · values as of ${D.today ?? '?'} · ${Object.keys(D.values).length} of ${D.kpis.length} KPIs measured`
+          : `${D.kpis.length} KPIs · no client values yet`;
+        S.tab = recall('tab') ?? 'glance';
+        S.kpi = recall('kpi');
+        render();
+      })();
+    </script>
+  </body>
+</html>

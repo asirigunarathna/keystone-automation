@@ -17,7 +17,8 @@
           "ref": "run policy pr/main (#80)"
         }
       ],
-      "sources": ["ISTQB Glossary — smoke test"]
+      "sources": ["ISTQB Glossary — smoke test"],
+      "measures": ["canary-rollback-rate"]
     },
     {
       "id": "FUN-002",
@@ -87,7 +88,8 @@
       "appliesWhen": {
         "any": ["mobile"]
       },
-      "sources": ["Keystone ADR 0013 — mobile stack"]
+      "sources": ["Keystone ADR 0013 — mobile stack"],
+      "measures": ["crash-free-sessions"]
     },
     {
       "id": "FUN-006",
@@ -125,7 +127,7 @@
         }
       ],
       "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — maintenance testing"],
-      "measures": ["change-failure-rate"]
+      "measures": ["change-failure-rate", "test-impact-savings"]
     },
     {
       "id": "FUN-008",

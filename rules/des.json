@@ -42,7 +42,8 @@
       "appliesWhen": {
         "any": ["api", "ui"]
       },
-      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — black-box techniques"]
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — black-box techniques"],
+      "measures": ["main-vs-alternative-paths"]
     },
     {
       "id": "DES-003",
@@ -130,7 +131,8 @@
         "Software Testing Foundations (Spillner, Linz, Schaefer) — black-box techniques",
         "Advanced Software Testing Vol. 1, Test Analyst (Black) — specification-based techniques",
         "ISO/IEC/IEEE 29119-4"
-      ]
+      ],
+      "measures": ["defects-per-test-case"]
     },
     {
       "id": "DES-008",
@@ -151,7 +153,8 @@
       "sources": [
         "Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles",
         "Advanced Software Testing Vol. 1, Test Analyst (Black) — combinatorial techniques"
-      ]
+      ],
+      "measures": ["permutation-data-coverage"]
     },
     {
       "id": "DES-009",

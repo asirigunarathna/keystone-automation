@@ -76,7 +76,8 @@
           "ref": "pr-card check"
         }
       ],
-      "sources": ["Agile Manifesto", "Scrum Guide"]
+      "sources": ["Agile Manifesto", "Scrum Guide"],
+      "measures": ["requirements-volatility"]
     },
     {
       "id": "STR-005",
@@ -98,7 +99,12 @@
         "any": ["frequent-releases", "performance-critical"]
       },
       "sources": ["DORA", "Shift-left testing", "Continuous Delivery (Humble, Farley)"],
-      "measures": ["slo-attainment", "mean-time-to-detect"]
+      "measures": [
+        "slo-attainment",
+        "mean-time-to-detect",
+        "synthetic-vs-real-outage-gap",
+        "error-budget-burn-rate"
+      ]
     },
     {
       "id": "STR-006",
@@ -233,7 +239,8 @@
         "Advanced Software Testing Vol. 2, Test Manager (Black) — test process improvement",
         "CMMI",
         "DORA, Accelerate State of DevOps"
-      ]
+      ],
+      "measures": ["defect-rework-velocity"]
     },
     {
       "id": "STR-012",

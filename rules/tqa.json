@@ -99,7 +99,8 @@
       "sources": [
         "Software Testing Foundations (Spillner, Linz, Schaefer) — static analysis",
         "Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — static analysis"
-      ]
+      ],
+      "measures": ["complexity-ceiling"]
     },
     {
       "id": "TQA-007",

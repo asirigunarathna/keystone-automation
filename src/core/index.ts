@@ -32,7 +32,17 @@ export {
   type RuleArea,
   type ProfileFact,
 } from './rules';
-export { KPI_FAMILIES, KPI_SOURCES, KPIS_FILE, kpiSchema, loadKpis, type Kpi, type KpiFamily } from './kpis';
+export {
+  KPI_FAMILIES,
+  KPI_PHASES,
+  KPI_SOURCES,
+  KPIS_FILE,
+  kpiSchema,
+  loadKpis,
+  type Kpi,
+  type KpiFamily,
+  type KpiPhase,
+} from './kpis';
 export {
   RUN_TRIGGERS,
   RUN_TARGETS,

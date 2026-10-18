@@ -13,7 +13,8 @@
           "ref": "testability review (#283)"
         }
       ],
-      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process"]
+      "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process"],
+      "measures": ["requirement-ac-met-rate"]
     },
     {
       "id": "REQ-002",
@@ -57,7 +58,8 @@
           "ref": "scenario review"
         }
       ],
-      "sources": ["ISO/IEC/IEEE 29148 — requirements are unambiguous"]
+      "sources": ["ISO/IEC/IEEE 29148 — requirements are unambiguous"],
+      "measures": ["requirements-ambiguity-ratio"]
     },
     {
       "id": "REQ-005",
@@ -96,7 +98,7 @@
         "Advanced Software Testing Vol. 2, Test Manager (Black) — reviews",
         "ISO/IEC 20246"
       ],
-      "measures": ["phase-containment", "review-effectiveness"]
+      "measures": ["phase-containment", "review-effectiveness", "three-amigos-signoff-rate"]
     },
     {
       "id": "REQ-007",
@@ -135,7 +137,8 @@
           "ref": "tag taxonomy @req (ADR 0009)"
         }
       ],
-      "sources": ["Specification by Example (Adzic)", "Agile Manifesto"]
+      "sources": ["Specification by Example (Adzic)", "Agile Manifesto"],
+      "measures": ["bdd-compliance-index"]
     },
     {
       "id": "REQ-009",

@@ -63,7 +63,8 @@
           "ref": "pinned images, cleanup (#262)"
         }
       ],
-      "sources": ["Keystone sustainability (docs/sustainability.md) — pinned images, cleanup (#262)"]
+      "sources": ["Keystone sustainability (docs/sustainability.md) — pinned images, cleanup (#262)"],
+      "measures": ["toggle-age"]
     },
     {
       "id": "SUS-005",

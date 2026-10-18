@@ -56,7 +56,7 @@
         }
       ],
       "sources": ["Software Testing Foundations (Spillner, Linz, Schaefer) — test monitoring and control"],
-      "measures": ["escaped-defects"]
+      "measures": ["escaped-defects", "first-time-gate-pass-rate"]
     },
     {
       "id": "REP-005",

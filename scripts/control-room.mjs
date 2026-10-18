@@ -18,6 +18,7 @@ import {
   mkdirSync,
   openSync,
   readFileSync,
+  readdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -131,6 +132,23 @@ function startOps() {
   console.log(`operations feed: every 2 min from ${home} (pid ${child.pid})`);
 }
 
+/**
+ * Quality 360 (#656) reads the KPI catalogue and which rules each KPI measures: copied into the served
+ * site, so the owner's room shows the catalogue of the checkout it was started from.
+ */
+function quality360() {
+  const data = path.join(SITE, 'data');
+  mkdirSync(data, { recursive: true });
+  cpSync(path.join(root, 'catalogue/kpis.json'), path.join(data, 'kpis.json'));
+  const byKpi = {};
+  for (const f of readdirSync(path.join(root, 'rules')).filter((n) => n.endsWith('.json'))) {
+    const file = JSON.parse(readFileSync(path.join(root, 'rules', f), 'utf8'));
+    for (const r of Array.isArray(file) ? file : file.rules)
+      for (const k of r.measures ?? []) (byKpi[k] ??= []).push({ id: r.id, title: r.title });
+  }
+  writeFileSync(path.join(data, 'kpi-rules.json'), JSON.stringify(byKpi));
+}
+
 if (command === 'up') {
   board();
   // The pages are served from a copy, so switching branches in the repository never breaks the room.
@@ -138,6 +156,7 @@ if (command === 'up') {
   cpSync(path.join(root, 'ci/control-room/site'), SITE, { recursive: true });
   mkdirSync(path.join(SITE, 'feeds'), { recursive: true });
   mkdirSync(NTFY_CACHE, { recursive: true });
+  quality360();
   if (compose('up', '-d', '--build', '--force-recreate', 'web').status !== 0) process.exit(1);
   if (compose('up', '-d', '--build').status !== 0) process.exit(1);
   // nginx builds its routes from the template only at start; an unchanged service is not recreated.

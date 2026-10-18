@@ -43,6 +43,7 @@ Test work starts only when ready (scope, data, environment, oracle) and is done 
 - **Why:** Unready work wastes runs; undone work hides risk.
 - **Applies:** always
 - **Enforced by:** doc — docs/work-policy.md; gate — pr-card check
+- **Measured by:** [requirements-volatility](kpis.md#requirements-volatility)
 - **Sources:** Agile Manifesto; Scrum Guide
 
 ### STR-005 — Shift left and right (should)
@@ -52,7 +53,7 @@ Testing starts at requirements and continues in production through read-only mon
 - **Why:** Defects are cheapest early; some only appear in production.
 - **Applies:** any of frequent-releases, performance-critical
 - **Enforced by:** doc — test-architecture; scaffold — monitor trigger (#286)
-- **Measured by:** [slo-attainment](kpis.md#slo-attainment), [mean-time-to-detect](kpis.md#mean-time-to-detect)
+- **Measured by:** [slo-attainment](kpis.md#slo-attainment), [mean-time-to-detect](kpis.md#mean-time-to-detect), [synthetic-vs-real-outage-gap](kpis.md#synthetic-vs-real-outage-gap), [error-budget-burn-rate](kpis.md#error-budget-burn-rate)
 - **Sources:** DORA; Shift-left testing; Continuous Delivery (Humble, Farley)
 
 ### STR-006 — Testing principles frame every plan (must)
@@ -109,6 +110,7 @@ The test process is assessed periodically, against a reference model (TMMi, TPI 
 - **Why:** Improvement driven by evidence sticks; ad hoc change repeats old problems.
 - **Applies:** always
 - **Enforced by:** review — engagement assessment (#76); doc — docs/work-policy.md
+- **Measured by:** [defect-rework-velocity](kpis.md#defect-rework-velocity)
 - **Sources:** Advanced Software Testing Vol. 2, Test Manager (Black) — test process improvement; CMMI; DORA, Accelerate State of DevOps
 
 ### STR-012 — A QA plan covers product and process assurance (must)
@@ -186,6 +188,7 @@ Every requirement in scope has acceptance criteria with an observable outcome an
 - **Why:** Untestable requirements produce untestable software and arguments.
 - **Applies:** always
 - **Enforced by:** review — testability review (#283)
+- **Measured by:** [requirement-ac-met-rate](kpis.md#requirement-ac-met-rate)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — fundamental test process
 
 ### REQ-002 — Requirements carry ids (must)
@@ -213,6 +216,7 @@ Ambiguous or conflicting requirements are raised to the owner before tests encod
 - **Why:** Tests that guess turn ambiguity into false confidence.
 - **Applies:** always
 - **Enforced by:** review — scenario review
+- **Measured by:** [requirements-ambiguity-ratio](kpis.md#requirements-ambiguity-ratio)
 - **Sources:** ISO/IEC/IEEE 29148 — requirements are unambiguous
 
 ### REQ-005 — Requirement coverage is visible (must)
@@ -232,7 +236,7 @@ Stories, acceptance criteria, designs and interface specifications are reviewed 
 - **Why:** Defects found in the test basis are the cheapest to fix and prevent whole classes of failures.
 - **Applies:** always
 - **Enforced by:** review — testability review (#283); doc — TEST-STRATEGY.md approach
-- **Measured by:** [phase-containment](kpis.md#phase-containment), [review-effectiveness](kpis.md#review-effectiveness)
+- **Measured by:** [phase-containment](kpis.md#phase-containment), [review-effectiveness](kpis.md#review-effectiveness), [three-amigos-signoff-rate](kpis.md#three-amigos-signoff-rate)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — reviews; Advanced Software Testing Vol. 1, Test Analyst (Black) — reviews; Advanced Software Testing Vol. 2, Test Manager (Black) — reviews; ISO/IEC 20246
 
 ### REQ-007 — Test conditions precede test cases (should)
@@ -251,6 +255,7 @@ Acceptance criteria are written as concrete examples agreed by business, develop
 - **Why:** Examples remove ambiguity earlier than any review and turn the specification into a regression suite.
 - **Applies:** always
 - **Enforced by:** scaffold — test packs per journey (#360); lint — tag taxonomy @req (ADR 0009)
+- **Measured by:** [bdd-compliance-index](kpis.md#bdd-compliance-index)
 - **Sources:** Specification by Example (Adzic); Agile Manifesto
 
 ### REQ-009 — Traceability finds orphans in both directions (should)
@@ -281,6 +286,7 @@ Every input-bearing operation has negative and boundary cases, not only the happ
 - **Why:** Most defects live at edges and in error handling.
 - **Applies:** any of api, ui
 - **Enforced by:** scaffold — negative/boundary generation (#280)
+- **Measured by:** [main-vs-alternative-paths](kpis.md#main-vs-alternative-paths)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — black-box techniques
 
 ### DES-003 — One case, many suites (must)
@@ -326,6 +332,7 @@ Each design technique names its coverage target (every valid and invalid partiti
 - **Why:** A technique without a coverage target cannot be reviewed or shown to be complete.
 - **Applies:** always
 - **Enforced by:** doc — test design guide (#288); review — case review
+- **Measured by:** [defects-per-test-case](kpis.md#defects-per-test-case)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — black-box techniques; Advanced Software Testing Vol. 1, Test Analyst (Black) — specification-based techniques; ISO/IEC/IEEE 29119-4
 
 ### DES-008 — Combinations are sampled, not enumerated (must)
@@ -335,6 +342,7 @@ Parameter, configuration and environment combinations are selected with pairwise
 - **Why:** Exhaustive testing is impossible, and most interaction defects involve two factors.
 - **Applies:** always
 - **Enforced by:** doc — test design guide (#288); review — case review
+- **Measured by:** [permutation-data-coverage](kpis.md#permutation-data-coverage)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — testing principles; Advanced Software Testing Vol. 1, Test Analyst (Black) — combinatorial techniques
 
 ### DES-009 — Defect taxonomies guide experience-based tests (should)
@@ -391,6 +399,7 @@ Services exchange contracts verified on both sides (spec-driven or consumer-driv
 - **Why:** Integration breaks are caught before deployment, not after.
 - **Applies:** any of microservices
 - **Enforced by:** scaffold — contract testing (#113)
+- **Measured by:** [api-contract-breakage-rate](kpis.md#api-contract-breakage-rate)
 - **Sources:** Pact
 
 ### LAY-005 — Events are tested as contracts (should)
@@ -409,7 +418,7 @@ Where code is in scope, component tests measure statement and decision coverage 
 - **Why:** Coverage shows what was not exercised; the criterion must match what a failure would cost.
 - **Applies:** always
 - **Enforced by:** doc — test-architecture portfolio; review — case review
-- **Measured by:** [changed-code-coverage](kpis.md#changed-code-coverage)
+- **Measured by:** [changed-code-coverage](kpis.md#changed-code-coverage), [code-coverage](kpis.md#code-coverage)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — white-box techniques; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — structure-based testing; DO-178C; ISO 26262-6
 
 ### LAY-007 — Integration is incremental and contract-first (should)
@@ -438,7 +447,7 @@ Every commit runs static analysis, unit, component and contract tests in a commi
 - **Why:** Shift-left only works when the earliest feedback is fast enough that people wait for it.
 - **Applies:** always
 - **Enforced by:** gate — run policy (#80) and pre-push gate; check — run trends: feedback time (#61)
-- **Measured by:** [feedback-time](kpis.md#feedback-time)
+- **Measured by:** [feedback-time](kpis.md#feedback-time), [pr-test-cycle-efficiency](kpis.md#pr-test-cycle-efficiency)
 - **Sources:** Continuous Delivery (Humble, Farley); DORA, Accelerate State of DevOps; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — static analysis
 
 ### LAY-010 — Structural coverage meets the standard (must)
@@ -460,6 +469,7 @@ A small @smoke suite proves each environment is usable after every deploy, in mi
 - **Why:** Fast signal stops wasted downstream runs on broken environments.
 - **Applies:** always
 - **Enforced by:** lint — @smoke tag; gate — run policy pr/main (#80)
+- **Measured by:** [canary-rollback-rate](kpis.md#canary-rollback-rate)
 - **Sources:** ISTQB Glossary — smoke test
 
 ### FUN-002 — Regression is selective and complete at gates (must)
@@ -497,6 +507,7 @@ Mobile journeys run on representative devices or emulators, including network an
 - **Why:** Desktop success says little about mobile reality.
 - **Applies:** any of mobile
 - **Enforced by:** scaffold — mobile module (#27)
+- **Measured by:** [crash-free-sessions](kpis.md#crash-free-sessions)
 - **Sources:** Keystone ADR 0013 — mobile stack
 
 ### FUN-006 — Fixed defects are confirmed and guarded (must)
@@ -516,7 +527,7 @@ Every change (feature, fix, migration, configuration, platform upgrade or retire
 - **Why:** Maintenance changes break areas nobody touched; impact analysis decides how much to retest.
 - **Applies:** always
 - **Enforced by:** check — changed-test selection (test:changed); gate — run policy (#80)
-- **Measured by:** [change-failure-rate](kpis.md#change-failure-rate)
+- **Measured by:** [change-failure-rate](kpis.md#change-failure-rate), [test-impact-savings](kpis.md#test-impact-savings)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — maintenance testing
 
 ### FUN-008 — Suites are refreshed against the pesticide paradox (should)
@@ -577,7 +588,7 @@ Each release candidate gets a dynamic security baseline and authorization tests 
 - **Why:** Common vulnerabilities are cheap to detect and expensive to ship.
 - **Applies:** any of api, ui
 - **Enforced by:** scaffold — security module (#45), BOLA/injection (#282)
-- **Measured by:** [security-findings](kpis.md#security-findings)
+- **Measured by:** [security-findings](kpis.md#security-findings), [dast-runtime-findings](kpis.md#dast-runtime-findings)
 - **Sources:** OWASP Top 10; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — security
 
 ### NFR-004 — Non-functional checks are lenses, not suites (should)
@@ -596,6 +607,7 @@ Critical journeys are checked under injected latency, errors and outages of depe
 - **Why:** Systems fail; graceful degradation must be proven.
 - **Applies:** any of microservices, performance-critical
 - **Enforced by:** scaffold — resilience testing (#115)
+- **Measured by:** [chaos-resilience-pass-rate](kpis.md#chaos-resilience-pass-rate), [mean-time-between-failures](kpis.md#mean-time-between-failures)
 - **Sources:** Release It! (Nygard); Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — reliability
 
 ### NFR-006 — Compliance checks for regulated data (must)
@@ -605,6 +617,7 @@ Journeys handling regulated or personal data are checked for exposure, consent a
 - **Why:** Regulatory failures carry fines and trust loss.
 - **Applies:** any of regulated, personal-data, health-data, payments
 - **Enforced by:** scaffold — compliance checks (#287)
+- **Measured by:** [nfr-privacy-regulatory-score](kpis.md#nfr-privacy-regulatory-score)
 - **Sources:** GDPR; HIPAA Security Rule; PCI DSS v4.0; GDPR Art. 25 and 32
 
 ### NFR-007 — Every quality characteristic is decided (must)
@@ -623,7 +636,7 @@ Load, stress, scalability and endurance tests use workloads derived from product
 - **Why:** Unrealistic load proves nothing about behaviour in production.
 - **Applies:** any of performance-critical
 - **Enforced by:** scaffold — perf module (#24)
-- **Measured by:** [perf-budget-compliance](kpis.md#perf-budget-compliance)
+- **Measured by:** [perf-budget-compliance](kpis.md#perf-budget-compliance), [saturation-threshold](kpis.md#saturation-threshold)
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — performance efficiency
 
 ### NFR-009 — Recovery is rehearsed (should)
@@ -633,7 +646,7 @@ Backup and restore, failover and disaster recovery are tested against recovery t
 - **Why:** Recoverability is only known once it has been exercised.
 - **Applies:** any of regulated, microservices, performance-critical
 - **Enforced by:** scaffold — resilience testing (#115)
-- **Measured by:** [failed-deployment-recovery-time](kpis.md#failed-deployment-recovery-time)
+- **Measured by:** [failed-deployment-recovery-time](kpis.md#failed-deployment-recovery-time), [mean-time-to-isolate](kpis.md#mean-time-to-isolate), [observability-coverage](kpis.md#observability-coverage)
 - **Sources:** Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — reliability
 
 ### NFR-010 — Supported platforms are declared and sampled (should)
@@ -672,7 +685,7 @@ Each performance run is compared with the last accepted baseline for the same pr
 - **Why:** Budgets catch the cliff; baselines catch the slope.
 - **Applies:** any of performance-critical
 - **Enforced by:** doc — performance strategy in TEST-STRATEGY.md
-- **Measured by:** [perf-budget-compliance](kpis.md#perf-budget-compliance)
+- **Measured by:** [perf-budget-compliance](kpis.md#perf-budget-compliance), [benchmark-latency-stability](kpis.md#benchmark-latency-stability)
 - **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — quality gate 2, performance baseline; Continuous Delivery (Humble, Farley) — capacity testing
 
 ## DAT · Test data and environments
@@ -693,6 +706,7 @@ Each test creates and cleans up the data it needs through factories; seeded data
 - **Why:** Shared mutable data makes tests order-dependent and flaky.
 - **Applies:** always
 - **Enforced by:** scaffold — data factories (#43)
+- **Measured by:** [test-data-readiness](kpis.md#test-data-readiness)
 - **Sources:** xUnit Test Patterns (Meszaros) — Fresh Fixture
 
 ### DAT-003 — Environments are declared, not assumed (must)
@@ -720,6 +734,7 @@ Systems under test for automation can start from pinned images and reset to a kn
 - **Why:** Reproducible environments make failures reproducible.
 - **Applies:** any of multi-environment, microservices
 - **Enforced by:** scaffold — compose with pinned images (ADR 0008)
+- **Measured by:** [environment-drift](kpis.md#environment-drift)
 - **Sources:** Continuous Delivery (Humble, Farley) — managing environments; Keystone ADR 0008 — systems under test
 
 ### DAT-006 — No live cardholder data outside production (must)
@@ -814,6 +829,7 @@ Cross-client capabilities live in Keystone modules; client folders contain only 
 - **Why:** Reuse multiplies value across engagements and keeps clients lean.
 - **Applies:** always
 - **Enforced by:** lint — clients import @framework only
+- **Measured by:** [test-component-reuse](kpis.md#test-component-reuse)
 - **Sources:** Keystone ADR 0001 — layered architecture
 
 ### AUT-009 — Automate by return, not by habit (must)
@@ -908,6 +924,7 @@ Linting, type checking and static analysis (control flow, data-flow anomalies, c
 - **Why:** Static analysis finds defects without execution, earlier and cheaper than any test run.
 - **Applies:** always
 - **Enforced by:** lint — eslint and typecheck in npm run verify; gate — pre-push gate
+- **Measured by:** [complexity-ceiling](kpis.md#complexity-ceiling)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — static analysis; Advanced Software Testing Vol. 3, Technical Test Analyst (Black, Mitchell) — static analysis
 
 ### TQA-007 — Test code stays simple (should)
@@ -1035,7 +1052,7 @@ Each failure is labelled product, test, environment, data or flaky by rules befo
 - **Why:** Correct routing halves triage time.
 - **Applies:** always
 - **Enforced by:** check — failure classification (#277)
-- **Measured by:** [failure-cause-mix](kpis.md#failure-cause-mix)
+- **Measured by:** [failure-cause-mix](kpis.md#failure-cause-mix), [build-failure-attribution](kpis.md#build-failure-attribution)
 - **Sources:** IEEE 1044 — classification for software anomalies
 
 ### DEF-004 — Defects are filed reproducibly (should)
@@ -1055,6 +1072,7 @@ Recurring failure signatures are matched to curated fixes.
 - **Why:** Teams stop solving the same problem twice.
 - **Applies:** always
 - **Enforced by:** check — failure knowledge base (#278)
+- **Measured by:** [defect-recurrence](kpis.md#defect-recurrence)
 - **Sources:** Keystone failure knowledge base (#278)
 
 ### DEF-006 — Defects follow one lifecycle (must)
@@ -1123,7 +1141,7 @@ Each release gets a go, conditional or no-go verdict with the risks and evidence
 - **Why:** Release decisions should rest on data, not optimism.
 - **Applies:** always
 - **Enforced by:** gate — release quality gate (#276)
-- **Measured by:** [escaped-defects](kpis.md#escaped-defects)
+- **Measured by:** [escaped-defects](kpis.md#escaped-defects), [first-time-gate-pass-rate](kpis.md#first-time-gate-pass-rate)
 - **Sources:** Software Testing Foundations (Spillner, Linz, Schaefer) — test monitoring and control
 
 ### REP-005 — Report in the client's tools (should)
@@ -1306,6 +1324,7 @@ Tool, image and browser versions are pinned; caches and images are pruned on sch
 - **Why:** Unpinned versions break silently; unpruned storage grows silently.
 - **Applies:** always
 - **Enforced by:** check — pinned images, cleanup (#262)
+- **Measured by:** [toggle-age](kpis.md#toggle-age)
 - **Sources:** Keystone sustainability (docs/sustainability.md) — pinned images, cleanup (#262)
 
 ### SUS-005 — Debounce automation (should)
@@ -1410,6 +1429,7 @@ Anything an AI produces is reviewed by a person and passes the same gates as hum
 - **Why:** Accountability stays with people.
 - **Applies:** any of ai-enabled
 - **Enforced by:** gate — PR review, test-quality guard (#275)
+- **Measured by:** [ai-proposal-acceptance-rate](kpis.md#ai-proposal-acceptance-rate)
 - **Sources:** Keystone ADR 0011 — AI output is a proposal people approve; NIST AI Risk Management Framework 1.0 — Manage
 
 ### AIG-004 — AI is budgeted and logged (must)
@@ -1446,7 +1466,7 @@ An AI-produced artifact or test is reviewed by an independent pass that tries to
 - **Why:** A reviewer that confirms rather than refutes adds no assurance.
 - **Applies:** any of ai-enabled
 - **Enforced by:** review — ADR 0011; doc — keystone-qe sensors and Quality-agent instruction (#622)
-- **Measured by:** [review-effectiveness](kpis.md#review-effectiveness)
+- **Measured by:** [review-effectiveness](kpis.md#review-effectiveness), [agent-rework-rate](kpis.md#agent-rework-rate)
 - **Sources:** AWS AI-DLC Workflows 2.x (awslabs/aidlc-workflows, MIT-0) — adversarial review contract; NIST AI Risk Management Framework 1.0 — Measure
 
 ### AIG-008 — Automated fix loops are bounded and escalate to a person (should)

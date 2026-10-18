@@ -42,7 +42,7 @@
           "ref": "failure classification (#277)"
         }
       ],
-      "measures": ["failure-cause-mix"],
+      "measures": ["failure-cause-mix", "build-failure-attribution"],
       "sources": ["IEEE 1044 — classification for software anomalies"]
     },
     {
@@ -75,7 +75,8 @@
           "ref": "failure knowledge base (#278)"
         }
       ],
-      "sources": ["Keystone failure knowledge base (#278)"]
+      "sources": ["Keystone failure knowledge base (#278)"],
+      "measures": ["defect-recurrence"]
     },
     {
       "id": "DEF-006",
