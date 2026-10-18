@@ -21,6 +21,13 @@
     "rows": 2
   },
   {
+    "id": "tests",
+    "title": "Test runs · every run, live",
+    "url": "/tests.html",
+    "note": "progress · failures with expected and actual · replays",
+    "span": 2
+  },
+  {
     "id": "workbench",
     "title": "Workbench · VS Code · Claude Code · opencode · AI-DLC",
     "url": "/workbench/?resize=remote",

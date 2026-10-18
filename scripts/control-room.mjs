@@ -238,6 +238,8 @@ if (command === 'up') {
           env: {
             ...process.env,
             PW_TEST_CONNECT_WS_ENDPOINT: `ws://127.0.0.1:${port}/`,
+            // Slow enough to follow (ms per action); KEYSTONE_WATCH=0 runs at full speed.
+            KEYSTONE_WATCH: process.env.KEYSTONE_WATCH ?? '400',
             PW_TEST_CONNECT_EXPOSE_NETWORK: '<loopback>',
           },
         },
