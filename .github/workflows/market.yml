@@ -31,7 +31,7 @@ jobs:
         run: node scripts/market.mjs --refresh
       - name: Summary
         run: cat reports/market.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: market-${{ github.run_id }}
           path: |

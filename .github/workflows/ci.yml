@@ -138,11 +138,11 @@ jobs:
           [ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
           node scripts/trends.mjs --client "$CLIENT" > /dev/null && cat reports/trends.md >> "$GITHUB_STEP_SUMMARY" || true
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with: { name: summary, path: reports/summary.*, retention-days: 30, if-no-files-found: ignore }
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with: { name: reports, path: reports/, retention-days: 7 }
 
@@ -189,7 +189,7 @@ jobs:
       - name: Summary
         if: ${{ !cancelled() }}
         run: '[ -f reports/summary.md ] && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true'
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with: { name: proving-ground-reports, path: reports/, retention-days: 7 }
       - name: Stop systems under test
